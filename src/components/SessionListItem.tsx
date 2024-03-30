@@ -11,7 +11,7 @@ const SessionListItem = ({ item }: ListRenderItemInfo<SessionProps>) => {
 
   return (
     <Pressable style={styles.sessionPlaque} onPress={openSession}>
-      <Text>{item.date}</Text>
+      <Text>{item.start.toLocaleString("ru-RU")}</Text>
     </Pressable>
   );
 };
