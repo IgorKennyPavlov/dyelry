@@ -39,7 +39,7 @@ interface SessionsStore {
   exportSessions: () => Promise<void>;
 }
 
-export const usePersistentStore = create<SessionsStore>()(
+export const useSessionsStore = create<SessionsStore>()(
   persist(
     (set) => ({
       [SESSIONS]: [] as SessionProps[],
@@ -186,11 +186,6 @@ export const usePersistentStore = create<SessionsStore>()(
           // }
           if (["start", "end"].includes(key)) {
             return { revivingType: "data", value };
-          }
-
-          // TODO remove after db fixed
-          if (["title", "comment"].includes(key)) {
-            return (value as string).trim();
           }
 
           return value;
