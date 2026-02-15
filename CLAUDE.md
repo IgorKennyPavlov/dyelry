@@ -25,6 +25,9 @@ bun lint            # eslint src
 # Fix
 bun fix            # eslint src --fix
 
+# Type Check
+bun type-check            # tsc --noEmit
+
 # Build Android preview
 bun build:android   # EAS build with preview profile
 

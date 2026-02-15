@@ -56,10 +56,11 @@ export const useExerciseDataStore = create<ExerciseDataStore>()(
       name: EXERCISE_DATA,
       storage: createJSONStorage(() => fileSystemStorage as StateStorage),
       merge: (persisted, current) => {
+        const p = persisted as Partial<ExerciseDataStore>;
         return {
           ...current,
-          ...persisted,
-          [EXERCISE_DATA]: persisted[EXERCISE_DATA] || {},
+          ...p,
+          [EXERCISE_DATA]: p[EXERCISE_DATA] || {},
         };
       },
     },

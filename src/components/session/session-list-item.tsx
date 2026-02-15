@@ -70,7 +70,7 @@ export const SessionListItem = (props: SessionListItemProps) => {
     );
 
     addSession(sessionCopy);
-    router.push("session");
+    router.push("/session");
   }, [targetSession, addSession]);
 
   return (

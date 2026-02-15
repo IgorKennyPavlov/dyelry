@@ -92,7 +92,7 @@ export const Stats = () => {
             weight: [
               Math.round((totalWeightLeft / 100) * (rate || 0)),
               Math.round((totalWeightRight / 100) * (rate || 0)),
-            ],
+            ] as [number, number],
           };
         });
       })
@@ -115,7 +115,7 @@ export const Stats = () => {
         return {
           title: t(translationKey),
           sets,
-          weight: [left, right],
+          weight: [left, right] as [number, number],
         };
       })
       .filter((muscle) => muscle.sets)

@@ -11,6 +11,7 @@
     "web": "expo start --web",
     "lint": "eslint src",
     "fix": "eslint src --fix",
+    "type-check": "tsc --noEmit",
     "start:android": "npx expo start --go -a",
     "start:ios": "npx expo start --go -i",
     "build:android": "npx eas-cli@latest build --profile preview --platform android",

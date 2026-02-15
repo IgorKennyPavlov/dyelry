@@ -13,7 +13,11 @@ import {
   reduceSeconds,
   getExerciseInterval,
 } from "../../../../global";
-import type { SetProps } from "../../../../global/types";
+import type {
+  SessionProps,
+  ExerciseProps,
+  SetProps,
+} from "../../../../global/types";
 import { useSessionsStore, useTemplatesStore } from "../../../../store";
 import { TEMPLATES, SESSIONS } from "../../../../store/keys";
 
@@ -30,15 +34,19 @@ export const SetListItem = (props: SetListItemProps) => {
   const storeKey = isTemplate ? TEMPLATES : SESSIONS;
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore;
 
-  const { [storeKey]: sessions } = useStore();
+  const store = useStore();
+  const sessions = (store as unknown as Record<string, unknown>)[
+    storeKey
+  ] as SessionProps[];
 
   const targetSession = useMemo(
-    () => sessions.find((s) => s.id === sessionID),
+    () => sessions.find((s: SessionProps) => s.id === sessionID),
     [sessions, sessionID],
   );
 
   const targetExercise = useMemo(
-    () => targetSession?.exercises.find((e) => e.id === exerciseID),
+    () =>
+      targetSession?.exercises?.find((e: ExerciseProps) => e.id === exerciseID),
     [targetSession, exerciseID],
   );
 
@@ -147,7 +155,7 @@ export const SetListItem = (props: SetListItemProps) => {
           color: FeelsColors.get(targetSet.feels as Feels),
         }}
       >
-        {t(FeelsReadable.get(targetSet.feels as Feels))}
+        {t(FeelsReadable.get(targetSet.feels as Feels) || "")}
       </Text>
 
       <Text

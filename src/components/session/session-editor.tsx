@@ -40,15 +40,14 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
   const storeKey = isTemplate ? TEMPLATES : SESSIONS;
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore;
 
-  const {
-    [storeKey]: sessions,
-    addSession,
-    editSession,
-    deleteSession,
-  } = useStore();
+  const store = useStore();
+  const sessions = (store as unknown as Record<string, unknown>)[
+    storeKey
+  ] as SessionProps[];
+  const { addSession, editSession, deleteSession } = store;
 
   const targetSession = useMemo(
-    () => sessions.find((s) => s.id === sessionID),
+    () => sessions.find((s: SessionProps) => s.id === sessionID),
     [sessions, sessionID],
   );
 
@@ -77,7 +76,7 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
 
     if (sessionID) {
       editSession(sessionID, sessionData);
-      router.dismissTo(isTemplate ? "template" : "session");
+      router.dismissTo(`/${isTemplate ? "template" : "session"}`);
       return;
     }
 
@@ -100,7 +99,7 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
           text: t("action.confirm"),
           style: "default",
           onPress: () => {
-            router.dismissTo(isTemplate ? "template" : "session");
+            router.dismissTo(`/${isTemplate ? "template" : "session"}`);
             deleteSession(sessionID);
           },
         },
@@ -122,7 +121,7 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
       ...sessionCopy,
       title: sessionCopy.title + `(${t("copy")})`,
     });
-    router.replace("template");
+    router.replace("/template");
   }, [addTemplateSession, targetSession, t]);
 
   return (

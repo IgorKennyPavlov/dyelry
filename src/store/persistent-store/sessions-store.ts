@@ -184,10 +184,11 @@ export const useSessionsStore = create<SessionsStore>()(
         },
       }),
       merge: (persisted, current) => {
+        const p = persisted as Partial<SessionsStore>;
         return {
           ...current,
-          ...persisted,
-          [SESSIONS]: persisted[SESSIONS] || [],
+          ...p,
+          [SESSIONS]: p[SESSIONS] || [],
         };
       },
     },

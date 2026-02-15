@@ -31,6 +31,7 @@ import {
   FeelsColors,
   SidesReadable,
 } from "../../../../global";
+import type { SessionProps, ExerciseProps } from "../../../../global/types";
 import {
   useExerciseDataStore,
   useSessionsStore,
@@ -59,7 +60,11 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
 
   const storeKey = isTemplate ? TEMPLATES : SESSIONS;
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore;
-  const { [storeKey]: sessions, addSet, editSet, deleteSet } = useStore();
+  const store = useStore();
+  const sessions = (store as unknown as Record<string, unknown>)[
+    storeKey
+  ] as SessionProps[];
+  const { addSet, editSet, deleteSet } = store;
 
   const params = useLocalSearchParams<{
     sessionID: string;
@@ -69,12 +74,13 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
   const { sessionID, exerciseID, setID } = params;
 
   const targetSession = useMemo(
-    () => sessions.find((s) => s.id === sessionID),
+    () => sessions.find((s: SessionProps) => s.id === sessionID),
     [sessions, sessionID],
   );
 
   const targetExercise = useMemo(
-    () => targetSession?.exercises.find((e) => e.id === exerciseID),
+    () =>
+      targetSession?.exercises?.find((e: ExerciseProps) => e.id === exerciseID),
     [targetSession, exerciseID],
   );
 
@@ -95,7 +101,7 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
       reps: String(targetSet?.reps || ""),
       feels: targetSet?.feels || Feels.Ok,
       comment: String(targetSet?.comment || ""),
-      side: String(targetSet?.side || ""),
+      side: targetSet?.side,
     },
   });
 
@@ -112,7 +118,10 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
   );
 
   const isUnilateral = useMemo(
-    () => exerciseData[targetExercise?.title]?.unilateral,
+    () =>
+      targetExercise?.title
+        ? exerciseData[targetExercise.title]?.unilateral
+        : undefined,
     [exerciseData, targetExercise],
   );
 
@@ -143,7 +152,7 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
     if (targetSet) {
       editSet(sessionID, exerciseID, setID, updatedSet);
     } else {
-      addSet(sessionID, exerciseID, updatedSet);
+      addSet(sessionID, exerciseID, { id: setID, ...updatedSet });
     }
 
     router.dismissTo({

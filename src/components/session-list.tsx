@@ -91,7 +91,7 @@ export const SessionList = () => {
 
       <View style={styles.paginationPanel}>
         <Pressable style={styles.weekBtn} onPress={() => shiftWeek(-1)}>
-          <AntIcon size={32} name="leftcircle" />
+          <AntIcon size={32} name="left-circle" />
         </Pressable>
         <DatePicker
           style={styles.weekPicker}
@@ -101,7 +101,7 @@ export const SessionList = () => {
           onChange={selectDate}
         />
         <Pressable style={styles.weekBtn} onPress={() => shiftWeek(1)}>
-          <AntIcon size={32} name="rightcircle" />
+          <AntIcon size={32} name="right-circle" />
         </Pressable>
       </View>
 

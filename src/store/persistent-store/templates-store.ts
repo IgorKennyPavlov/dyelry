@@ -163,10 +163,11 @@ export const useTemplatesStore = create<TemplatesStore>()(
       name: TEMPLATES,
       storage: createJSONStorage(() => fileSystemStorage as StateStorage),
       merge: (persisted, current) => {
+        const p = persisted as Partial<TemplatesStore>;
         return {
           ...current,
-          ...persisted,
-          [TEMPLATES]: persisted[TEMPLATES] || [],
+          ...p,
+          [TEMPLATES]: p[TEMPLATES] || [],
         };
       },
     },

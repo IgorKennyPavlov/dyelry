@@ -12,7 +12,7 @@ import {
 
 import { ExerciseListItem } from "./exercise";
 import { getSessionTitle, listItemCommonStyles } from "../../global";
-import type { ExerciseProps } from "../../global/types";
+import type { SessionProps, ExerciseProps } from "../../global/types";
 import { useSessionsStore, useTemplatesStore } from "../../store";
 import { TEMPLATES, SESSIONS } from "../../store/keys";
 
@@ -25,13 +25,16 @@ export const Session = ({ isTemplate }: SessionViewProps) => {
   const storeKey = isTemplate ? TEMPLATES : SESSIONS;
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore;
 
-  const { [storeKey]: sessions } = useStore();
+  const store = useStore();
+  const sessions = (store as unknown as Record<string, unknown>)[
+    storeKey
+  ] as SessionProps[];
 
   const params = useLocalSearchParams<{ sessionID: string }>();
   const { sessionID } = params;
 
   const targetSession = useMemo(
-    () => sessions.find((s) => s.id === sessionID),
+    () => sessions.find((s: SessionProps) => s.id === sessionID),
     [sessions, sessionID],
   );
 

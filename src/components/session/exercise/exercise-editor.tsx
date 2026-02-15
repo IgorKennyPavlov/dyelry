@@ -7,7 +7,7 @@ import { StyleSheet, Alert, View, Button } from "react-native";
 
 import { useKeyboard, getUniqueExerciseTitles } from "../../../global";
 import { useAllSessionData } from "../../../global/hooks/useAllSessionData";
-import type { ExerciseProps } from "../../../global/types";
+import type { ExerciseProps, SessionProps } from "../../../global/types";
 import { useSessionsStore, useTemplatesStore } from "../../../store";
 import { TEMPLATES, SESSIONS } from "../../../store/keys";
 import { Input } from "../../forms";
@@ -36,20 +36,20 @@ export const ExerciseEditor = ({ isTemplate }: ExerciseEditorProps) => {
   const storeKey = isTemplate ? TEMPLATES : SESSIONS;
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore;
 
-  const {
-    [storeKey]: sessions,
-    addExercise,
-    editExercise,
-    deleteExercise,
-  } = useStore();
+  const store = useStore();
+  const sessions = (store as unknown as Record<string, unknown>)[
+    storeKey
+  ] as SessionProps[];
+  const { addExercise, editExercise, deleteExercise } = store;
 
   const targetSession = useMemo(
-    () => sessions.find((s) => s.id === sessionID),
+    () => sessions.find((s: SessionProps) => s.id === sessionID),
     [sessions, sessionID],
   );
 
   const targetExercise = useMemo(
-    () => targetSession?.exercises?.find((e) => e.id === exerciseID),
+    () =>
+      targetSession?.exercises?.find((e: ExerciseProps) => e.id === exerciseID),
     [targetSession, exerciseID],
   );
 

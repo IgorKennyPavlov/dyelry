@@ -44,7 +44,9 @@ export const ExerciseDataEditor = () => {
     deleteExerciseData,
   } = useExerciseDataStore();
 
-  const { exerciseTitle } = useLocalSearchParams();
+  const { exerciseTitle } = useLocalSearchParams<{
+    exerciseTitle: string;
+  }>();
 
   const targetExerciseData = useMemo(() => {
     return exercises[exerciseTitle || ""] || null;
@@ -121,11 +123,11 @@ export const ExerciseDataEditor = () => {
     }
 
     if (isEditing) {
-      editExerciseData(exerciseTitle, exerciseData);
+      editExerciseData(exerciseTitle as string, exerciseData);
     } else {
-      addExerciseData(exerciseTitle, exerciseData);
+      addExerciseData(exerciseTitle as string, exerciseData);
     }
-    router.dismissTo("exercise-data");
+    router.dismissTo("/exercise-data");
   }, [
     t,
     addExerciseData,
@@ -136,8 +138,8 @@ export const ExerciseDataEditor = () => {
   ]);
 
   const removeExerciseData = useCallback(() => {
-    deleteExerciseData(exerciseTitle);
-    router.dismissTo("exercise-data");
+    deleteExerciseData(exerciseTitle as string);
+    router.dismissTo("/exercise-data");
   }, [deleteExerciseData, exerciseTitle]);
 
   const title = useMemo(() => {

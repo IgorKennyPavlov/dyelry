@@ -48,7 +48,7 @@ export const TemplateList = () => {
   );
 
   const addTemplate = useCallback(() => {
-    router.push({ pathname: `template/editor` });
+    router.push({ pathname: `/template/editor` });
   }, []);
 
   return (

@@ -23,7 +23,7 @@ export const ExerciseDataListItem = (
 
   const editExerciseData = useCallback(() => {
     router.push({
-      pathname: "exercise-data/[exerciseTitle]",
+      pathname: "/exercise-data/[exerciseTitle]",
       params: { exerciseTitle: title },
     });
   }, [title]);
@@ -35,9 +35,9 @@ export const ExerciseDataListItem = (
       </Text>
       <View style={{ width: "25%", alignItems: "flex-end" }}>
         {isDescribed ? (
-          <AntDesign name="checksquareo" size={24} />
+          <AntDesign name="check-square" size={24} />
         ) : (
-          <AntDesign name="closesquareo" size={24} />
+          <AntDesign name="close-square" size={24} />
         )}
       </View>
     </Pressable>

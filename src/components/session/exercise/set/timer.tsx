@@ -40,7 +40,7 @@ export const Timer = () => {
   );
 
   const targetExercise = useMemo(
-    () => targetSession?.exercises.find((e) => e.id === exerciseID),
+    () => targetSession?.exercises?.find((e) => e.id === exerciseID),
     [targetSession, exerciseID],
   );
 

@@ -13,7 +13,11 @@ import {
 
 import { SetListItem } from "./set";
 import { getExerciseInterval, listItemCommonStyles } from "../../../global";
-import type { SetProps } from "../../../global/types";
+import type {
+  SessionProps,
+  ExerciseProps,
+  SetProps,
+} from "../../../global/types";
 import { useSessionsStore, useTemplatesStore } from "../../../store";
 import { TEMPLATES, SESSIONS } from "../../../store/keys";
 
@@ -32,15 +36,20 @@ export const Exercise = ({ isTemplate }: ExerciseViewProps) => {
   const storeKey = isTemplate ? TEMPLATES : SESSIONS;
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore;
 
-  const { [storeKey]: sessions, addSet } = useStore();
+  const store = useStore();
+  const sessions = (store as unknown as Record<string, unknown>)[
+    storeKey
+  ] as SessionProps[];
+  const { addSet } = store;
 
   const targetSession = useMemo(
-    () => sessions.find((s) => s.id === sessionID),
+    () => sessions.find((s: SessionProps) => s.id === sessionID),
     [sessions, sessionID],
   );
 
   const targetExercise = useMemo(
-    () => targetSession?.exercises.find((e) => e.id === exerciseID),
+    () =>
+      targetSession?.exercises?.find((e: ExerciseProps) => e.id === exerciseID),
     [targetSession, exerciseID],
   );
 
