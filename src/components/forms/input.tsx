@@ -1,5 +1,4 @@
 import { useState, useCallback } from "react";
-import { Controller, Control } from "react-hook-form";
 import {
   View,
   Text,
@@ -16,8 +15,10 @@ import { InputModeOptions } from "react-native/Libraries/Components/TextInput/Te
 import { formCommonStyles } from "../../global";
 
 interface InputProps {
-  control: Control<any>;
-  name: string;
+  value: string;
+  onChange: (value: string) => void;
+  onBlur?: () => void;
+  name?: string;
   label?: string;
   style?: ViewStyle;
   inputMode?: InputModeOptions;
@@ -27,7 +28,17 @@ interface InputProps {
 }
 
 export const Input = (props: InputProps) => {
-  const { control, name, label, style, inputMode, multiline, required } = props;
+  const {
+    value,
+    onChange,
+    onBlur,
+    name,
+    label,
+    style,
+    inputMode,
+    multiline,
+    required,
+  } = props;
 
   const [commentHeight, setCommentHeight] = useState(0);
   const [valueChanged, setValueChanged] = useState(false);
@@ -41,11 +52,7 @@ export const Input = (props: InputProps) => {
     [multiline],
   );
 
-  const renderAutocompleteList = (
-    options: any[],
-    value: string,
-    onChange: (value: string) => void,
-  ) => {
+  const renderAutocompleteList = (options: any[]) => {
     const filtered = options.filter((option) =>
       option.toLowerCase().includes(value.trim().toLowerCase()),
     );
@@ -85,34 +92,25 @@ export const Input = (props: InputProps) => {
         {label || name}
       </Text>
 
-      <Controller
-        control={control}
-        render={({ field: { value, onChange, onBlur } }) => (
-          <>
-            <TextInput
-              inputMode={inputMode}
-              multiline={multiline}
-              style={{
-                ...styles.textField,
-                height: multiline ? commentHeight : 44,
-              }}
-              value={value}
-              onChangeText={(value: string) => {
-                setValueChanged(true);
-                onChange(value);
-              }}
-              onBlur={onBlur}
-              onContentSizeChange={updateHeight}
-            />
-            {props.autocomplete &&
-              value.trim() &&
-              valueChanged &&
-              renderAutocompleteList(props.autocomplete, value, onChange)}
-          </>
-        )}
-        rules={{ required: true }}
-        name={name}
+      <TextInput
+        inputMode={inputMode}
+        multiline={multiline}
+        style={{
+          ...styles.textField,
+          height: multiline ? commentHeight : 44,
+        }}
+        value={value}
+        onChangeText={(val: string) => {
+          setValueChanged(true);
+          onChange(val);
+        }}
+        onBlur={onBlur}
+        onContentSizeChange={updateHeight}
       />
+      {props.autocomplete &&
+        value.trim() &&
+        valueChanged &&
+        renderAutocompleteList(props.autocomplete)}
     </View>
   );
 };

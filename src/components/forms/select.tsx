@@ -1,5 +1,4 @@
 import { Picker } from "@react-native-picker/picker";
-import { Controller, Control } from "react-hook-form";
 import {
   View,
   Text,
@@ -17,8 +16,10 @@ interface SelectOption {
 }
 
 interface SelectProps {
-  control: Control<any>;
-  name: string;
+  value: any;
+  onChange: (value: any) => void;
+  onBlur?: () => void;
+  name?: string;
   options: SelectOption[];
   label?: string;
   style?: ViewStyle;
@@ -26,7 +27,8 @@ interface SelectProps {
 }
 
 export const Select = (props: SelectProps) => {
-  const { control, name, label, style, options, required } = props;
+  const { value, onChange, onBlur, name, label, style, options, required } =
+    props;
   return (
     <View style={style}>
       <Text style={styles.label}>
@@ -34,27 +36,16 @@ export const Select = (props: SelectProps) => {
         {label || name}
       </Text>
 
-      <Controller
-        control={control}
-        render={({ field: { value, onChange, onBlur } }) => (
-          <Picker
-            style={styles.selectField}
-            selectedValue={value}
-            onValueChange={onChange}
-            onBlur={onBlur}
-          >
-            {options.map(({ value, label, style }) => (
-              <Picker.Item
-                style={style}
-                key={label}
-                label={label}
-                value={value}
-              />
-            ))}
-          </Picker>
-        )}
-        name={name}
-      />
+      <Picker
+        style={styles.selectField}
+        selectedValue={value}
+        onValueChange={onChange}
+        onBlur={onBlur}
+      >
+        {options.map(({ value, label, style }) => (
+          <Picker.Item style={style} key={label} label={label} value={value} />
+        ))}
+      </Picker>
     </View>
   );
 };

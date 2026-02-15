@@ -29,7 +29,7 @@ import { SESSIONS } from "../store/keys";
 export const SessionList = () => {
   const { t } = useTranslation();
   const { [SESSIONS]: sessions } = useSessionsStore();
-  const { week, control, shiftWeek, selectDate } = useSelectedWeek(sessions);
+  const { week, targetDate, shiftWeek, selectDate } = useSelectedWeek(sessions);
   const { monday, sunday, weekSessions } = week;
 
   const { animateSwipe, animatedXPos } = useHorizontalSwipeAnimation();
@@ -97,7 +97,7 @@ export const SessionList = () => {
           style={styles.weekPicker}
           name="targetDate"
           label={`${t("label.targetDate")} ${targetWeek}`}
-          control={control}
+          value={targetDate}
           onChange={selectDate}
         />
         <Pressable style={styles.weekBtn} onPress={() => shiftWeek(1)}>

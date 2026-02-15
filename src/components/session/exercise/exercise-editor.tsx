@@ -1,21 +1,20 @@
+import { useForm } from "@tanstack/react-form";
 import { uuid } from "expo-modules-core";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { useMemo, useCallback } from "react";
-import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Alert, View, Button } from "react-native";
 
-import { useKeyboard, getUniqueExerciseTitles } from "../../../global";
+import {
+  useKeyboard,
+  getUniqueExerciseTitles,
+  exerciseFormSchema,
+} from "../../../global";
 import { useAllSessionData } from "../../../global/hooks/useAllSessionData";
 import type { ExerciseProps, SessionProps } from "../../../global/types";
 import { useSessionsStore, useTemplatesStore } from "../../../store";
 import { TEMPLATES, SESSIONS } from "../../../store/keys";
 import { Input } from "../../forms";
-
-interface ExerciseEditForm {
-  title: string;
-  comment: string;
-}
 
 interface ExerciseEditorProps {
   isTemplate?: boolean;
@@ -53,7 +52,7 @@ export const ExerciseEditor = ({ isTemplate }: ExerciseEditorProps) => {
     [targetSession, exerciseID],
   );
 
-  const { getValues, control } = useForm<ExerciseEditForm>({
+  const form = useForm({
     defaultValues: {
       title: targetExercise?.title || "",
       comment: targetExercise?.comment || "",
@@ -63,18 +62,18 @@ export const ExerciseEditor = ({ isTemplate }: ExerciseEditorProps) => {
   const saveExercise = useCallback(() => {
     if (!sessionID) return;
 
-    const { title, comment } = getValues();
+    const formValues = form.state.values;
+    const result = exerciseFormSchema.safeParse(formValues);
 
-    // TODO replace with proper validation
-    if (title.trim() === "") {
+    if (!result.success) {
       alert(t("alert.fillRequired"));
       return;
     }
 
     const exerciseData: ExerciseProps = {
       id: exerciseID || uuid.v4(),
-      title: title.trim(),
-      comment: comment.trim(),
+      title: result.data.title.trim(),
+      comment: result.data.comment.trim(),
     };
 
     if (exerciseID) {
@@ -91,15 +90,7 @@ export const ExerciseEditor = ({ isTemplate }: ExerciseEditorProps) => {
       pathname: `/${isTemplate ? "template" : "session"}/[sessionID]/exercise/[exerciseID]`,
       params: { sessionID, exerciseID: exerciseData.id },
     });
-  }, [
-    addExercise,
-    editExercise,
-    getValues,
-    exerciseID,
-    sessionID,
-    isTemplate,
-    t,
-  ]);
+  }, [addExercise, editExercise, form, exerciseID, sessionID, isTemplate, t]);
 
   const confirmDelete = useCallback(() => {
     if (!sessionID || !exerciseID) return;
@@ -147,20 +138,32 @@ export const ExerciseEditor = ({ isTemplate }: ExerciseEditorProps) => {
       <Stack.Screen options={{ title, headerBackVisible: false }} />
 
       <View style={styles.formWrap}>
-        <Input
-          style={styles.field}
-          control={control}
-          label={t("label.title")}
-          name="title"
-          autocomplete={uniqueExerciseTitles}
-          required
-        />
-        <Input
-          style={styles.field}
-          control={control}
-          label={t("label.comment")}
-          name="comment"
-        />
+        <form.Field name="title">
+          {(field) => (
+            <Input
+              style={styles.field}
+              label={t("label.title")}
+              value={field.state.value}
+              onChange={(val) => field.handleChange(val)}
+              onBlur={field.handleBlur}
+              name="title"
+              autocomplete={uniqueExerciseTitles}
+              required
+            />
+          )}
+        </form.Field>
+        <form.Field name="comment">
+          {(field) => (
+            <Input
+              style={styles.field}
+              label={t("label.comment")}
+              value={field.state.value}
+              onChange={(val) => field.handleChange(val)}
+              onBlur={field.handleBlur}
+              name="comment"
+            />
+          )}
+        </form.Field>
       </View>
 
       {!isKeyboardVisible && (

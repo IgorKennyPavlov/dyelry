@@ -1,3 +1,4 @@
+import { useForm } from "@tanstack/react-form";
 import { uuid } from "expo-modules-core";
 import {
   Tabs,
@@ -6,7 +7,6 @@ import {
   router,
 } from "expo-router";
 import { useCallback, useMemo } from "react";
-import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Button, View, StyleSheet, Alert, Dimensions } from "react-native";
 
@@ -15,11 +15,6 @@ import type { SessionProps } from "../../global/types";
 import { useSessionsStore, useTemplatesStore } from "../../store";
 import { TEMPLATES, SESSIONS } from "../../store/keys";
 import { Input } from "../forms";
-
-interface SessionEditForm {
-  title: string;
-  comment: string;
-}
 
 interface SessionEditorProps {
   isTemplate?: boolean;
@@ -55,19 +50,23 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
     () => getSessionTitle(targetSession, isTemplate),
     [targetSession, isTemplate],
   );
-  const { getValues, control, reset } = useForm<SessionEditForm>();
+
+  const form = useForm({
+    defaultValues: {
+      title: "",
+      comment: "",
+    },
+  });
 
   useFocusEffect(
     useCallback(() => {
-      reset({
-        title: targetSession?.title || "",
-        comment: targetSession?.comment || "",
-      });
-    }, [reset, targetSession]),
+      form.setFieldValue("title", targetSession?.title || "");
+      form.setFieldValue("comment", targetSession?.comment || "");
+    }, [form, targetSession]),
   );
 
   const saveSession = useCallback(() => {
-    const { comment, title } = getValues();
+    const { comment, title } = form.state.values;
     const sessionData: SessionProps = {
       id: sessionID || uuid.v4(),
       comment: comment.trim(),
@@ -85,7 +84,7 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
       pathname: `/${isTemplate ? "template" : "session"}/[sessionID]`,
       params: { sessionID: sessionData.id },
     });
-  }, [addSession, editSession, getValues, sessionID, isTemplate]);
+  }, [addSession, editSession, form, sessionID, isTemplate]);
 
   const confirmDelete = useCallback(() => {
     if (!sessionID) return;
@@ -129,18 +128,30 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
       <Tabs.Screen options={{ title }} />
 
       <View style={styles.formWrap}>
-        <Input
-          style={styles.field}
-          control={control}
-          label={t("label.title")}
-          name="title"
-        />
-        <Input
-          style={styles.field}
-          control={control}
-          label={t("label.comment")}
-          name="comment"
-        />
+        <form.Field name="title">
+          {(field) => (
+            <Input
+              style={styles.field}
+              label={t("label.title")}
+              value={field.state.value}
+              onChange={(val) => field.handleChange(val)}
+              onBlur={field.handleBlur}
+              name="title"
+            />
+          )}
+        </form.Field>
+        <form.Field name="comment">
+          {(field) => (
+            <Input
+              style={styles.field}
+              label={t("label.comment")}
+              value={field.state.value}
+              onChange={(val) => field.handleChange(val)}
+              onBlur={field.handleBlur}
+              name="comment"
+            />
+          )}
+        </form.Field>
       </View>
 
       {!isKeyboardVisible && (

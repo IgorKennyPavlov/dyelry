@@ -2,14 +2,13 @@ import RNDateTimePicker, {
   DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
 import { useState, useCallback } from "react";
-import { Control, useController } from "react-hook-form";
 import { StyleSheet, View, Text, Pressable, ViewStyle } from "react-native";
 
 import { formCommonStyles } from "../../global";
 
 interface DatePickerProps {
-  name: string;
-  control: Control<any>;
+  name?: string;
+  value: Date;
   onChange: (event: DateTimePickerEvent, date?: Date) => void;
   label?: string;
   style?: ViewStyle;
@@ -17,8 +16,7 @@ interface DatePickerProps {
 }
 
 export const DatePicker = (props: DatePickerProps) => {
-  const { name, label, style, control, required, onChange } = props;
-  const { field } = useController({ name, control });
+  const { name, label, style, value, required, onChange } = props;
 
   const [showDatePicker, setShowDatePicker] = useState(false);
   const dateChangeHandler = useCallback(
@@ -38,13 +36,13 @@ export const DatePicker = (props: DatePickerProps) => {
 
       <Pressable style={styles.dateBtn} onPress={() => setShowDatePicker(true)}>
         <Text style={styles.dateField}>
-          {field.value?.toLocaleDateString("ru-RU")}
+          {value?.toLocaleDateString("ru-RU")}
         </Text>
       </Pressable>
 
       {showDatePicker && (
         <RNDateTimePicker
-          value={field.value}
+          value={value}
           locale="ru-RU"
           onChange={dateChangeHandler}
         />

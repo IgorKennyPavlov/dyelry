@@ -1,4 +1,5 @@
 import AntDesign from "@expo/vector-icons/AntDesign";
+import { useForm } from "@tanstack/react-form";
 import {
   Stack,
   useFocusEffect,
@@ -6,12 +7,6 @@ import {
   useLocalSearchParams,
 } from "expo-router";
 import { useCallback, useMemo } from "react";
-import {
-  useForm,
-  useFieldArray,
-  FieldPath,
-  FieldArrayPath,
-} from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   Button,
@@ -22,16 +17,20 @@ import {
   Text,
 } from "react-native";
 
-import { Muscles, useKeyboard, MusclesReadable } from "../../global";
+import {
+  Muscles,
+  useKeyboard,
+  MusclesReadable,
+  exerciseDataFormSchema,
+} from "../../global";
 import { ExerciseDataProps } from "../../global/types";
 import { useExerciseDataStore } from "../../store";
 import { EXERCISE_DATA } from "../../store/keys";
 import { Select, Input, Checkbox } from "../forms";
 
-interface ExerciseDataForm {
-  unilateral?: boolean;
-  bodyWeightRate: string;
-  loadingDistribution: { key: Muscles; value: string }[];
+interface LoadingDistributionItem {
+  key: Muscles;
+  value: string;
 }
 
 export const ExerciseDataEditor = () => {
@@ -64,47 +63,50 @@ export const ExerciseDataEditor = () => {
   }, [targetExerciseData]);
   const isEditing = useMemo(() => !!targetExerciseData, [targetExerciseData]);
 
-  const { getValues, control, register, reset } = useForm<ExerciseDataForm>();
-  const { fields, append, remove } = useFieldArray<
-    ExerciseDataForm,
-    FieldArrayPath<ExerciseDataForm>
-  >({
-    control,
-    name: "loadingDistribution",
+  const form = useForm({
+    defaultValues: {
+      unilateral: targetExerciseData?.unilateral || false,
+      bodyWeightRate: String(targetExerciseData?.bodyWeightRate || ""),
+      loadingDistribution:
+        storedLoadingDistribution as LoadingDistributionItem[],
+    },
   });
 
   useFocusEffect(
     useCallback(() => {
-      reset({
-        unilateral: targetExerciseData?.unilateral,
-        bodyWeightRate: String(targetExerciseData?.bodyWeightRate || ""),
-        loadingDistribution: storedLoadingDistribution,
-      });
+      form.setFieldValue("unilateral", targetExerciseData?.unilateral || false);
+      form.setFieldValue(
+        "bodyWeightRate",
+        String(targetExerciseData?.bodyWeightRate || ""),
+      );
+      form.setFieldValue(
+        "loadingDistribution",
+        storedLoadingDistribution as LoadingDistributionItem[],
+      );
 
       return () => {
-        remove();
-        reset();
+        form.reset();
       };
-    }, [remove, reset, storedLoadingDistribution, targetExerciseData]),
+    }, [form, storedLoadingDistribution, targetExerciseData]),
   );
 
   const saveExerciseData = useCallback(() => {
-    const { unilateral, bodyWeightRate, loadingDistribution } = getValues();
+    const formValues = form.state.values;
+    const result = exerciseDataFormSchema.safeParse(formValues);
 
-    // TODO replace with proper validation
-    if (
-      loadingDistribution.some((item) => Number(item.value) > 100) ||
-      Number(loadingDistribution) > 100
-    ) {
-      alert(t("alert.100PercentOverflow"));
+    if (!result.success) {
+      const errorMessage = result.error.issues[0]?.message;
+      if (errorMessage === "100PercentOverflow") {
+        alert(t("alert.100PercentOverflow"));
+      } else if (errorMessage === "removeDuplicates") {
+        alert(t("alert.removeDuplicates"));
+      } else {
+        alert(t("alert.fillRequired"));
+      }
       return;
     }
 
-    const uniqueMuscles = new Set(loadingDistribution.map((item) => item.key));
-    if (uniqueMuscles.size < loadingDistribution.length) {
-      alert(t("alert.removeDuplicates"));
-      return;
-    }
+    const { unilateral, bodyWeightRate, loadingDistribution } = result.data;
 
     const loadingDistributionDict = Object.fromEntries(
       loadingDistribution
@@ -113,29 +115,22 @@ export const ExerciseDataEditor = () => {
         .map(({ key, value }) => [key, value]),
     ) as Record<Muscles, number>;
 
-    const exerciseData: ExerciseDataProps = {
+    const exerciseDataValue: ExerciseDataProps = {
       unilateral,
       loadingDistribution: loadingDistributionDict,
     };
 
     if (Number(bodyWeightRate)) {
-      exerciseData.bodyWeightRate = Number(bodyWeightRate);
+      exerciseDataValue.bodyWeightRate = Number(bodyWeightRate);
     }
 
     if (isEditing) {
-      editExerciseData(exerciseTitle as string, exerciseData);
+      editExerciseData(exerciseTitle as string, exerciseDataValue);
     } else {
-      addExerciseData(exerciseTitle as string, exerciseData);
+      addExerciseData(exerciseTitle as string, exerciseDataValue);
     }
     router.dismissTo("/exercise-data");
-  }, [
-    t,
-    addExerciseData,
-    editExerciseData,
-    getValues,
-    isEditing,
-    exerciseTitle,
-  ]);
+  }, [t, addExerciseData, editExerciseData, form, isEditing, exerciseTitle]);
 
   const removeExerciseData = useCallback(() => {
     deleteExerciseData(exerciseTitle as string);
@@ -165,72 +160,106 @@ export const ExerciseDataEditor = () => {
           ...(isKeyboardVisible ? { marginBottom: 0 } : {}),
         }}
       >
-        <Checkbox
-          label={t("label.unilateral")}
-          control={control}
-          name="unilateral"
-        />
+        <form.Field name="unilateral">
+          {(field) => (
+            <Checkbox
+              label={t("label.unilateral")}
+              value={field.state.value}
+              onChange={(val) => field.handleChange(val)}
+              name="unilateral"
+            />
+          )}
+        </form.Field>
 
-        <Input
-          style={styles.field}
-          control={control}
-          name="bodyWeightRate"
-          label={t("label.bodyWeightRate")}
-          inputMode="numeric"
-        />
+        <form.Field name="bodyWeightRate">
+          {(field) => (
+            <Input
+              style={styles.field}
+              value={field.state.value}
+              onChange={(val) => field.handleChange(val)}
+              onBlur={field.handleBlur}
+              name="bodyWeightRate"
+              label={t("label.bodyWeightRate")}
+              inputMode="numeric"
+            />
+          )}
+        </form.Field>
 
-        {!!fields.length && (
-          <View
-            style={{ marginTop: 20, marginBottom: 12, flexDirection: "row" }}
-          >
-            <Text style={{ width: "40%" }}>
-              {t("label.muscleGroup").toUpperCase()}
-            </Text>
-            <Text style={{ width: "35%" }}>
-              {`${t("label.loadFraction").toUpperCase()} (%)`}
-            </Text>
-          </View>
-        )}
+        <form.Field name="loadingDistribution">
+          {(field) => (
+            <>
+              {!!field.state.value.length && (
+                <View
+                  style={{
+                    marginTop: 20,
+                    marginBottom: 12,
+                    flexDirection: "row",
+                  }}
+                >
+                  <Text style={{ width: "40%" }}>
+                    {t("label.muscleGroup").toUpperCase()}
+                  </Text>
+                  <Text style={{ width: "35%" }}>
+                    {`${t("label.loadFraction").toUpperCase()} (%)`}
+                  </Text>
+                </View>
+              )}
 
-        {fields.map((item, index) => {
-          const { name: muscleName } = register(
-            `loadingDistribution.${index}.key` as FieldPath<ExerciseDataForm>,
-          );
-          const { name: loadName } = register(
-            `loadingDistribution.${index}.value` as FieldPath<ExerciseDataForm>,
-          );
+              {field.state.value.map((_item, index) => (
+                <View key={index} style={styles.pairedFieldWrap}>
+                  <form.Field name={`loadingDistribution[${index}].key`}>
+                    {(subField) => (
+                      <Select
+                        style={{ width: "40%" }}
+                        label=" "
+                        value={subField.state.value}
+                        onChange={(val) => subField.handleChange(val)}
+                        onBlur={subField.handleBlur}
+                        name={`loadingDistribution[${index}].key`}
+                        options={muscleOptions}
+                      />
+                    )}
+                  </form.Field>
 
-          return (
-            <View key={item.id} style={styles.pairedFieldWrap}>
-              <Select
-                style={{ width: "40%" }}
-                label=" "
-                control={control}
-                name={muscleName}
-                options={muscleOptions}
-              />
+                  <form.Field name={`loadingDistribution[${index}].value`}>
+                    {(subField) => (
+                      <Input
+                        style={{ width: "35%" }}
+                        label=" "
+                        value={subField.state.value as string}
+                        onChange={(val) => subField.handleChange(val)}
+                        onBlur={subField.handleBlur}
+                        name={`loadingDistribution[${index}].value`}
+                        inputMode="numeric"
+                      />
+                    )}
+                  </form.Field>
 
-              <Input
-                style={{ width: "35%" }}
-                label=" "
-                control={control}
-                name={loadName}
-                inputMode="numeric"
-              />
+                  <Pressable
+                    style={styles.deleteBtn}
+                    onPress={() =>
+                      form.removeFieldValue("loadingDistribution", index)
+                    }
+                  >
+                    <AntDesign name="close-circle" size={32} />
+                  </Pressable>
+                </View>
+              ))}
 
-              <Pressable style={styles.deleteBtn} onPress={() => remove(index)}>
-                <AntDesign name="close-circle" size={32} />
-              </Pressable>
-            </View>
-          );
-        })}
-
-        <View style={{ marginTop: 12 }}>
-          <Button
-            title={`${t("action.addMuscleGroup")}`}
-            onPress={() => append({ key: Muscles.Pecs, value: "0" })}
-          />
-        </View>
+              <View style={{ marginTop: 12 }}>
+                <Button
+                  title={`${t("action.addMuscleGroup")}`}
+                  onPress={() =>
+                    form.pushFieldValue("loadingDistribution", {
+                      key: Muscles.Pecs,
+                      value: "0",
+                    })
+                  }
+                />
+              </View>
+            </>
+          )}
+        </form.Field>
       </ScrollView>
 
       {!isKeyboardVisible && (

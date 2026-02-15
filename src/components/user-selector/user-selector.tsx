@@ -1,5 +1,5 @@
+import { useForm } from "@tanstack/react-form";
 import { useCallback } from "react";
-import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   View,
@@ -10,27 +10,34 @@ import {
   Text,
 } from "react-native";
 
+import { userFormSchema } from "../../global";
 import { useUsersStore } from "../../store";
 import { Input } from "../forms";
 import { UserListItem } from "./user-list-item";
 import { USERS } from "../../store/keys";
 import { LangSelector } from "../i18n";
 
-interface ActiveUserForm {
-  newUser: string;
-}
-
 export const UserSelector = () => {
   const { t } = useTranslation();
   const { [USERS]: users, addUser } = useUsersStore();
 
-  const { getValues, control, reset } = useForm<ActiveUserForm>();
+  const form = useForm({
+    defaultValues: {
+      newUser: "",
+    },
+  });
 
   const addNewUser = useCallback(() => {
-    const formValues = getValues();
-    const newUser = formValues.newUser?.trim();
+    const formValues = form.state.values;
+    const result = userFormSchema.safeParse(formValues);
 
-    // TODO add proper validation
+    if (!result.success) {
+      alert(t("alert.fillRequired"));
+      return;
+    }
+
+    const newUser = result.data.newUser.trim();
+
     if (!newUser) {
       alert(t("alert.fillRequired"));
       return;
@@ -42,8 +49,8 @@ export const UserSelector = () => {
     }
 
     addUser(newUser);
-    reset();
-  }, [users, getValues, addUser, reset, t]);
+    form.reset();
+  }, [users, form, addUser, t]);
 
   return (
     <>
@@ -53,14 +60,20 @@ export const UserSelector = () => {
         <LangSelector />
       </View>
 
-      <Input
-        style={styles.field}
-        label={t("label.newUser")}
-        control={control}
-        name="newUser"
-        inputMode="text"
-        required
-      />
+      <form.Field name="newUser">
+        {(field) => (
+          <Input
+            style={styles.field}
+            label={t("label.newUser")}
+            value={field.state.value}
+            onChange={(val) => field.handleChange(val)}
+            onBlur={field.handleBlur}
+            name="newUser"
+            inputMode="text"
+            required
+          />
+        )}
+      </form.Field>
       <View style={{ marginTop: 12 }}>
         <Button title={t("action.add")} onPress={addNewUser} />
       </View>

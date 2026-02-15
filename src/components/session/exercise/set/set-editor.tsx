@@ -1,3 +1,4 @@
+import { useForm } from "@tanstack/react-form";
 import {
   Stack,
   useFocusEffect,
@@ -5,7 +6,6 @@ import {
   router,
 } from "expo-router";
 import { useCallback, useState, useRef, RefObject, useMemo } from "react";
-import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
   Text,
@@ -24,6 +24,7 @@ import {
   FeelsReadable,
   FeelsColors,
   SidesReadable,
+  setFormSchema,
 } from "../../../../global";
 import type { SessionProps, ExerciseProps } from "../../../../global/types";
 import {
@@ -33,14 +34,6 @@ import {
 } from "../../../../store";
 import { EXERCISE_DATA, TEMPLATES, SESSIONS } from "../../../../store/keys";
 import { Input, Select } from "../../../forms";
-
-interface SetEditForm {
-  weight: string;
-  reps: string;
-  feels: Feels;
-  comment: string;
-  side?: Sides;
-}
 
 interface SetEditorProps {
   isTemplate?: boolean;
@@ -89,13 +82,13 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
   const isEditing =
     targetSet?.weight !== undefined && targetSet.reps !== undefined;
 
-  const { getValues, control } = useForm<SetEditForm>({
+  const form = useForm({
     defaultValues: {
       weight: String(targetSet?.weight || ""),
       reps: String(targetSet?.reps || ""),
       feels: targetSet?.feels || Feels.Ok,
       comment: String(targetSet?.comment || ""),
-      side: targetSet?.side,
+      side: targetSet?.side as Sides | undefined,
     },
   });
 
@@ -122,25 +115,25 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
   const editSetParams = useCallback(() => {
     if (!sessionID || !exerciseID || !setID) return;
 
-    const { weight, reps, feels, comment, side } = getValues();
+    const formValues = form.state.values;
+    const result = setFormSchema.safeParse(formValues);
 
-    // TODO replace with proper validation
-    if (weight.trim() === "" || reps.trim() === "") {
+    if (!result.success) {
       alert(t("alert.fillRequired"));
       return;
     }
 
-    if (isUnilateral && !side) {
+    if (isUnilateral && !result.data.side) {
       alert(t("alert.selectSideForUnilateral"));
       return;
     }
 
     const updatedSet = {
-      weight: +weight,
-      reps: +reps,
-      feels,
-      side,
-      comment: comment.trim(),
+      weight: +result.data.weight,
+      reps: +result.data.reps,
+      feels: result.data.feels as Feels,
+      side: result.data.side as Sides | undefined,
+      comment: result.data.comment.trim(),
     };
 
     if (targetSet) {
@@ -155,7 +148,7 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
     });
   }, [
     t,
-    getValues,
+    form,
     editSet,
     sessionID,
     exerciseID,
@@ -226,49 +219,79 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
 
       <ScrollView style={styles.formWrap}>
         {isUnilateral && (
-          <Select
-            style={styles.field}
-            control={control}
-            label={t("label.side")}
-            name="side"
-            options={[
-              { label: t("label.selectSide"), value: undefined },
-              ...sideOptions,
-            ]}
-            required
-          />
+          <form.Field name="side">
+            {(field) => (
+              <Select
+                style={styles.field}
+                label={t("label.side")}
+                value={field.state.value}
+                onChange={(val) => field.handleChange(val)}
+                onBlur={field.handleBlur}
+                name="side"
+                options={[
+                  { label: t("label.selectSide"), value: undefined },
+                  ...sideOptions,
+                ]}
+                required
+              />
+            )}
+          </form.Field>
         )}
 
-        <Input
-          style={styles.field}
-          control={control}
-          label={t("label.weight")}
-          name="weight"
-          inputMode="numeric"
-          required
-        />
-        <Input
-          style={styles.field}
-          control={control}
-          label={t("label.reps")}
-          name="reps"
-          inputMode="numeric"
-          required
-        />
-        <Select
-          style={styles.field}
-          control={control}
-          label={t("label.feels")}
-          name="feels"
-          options={feelingOptions}
-        />
-        <Input
-          style={styles.field}
-          control={control}
-          label={t("label.comment")}
-          name="comment"
-          multiline
-        />
+        <form.Field name="weight">
+          {(field) => (
+            <Input
+              style={styles.field}
+              label={t("label.weight")}
+              value={field.state.value}
+              onChange={(val) => field.handleChange(val)}
+              onBlur={field.handleBlur}
+              name="weight"
+              inputMode="numeric"
+              required
+            />
+          )}
+        </form.Field>
+        <form.Field name="reps">
+          {(field) => (
+            <Input
+              style={styles.field}
+              label={t("label.reps")}
+              value={field.state.value}
+              onChange={(val) => field.handleChange(val)}
+              onBlur={field.handleBlur}
+              name="reps"
+              inputMode="numeric"
+              required
+            />
+          )}
+        </form.Field>
+        <form.Field name="feels">
+          {(field) => (
+            <Select
+              style={styles.field}
+              label={t("label.feels")}
+              value={field.state.value}
+              onChange={(val) => field.handleChange(val)}
+              onBlur={field.handleBlur}
+              name="feels"
+              options={feelingOptions}
+            />
+          )}
+        </form.Field>
+        <form.Field name="comment">
+          {(field) => (
+            <Input
+              style={styles.field}
+              label={t("label.comment")}
+              value={field.state.value}
+              onChange={(val) => field.handleChange(val)}
+              onBlur={field.handleBlur}
+              name="comment"
+              multiline
+            />
+          )}
+        </form.Field>
 
         {!isEditing && (
           <View style={styles.timerWrap}>

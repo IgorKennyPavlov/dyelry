@@ -1,13 +1,8 @@
 import { DateTimePickerEvent } from "@react-native-community/datetimepicker";
-import { useCallback, useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useCallback, useMemo, useState } from "react";
 
 import { getSessionInterval } from "../helpers";
 import { SessionProps } from "../types";
-
-interface DisplayedWeekForm {
-  targetDate: Date;
-}
 
 export const useSelectedWeek = (sessions: SessionProps[]) => {
   const getLastMonday = useCallback((date: Date) => {
@@ -32,28 +27,25 @@ export const useSelectedWeek = (sessions: SessionProps[]) => {
     [getLastMonday, sessions],
   );
 
-  const form = useForm<DisplayedWeekForm>({
-    defaultValues: { targetDate: getLastMonday(new Date()) },
-  });
-  const { getValues, setValue, watch, control } = form;
+  const [targetDate, setTargetDate] = useState(() => getLastMonday(new Date()));
 
   const selectDate = useCallback(
-    (_: DateTimePickerEvent, date?: Date) =>
-      date && setValue("targetDate", date),
-    [setValue],
+    (_: DateTimePickerEvent, date?: Date) => date && setTargetDate(date),
+    [],
   );
 
-  const targetDate = watch("targetDate");
   const week = useMemo(() => getWeek(targetDate), [getWeek, targetDate]);
 
   const shiftWeek = useCallback(
     (direction: number) => {
-      const lastMonday = getLastMonday(getValues().targetDate);
-      lastMonday.setDate(lastMonday.getDate() + 7 * direction);
-      setValue("targetDate", lastMonday);
+      setTargetDate((prev) => {
+        const lastMonday = getLastMonday(prev);
+        lastMonday.setDate(lastMonday.getDate() + 7 * direction);
+        return lastMonday;
+      });
     },
-    [getLastMonday, getValues, setValue],
+    [getLastMonday],
   );
 
-  return { week, shiftWeek, selectDate, control };
+  return { week, shiftWeek, selectDate, targetDate };
 };

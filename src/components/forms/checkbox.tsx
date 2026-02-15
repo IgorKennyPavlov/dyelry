@@ -1,32 +1,26 @@
 import { Checkbox as ExpoCheckbox } from "expo-checkbox";
-import { Controller, Control } from "react-hook-form";
 import { View, Text, StyleSheet, ViewStyle } from "react-native";
 
 import { formCommonStyles } from "../../global";
 
-interface SelectProps {
-  control: Control<any>;
-  name: string;
+interface CheckboxProps {
+  value: boolean;
+  onChange: (value: boolean) => void;
+  name?: string;
   label?: string;
   style?: ViewStyle;
   required?: boolean;
 }
 
-export const Checkbox = (props: SelectProps) => {
-  const { control, name, label, style, required } = props;
+export const Checkbox = (props: CheckboxProps) => {
+  const { value, onChange, name, label, style, required } = props;
 
   return (
     <View style={{ ...styles.selectField, ...style }}>
-      <Controller
-        control={control}
-        render={({ field: { value, onChange } }) => (
-          <ExpoCheckbox
-            value={value}
-            onValueChange={onChange}
-            color={value ? "#4630EB" : undefined}
-          />
-        )}
-        name={name}
+      <ExpoCheckbox
+        value={value}
+        onValueChange={onChange}
+        color={value ? "#4630EB" : undefined}
       />
 
       <Text style={styles.label}>
