@@ -5,13 +5,7 @@ import {
   router,
   Stack,
 } from "expo-router";
-import {
-  useCallback,
-  useState,
-  useRef,
-  MutableRefObject,
-  useMemo,
-} from "react";
+import { useCallback, useState, useRef, RefObject, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, Button, View, StyleSheet, Alert } from "react-native";
 
@@ -51,7 +45,7 @@ export const Timer = () => {
 
   const [start, setStart] = useState<Date | null>(targetSet?.start || null);
   const [timer, setTimer] = useState(0);
-  const intervalId: MutableRefObject<number | null> = useRef(null);
+  const intervalId: RefObject<number | null> = useRef(null);
 
   useFocusEffect(
     useCallback(() => {

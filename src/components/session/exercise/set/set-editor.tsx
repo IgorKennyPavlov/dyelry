@@ -4,13 +4,7 @@ import {
   useLocalSearchParams,
   router,
 } from "expo-router";
-import {
-  useCallback,
-  useState,
-  useRef,
-  MutableRefObject,
-  useMemo,
-} from "react";
+import { useCallback, useState, useRef, RefObject, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
@@ -90,7 +84,7 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
   );
 
   const [timer, setTimer] = useState(0);
-  const intervalId: MutableRefObject<number | null> = useRef(null);
+  const intervalId: RefObject<number | null> = useRef(null);
 
   const isEditing =
     targetSet?.weight !== undefined && targetSet.reps !== undefined;

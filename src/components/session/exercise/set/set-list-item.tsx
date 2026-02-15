@@ -1,5 +1,5 @@
 import { useFocusEffect, router } from "expo-router";
-import type { MutableRefObject } from "react";
+import type { RefObject } from "react";
 import { useRef, useState, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, ListRenderItemInfo, StyleSheet, Pressable } from "react-native";
@@ -50,7 +50,7 @@ export const SetListItem = (props: SetListItemProps) => {
     [targetSession, exerciseID],
   );
 
-  const intervalId: MutableRefObject<number | null> = useRef(null);
+  const intervalId: RefObject<number | null> = useRef(null);
   const [rest, setRest] = useState("--");
 
   const duration = useMemo(() => {
