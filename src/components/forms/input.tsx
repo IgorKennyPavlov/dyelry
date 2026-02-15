@@ -5,8 +5,7 @@ import {
   Text,
   TextInput,
   StyleSheet,
-  TextInputContentSizeChangeEventData,
-  NativeSyntheticEvent,
+  TextInputContentSizeChangeEvent,
   ViewStyle,
   Pressable,
   ScrollView,
@@ -34,7 +33,7 @@ export const Input = (props: InputProps) => {
   const [valueChanged, setValueChanged] = useState(false);
 
   const updateHeight = useCallback(
-    (e: NativeSyntheticEvent<TextInputContentSizeChangeEventData>) => {
+    (e: TextInputContentSizeChangeEvent) => {
       if (multiline) {
         setCommentHeight(e.nativeEvent.contentSize.height + 24);
       }
