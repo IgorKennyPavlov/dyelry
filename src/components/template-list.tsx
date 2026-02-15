@@ -1,4 +1,6 @@
+import { router } from "expo-router";
 import { useMemo, useState, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import {
   View,
   StyleSheet,
@@ -10,17 +12,15 @@ import {
   Dimensions,
 } from "react-native";
 
-import { useTranslation } from "react-i18next";
-import { TEMPLATES } from "../store/keys";
-import { useTemplatesStore } from "../store";
 import {
   useHorizontalSwipeAnimation,
   useSwipe,
   listItemCommonStyles,
 } from "../global";
-import { router } from "expo-router";
 import { SessionProps } from "../global/types";
+import { useTemplatesStore } from "../store";
 import { SessionListItem } from "./session";
+import { TEMPLATES } from "../store/keys";
 
 const PAGE_SIZE = 10;
 
@@ -72,7 +72,7 @@ export const TemplateList = () => {
             <FlatList
               data={page}
               renderItem={(props: ListRenderItemInfo<SessionProps>) => (
-                <SessionListItem isTemplate={true} {...props} />
+                <SessionListItem isTemplate {...props} />
               )}
             />
           </View>

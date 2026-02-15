@@ -1,7 +1,6 @@
-import { useUsersStore } from "../../store";
 import { useCallback } from "react";
-import { Input } from "../forms";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import {
   View,
   Button,
@@ -10,9 +9,11 @@ import {
   StyleSheet,
   Text,
 } from "react-native";
+
+import { useUsersStore } from "../../store";
+import { Input } from "../forms";
 import { UserListItem } from "./user-list-item";
 import { USERS } from "../../store/keys";
-import { useTranslation } from "react-i18next";
 import { LangSelector } from "../i18n";
 
 interface ActiveUserForm {
@@ -42,7 +43,7 @@ export const UserSelector = () => {
 
     addUser(newUser);
     reset();
-  }, [users, getValues]);
+  }, [users, getValues, addUser, reset, t]);
 
   return (
     <>

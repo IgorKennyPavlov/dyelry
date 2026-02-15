@@ -27,7 +27,11 @@ export const useSwipe = (
     if (Math.abs(positionX - startRef.current) < range) return;
 
     // check direction
-    startRef.current - positionX > 0 ? onSwipeLeft?.(e) : onSwipeRight?.(e);
+    if (startRef.current - positionX > 0) {
+      onSwipeLeft?.(e);
+    } else {
+      onSwipeRight?.(e);
+    }
     startRef.current = 0;
   };
 

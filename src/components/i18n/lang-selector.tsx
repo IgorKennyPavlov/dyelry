@@ -1,10 +1,11 @@
-import React, { useEffect, useCallback, useState } from "react";
-import { StyleSheet, View, TouchableOpacity, ViewStyle } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { useTranslation } from "react-i18next";
 import { useLocales } from "expo-localization";
-import { FlagUS, FlagRU } from "./flags";
+import React, { useEffect, useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { StyleSheet, View, TouchableOpacity, ViewStyle } from "react-native";
 import { StyleProp } from "react-native/Libraries/StyleSheet/StyleSheet";
+
+import { FlagUS, FlagRU } from "./flags";
 
 interface LangConfig {
   locale: string;

@@ -1,15 +1,16 @@
+import { uuid } from "expo-modules-core";
 import { Stack, useLocalSearchParams, router } from "expo-router";
-import { StyleSheet, Alert, View, Button } from "react-native";
-import { useKeyboard, getUniqueExerciseTitles } from "../../../global";
-import { useSessionsStore, useTemplatesStore } from "../../../store";
 import { useMemo, useCallback } from "react";
 import { useForm } from "react-hook-form";
-import type { ExerciseProps } from "../../../global/types";
-import { Input } from "../../forms";
-import { uuid } from "expo-modules-core";
-import { useAllSessionData } from "../../../global/hooks/useAllSessionData";
-import { TEMPLATES, SESSIONS } from "../../../store/keys";
 import { useTranslation } from "react-i18next";
+import { StyleSheet, Alert, View, Button } from "react-native";
+
+import { useKeyboard, getUniqueExerciseTitles } from "../../../global";
+import { useAllSessionData } from "../../../global/hooks/useAllSessionData";
+import type { ExerciseProps } from "../../../global/types";
+import { useSessionsStore, useTemplatesStore } from "../../../store";
+import { TEMPLATES, SESSIONS } from "../../../store/keys";
+import { Input } from "../../forms";
 
 interface ExerciseEditForm {
   title: string;
@@ -90,7 +91,15 @@ export const ExerciseEditor = ({ isTemplate }: ExerciseEditorProps) => {
       pathname: `/${isTemplate ? "template" : "session"}/[sessionID]/exercise/[exerciseID]`,
       params: { sessionID, exerciseID: exerciseData.id },
     });
-  }, [addExercise, editExercise, getValues, exerciseID, sessionID]);
+  }, [
+    addExercise,
+    editExercise,
+    getValues,
+    exerciseID,
+    sessionID,
+    isTemplate,
+    t,
+  ]);
 
   const confirmDelete = useCallback(() => {
     if (!sessionID || !exerciseID) return;
@@ -114,7 +123,7 @@ export const ExerciseEditor = ({ isTemplate }: ExerciseEditorProps) => {
       ],
       { cancelable: true },
     );
-  }, [t, deleteExercise, exerciseID, sessionID]);
+  }, [t, deleteExercise, exerciseID, sessionID, isTemplate]);
 
   const title = useMemo(() => {
     let res = exerciseID
@@ -126,7 +135,7 @@ export const ExerciseEditor = ({ isTemplate }: ExerciseEditorProps) => {
     }
 
     return (isTemplate ? "*" : "") + res;
-  }, [t, exerciseID, targetExercise?.title]);
+  }, [t, exerciseID, targetExercise?.title, isTemplate]);
 
   const uniqueExerciseTitles = useMemo(
     () => getUniqueExerciseTitles(allSessions),

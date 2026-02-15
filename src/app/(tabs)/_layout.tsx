@@ -1,9 +1,10 @@
-import { Tabs } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
-import { useTabBarStore } from "../../store";
-import { HeaderMenu } from "../../components";
+import { Tabs } from "expo-router";
 import { useTranslation } from "react-i18next";
+
+import { HeaderMenu } from "../../components";
+import { useTabBarStore } from "../../store";
 
 const AppTabs = () => {
   const { t } = useTranslation();

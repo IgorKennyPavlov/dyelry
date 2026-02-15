@@ -1,5 +1,6 @@
-import type { SessionProps, ExerciseProps } from "./types";
 import { t } from "i18next";
+
+import type { SessionProps, ExerciseProps } from "./types";
 
 type Interval = [Date | undefined, Date | undefined];
 

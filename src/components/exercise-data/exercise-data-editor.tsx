@@ -12,6 +12,7 @@ import {
   FieldPath,
   FieldArrayPath,
 } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import {
   Button,
   View,
@@ -21,11 +22,10 @@ import {
   Text,
 } from "react-native";
 
-import { useTranslation } from "react-i18next";
 import { Muscles, useKeyboard, MusclesReadable } from "../../global";
-import { EXERCISE_DATA } from "../../store/keys";
-import { useExerciseDataStore } from "../../store";
 import { ExerciseDataProps } from "../../global/types";
+import { useExerciseDataStore } from "../../store";
+import { EXERCISE_DATA } from "../../store/keys";
 import { Select, Input, Checkbox } from "../forms";
 
 interface ExerciseDataForm {
@@ -120,11 +120,20 @@ export const ExerciseDataEditor = () => {
       exerciseData.bodyWeightRate = Number(bodyWeightRate);
     }
 
-    isEditing
-      ? editExerciseData(exerciseTitle, exerciseData)
-      : addExerciseData(exerciseTitle, exerciseData);
+    if (isEditing) {
+      editExerciseData(exerciseTitle, exerciseData);
+    } else {
+      addExerciseData(exerciseTitle, exerciseData);
+    }
     router.dismissTo("exercise-data");
-  }, [addExerciseData, editExerciseData, getValues, isEditing, exerciseTitle]);
+  }, [
+    t,
+    addExerciseData,
+    editExerciseData,
+    getValues,
+    isEditing,
+    exerciseTitle,
+  ]);
 
   const removeExerciseData = useCallback(() => {
     deleteExerciseData(exerciseTitle);
@@ -209,7 +218,7 @@ export const ExerciseDataEditor = () => {
               />
 
               <Pressable style={styles.deleteBtn} onPress={() => remove(index)}>
-                <AntDesign name="closecircleo" size={32} />
+                <AntDesign name="close-circle" size={32} />
               </Pressable>
             </View>
           );

@@ -1,5 +1,7 @@
 import MCI from "@expo/vector-icons/MaterialCommunityIcons";
+import { router } from "expo-router";
 import { useMemo, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, ListRenderItemInfo, StyleSheet, Pressable } from "react-native";
 import type { GestureResponderEvent } from "react-native/Libraries/Types/CoreEventTypes";
 
@@ -9,8 +11,6 @@ import {
   getExerciseInterval,
 } from "../../../global";
 import type { ExerciseProps } from "../../../global/types";
-import { router } from "expo-router";
-import { useTranslation } from "react-i18next";
 
 type ExerciseListItemProps = ListRenderItemInfo<ExerciseProps> & {
   sessionID: string;
@@ -51,7 +51,7 @@ export const ExerciseListItem = (props: ExerciseListItemProps) => {
       pathname: `/${isTemplate ? "template" : "session"}/[sessionID]/exercise/[exerciseID]`,
       params: { sessionID, exerciseID: targetExercise.id },
     });
-  }, [targetExercise.id]);
+  }, [targetExercise.id, isTemplate, sessionID]);
 
   const editExercise = useCallback(
     (event: GestureResponderEvent) => {
@@ -61,7 +61,7 @@ export const ExerciseListItem = (props: ExerciseListItemProps) => {
         params: { sessionID, exerciseID: targetExercise.id },
       });
     },
-    [targetExercise.id],
+    [targetExercise.id, isTemplate, sessionID],
   );
 
   return (

@@ -12,11 +12,12 @@ import {
   MutableRefObject,
   useMemo,
 } from "react";
-import { Text, Button, View, StyleSheet, Alert } from "react-native";
 import { useTranslation } from "react-i18next";
+import { Text, Button, View, StyleSheet, Alert } from "react-native";
+
+import { getIntervalSeconds } from "../../../../global";
 import { useHideTabBar, useSessionsStore } from "../../../../store";
 import { SESSIONS } from "../../../../store/keys";
-import { getIntervalSeconds } from "../../../../global";
 
 export const Timer = () => {
   const { t } = useTranslation();
@@ -103,11 +104,11 @@ export const Timer = () => {
       ],
       { cancelable: true },
     );
-  }, [endExerciseSet]);
+  }, [endExerciseSet, t]);
 
   const title = useMemo(
     () => `${t("header.activityTimer")} (${targetExercise?.title})`,
-    [targetExercise?.title],
+    [targetExercise?.title, t],
   );
 
   return (

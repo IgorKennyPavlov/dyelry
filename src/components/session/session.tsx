@@ -1,5 +1,6 @@
-import { Stack, useLocalSearchParams, router, Tabs } from "expo-router";
+import { useLocalSearchParams, router, Tabs } from "expo-router";
 import { useMemo, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Text,
   View,
@@ -9,12 +10,11 @@ import {
   ListRenderItemInfo,
 } from "react-native";
 
+import { ExerciseListItem } from "./exercise";
 import { getSessionTitle, listItemCommonStyles } from "../../global";
 import type { ExerciseProps } from "../../global/types";
 import { useSessionsStore, useTemplatesStore } from "../../store";
-import { ExerciseListItem } from "./exercise";
 import { TEMPLATES, SESSIONS } from "../../store/keys";
-import { useTranslation } from "react-i18next";
 
 interface SessionViewProps {
   isTemplate?: boolean;
@@ -40,11 +40,11 @@ export const Session = ({ isTemplate }: SessionViewProps) => {
       pathname: `/${isTemplate ? "template" : "session"}/[sessionID]/editor`,
       params: { sessionID },
     });
-  }, [sessionID]);
+  }, [sessionID, isTemplate]);
 
   const title = useMemo(
     () => getSessionTitle(targetSession, isTemplate),
-    [t, targetSession],
+    [targetSession, isTemplate],
   );
 
   return (

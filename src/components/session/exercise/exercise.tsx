@@ -1,5 +1,7 @@
+import { uuid } from "expo-modules-core";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { useCallback, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Text,
   StyleSheet,
@@ -9,13 +11,11 @@ import {
   ListRenderItemInfo,
 } from "react-native";
 
+import { SetListItem } from "./set";
 import { getExerciseInterval, listItemCommonStyles } from "../../../global";
 import type { SetProps } from "../../../global/types";
 import { useSessionsStore, useTemplatesStore } from "../../../store";
-import { uuid } from "expo-modules-core";
-import { SetListItem } from "./set";
 import { TEMPLATES, SESSIONS } from "../../../store/keys";
-import { useTranslation } from "react-i18next";
 
 interface ExerciseViewProps {
   isTemplate?: boolean;
@@ -59,7 +59,7 @@ export const Exercise = ({ isTemplate }: ExerciseViewProps) => {
       pathname: `/template/[sessionID]/exercise/[exerciseID]/set/[setID]`,
       params: { sessionID, exerciseID, setID: id },
     });
-  }, []);
+  }, [addSet, exerciseID, isTemplate, sessionID]);
 
   const showAddBtn = useMemo(
     () =>

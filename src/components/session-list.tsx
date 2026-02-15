@@ -1,6 +1,7 @@
 import AntIcon from "@expo/vector-icons/AntDesign";
 import { router } from "expo-router";
 import { useCallback, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   FlatList,
   View,
@@ -12,9 +13,7 @@ import {
   Animated,
   Dimensions,
 } from "react-native";
-import { useTranslation } from "react-i18next";
-import { SESSIONS } from "../store/keys";
-import { useSessionsStore } from "../store";
+
 import {
   useSelectedWeek,
   useHorizontalSwipeAnimation,
@@ -22,8 +21,10 @@ import {
   listItemCommonStyles,
 } from "../global";
 import { SessionProps } from "../global/types";
-import { SessionListItem } from "./session";
+import { useSessionsStore } from "../store";
 import { DatePicker } from "./forms";
+import { SessionListItem } from "./session";
+import { SESSIONS } from "../store/keys";
 
 export const SessionList = () => {
   const { t } = useTranslation();
@@ -48,7 +49,7 @@ export const SessionList = () => {
     const mondayString = monday.toLocaleDateString("ru-RU", o);
     const sundayString = sunday.toLocaleDateString("ru-RU", o);
     return `(${mondayString} - ${sundayString})`;
-  }, [t, monday, sunday]);
+  }, [monday, sunday]);
 
   return (
     <>

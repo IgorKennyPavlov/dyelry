@@ -1,8 +1,7 @@
 import { useCallback, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { View, Button, StyleSheet, Alert } from "react-native";
 
-import { useTranslation } from "react-i18next";
-import { USERS, SESSIONS, TEMPLATES, EXERCISE_DATA } from "../store/keys";
 import {
   useUsersStore,
   useSessionsStore,
@@ -11,6 +10,7 @@ import {
   importStoreAsync,
   exportStoreAsync,
 } from "../store";
+import { USERS, SESSIONS, TEMPLATES, EXERCISE_DATA } from "../store/keys";
 
 // TODO copy-pasted code. Refactoring is needed.
 export const Impex = () => {
@@ -36,7 +36,7 @@ export const Impex = () => {
       ],
       { cancelable: true },
     );
-  }, [clearSessions]);
+  }, [clearSessions, t]);
 
   const importSessionsStore = useCallback(async () => {
     const postfix = activeUser ? `-${activeUser.replaceAll(" ", "_")}` : "";
@@ -58,7 +58,7 @@ export const Impex = () => {
       ],
       { cancelable: true },
     );
-  }, [importSessionsStore]);
+  }, [importSessionsStore, t]);
 
   const exportSessions = useCallback(async () => {
     const postfix = activeUser ? `-${activeUser.replaceAll(" ", "_")}` : "";
@@ -79,7 +79,7 @@ export const Impex = () => {
       ],
       { cancelable: true },
     );
-  }, [clearTemplates]);
+  }, [clearTemplates, t]);
 
   const importTemplatesStore = useCallback(async () => {
     const postfix = activeUser ? `-${activeUser.replaceAll(" ", "_")}` : "";
@@ -101,7 +101,7 @@ export const Impex = () => {
       ],
       { cancelable: true },
     );
-  }, [importTemplatesStore]);
+  }, [importTemplatesStore, t]);
 
   const exportTemplates = useCallback(async () => {
     const postfix = activeUser ? `-${activeUser.replaceAll(" ", "_")}` : "";
@@ -122,7 +122,7 @@ export const Impex = () => {
       ],
       { cancelable: true },
     );
-  }, [clearExerciseData]);
+  }, [clearExerciseData, t]);
 
   const importExerciseDataStore = useCallback(async () => {
     const postfix = activeUser ? `-${activeUser.replaceAll(" ", "_")}` : "";
@@ -144,7 +144,7 @@ export const Impex = () => {
       ],
       { cancelable: true },
     );
-  }, [importExerciseDataStore]);
+  }, [importExerciseDataStore, t]);
 
   const exportExerciseData = useCallback(async () => {
     const postfix = activeUser ? `-${activeUser.replaceAll(" ", "_")}` : "";

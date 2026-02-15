@@ -1,4 +1,5 @@
 import { useMemo, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, StyleSheet, View, FlatList } from "react-native";
 
 import { StatsListItem } from "./stats-list-item";
@@ -15,7 +16,6 @@ import type {
 } from "../../global/types";
 import { useSessionsStore, useExerciseDataStore } from "../../store";
 import { SESSIONS, EXERCISE_DATA } from "../../store/keys";
-import { useTranslation } from "react-i18next";
 
 export const Stats = () => {
   const { t } = useTranslation();

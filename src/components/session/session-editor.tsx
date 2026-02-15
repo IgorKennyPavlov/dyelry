@@ -7,14 +7,14 @@ import {
 } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { Button, View, StyleSheet, Alert, Dimensions } from "react-native";
 
-import { Input } from "../forms";
 import { useKeyboard, getSessionTitle } from "../../global";
 import type { SessionProps } from "../../global/types";
 import { useSessionsStore, useTemplatesStore } from "../../store";
 import { TEMPLATES, SESSIONS } from "../../store/keys";
-import { useTranslation } from "react-i18next";
+import { Input } from "../forms";
 
 interface SessionEditForm {
   title: string;
@@ -54,7 +54,7 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
 
   const title = useMemo(
     () => getSessionTitle(targetSession, isTemplate),
-    [t, targetSession],
+    [targetSession, isTemplate],
   );
   const { getValues, control, reset } = useForm<SessionEditForm>();
 
@@ -86,7 +86,7 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
       pathname: `/${isTemplate ? "template" : "session"}/[sessionID]`,
       params: { sessionID: sessionData.id },
     });
-  }, [addSession, editSession, getValues, sessionID]);
+  }, [addSession, editSession, getValues, sessionID, isTemplate]);
 
   const confirmDelete = useCallback(() => {
     if (!sessionID) return;
@@ -107,7 +107,7 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
       ],
       { cancelable: true },
     );
-  }, [deleteSession, sessionID]);
+  }, [deleteSession, sessionID, isTemplate, t]);
 
   const copySession = useCallback(() => {
     if (!targetSession) return;
@@ -123,7 +123,7 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
       title: sessionCopy.title + `(${t("copy")})`,
     });
     router.replace("template");
-  }, [addSession, targetSession]);
+  }, [addTemplateSession, targetSession, t]);
 
   return (
     <>

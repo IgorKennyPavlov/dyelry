@@ -1,6 +1,7 @@
 import { useFocusEffect, router } from "expo-router";
 import type { MutableRefObject } from "react";
 import { useRef, useState, useCallback, useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, ListRenderItemInfo, StyleSheet, Pressable } from "react-native";
 
 import {
@@ -15,7 +16,6 @@ import {
 import type { SetProps } from "../../../../global/types";
 import { useSessionsStore, useTemplatesStore } from "../../../../store";
 import { TEMPLATES, SESSIONS } from "../../../../store/keys";
-import { useTranslation } from "react-i18next";
 
 type SetListItemProps = ListRenderItemInfo<SetProps> & {
   sessionID: string;
@@ -113,14 +113,14 @@ export const SetListItem = (props: SetListItemProps) => {
       pathname: `/${isTemplate ? "template" : "session"}/[sessionID]/exercise/[exerciseID]/set/[setID]`,
       params: { sessionID, exerciseID, setID: targetSet.id },
     });
-  }, [targetSet.id]);
+  }, [targetSet.id, exerciseID, isTemplate, sessionID]);
 
   const openTimer = useCallback(() => {
     router.push({
       pathname: `/session/[sessionID]/exercise/[exerciseID]/set/timer`,
       params: { sessionID, exerciseID, setID: targetSet.id },
     });
-  }, [targetSet.id]);
+  }, [targetSet.id, exerciseID, sessionID]);
 
   const isTimerRunning = useMemo(
     () => intervalId.current && !getExerciseInterval(targetExercise)[1],

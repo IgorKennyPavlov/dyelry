@@ -12,6 +12,7 @@ import {
   useMemo,
 } from "react";
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import {
   Text,
   Button,
@@ -21,7 +22,6 @@ import {
   Alert,
 } from "react-native";
 
-import { Input, Select } from "../../../forms";
 import {
   Feels,
   Sides,
@@ -37,7 +37,7 @@ import {
   useTemplatesStore,
 } from "../../../../store";
 import { EXERCISE_DATA, TEMPLATES, SESSIONS } from "../../../../store/keys";
-import { useTranslation } from "react-i18next";
+import { Input, Select } from "../../../forms";
 
 interface SetEditForm {
   weight: string;
@@ -111,6 +111,11 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
     }, [isEditing, targetSet?.end]),
   );
 
+  const isUnilateral = useMemo(
+    () => exerciseData[targetExercise?.title]?.unilateral,
+    [exerciseData, targetExercise],
+  );
+
   const editSetParams = useCallback(() => {
     if (!sessionID || !exerciseID || !setID) return;
 
@@ -135,15 +140,28 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
       comment: comment.trim(),
     };
 
-    targetSet
-      ? editSet(sessionID, exerciseID, setID, updatedSet)
-      : addSet(sessionID, exerciseID, updatedSet);
+    if (targetSet) {
+      editSet(sessionID, exerciseID, setID, updatedSet);
+    } else {
+      addSet(sessionID, exerciseID, updatedSet);
+    }
 
     router.dismissTo({
       pathname: `/${isTemplate ? "template" : "session"}/[sessionID]/exercise/[exerciseID]`,
       params: { sessionID, exerciseID },
     });
-  }, [t, getValues, editSet, sessionID, exerciseID, setID, targetSet]);
+  }, [
+    t,
+    getValues,
+    editSet,
+    sessionID,
+    exerciseID,
+    setID,
+    targetSet,
+    addSet,
+    isTemplate,
+    isUnilateral,
+  ]);
 
   const confirmDelete = useCallback(() => {
     if (!sessionID || !exerciseID || !setID) return;
@@ -167,7 +185,7 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
       ],
       { cancelable: true },
     );
-  }, [t, deleteSet, exerciseID, sessionID, setID]);
+  }, [t, deleteSet, exerciseID, sessionID, setID, isTemplate]);
 
   const title = useMemo(() => {
     let res = isEditing ? t("header.editSet") : t("header.inputSetParams");
@@ -189,11 +207,6 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
         };
       }),
     [t],
-  );
-
-  const isUnilateral = useMemo(
-    () => exerciseData[targetExercise?.title]?.unilateral,
-    [exerciseData, targetExercise],
   );
 
   const sideOptions = useMemo(

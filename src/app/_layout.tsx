@@ -1,12 +1,14 @@
 import { Stack } from "expo-router";
-import { Text, View, StyleSheet } from "react-native";
-import { useUsersStore } from "../store";
-import { useHydrated } from "../global";
 import { useMemo } from "react";
-import { UserSelector } from "../components";
-import { USERS } from "../store/keys";
-import "../global/i18n/i18n";
 import { useTranslation } from "react-i18next";
+import { Text, View, StyleSheet } from "react-native";
+
+import { UserSelector } from "../components";
+import { useHydrated } from "../global";
+import { useUsersStore } from "../store";
+import { USERS } from "../store/keys";
+
+import "../global/i18n/i18n";
 
 const AppLayout = () => {
   const { t } = useTranslation();

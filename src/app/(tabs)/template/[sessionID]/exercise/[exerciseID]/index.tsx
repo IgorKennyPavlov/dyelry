@@ -1,5 +1,5 @@
 import { Exercise } from "../../../../../../components";
 
-const TemplateExercisePage = () => <Exercise isTemplate={true} />;
+const TemplateExercisePage = () => <Exercise isTemplate />;
 
 export default TemplateExercisePage;

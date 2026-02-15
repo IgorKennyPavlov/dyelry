@@ -1,5 +1,8 @@
 import MCI from "@expo/vector-icons/MaterialCommunityIcons";
+import { uuid } from "expo-modules-core";
+import { router } from "expo-router";
 import { useMemo, useCallback } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, ListRenderItemInfo, Pressable } from "react-native";
 import type { GestureResponderEvent } from "react-native/Libraries/Types/CoreEventTypes";
 
@@ -9,10 +12,7 @@ import {
   getSessionInterval,
 } from "../../global";
 import type { SessionProps } from "../../global/types";
-import { router } from "expo-router";
-import { uuid } from "expo-modules-core";
 import { useSessionsStore } from "../../store";
-import { useTranslation } from "react-i18next";
 
 type SessionListItemProps = ListRenderItemInfo<SessionProps> & {
   isTemplate?: boolean;
@@ -42,7 +42,7 @@ export const SessionListItem = (props: SessionListItemProps) => {
       pathname: `/${basePart}/[sessionID]`,
       params: { sessionID: targetSession.id },
     });
-  }, [targetSession.id]);
+  }, [targetSession.id, basePart]);
 
   const editSession = useCallback(
     (event: GestureResponderEvent) => {
@@ -52,7 +52,7 @@ export const SessionListItem = (props: SessionListItemProps) => {
         params: { sessionID: targetSession.id },
       });
     },
-    [targetSession.id],
+    [targetSession.id, basePart],
   );
 
   const targetSessionInterval = useMemo(

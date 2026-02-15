@@ -1,4 +1,5 @@
 import AntDesign from "@expo/vector-icons/AntDesign";
+import { router } from "expo-router";
 import { useCallback } from "react";
 import {
   Text,
@@ -9,7 +10,6 @@ import {
 } from "react-native";
 
 import { listItemCommonStyles } from "../../global";
-import { router } from "expo-router";
 
 export interface ExerciseDataListItemProps {
   title: string;

@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import {
   View,
   StyleSheet,
@@ -6,15 +7,15 @@ import {
   FlatList,
   ListRenderItemInfo,
 } from "react-native";
-import { useTranslation } from "react-i18next";
-import { useAllSessionData } from "../../global/hooks/useAllSessionData";
-import { EXERCISE_DATA } from "../../store/keys";
-import { useExerciseDataStore } from "../../store";
-import { getUniqueExerciseTitles, listItemCommonStyles } from "../../global";
+
 import {
   ExerciseDataListItemProps,
   ExerciseDataListItem,
 } from "./exercise-data-list-item";
+import { getUniqueExerciseTitles, listItemCommonStyles } from "../../global";
+import { useAllSessionData } from "../../global/hooks/useAllSessionData";
+import { useExerciseDataStore } from "../../store";
+import { EXERCISE_DATA } from "../../store/keys";
 
 export const ExerciseData = () => {
   const { t } = useTranslation();

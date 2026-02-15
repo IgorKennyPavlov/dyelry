@@ -1,9 +1,10 @@
-import { LangSelector } from "./i18n";
-import { Text } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { USERS } from "../store/keys";
-import { useUsersStore } from "../store";
 import { useMemo } from "react";
+import { Text } from "react-native";
+
+import { LangSelector } from "./i18n";
+import { useUsersStore } from "../store";
+import { USERS } from "../store/keys";
 
 export const HeaderMenu = () => {
   const { [USERS]: users, signOut } = useUsersStore();
