@@ -1,6 +1,6 @@
 # INSTALL
 
-`yarn`
+`bun install`
 
 # SERVE
 

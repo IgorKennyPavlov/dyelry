@@ -10,22 +10,22 @@ DYELry is a React Native workout tracking app built with Expo. It allows users t
 
 ```bash
 # Install dependencies
-yarn
+bun install
 
 # Start development server (Android)
-yarn start:android   # or: npx expo start --go -a
+bun start:android   # or: npx expo start --go -a
 
 # Start development server (iOS)
-yarn start:ios       # or: npx expo start --go -i
+bun start:ios       # or: npx expo start --go -i
 
 # Lint
-yarn lint            # eslint src
+bun lint            # eslint src
 
 # Build Android preview
-yarn build:android   # EAS build with preview profile
+bun build:android   # EAS build with preview profile
 
 # Build Android production
-yarn build:prod:android
+bun build:prod:android
 ```
 
 After the dev server loads, press `r` in the console to rebuild for better results.

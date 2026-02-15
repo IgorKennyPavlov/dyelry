@@ -2,7 +2,7 @@
   "name": "dyelry",
   "version": "1.0.0",
   "main": "expo-router/entry",
-  "packageManager": "yarn@1.22.19",
+  "packageManager": "bun@1.2.4",
   "license": "DYELry License",
   "scripts": {
     "start": "expo start",
