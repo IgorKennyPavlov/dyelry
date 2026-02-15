@@ -1,36 +1,30 @@
 import * as DocumentPicker from "expo-document-picker";
-import * as FileSystem from "expo-file-system/legacy";
-import { WritingOptions, ReadingOptions } from "expo-file-system/legacy";
+import { File, Directory, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 import { t } from "i18next";
 
-const options = { encoding: FileSystem.EncodingType.UTF8 } as
-  | WritingOptions
-  | ReadingOptions;
+const ensureStore = (key: string) => {
+  const storeDir = new Directory(Paths.cache, `${key}/`);
 
-const ensureStore = async (key: string) => {
-  const storeDir = `${FileSystem.cacheDirectory}${key}/`;
-  const dirInfo = await FileSystem.getInfoAsync(storeDir);
-
-  if (!dirInfo.exists) {
-    await FileSystem.makeDirectoryAsync(storeDir, { intermediates: true });
+  if (!storeDir.exists) {
+    storeDir.create();
   }
 
-  const storeURI = `${storeDir}${key}.json`;
-  const fileInfo = await FileSystem.getInfoAsync(storeURI);
+  const storeFile = new File(storeDir, `${key}.json`);
 
-  if (!fileInfo.exists) {
+  if (!storeFile.exists) {
     const defaultStore = JSON.stringify({ state: {}, version: 0 });
-    await FileSystem.writeAsStringAsync(storeURI, defaultStore, options);
+    storeFile.create();
+    storeFile.write(defaultStore);
   }
 
-  return storeURI;
+  return storeFile;
 };
 
 const getItem = async (key: string) => {
   try {
-    const uri = await ensureStore(key);
-    return FileSystem.readAsStringAsync(uri, options);
+    const file = ensureStore(key);
+    return await file.text();
   } catch (e) {
     console.error("FileSystem: Failed to load storage", e);
   }
@@ -38,8 +32,8 @@ const getItem = async (key: string) => {
 
 const setItem = async (key: string, data: string) => {
   try {
-    const uri = await ensureStore(key);
-    await FileSystem.writeAsStringAsync(uri, data, options);
+    const file = ensureStore(key);
+    file.write(data);
   } catch (e) {
     console.error("FileSystem: Failed to save storage", e);
   }
@@ -47,8 +41,8 @@ const setItem = async (key: string, data: string) => {
 
 const removeItem = async (key: string) => {
   try {
-    const uri = await ensureStore(key);
-    await FileSystem.deleteAsync(uri);
+    const file = ensureStore(key);
+    file.delete();
   } catch (e) {
     console.error("FileSystem: Failed to remove storage", e);
   }
@@ -56,8 +50,8 @@ const removeItem = async (key: string) => {
 
 export const exportStoreAsync = async (key: string) => {
   try {
-    const uri = await ensureStore(key);
-    await Sharing.shareAsync(uri);
+    const file = ensureStore(key);
+    await Sharing.shareAsync(file.uri);
   } catch (e) {
     console.error("FileSystem: Failed to export storage", e);
   }
@@ -75,8 +69,9 @@ export const importStoreAsync = async (key: string) => {
 
     if (!uri) return;
 
-    const importedDataString = await FileSystem.readAsStringAsync(uri, options);
-    await FileSystem.deleteAsync(uri);
+    const importedFile = new File(uri);
+    const importedDataString = await importedFile.text();
+    importedFile.delete();
 
     // TODO think of more precise validation maybe?
     const importedState = JSON.parse(importedDataString)?.state;
@@ -96,24 +91,23 @@ export const importStoreAsync = async (key: string) => {
 
 export const clearUserStoredData = async (username: string) => {
   try {
-    const storeDir = FileSystem.cacheDirectory;
+    const cacheDir = new Directory(Paths.cache);
 
-    if (!storeDir) {
+    if (!cacheDir.exists) {
       console.error(
-        `Couldn't find the cache directory. storeDir===${storeDir}`,
+        `Couldn't find the cache directory. cacheDir===${cacheDir.uri}`,
       );
       return;
     }
 
-    const fileNames = await FileSystem.readDirectoryAsync(storeDir);
+    const entries = cacheDir.list();
+    const userSuffix = `-${username.replaceAll(" ", "_")}`;
 
-    const userFileNames = fileNames.filter((name) =>
-      name.endsWith(`-${username.replaceAll(" ", "_")}`),
+    const userEntries = entries.filter((entry) =>
+      entry.name.endsWith(userSuffix),
     );
 
-    await Promise.allSettled(
-      userFileNames.map((name) => FileSystem.deleteAsync(`${storeDir}${name}`)),
-    );
+    await Promise.allSettled(userEntries.map((entry) => entry.delete()));
   } catch (e) {
     console.error(`FileSystem: Failed to clear data of user ${username}`, e);
   }

@@ -165,7 +165,6 @@ export const ExerciseDataEditor = () => {
           ...(isKeyboardVisible ? { marginBottom: 0 } : {}),
         }}
       >
-        {/* TODO refactor to checkbox, why did you do this? =) */}
         <Checkbox
           label={t("label.unilateral")}
           control={control}
