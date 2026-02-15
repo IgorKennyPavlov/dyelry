@@ -26,7 +26,7 @@ import {
 import { ExerciseDataProps } from "../../global/types";
 import { useExerciseDataStore } from "../../store";
 import { EXERCISE_DATA } from "../../store/keys";
-import { Select, Input, Checkbox } from "../forms";
+import { Input, Checkbox, Select } from "../forms";
 
 interface LoadingDistributionItem {
   key: Muscles;
@@ -160,30 +160,15 @@ export const ExerciseDataEditor = () => {
           ...(isKeyboardVisible ? { marginBottom: 0 } : {}),
         }}
       >
-        <form.Field name="unilateral">
-          {(field) => (
-            <Checkbox
-              label={t("label.unilateral")}
-              value={field.state.value}
-              onChange={(val) => field.handleChange(val)}
-              name="unilateral"
-            />
-          )}
-        </form.Field>
+        <Checkbox form={form} name="unilateral" label={t("label.unilateral")} />
 
-        <form.Field name="bodyWeightRate">
-          {(field) => (
-            <Input
-              style={styles.field}
-              value={field.state.value}
-              onChange={(val) => field.handleChange(val)}
-              onBlur={field.handleBlur}
-              name="bodyWeightRate"
-              label={t("label.bodyWeightRate")}
-              inputMode="numeric"
-            />
-          )}
-        </form.Field>
+        <Input
+          form={form}
+          name="bodyWeightRate"
+          style={styles.field}
+          label={t("label.bodyWeightRate")}
+          inputMode="numeric"
+        />
 
         <form.Field name="loadingDistribution">
           {(field) => (
@@ -207,33 +192,21 @@ export const ExerciseDataEditor = () => {
 
               {field.state.value.map((_item, index) => (
                 <View key={index} style={styles.pairedFieldWrap}>
-                  <form.Field name={`loadingDistribution[${index}].key`}>
-                    {(subField) => (
-                      <Select
-                        style={{ width: "40%" }}
-                        label=" "
-                        value={subField.state.value}
-                        onChange={(val) => subField.handleChange(val)}
-                        onBlur={subField.handleBlur}
-                        name={`loadingDistribution[${index}].key`}
-                        options={muscleOptions}
-                      />
-                    )}
-                  </form.Field>
+                  <Select
+                    form={form}
+                    name={`loadingDistribution[${index}].key`}
+                    label=" "
+                    options={muscleOptions}
+                    style={{ width: "40%" }}
+                  />
 
-                  <form.Field name={`loadingDistribution[${index}].value`}>
-                    {(subField) => (
-                      <Input
-                        style={{ width: "35%" }}
-                        label=" "
-                        value={subField.state.value as string}
-                        onChange={(val) => subField.handleChange(val)}
-                        onBlur={subField.handleBlur}
-                        name={`loadingDistribution[${index}].value`}
-                        inputMode="numeric"
-                      />
-                    )}
-                  </form.Field>
+                  <Input
+                    form={form}
+                    name={`loadingDistribution[${index}].value`}
+                    label=" "
+                    inputMode="numeric"
+                    style={{ width: "35%" }}
+                  />
 
                   <Pressable
                     style={styles.deleteBtn}

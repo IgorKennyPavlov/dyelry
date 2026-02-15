@@ -219,79 +219,49 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
 
       <ScrollView style={styles.formWrap}>
         {isUnilateral && (
-          <form.Field name="side">
-            {(field) => (
-              <Select
-                style={styles.field}
-                label={t("label.side")}
-                value={field.state.value}
-                onChange={(val) => field.handleChange(val)}
-                onBlur={field.handleBlur}
-                name="side"
-                options={[
-                  { label: t("label.selectSide"), value: undefined },
-                  ...sideOptions,
-                ]}
-                required
-              />
-            )}
-          </form.Field>
+          <Select
+            form={form}
+            name="side"
+            style={styles.field}
+            label={t("label.side")}
+            options={[
+              { label: t("label.selectSide"), value: undefined },
+              ...sideOptions,
+            ]}
+            required
+          />
         )}
 
-        <form.Field name="weight">
-          {(field) => (
-            <Input
-              style={styles.field}
-              label={t("label.weight")}
-              value={field.state.value}
-              onChange={(val) => field.handleChange(val)}
-              onBlur={field.handleBlur}
-              name="weight"
-              inputMode="numeric"
-              required
-            />
-          )}
-        </form.Field>
-        <form.Field name="reps">
-          {(field) => (
-            <Input
-              style={styles.field}
-              label={t("label.reps")}
-              value={field.state.value}
-              onChange={(val) => field.handleChange(val)}
-              onBlur={field.handleBlur}
-              name="reps"
-              inputMode="numeric"
-              required
-            />
-          )}
-        </form.Field>
-        <form.Field name="feels">
-          {(field) => (
-            <Select
-              style={styles.field}
-              label={t("label.feels")}
-              value={field.state.value}
-              onChange={(val) => field.handleChange(val)}
-              onBlur={field.handleBlur}
-              name="feels"
-              options={feelingOptions}
-            />
-          )}
-        </form.Field>
-        <form.Field name="comment">
-          {(field) => (
-            <Input
-              style={styles.field}
-              label={t("label.comment")}
-              value={field.state.value}
-              onChange={(val) => field.handleChange(val)}
-              onBlur={field.handleBlur}
-              name="comment"
-              multiline
-            />
-          )}
-        </form.Field>
+        <Input
+          form={form}
+          name="weight"
+          style={styles.field}
+          label={t("label.weight")}
+          inputMode="numeric"
+          required
+        />
+        <Input
+          form={form}
+          name="reps"
+          style={styles.field}
+          label={t("label.reps")}
+          inputMode="numeric"
+          required
+        />
+        <Select
+          form={form}
+          name="feels"
+          style={styles.field}
+          label={t("label.feels")}
+          options={feelingOptions}
+        />
+        <Input
+          form={form}
+          name="comment"
+          style={styles.field}
+          label={t("label.comment")}
+          multiline
+        />
 
         {!isEditing && (
           <View style={styles.timerWrap}>

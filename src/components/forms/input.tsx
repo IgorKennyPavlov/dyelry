@@ -12,32 +12,30 @@ import {
 } from "react-native";
 import { InputModeOptions } from "react-native/Libraries/Components/TextInput/TextInput";
 
+import { FormWithField } from "./form-types";
 import { formCommonStyles } from "../../global";
 
-interface InputProps {
-  value: string;
-  onChange: (value: string) => void;
-  onBlur?: () => void;
-  name?: string;
+interface FormInputProps {
+  form: FormWithField;
+  name: string;
   label?: string;
   style?: ViewStyle;
   inputMode?: InputModeOptions;
   multiline?: boolean;
-  autocomplete?: any[];
+  autocomplete?: string[];
   required?: boolean;
 }
 
-export const Input = (props: InputProps) => {
+export const Input = (props: FormInputProps) => {
   const {
-    value,
-    onChange,
-    onBlur,
+    form,
     name,
     label,
     style,
     inputMode,
     multiline,
     required,
+    autocomplete,
   } = props;
 
   const [commentHeight, setCommentHeight] = useState(0);
@@ -52,66 +50,72 @@ export const Input = (props: InputProps) => {
     [multiline],
   );
 
-  const renderAutocompleteList = (options: any[]) => {
-    const filtered = options.filter((option) =>
-      option.toLowerCase().includes(value.trim().toLowerCase()),
-    );
-
-    if (!filtered.length) {
-      return;
-    }
-
-    return (
-      <>
-        <Pressable
-          onPress={() => setValueChanged(false)}
-          style={styles.autocompleteDismissOverlay}
-        />
-        <ScrollView style={styles.autocompleteList}>
-          {filtered.map((option, idx) => (
-            <Pressable
-              key={idx}
-              style={styles.autocompleteOption}
-              onPress={() => {
-                setValueChanged(false);
-                onChange(option);
-              }}
-            >
-              <Text style={styles.autocompleteOptionTitle}>{option}</Text>
-            </Pressable>
-          ))}
-        </ScrollView>
-      </>
-    );
-  };
-
   return (
-    <View style={style}>
-      <Text style={styles.label}>
-        {required && <Text style={styles.required}>* </Text>}
-        {label || name}
-      </Text>
+    <form.Field name={name}>
+      {(field) => {
+        const renderAutocompleteList = (options: string[]) => {
+          const filtered = options.filter((option) =>
+            option
+              .toLowerCase()
+              .includes(field.state.value.trim().toLowerCase()),
+          );
 
-      <TextInput
-        inputMode={inputMode}
-        multiline={multiline}
-        style={{
-          ...styles.textField,
-          height: multiline ? commentHeight : 44,
-        }}
-        value={value}
-        onChangeText={(val: string) => {
-          setValueChanged(true);
-          onChange(val);
-        }}
-        onBlur={onBlur}
-        onContentSizeChange={updateHeight}
-      />
-      {props.autocomplete &&
-        value.trim() &&
-        valueChanged &&
-        renderAutocompleteList(props.autocomplete)}
-    </View>
+          if (!filtered.length) return;
+
+          return (
+            <>
+              <Pressable
+                onPress={() => setValueChanged(false)}
+                style={styles.autocompleteDismissOverlay}
+              />
+              <ScrollView style={styles.autocompleteList}>
+                {filtered.map((option, idx) => (
+                  <Pressable
+                    key={idx}
+                    style={styles.autocompleteOption}
+                    onPress={() => {
+                      setValueChanged(false);
+                      field.handleChange(option);
+                    }}
+                  >
+                    <Text style={styles.autocompleteOptionTitle}>{option}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </>
+          );
+        };
+
+        return (
+          <View style={style}>
+            <Text style={styles.label}>
+              {required && <Text style={styles.required}>* </Text>}
+              {label || name}
+            </Text>
+
+            <TextInput
+              inputMode={inputMode}
+              multiline={multiline}
+              style={{
+                ...styles.textField,
+                height: multiline ? commentHeight : 44,
+              }}
+              value={field.state.value}
+              onChangeText={(val: string) => {
+                setValueChanged(true);
+                field.handleChange(val);
+              }}
+              onBlur={field.handleBlur}
+              onContentSizeChange={updateHeight}
+            />
+            {autocomplete &&
+              field.state.value.trim() &&
+              valueChanged &&
+              renderAutocompleteList(autocomplete)}
+          </View>
+        );
+      }}
+    </form.Field>
   );
 };
 

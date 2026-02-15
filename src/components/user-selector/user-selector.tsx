@@ -60,20 +60,14 @@ export const UserSelector = () => {
         <LangSelector />
       </View>
 
-      <form.Field name="newUser">
-        {(field) => (
-          <Input
-            style={styles.field}
-            label={t("label.newUser")}
-            value={field.state.value}
-            onChange={(val) => field.handleChange(val)}
-            onBlur={field.handleBlur}
-            name="newUser"
-            inputMode="text"
-            required
-          />
-        )}
-      </form.Field>
+      <Input
+        form={form}
+        name="newUser"
+        style={styles.field}
+        label={t("label.newUser")}
+        inputMode="text"
+        required
+      />
       <View style={{ marginTop: 12 }}>
         <Button title={t("action.add")} onPress={addNewUser} />
       </View>

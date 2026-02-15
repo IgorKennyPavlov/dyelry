@@ -128,30 +128,18 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
       <Tabs.Screen options={{ title }} />
 
       <View style={styles.formWrap}>
-        <form.Field name="title">
-          {(field) => (
-            <Input
-              style={styles.field}
-              label={t("label.title")}
-              value={field.state.value}
-              onChange={(val) => field.handleChange(val)}
-              onBlur={field.handleBlur}
-              name="title"
-            />
-          )}
-        </form.Field>
-        <form.Field name="comment">
-          {(field) => (
-            <Input
-              style={styles.field}
-              label={t("label.comment")}
-              value={field.state.value}
-              onChange={(val) => field.handleChange(val)}
-              onBlur={field.handleBlur}
-              name="comment"
-            />
-          )}
-        </form.Field>
+        <Input
+          form={form}
+          name="title"
+          style={styles.field}
+          label={t("label.title")}
+        />
+        <Input
+          form={form}
+          name="comment"
+          style={styles.field}
+          label={t("label.comment")}
+        />
       </View>
 
       {!isKeyboardVisible && (
