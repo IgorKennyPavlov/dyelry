@@ -9,7 +9,9 @@ Keep each work item in one stage. Markdown holds its current scope, decisions an
 | Task | `tasks/YYYY-MM-DD-short-title.md` | Resolved scope, implementation, acceptance criteria and validation |
 | Spec | `specs/YYYY-MM-DD-short-title.md` | Current behavior, contracts, source references and verification |
 
-Check for an existing item before adding one. Resolve or explicitly discard material questions before starting a task. Include `questions.md` only while a story has unresolved questions. Remove the file and its links once the last question is resolved. Keep the dated title and remove the previous stage’s document in the same change that adds the next one. Write the final spec as the current contract. If part of a story is taken out of scope, return that part to `ideas/` if it is still worth exploring.
+Check for an existing item before adding one. Resolve or explicitly discard material questions before starting a task. Include `questions.md` only while a story has unresolved questions. Remove the file and its links once the last question is resolved. Keep the dated title and remove the previous stage’s document in the same change that adds the next one. Write the final spec as the current contract. For stories that require native verification, use Android as the required platform and record iOS checks when available. If part of a story is taken out of scope, return that part to `ideas/` if it is still worth exploring.
+
+Use Bun for dependency management and project commands where supported. For tooling that requires Node, choose the newest Node LTS release supported by the framework and build environment.
 
 ## Code-style migration
 

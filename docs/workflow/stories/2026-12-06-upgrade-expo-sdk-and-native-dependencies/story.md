@@ -17,9 +17,8 @@ Expo SDK 58 advances React Native from 0.81 to 0.88 and React from 19.1 to 19.3.
 
 ## Constraints and Acceptance Direction
 
-- Compatible package checks pass at each step. Android and iOS builds meet the agreed support floors, and an upgrade of seeded data passes on Android. The final lockfile audit records any remaining findings.
+- Compatible package checks pass at each step. Android builds and an in-place upgrade of seeded data pass. The iOS deployment target follows the selected SDK, including 16.4 for SDK 56 through 58. The final lockfile audit records any remaining findings.
 
 ## Story Documents
 
-- [Questions](questions.md)
 - [Implementation plan](plan/implementation.md)

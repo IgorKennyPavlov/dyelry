@@ -2,11 +2,11 @@
 
 ## Implementation Notes
 
-- Resolve the platform support question first. Use the [Expo upgrade guide](https://docs.expo.dev/workflow/upgrading-expo-sdk-walkthrough/) and [SDK 58 notes](https://expo.dev/changelog/sdk-58). Take native versions from the target map, including async-storage, date/time picker, picker, safe-area context, screens, and SVG.
+- Use the [Expo upgrade guide](https://docs.expo.dev/workflow/upgrading-expo-sdk-walkthrough/) and [SDK 58 notes](https://expo.dev/changelog/sdk-58). Take native versions from the target map, including async-storage, date/time picker, picker, safe-area context, screens, and SVG.
 - Validate the date picker and dynamic pickers, nested navigation, translation changes, document sharing, and status-bar behavior. Check whether the explicit `expo-status-bar` declaration is still needed and ensure any Expo package used through a transitive import is declared where the new SDK requires it.
 - Review Expo CLI’s resulting transitive graph against the outstanding tar and other build-tool advisories. Verify async File System writes finish before reporting success.
 
 ## Validation
 
-- Build and smoke-test the incremental SDK steps. Run Android Fold7 checks in both postures, an iOS build, and in-place seeded upgrades. Exercise restart, profile switching, backups, and deep links.
+- Build and smoke-test the incremental SDK steps on Android. Run Fold7 checks in both postures and in-place seeded upgrades. Exercise restart, profile switching, backups, and deep links. Run iOS checks when available as best-effort verification.
 - Follow the [common dependency checks](../../../README.md#dependency-updates).

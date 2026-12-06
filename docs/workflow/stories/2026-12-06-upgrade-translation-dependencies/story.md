@@ -12,7 +12,7 @@ i18next’s resource-merge fix starts at `26.3.4`. The eligible modern pair from
 
 ## Scope
 
-- Upgrade the core engine and adapter as a compatible set, or apply the supported security patch on the current build baseline if needed.
+- Upgrade the core engine and adapter as a compatible set. Use Bun wherever supported and select a Node version of at least 22 for tooling that requires Node.
 - Validate the existing English and Russian bundles and persisted language selection.
 
 ## Constraints and Acceptance Direction
@@ -21,5 +21,4 @@ i18next’s resource-merge fix starts at `26.3.4`. The eligible modern pair from
 
 ## Story Documents
 
-- [Questions](questions.md)
 - [Implementation plan](plan/implementation.md)
