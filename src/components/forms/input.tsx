@@ -1,6 +1,5 @@
 import { useState, useCallback } from 'react'
-import { View, Text, TextInput, type TextInputContentSizeChangeEvent, Pressable, ScrollView, Dimensions } from 'react-native'
-import type { InputModeOptions } from 'react-native/Libraries/Components/TextInput/TextInput'
+import { View, Text, TextInput, type TextInputContentSizeChangeEvent, Pressable, ScrollView, Dimensions, type InputModeOptions } from 'react-native'
 
 import type { TFormWithField } from './form-types'
 

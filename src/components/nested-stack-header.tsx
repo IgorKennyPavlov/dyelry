@@ -1,9 +1,10 @@
-import { Header, getHeaderTitle } from '@react-navigation/elements'
 import type { Stack } from 'expo-router'
+import { Header, getHeaderTitle } from 'expo-router/react-navigation'
 import type { ComponentProps } from 'react'
 import { Platform } from 'react-native'
 
-// The parent tab header already accounts for the status bar inset.
+// The Android tab header accounts for the status bar inset.
+// Keep the native iOS header opaque so form content starts below it.
 export const nestedStackScreenOptions: ComponentProps<typeof Stack>['screenOptions'] =
   Platform.OS === 'android'
     ? {
@@ -16,4 +17,4 @@ export const nestedStackScreenOptions: ComponentProps<typeof Stack>['screenOptio
           />
         ),
       }
-    : undefined
+    : { headerTransparent: false }

@@ -27,8 +27,7 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.ipdev.dyelry",
-      "newArchEnabled": true
+      "package": "com.ipdev.dyelry"
     },
     "web": {
       "favicon": "./assets/favicon.png"

@@ -38,14 +38,14 @@ const sameBytes = (original: Uint8Array, copy: Uint8Array) => copy.length === or
 
 const verifyCopy = (source: File, destination: File) => {
   const original = source.bytesSync()
-  source.copy(destination)
+  source.copySync(destination)
   if (!sameBytes(original, destination.bytesSync())) throw new Error(`Could not verify copy of ${source.name}`)
 }
 
 const writeStagedText = (directory: Directory, key: string, text: string) => {
   const staged = prepareStage(directory, key)
   staged.create()
-  staged.write(text)
+  staged.writeSync(text)
   if (staged.textSync() !== text) throw new Error(`Could not verify staged file ${key}`)
   return staged
 }
@@ -71,7 +71,7 @@ export const resolveStoreFile = (key: string) => {
   const previous = getPrevious(directory, key)
   if (previous.exists) {
     validate(previous, key)
-    previous.move(current)
+    previous.moveSync(current)
     return current
   }
 
@@ -83,12 +83,12 @@ export const resolveStoreFile = (key: string) => {
   validate(legacy, key)
   const original = legacy.bytesSync()
   const staged = prepareStage(directory, key)
-  legacy.copy(staged)
+  legacy.copySync(staged)
   const copy = staged.bytesSync()
   if (!sameBytes(original, copy)) {
     throw new Error(`Could not verify relocated file ${key}`)
   }
-  staged.move(current)
+  staged.moveSync(current)
   return current
 }
 
@@ -134,17 +134,17 @@ export const replaceStoreFile = (key: string, text: string, beforePublish?: () =
   const staged = writeStagedText(directory, key, text)
   beforePublish?.()
 
-  // File.move changes its receiver's URI. Keep separate handles for the fixed current and previous paths.
+  // File.moveSync changes its receiver's URI. Keep separate handles for the fixed current and previous paths.
   if (current.exists) {
     removeFile(previous)
-    new File(current).move(previous)
+    new File(current).moveSync(previous)
   }
   try {
-    staged.move(current)
+    staged.moveSync(current)
   } catch (error) {
     if (!current.exists && previous.exists) {
       try {
-        new File(previous).move(current)
+        new File(previous).moveSync(current)
       } catch (restoreError) {
         console.warn(`Could not restore ${key} immediately. Retry will use the previous file`, restoreError)
       }
@@ -196,7 +196,7 @@ const stageProfileDeletion = (username: string) => {
   // Publish the recovery marker only after every backup is verified. Until then, all originals are untouched.
   const text = JSON.stringify(username)
   const marker = getCurrent(deletion, 'profile')
-  writeStagedText(deletion, 'profile', text).move(marker)
+  writeStagedText(deletion, 'profile', text).moveSync(marker)
   if (marker.textSync() !== text) throw new Error('Could not verify the profile deletion marker')
   for (const { original } of files) removeFile(original)
 }

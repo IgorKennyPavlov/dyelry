@@ -76,7 +76,7 @@ class MockFile {
     files.delete(this.uri)
     deletions.push(this.uri)
   }
-  write(text) {
+  writeSync(text) {
     if (failAfterWriting && this.uri.endsWith('.pending')) {
       files.set(this.uri, text.slice(0, 10))
       throw new Error('Interrupted staging')
@@ -93,13 +93,13 @@ class MockFile {
   bytesSync() {
     return new TextEncoder().encode(this.textSync())
   }
-  copy(target) {
+  copySync(target) {
     if (target.exists) throw new Error('Expo copy destination already exists')
     files.set(target.uri, this.textSync())
     copies.push([this.uri, target.uri])
     interceptCopy?.(target.uri)
   }
-  move(target) {
+  moveSync(target) {
     if (target.exists) throw new Error('Expo move destination already exists')
     interceptMove?.(this.uri, target.uri)
     const source = this.uri
