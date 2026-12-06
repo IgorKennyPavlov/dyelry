@@ -28,3 +28,28 @@ Each implementation row is planned as its own commit. Start with formatting so l
 | 9 | [Replace workout enums and migrate saved data](stories/2026-12-06-migrate-persisted-enums/story.md) | Ship the type conversion, persistence migration and compatibility tests together. |
 
 The formatter settings and separate commits are agreed. Replacing the three enums and migrating saved records are agreed.
+
+## Persistent storage
+
+[Move workout data to persistent storage](stories/2026-12-06-move-workout-data-to-documents/story.md) moves the authoritative JSON stores to `Paths.document`. Complete this and verify the legacy upgrade path before applying the File System patch that changes where Android Expo Go exposes its files.
+
+## Dependency updates
+
+The versions and advisories in these stories reflect the December 6, 2026 review. Recheck release ages, peer ranges, and current advisories before implementation. Use exact direct pins and review lockfile changes. Run a frozen-lockfile install and `bun run check` for each implementation. For security work, compare the audit before and after the update.
+
+Start with Zod and Babel and the compatible transitive fixes. Apply SDK 54 maintenance after the storage move. Verify native compatibility before adopting the larger framework, styling, and toolchain changes. Each story has its own scope and verification.
+
+| Story | Focus |
+| --- | --- |
+| [Patch Zod and Babel security advisories](stories/2026-12-06-patch-zod-and-babel/story.md) | Security patches |
+| [Apply Expo SDK 54 maintenance patches](stories/2026-12-06-apply-expo-54-maintenance-patches/story.md) | SDK 54 security and reliability |
+| [Remediate locked dependency advisories](stories/2026-12-06-remediate-locked-dependency-advisories/story.md) | Transitive security fixes |
+| [Pin the Android build CLI](stories/2026-12-06-pin-eas-cli/story.md) | Build reproducibility |
+| [Upgrade the translation libraries together](stories/2026-12-06-upgrade-translation-dependencies/story.md) | Runtime security and localization |
+| [Update TanStack Form](stories/2026-12-06-upgrade-tanstack-form/story.md) | Form behavior |
+| [Update Zustand and Immer](stories/2026-12-06-upgrade-persisted-store-dependencies/story.md) | State and persistence |
+| [Refresh NativeWind 4 and Tailwind 3](stories/2026-12-06-refresh-nativewind-tailwind/story.md) | Styling and Metro |
+| [Upgrade the ESLint toolchain](stories/2026-12-06-upgrade-eslint-toolchain/story.md) | Supported lint tooling |
+| [Refresh Prettier and its formatting baseline](stories/2026-12-06-refresh-prettier/story.md) | Formatting |
+| [Update the TypeScript toolchain](stories/2026-12-06-upgrade-typescript-toolchain/story.md) | Type checking |
+| [Upgrade Expo and its native dependency set](stories/2026-12-06-upgrade-expo-sdk-and-native-dependencies/story.md) | SDK and native tooling |
