@@ -39,6 +39,7 @@ All nine migration work items are recorded as specs. The table records their ori
 - [Convert local rules and tests to TypeScript](stories/2026-12-06-convert-rules-and-tests-to-typescript/story.md) follows that scope expansion and brings local rule and test code into type checking.
 - [Enforce Expo-aware source filenames](stories/2026-12-06-enforce-expo-aware-filenames/story.md) checks kebab-case filenames and recognizes Expo Router’s route naming conventions.
 - [Use `attempt` helpers for app errors](stories/2026-12-06-use-attempt-for-app-errors/story.md) adds shared helpers and enforces their use with `prefer-attempt`. Start after the persistent-storage migration is merged and verified.
+- [Prefer functional iteration](stories/2026-12-06-prefer-functional-iteration/story.md) replaces all forms of `for` in authored app source and enforces the rule with ESLint.
 
 ## Persistent storage
 
