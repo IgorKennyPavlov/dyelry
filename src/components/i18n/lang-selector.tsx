@@ -1,15 +1,15 @@
-import AsyncStorage from '@react-native-async-storage/async-storage'
-import { useLocales } from 'expo-localization'
-import React, { useEffect, useCallback, useState } from 'react'
+import { useState, type FC } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, TouchableOpacity } from 'react-native'
 
 import { FlagRU } from './flags/ru'
 import { FlagUS } from './flags/us'
 
+import { changeAppLanguage } from '@/global/i18n/i18n'
+
 interface ILangConfig {
   locale: string
-  flag: React.FC
+  flag: FC
 }
 
 const supportedLangs: ILangConfig[] = [
@@ -19,34 +19,12 @@ const supportedLangs: ILangConfig[] = [
 
 export const LangSelector = (props: { className?: string }) => {
   const { i18n } = useTranslation()
-  const locales = useLocales()
 
   const [open, setOpen] = useState(false)
   const selectedLang = i18n.language
 
-  const getSavedLang = useCallback(async () => {
-    const savedLang = await AsyncStorage.getItem('language')
-    if (savedLang) return savedLang
-
-    const detectedLang = locales[0]?.languageTag
-    const supported = supportedLangs.map((l) => l.locale)
-    const newLang = detectedLang && supported.includes(detectedLang) ? detectedLang : 'en-US'
-    await AsyncStorage.setItem('language', newLang)
-
-    return newLang
-  }, [locales])
-
-  const setupLang = useCallback(async () => {
-    await i18n.changeLanguage(await getSavedLang())
-  }, [i18n, getSavedLang])
-
-  useEffect(() => {
-    setupLang()
-  }, [setupLang])
-
-  const changeLanguage = async (lang: string) => {
-    await AsyncStorage.setItem('language', lang)
-    await i18n.changeLanguage(lang)
+  const selectLanguage = async (lang: string) => {
+    await changeAppLanguage(lang)
     setOpen(false)
   }
 
@@ -57,7 +35,7 @@ export const LangSelector = (props: { className?: string }) => {
         .map(({ locale, flag: Flag }) => (
           <TouchableOpacity
             key={locale}
-            onPress={() => (open ? changeLanguage(locale) : setOpen(true))}
+            onPress={() => (open ? selectLanguage(locale) : setOpen(true))}
             className={selectedLang !== locale ? 'bg-[#eee]' : ''}
           >
             <Flag />

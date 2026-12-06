@@ -12,8 +12,8 @@ When environment is loaded, press `r` in console to rebuild the app one more tim
 # BUILD
 
 Install dependencies with `bun install --frozen-lockfile`.
-Both Android build commands use the pinned EAS CLI, which requires Node `^20.18.3 || >=22.0.0`.
-EAS build profiles use Bun 1.4.2 to install from the shared lockfile.
+Use Node.js 26.14.0 LTS for Expo and the pinned EAS CLI.
+The EAS build profiles select Node.js 26.14.0 and use Bun 1.4.2 to install from the shared lockfile.
 
 | Command | Android build profile |
 | --- | --- |

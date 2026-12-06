@@ -1,17 +1,18 @@
 import { Stack } from 'expo-router'
-import { useMemo } from 'react'
+import { use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Text, View } from 'react-native'
 
 import { UserSelector } from '@/features/profiles/user-selector'
 import { useHydrated } from '@/global/hooks/use-hydrated'
+import { i18nReady } from '@/global/i18n/i18n'
 import { USERS } from '@/store/keys'
 import { useUsersStore } from '@/store/persistent-store/users-store'
 
 import '@/global/global.css'
-import '@/global/i18n/i18n'
 
 const AppLayout = () => {
+  use(i18nReady)
   const { t } = useTranslation()
   const { hydrated, usersError, retry } = useHydrated()
 

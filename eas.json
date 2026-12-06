@@ -7,6 +7,7 @@
     "development": {
       "developmentClient": true,
       "distribution": "internal",
+      "node": "26.14.0",
       "bun": "1.4.2"
     },
     "development-simulator": {
@@ -15,14 +16,17 @@
       "ios": {
         "simulator": true
       },
+      "node": "26.14.0",
       "bun": "1.4.2"
     },
     "preview": {
       "distribution": "internal",
+      "node": "26.14.0",
       "bun": "1.4.2"
     },
     "production": {
       "autoIncrement": true,
+      "node": "26.14.0",
       "bun": "1.4.2"
     }
   },

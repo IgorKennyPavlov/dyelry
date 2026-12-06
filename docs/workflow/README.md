@@ -68,7 +68,7 @@ Start with Zod and Babel and the compatible transitive fixes. Apply SDK 54 maint
 | [Apply Expo SDK 54 maintenance patches](specs/2026-12-06-apply-expo-54-maintenance-patches.md) | SDK 54 security and reliability |
 | [Remediate locked dependency advisories](specs/2026-12-06-remediate-locked-dependency-advisories.md) | Transitive security fixes |
 | [Pin the Android build CLI](specs/2026-12-06-pin-eas-cli.md) | Build reproducibility |
-| [Upgrade the translation libraries together](stories/2026-12-06-upgrade-translation-dependencies/story.md) | Runtime security and localization |
+| [Upgrade the translation libraries together](specs/2026-12-06-upgrade-translation-dependencies.md) | Runtime security and localization |
 | [Update TanStack Form](stories/2026-12-06-upgrade-tanstack-form/story.md) | Form behavior |
 | [Update Zustand and Immer](stories/2026-12-06-upgrade-persisted-store-dependencies/story.md) | State and persistence |
 | [Refresh NativeWind 4 and Tailwind 3](stories/2026-12-06-refresh-nativewind-tailwind/story.md) | Styling and Metro |
