@@ -21,7 +21,7 @@ Each implementation row is planned as its own commit. Start with formatting so l
 | 2 | [Unify local checks](specs/2026-12-06-unify-local-checks.md) | Run TypeScript, ESLint and Prettier checks together. |
 | 3 | [Tighten ESLint and TypeScript checks](specs/2026-12-06-tighten-eslint-and-typescript.md) | Enable strict equality, array shorthand, unused checks and the file length limit. |
 | 4 | [Require explicit type-only imports](specs/2026-12-06-require-type-only-imports.md) | Enable the rule and apply its targeted fixes. |
-| 5 | [Document DYELry’s code conventions](stories/2026-12-06-document-dyelry-conventions/story.md) | Write the short project-specific `AGENTS.md`. |
+| 5 | [Document DYELry’s code conventions](specs/2026-12-06-document-dyelry-conventions.md) | Write the short project-specific `AGENTS.md`. |
 | 6 | [Standardize regular source filenames](stories/2026-12-06-standardize-source-filenames/story.md) | Rename five shared hook files and update consumers. |
 | 7 | [Standardize interface and type names](stories/2026-12-06-standardize-type-names/story.md) | Decide whether to require `I` and `T` prefixes. |
 | 8 | [Prefer imports from defining modules](stories/2026-12-06-prefer-direct-imports/story.md) | Resolve the re-export policy and migrate internal consumers. |
