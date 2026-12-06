@@ -4,7 +4,7 @@ import { View, Text, FlatList, type ListRenderItemInfo } from 'react-native'
 
 import { type ExerciseDataListItemProps, ExerciseDataListItem } from './exercise-data-list-item'
 import { getUniqueExerciseTitles, listItemClasses } from '../../global'
-import { useAllSessionData } from '../../global/hooks/useAllSessionData'
+import { useAllSessionData } from '../../global/hooks/use-all-session-data'
 import { useExerciseDataStore } from '../../store'
 import { EXERCISE_DATA } from '../../store/keys'
 

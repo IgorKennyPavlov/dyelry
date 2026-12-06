@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Alert, View, Button } from 'react-native'
 
 import { useKeyboard, getUniqueExerciseTitles, exerciseFormSchema } from '../../../global'
-import { useAllSessionData } from '../../../global/hooks/useAllSessionData'
+import { useAllSessionData } from '../../../global/hooks/use-all-session-data'
 import type { ExerciseProps, SessionProps } from '../../../global/types'
 import { useSessionsStore, useTemplatesStore } from '../../../store'
 import { TEMPLATES, SESSIONS } from '../../../store/keys'
