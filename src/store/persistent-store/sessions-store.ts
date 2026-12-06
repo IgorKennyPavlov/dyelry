@@ -137,7 +137,7 @@ export const useSessionsStore = create<SessionsStore>()(
     {
       name: SESSIONS,
       storage: createJSONStorage(() => fileSystemStorage as StateStorage, {
-        reviver: (key, value) => {
+        reviver: (_key, value) => {
           if (value && typeof value === 'object' && 'revivingType' in value && 'value' in value && value.revivingType === 'data') {
             return new Date(value.value as string)
           }
