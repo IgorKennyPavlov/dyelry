@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, mock, test } from 'bun:test'
 import type { DocumentPickerAsset } from 'expo-document-picker'
 import type { DirectoryCreateOptions } from 'expo-file-system'
 import assert from 'node:assert/strict'
+import { ZodError } from 'zod'
 
 import { getWeeklyStats } from '@/features/stats/weekly-stats'
 import { setFormSchema } from '@/global/schemas'
@@ -365,6 +366,21 @@ describe('versioned workout data', () => {
     })
   })
 
+  test('uses the last value for repeated keys in a legacy workout file and a current backup', async () => {
+    const legacy = '{"version":0,"state":{"exerciseData":{"Press":{"loadingDistribution":{"0":"discarded","\\u0030":50}}}}}'
+    const uri = seedFile(EXERCISE_DATA, legacy)
+    useExerciseDataStore.load()
+    expect(JSON.parse(readFile(uri))).toEqual(envelope(EXERCISE_DATA, { Press: { loadingDistribution: { Pecs: 50 } } }, 1))
+
+    const backup = '{"version":1,"state":{"exerciseData":{"Press":{"loadingDistribution":{"Pecs":"discarded","Pecs":20}}}}}'
+    const source = pick(backup)
+    await useExerciseDataStore.importBackup()
+    expect(useExerciseDataStore.getState().exerciseData).toEqual({ Press: { loadingDistribution: { Pecs: 20 } } })
+    expect(JSON.parse(readFile(uri))).toEqual(envelope(EXERCISE_DATA, { Press: { loadingDistribution: { Pecs: 20 } } }, 1))
+    expect(files.get(source)).toBe(backup)
+    expect(alertUser).not.toHaveBeenCalled()
+  })
+
   for (const collection of WORKOUT_STORES) {
     test(`normalizes only local version 0 placeholders and exports untouched ${collection} as version 1`, async () => {
       const placeholder = '{"state":{},"version":0}'
@@ -397,9 +413,6 @@ describe('versioned workout data', () => {
   }
 })
 
-const duplicate = '{"version":0,"state":{"exerciseData":{"Press":{"loadingDistribution":{"0":15,"\\u0030":50}}}}}'
-const duplicateCurrent = '{"version":1,"state":{"exerciseData":{"Press":{"loadingDistribution":{"Pecs":15,"Pecs":20}}}}}'
-
 describe('rejections', () => {
   const cases: [collection: TWorkoutStore, invalid: string, reason: RegExp][] = [
     [SESSIONS, raw(SESSIONS, workout([...legacySets, { id: 'bad', feels: 99 }])), /Unknown feels value 99/],
@@ -407,8 +420,11 @@ describe('rejections', () => {
     [TEMPLATES, raw(TEMPLATES, workout([{ id: 'bad', side: 0 }]), 1), /Unknown side value 0/],
     [TEMPLATES, raw(TEMPLATES, workout([{ id: 'bad', side: null, reps: null }]), 1), /Unknown side value null/],
     [EXERCISE_DATA, raw(EXERCISE_DATA, { Press: { loadingDistribution: { Pecs: 25 } } }), /Unknown loadingDistribution key "Pecs"/],
-    [EXERCISE_DATA, duplicate, /Conflicting JSON key "0"/],
-    [EXERCISE_DATA, duplicateCurrent, /Conflicting JSON key "Pecs"/],
+    [
+      EXERCISE_DATA,
+      '{"version":1,"state":{"exerciseData":{"Press":{"loadingDistribution":{"Pecs":15,"Pecs":"bad"}}}}}',
+      /Invalid loadingDistribution percentage/,
+    ],
     [SESSIONS, raw(SESSIONS, [], 3), /Unsupported version 3/],
     [TEMPLATES, '{"version":0,"state":{"templates":{}}}', /templates|array/],
     [EXERCISE_DATA, '{"version":0,"state":{"exerciseData":{"Early":{"loadingDistribution":{}},"Late":{"loadingDistribution":{"2":"bad"}}}}}', /Late/],
@@ -428,7 +444,7 @@ describe('rejections', () => {
       const live = store.getState()
       const source = pick(invalid)
       await store.importBackup()
-      expect(String(alertUser.mock.calls[0][0])).toContain(collection)
+      expect(alertUser.mock.calls[0][0]).toContain(`Import ${collection}: `)
       expect(alertUser.mock.calls[0][0]).toMatch(reason)
       expect(files.get(source)).toBe(invalid)
       expect(files.get(key)).toBe(valid)
@@ -458,15 +474,6 @@ describe('rejections', () => {
     useSessionsStore.getState().editSet('session', 'press', 'one', { side: 'Right' })
     expect(JSON.parse(readFile(uri)).state.sessions[0].exercises[0].sets[0].side).toBe('Right')
     expect(files.get(source)).toBe(raw(SESSIONS, workout(legacySets)))
-  })
-
-  test('does not confuse JSON punctuation in values or repeated keys in independent records', () => {
-    const data = {
-      'Press ["hi"]: {': { loadingDistribution: { 0: 30 }, notes: '"0": 1, "0": 2' },
-      Fly: { loadingDistribution: { 0: 40 } },
-    }
-    const result = decodeWorkout(raw(EXERCISE_DATA, data), EXERCISE_DATA, 'Test')
-    expect(result.envelope.state.exerciseData).toHaveProperty(['Fly', 'loadingDistribution', 'Pecs'], 40)
   })
 })
 
@@ -703,20 +710,28 @@ describe('moving stores out of cache', () => {
     expect(files.get(recovery)).toBe(original)
   })
 
-  test('blocks ordinary profile saves on malformed legacy data and retries the user index', () => {
-    const invalid = '{"state":{"users":{"Alice":"true"}},"version":0}'
+  test('rejects a profile index with invalid JSON syntax', () => {
+    const invalid = '{"state":{"users":'
+    const uri = seedFile(USERS, invalid)
+    expect(() => useUsersStore.getState().load()).toThrow(SyntaxError)
+    expect(files.get(uri)).toBe(invalid)
+  })
+
+  test('validates the last value for a repeated profile key and retries after an invalid value', () => {
+    const invalid = '{"state":{"users":{"Alice":true,"Alice":"invalid"}},"version":0}'
     const userIndex = path(USERS)
     files.delete(userIndex)
     const legacy = seedCache(USERS, invalid)
-    expect(() => useUsersStore.getState().load()).toThrow()
+    expect(() => useUsersStore.getState().load()).toThrow(ZodError)
     expect(useUsersStore.getState().addUser('Bob')).toBe(false)
     expect(alertUser).toHaveBeenCalledTimes(1)
     expect(files.get(legacy)).toBe(invalid)
     expect(files.has(userIndex)).toBe(false)
 
-    const valid = '{"state":{"users":{"Alice":true}},"version":0}\n'
+    const valid = '{"state":{"users":{"Alice":"discarded","Alice":true,"Bob":false}},"version":0}\n'
     files.set(legacy, valid)
     useUsersStore.getState().load()
+    expect(useUsersStore.getState()[USERS]).toEqual({ Alice: true, Bob: false })
     expect(getActiveUsername(useUsersStore.getState())).toBe('Alice')
     expect(files.get(userIndex)).toBe(valid)
   })

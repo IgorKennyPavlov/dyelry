@@ -64,7 +64,7 @@ All nine migration work items are recorded as specs. The table records their ori
 - [Share session and template store actions](stories/2026-12-06-share-session-and-template-store-actions/story.md) gives both workout editors one implementation for their store mutations.
 - [Share ImpEx backup controls](stories/2026-12-06-share-impex-backup-controls/story.md) uses one section component for the three collections.
 - [Confirm the selected backup before replacing data](stories/2026-12-06-confirm-selected-backup/story.md) shows the file, collection, and profile after validation. Implement this after the ImpEx controls refactor.
-- [Remove the custom storage JSON parser](stories/2026-12-07-remove-store-json-parser/story.md) uses standard JSON parsing in the workout and profile decoders.
+- [Remove the custom storage JSON parser](specs/2026-12-07-remove-store-json-parser.md) records standard JSON parsing in the workout and profile decoders.
 
 ## Dependency updates
 

@@ -1,6 +1,5 @@
 import { z } from 'zod'
 
-import { parseUniqueJson } from './store-json'
 import { USERS } from '../keys'
 
 export type TUsers = Record<string, boolean>
@@ -15,7 +14,7 @@ const usersSchema = z.object({
 })
 
 export const decodeUsers = (text: string): TUsers => {
-  const { state } = usersSchema.parse(parseUniqueJson(text))
+  const { state } = usersSchema.parse(JSON.parse(text))
   return USERS in state ? state[USERS] : {}
 }
 

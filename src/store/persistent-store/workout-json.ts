@@ -1,6 +1,5 @@
 import { z } from 'zod'
 
-import { parseUniqueJson } from './store-json'
 import { EXERCISE_DATA, SESSIONS } from '../keys'
 import type { TWorkoutStore } from '../keys'
 
@@ -151,7 +150,7 @@ const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown, ve
 
 export const decodeWorkout = (text: string, collection: TWorkoutStore, context: string, allowLocalPlaceholder = false) => {
   try {
-    const raw = parseUniqueJson(text)
+    const raw: unknown = JSON.parse(text)
     if (raw && typeof raw === 'object' && 'version' in raw && raw.version !== 0 && raw.version !== WORKOUT_VERSION) {
       throw new Error(`Unsupported version ${JSON.stringify(raw.version)}`)
     }
