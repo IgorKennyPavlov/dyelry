@@ -8,6 +8,7 @@ import { Feels, Muscles, Sides } from '@/global/constants'
 
 export const WORKOUT_VERSION = 1
 
+// TODO: Remove version 0 support once existing workout stores and retained backups have migrated to version 1.
 // Legacy values are fixed independently of the order used in the pickers.
 const legacyFeels = new Map<unknown, string>([
   [1, Feels.LikeNothing],
