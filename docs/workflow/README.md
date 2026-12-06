@@ -40,6 +40,12 @@ All nine migration work items are recorded as specs. The table records their ori
 - [Make Back navigation predictable](stories/2026-12-07-make-back-navigation-predictable/story.md) follows the write-outcome work and defines draft handling and Sessions as the home tab.
 - [Flatten the Session and Template stacks](stories/2026-12-07-flatten-session-and-template-stacks/story.md) follows both behavior fixes and keeps one stack per workout tab.
 
+## Settings and appearance
+
+- [Add a profile menu and Settings screen](stories/2026-12-07-add-profile-menu-and-settings/story.md) adds the header profile control and opens the same Settings screen from the profile picker.
+- [Centralize theme-sensitive UI colors](stories/2026-12-07-centralize-ui-colors/story.md) gives the app a shared light palette.
+- [Add Light, Dark, and System appearance settings](stories/2026-12-07-add-appearance-preference/story.md) follows the Settings screen and shared palette work.
+
 ## Source linting
 
 - [Include tooling and tests in lint and formatting checks](stories/2026-12-06-check-tooling-and-tests/story.md) brings root configs, local rules, and tests into the standard checks.
