@@ -9,3 +9,7 @@ Keep project contexts separate. Describe DYELry’s decisions and conventions on
 - Use kebab-case for regular source filenames. Follow Expo Router’s naming under `src/app/`, including `_layout.tsx`, route groups such as `(tabs)`, and dynamic segments such as `[sessionID]`.
 
 Follow the [development workflow](docs/workflow/README.md). Run `bun run check` for types, lint, and formatting. See the [local check commands](README.md#development-workflow).
+
+## Branch names
+
+Use `type/task-id`. For workflow items, use the dated story directory or document stem as the task ID, such as `chore/2026-12-06-unify-local-checks`. Use `feat` for product features, `fix` for fixes, `chore` for maintenance, and `docs` for documentation-only work.
