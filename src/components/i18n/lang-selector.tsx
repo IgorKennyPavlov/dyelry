@@ -4,7 +4,8 @@ import React, { useEffect, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, TouchableOpacity } from 'react-native'
 
-import { FlagUS, FlagRU } from './flags'
+import { FlagRU } from './flags/ru'
+import { FlagUS } from './flags/us'
 
 interface ILangConfig {
   locale: string

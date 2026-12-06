@@ -3,7 +3,7 @@ import { View, Text, TextInput, type TextInputContentSizeChangeEvent, Pressable,
 import type { InputModeOptions } from 'react-native/Libraries/Components/TextInput/TextInput'
 
 import type { TFormWithField } from './form-types'
-import { formClasses } from '../../global'
+import { formClasses } from '../../global/styles/form-common-styles'
 
 interface IFormInputProps {
   form: TFormWithField

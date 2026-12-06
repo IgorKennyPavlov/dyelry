@@ -4,11 +4,17 @@ import { useCallback, useState, useRef, type RefObject, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, Button, View, ScrollView, Alert } from 'react-native'
 
-import { Feels, type Sides, getIntervalSeconds, useKeyboard, FeelsReadable, FeelsColors, SidesReadable, setFormSchema } from '../../../../global'
+import { Feels, type Sides, FeelsReadable, FeelsColors, SidesReadable } from '../../../../global/constants'
+import { getIntervalSeconds } from '../../../../global/helpers'
+import { useKeyboard } from '../../../../global/hooks/use-keyboard'
+import { setFormSchema } from '../../../../global/schemas'
 import type { ISessionProps, IExerciseProps } from '../../../../global/types'
-import { useExerciseDataStore, useSessionsStore, useTemplatesStore } from '../../../../store'
 import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '../../../../store/keys'
-import { Input, Select } from '../../../forms'
+import { useExerciseDataStore } from '../../../../store/persistent-store/exercise-data-store'
+import { useSessionsStore } from '../../../../store/persistent-store/sessions-store'
+import { useTemplatesStore } from '../../../../store/persistent-store/templates-store'
+import { Input } from '../../../forms/input'
+import { Select } from '../../../forms/select'
 
 interface ISetEditorProps {
   isTemplate?: boolean

@@ -1,4 +1,4 @@
-import { SessionList } from '../../../components'
+import { SessionList } from '../../../components/session-list'
 
 const SessionListPage = () => <SessionList />
 

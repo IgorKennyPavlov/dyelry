@@ -4,10 +4,13 @@ import { useRef, useState, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable } from 'react-native'
 
-import { listItemClasses, FeelsReadable, getIntervalSeconds, FeelsColors, type Feels, reduceSeconds, getExerciseInterval } from '../../../../global'
+import { FeelsReadable, FeelsColors, type Feels } from '../../../../global/constants'
+import { getIntervalSeconds, reduceSeconds, getExerciseInterval } from '../../../../global/helpers'
+import { listItemClasses } from '../../../../global/styles/list-item-common-styles'
 import type { ISessionProps, IExerciseProps, ISetProps } from '../../../../global/types'
-import { useSessionsStore, useTemplatesStore } from '../../../../store'
 import { TEMPLATES, SESSIONS } from '../../../../store/keys'
+import { useSessionsStore } from '../../../../store/persistent-store/sessions-store'
+import { useTemplatesStore } from '../../../../store/persistent-store/templates-store'
 
 type TSetListItemProps = ListRenderItemInfo<ISetProps> & {
   sessionID: string

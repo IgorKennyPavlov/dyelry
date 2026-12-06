@@ -8,6 +8,7 @@ Keep project contexts separate. Describe DYELry’s decisions and conventions on
 - Use TanStack Form for editable drafts. Validate with Zod at Save before writing to the store. Keep navigation state, modal visibility, and browse-only inputs with their existing owners.
 - Use kebab-case for regular source filenames. Follow Expo Router’s naming under `src/app/`, including `_layout.tsx`, route groups such as `(tabs)`, and dynamic segments such as `[sessionID]`.
 - Name project interfaces with `I` followed by PascalCase, such as `ISessionProps`, and type aliases with `T` followed by PascalCase, such as `TInterval`. If a specific declaration name is required, name the library and explain its requirement at that declaration. Scope any necessary ESLint suppression to the declaration.
+- Import values and types from their defining modules. Keep initialization imports explicit and export only locally defined values and types.
 
 Follow the [development workflow](docs/workflow/README.md). Run `bun run check` for types, lint, and formatting. See the [local check commands](README.md#development-workflow).
 

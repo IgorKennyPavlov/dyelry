@@ -1,8 +1,11 @@
 import { useFocusEffect } from 'expo-router'
 import { useState, useCallback, useMemo, useEffect } from 'react'
 
-import { useSessionsStore, useExerciseDataStore, useTemplatesStore, useUsersStore } from '../../store'
 import { USERS, SESSIONS, TEMPLATES, EXERCISE_DATA } from '../../store/keys'
+import { useExerciseDataStore } from '../../store/persistent-store/exercise-data-store'
+import { useSessionsStore } from '../../store/persistent-store/sessions-store'
+import { useTemplatesStore } from '../../store/persistent-store/templates-store'
+import { useUsersStore } from '../../store/persistent-store/users-store'
 
 export const useHydrated = () => {
   const [hydrated, setHydrated] = useState(false)

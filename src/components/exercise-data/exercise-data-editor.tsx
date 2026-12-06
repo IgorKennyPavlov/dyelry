@@ -5,11 +5,15 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, View, Pressable, ScrollView, Text } from 'react-native'
 
-import { Muscles, useKeyboard, MusclesReadable, exerciseDataFormSchema } from '../../global'
+import { Muscles, MusclesReadable } from '../../global/constants'
+import { useKeyboard } from '../../global/hooks/use-keyboard'
+import { exerciseDataFormSchema } from '../../global/schemas'
 import type { IExerciseDataProps } from '../../global/types'
-import { useExerciseDataStore } from '../../store'
 import { EXERCISE_DATA } from '../../store/keys'
-import { Input, Checkbox, Select } from '../forms'
+import { useExerciseDataStore } from '../../store/persistent-store/exercise-data-store'
+import { Checkbox } from '../forms/checkbox'
+import { Input } from '../forms/input'
+import { Select } from '../forms/select'
 
 interface ILoadingDistributionItem {
   key: Muscles

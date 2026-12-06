@@ -6,9 +6,10 @@ import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable } from 'react-native'
 import type { GestureResponderEvent } from 'react-native/Libraries/Types/CoreEventTypes'
 
-import { listItemClasses, getIntervalSeconds, getSessionInterval } from '../../global'
+import { getIntervalSeconds, getSessionInterval } from '../../global/helpers'
+import { listItemClasses } from '../../global/styles/list-item-common-styles'
 import type { ISessionProps } from '../../global/types'
-import { useSessionsStore } from '../../store'
+import { useSessionsStore } from '../../store/persistent-store/sessions-store'
 
 type TSessionListItemProps = ListRenderItemInfo<ISessionProps> & {
   isTemplate?: boolean

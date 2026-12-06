@@ -1,4 +1,4 @@
-import { ExerciseData } from '../../../components'
+import { ExerciseData } from '../../../components/exercise-data/exercise-data'
 
 const ExerciseDataPage = () => <ExerciseData />
 

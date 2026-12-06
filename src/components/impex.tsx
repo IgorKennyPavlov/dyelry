@@ -2,8 +2,12 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, Button, Alert } from 'react-native'
 
-import { useUsersStore, useSessionsStore, useTemplatesStore, useExerciseDataStore, importStoreAsync, exportStoreAsync } from '../store'
 import { USERS, SESSIONS, TEMPLATES, EXERCISE_DATA } from '../store/keys'
+import { useExerciseDataStore } from '../store/persistent-store/exercise-data-store'
+import { importStoreAsync, exportStoreAsync } from '../store/persistent-store/file-system'
+import { useSessionsStore } from '../store/persistent-store/sessions-store'
+import { useTemplatesStore } from '../store/persistent-store/templates-store'
+import { useUsersStore } from '../store/persistent-store/users-store'
 
 // TODO copy-pasted code. Refactoring is needed.
 export const Impex = () => {

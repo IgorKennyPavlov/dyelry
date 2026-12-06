@@ -3,12 +3,12 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, Button, FlatList, type ListRenderItemInfo, Text } from 'react-native'
 
-import { userFormSchema } from '../../global'
-import { useUsersStore } from '../../store'
-import { Input } from '../forms'
 import { UserListItem } from './user-list-item'
+import { userFormSchema } from '../../global/schemas'
 import { USERS } from '../../store/keys'
-import { LangSelector } from '../i18n'
+import { useUsersStore } from '../../store/persistent-store/users-store'
+import { Input } from '../forms/input'
+import { LangSelector } from '../i18n/lang-selector'
 
 export const UserSelector = () => {
   const { t } = useTranslation()

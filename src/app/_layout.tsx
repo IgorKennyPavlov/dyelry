@@ -3,10 +3,10 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, View } from 'react-native'
 
-import { UserSelector } from '../components'
-import { useHydrated } from '../global'
-import { useUsersStore } from '../store'
+import { UserSelector } from '../components/user-selector/user-selector'
+import { useHydrated } from '../global/hooks/use-hydrated'
 import { USERS } from '../store/keys'
+import { useUsersStore } from '../store/persistent-store/users-store'
 
 import '../global/global.css'
 import '../global/i18n/i18n'

@@ -1,4 +1,4 @@
-import { TemplateList } from '../../../components'
+import { TemplateList } from '../../../components/template-list'
 
 const TemplateListPage = () => <TemplateList />
 

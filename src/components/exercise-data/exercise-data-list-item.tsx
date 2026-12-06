@@ -3,7 +3,7 @@ import { router } from 'expo-router'
 import { useCallback } from 'react'
 import { Text, type ListRenderItemInfo, Pressable, View } from 'react-native'
 
-import { listItemClasses } from '../../global'
+import { listItemClasses } from '../../global/styles/list-item-common-styles'
 
 export interface IExerciseDataListItemProps {
   title: string

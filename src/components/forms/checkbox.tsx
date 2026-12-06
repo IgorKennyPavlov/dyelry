@@ -2,7 +2,7 @@ import { Checkbox as ExpoCheckbox } from 'expo-checkbox'
 import { View, Text } from 'react-native'
 
 import type { TFormWithField } from './form-types'
-import { formClasses } from '../../global'
+import { formClasses } from '../../global/styles/form-common-styles'
 
 interface ICheckboxProps {
   form: TFormWithField

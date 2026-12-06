@@ -3,10 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { View, Text, FlatList, type ListRenderItemInfo } from 'react-native'
 
 import { type IExerciseDataListItemProps, ExerciseDataListItem } from './exercise-data-list-item'
-import { getUniqueExerciseTitles, listItemClasses } from '../../global'
+import { getUniqueExerciseTitles } from '../../global/helpers'
 import { useAllSessionData } from '../../global/hooks/use-all-session-data'
-import { useExerciseDataStore } from '../../store'
+import { listItemClasses } from '../../global/styles/list-item-common-styles'
 import { EXERCISE_DATA } from '../../store/keys'
+import { useExerciseDataStore } from '../../store/persistent-store/exercise-data-store'
 
 export const ExerciseData = () => {
   const { t } = useTranslation()

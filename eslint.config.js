@@ -1,5 +1,6 @@
 const { defineConfig } = require("eslint/config");
 const universeNative = require("eslint-config-universe/flat/native");
+const noReExports = require("./eslint-rules/no-re-exports");
 
 // ESLint checks the name after removing the prefix. PascalCase alone accepts an empty name.
 const startsWithLetter = { regex: "^\\p{L}", match: true };
@@ -27,6 +28,15 @@ module.exports = defineConfig([
         { selector: "typeAlias", format: ["PascalCase"], prefix: ["T"], custom: startsWithLetter },
       ],
       "@typescript-eslint/no-unused-vars": "error",
+    },
+  },
+  {
+    files: ["src/**/*.{js,jsx,ts,tsx}"],
+    plugins: {
+      dyelry: { rules: { "no-re-exports": noReExports } },
+    },
+    rules: {
+      "dyelry/no-re-exports": "error",
     },
   },
   {

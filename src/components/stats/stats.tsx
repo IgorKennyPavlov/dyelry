@@ -3,10 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { Text, View, FlatList } from 'react-native'
 
 import { StatsListItem } from './stats-list-item'
-import { MusclesReadable, getSessionInterval, Sides, listItemClasses } from '../../global'
+import { MusclesReadable, Sides } from '../../global/constants'
+import { getSessionInterval } from '../../global/helpers'
+import { listItemClasses } from '../../global/styles/list-item-common-styles'
 import type { IExerciseProps, IExerciseDataProps, ISetProps } from '../../global/types'
-import { useSessionsStore, useExerciseDataStore } from '../../store'
 import { SESSIONS, EXERCISE_DATA } from '../../store/keys'
+import { useExerciseDataStore } from '../../store/persistent-store/exercise-data-store'
+import { useSessionsStore } from '../../store/persistent-store/sessions-store'
 
 export const Stats = () => {
   const { t } = useTranslation()
