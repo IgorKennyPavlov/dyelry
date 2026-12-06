@@ -1,6 +1,7 @@
 # INSTALL
 
-`bun install`
+Use Bun 1.4.2 and run `bun install`. Direct dependencies are pinned to exact versions.
+Bun applies a 14-day minimum release age when resolving new npm versions and reuses existing lockfile resolutions.
 
 # SERVE
 
