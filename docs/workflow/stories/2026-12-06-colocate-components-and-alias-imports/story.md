@@ -16,18 +16,17 @@ Place components with the smallest group that owns their behavior and use a pred
 
 ## Scope
 
-- Keep Expo Router’s route and layout modules in `src/app`. Group private companion components under their owner outside the route tree. Keep one component per module.
-- Place components shared within a feature at the nearest common owner. Reserve shared UI folders for components with callers in different features.
-- Define a source alias and replace chained imports within the agreed scope. Import each symbol from its defining file and preserve lightweight relative imports for nearby files within the same owner.
+- Keep `src/app/` for Expo Router routes and layouts. Put feature-owned components under `src/features/<feature>/` at the closest owner shared by their consumers. Colocate private companion components with their owner and keep one component per module.
+- Use `src/components/` for reusable UI shared across features.
+- Map `@/*` to `./src/*` and use `@/` to import across ownership boundaries. Keep short relatives for nearby files within the same owner. Import each symbol from its defining module.
 - Document the placement and import conventions in [AGENTS.md](../../../../AGENTS.md).
 
 ## Constraints and Acceptance Direction
 
-- The timer remains private to the session timer screen. The set editor retains both route consumers through a common workout feature module. Shared headers and form fields remain easy to find.
-- Route paths, parameter names, layouts, typed routes, and screen behavior remain stable. The adopted import rule passes in TypeScript, ESLint, and Expo’s Metro bundler.
-- The three seven-level imports are removed. Any lint enforcement matches the resolved scope.
+- The timer stays owned by the session timer route. The session and template set routes use the same editor from the workout feature. Shared headers and form fields live in `src/components/`.
+- Route paths, parameter names, layouts, typed routes, and screen behavior remain stable. TypeScript and Expo Metro resolve the aliased modules.
+- Replace chained parent imports throughout `src/`. ESLint reports an error for module paths beginning with `../../` in authored JavaScript and TypeScript under `src/`.
 
 ## Story Documents
 
-- [Questions](questions.md)
 - [Implementation plan](plan/implementation.md)

@@ -31,7 +31,7 @@ All nine migration work items are recorded as specs. The table records their ori
 
 ## Component placement and imports
 
-[Colocate components and shorten imports](stories/2026-12-06-colocate-components-and-alias-imports/story.md) covers component ownership and alias-based imports across feature boundaries.
+[Colocate components and shorten imports](stories/2026-12-06-colocate-components-and-alias-imports/story.md) defines where routes, feature-owned components, and shared UI belong. It adds the `@/` alias and makes chained parent imports a lint error throughout `src/`.
 
 ## Persistent storage
 
