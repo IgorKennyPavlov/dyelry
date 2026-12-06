@@ -70,7 +70,7 @@ The blockers reflect the December 6 audit. Locate the named follow-up work items
 - The Expo CLI, Config, Config Plugins, Fingerprint, and Metro config all require `glob ^13.0.0` and resolve `13.0.3`. Moving to `13.0.7` would exchange one moderate finding for another. `14.0.6` clears both and falls outside those ranges and the `glob@7` ranges from React Native, Codegen, Rimraf and `test-exclude`. Recheck with the Expo SDK upgrade. [Finding in `13.0.3`](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) [Finding in `13.0.7`](https://github.com/advisories/GHSA-qxr8-q827-836c)
 - Two `minimatch` findings require `11.0.8` to clear both. The Expo CLI, Fingerprint, and Metro config require `^9.0.0`, `typescript-estree` requires `^9.0.5`, and Expo’s `glob@13.0.3` requires `^10.2.0`. Recheck with the Expo SDK and ESLint toolchain upgrades.
 - The direct `i18next@24.2.3` pin precedes the `26.3.4` fix. The fix belongs to “Upgrade the translation libraries together.”
-- `xcode@3.0.1`, used by Expo Config Plugins, requires `uuid ^7.0.3`. The patch starts at `11.1.1`. Recheck with the Expo SDK upgrade.
+- At this audit, `xcode@3.0.1` required `uuid ^7.0.3`, while the patch started at `11.1.1`. The subsequent SDK 54 maintenance update removed the affected dependency path. [SDK 54 audit result](2026-12-06-apply-expo-54-maintenance-patches.md#dependency-verification)
 - Expo CLI and Expo Code Signing Certificates allow `node-forge@1.4.4` through `^1.3.3`. It fixes the last low finding and meets the age minimum on December 7 at 10:37:28 Tashkent time. [Registry metadata](https://registry.npmjs.org/node-forge)
 - The remaining moderate `decode-uri-component`, PostCSS, and `tar` findings follow the parent blockers above. The PostCSS fixes start at `8.5.10` and `8.5.23`, and the `tar` fix starts at `8.0.0`.
 
@@ -79,4 +79,4 @@ The blockers reflect the December 6 audit. Locate the named follow-up work items
 - Clean `bun install --frozen-lockfile` passed for both lockfiles with Bun `1.4.2`. Review checked npm metadata, installed versions and 128 installed parent resolutions. The existing `react-dom@18.3.1` peer mismatch with React `19.1.0` was present in both lockfiles.
 - `bun run check` passed TypeScript, ESLint and Prettier. `bun test` passed all 76 tests.
 - Expo production export with Metro passed for Android under Node `24.23.0`. The exported 5,508,262-byte bundle has a valid Hermes header and bytecode version 96.
-- Expo’s online `install --check` reported the same seven SDK 54 maintenance recommendations on both lockfiles. Those direct pin changes belong to “Apply Expo SDK 54 maintenance patches.”
+- Expo’s online `install --check` reported the same seven SDK 54 maintenance recommendations on both lockfiles. [SDK 54 maintenance pins](2026-12-06-apply-expo-54-maintenance-patches.md#exact-pins)

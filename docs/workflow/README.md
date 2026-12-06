@@ -59,7 +59,7 @@ Start with Zod and Babel and the compatible transitive fixes. Apply SDK 54 maint
 | Work item | Focus |
 | --- | --- |
 | [Patch Zod and Babel security advisories](specs/2026-12-06-patch-zod-and-babel.md) | Security patches |
-| [Apply Expo SDK 54 maintenance patches](stories/2026-12-06-apply-expo-54-maintenance-patches/story.md) | SDK 54 security and reliability |
+| [Apply Expo SDK 54 maintenance patches](specs/2026-12-06-apply-expo-54-maintenance-patches.md) | SDK 54 security and reliability |
 | [Remediate locked dependency advisories](specs/2026-12-06-remediate-locked-dependency-advisories.md) | Transitive security fixes |
 | [Pin the Android build CLI](stories/2026-12-06-pin-eas-cli/story.md) | Build reproducibility |
 | [Upgrade the translation libraries together](stories/2026-12-06-upgrade-translation-dependencies/story.md) | Runtime security and localization |
