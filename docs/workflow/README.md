@@ -29,6 +29,10 @@ All nine migration work items are recorded as specs. The table records their ori
 | 8 | [Prefer imports from defining modules](specs/2026-12-06-prefer-direct-imports.md) | Ban re-exports and import directly from defining modules. |
 | 9 | [Replace workout enums and migrate saved data](specs/2026-12-06-migrate-persisted-enums.md) | Add stable workout strings, versioned storage and compatibility tests. |
 
+## Component placement and imports
+
+[Colocate components and shorten imports](stories/2026-12-06-colocate-components-and-alias-imports/story.md) covers component ownership and alias-based imports across feature boundaries.
+
 ## Persistent storage
 
 [Move workout data to persistent storage](stories/2026-12-06-move-workout-data-to-documents/story.md) moves the authoritative JSON stores to `Paths.document`. Complete this and verify the legacy upgrade path before applying the File System patch that changes where Android Expo Go exposes its files.
