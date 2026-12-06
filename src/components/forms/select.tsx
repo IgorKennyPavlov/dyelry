@@ -2,7 +2,8 @@ import { Picker } from '@react-native-picker/picker'
 import { View, Text, type TextStyle } from 'react-native'
 
 import type { TFormWithField } from './form-types'
-import { formClasses } from '../../global/styles/form-common-styles'
+
+import { formClasses } from '@/global/styles/form-common-styles'
 
 interface ISelectOption {
   label: string

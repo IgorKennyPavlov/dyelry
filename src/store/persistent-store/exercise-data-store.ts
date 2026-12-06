@@ -1,8 +1,9 @@
 import { produce } from 'immer'
 
 import { createWorkoutStore } from './create-workout-store'
-import type { IExerciseDataProps } from '../../global/types'
 import { EXERCISE_DATA } from '../keys'
+
+import type { IExerciseDataProps } from '@/global/types'
 
 interface IExerciseDataStore {
   [EXERCISE_DATA]: Record<string, IExerciseDataProps>

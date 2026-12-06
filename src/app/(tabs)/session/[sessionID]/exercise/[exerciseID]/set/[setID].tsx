@@ -1,4 +1,4 @@
-import { SetEditor } from '../../../../../../../components/session/exercise/set/set-editor'
+import { SetEditor } from '@/features/workouts/sets/set-editor'
 
 const SetEditorPage = () => <SetEditor />
 

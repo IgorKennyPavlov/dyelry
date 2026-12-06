@@ -1,4 +1,4 @@
-import { Impex } from '../../components/impex'
+import { Impex } from '@/features/impex/impex'
 
 const ImpexPage = () => <Impex />
 

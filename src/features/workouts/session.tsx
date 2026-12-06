@@ -3,13 +3,14 @@ import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, View, Button, FlatList, type ListRenderItemInfo } from 'react-native'
 
-import { ExerciseListItem } from './exercise/exercise-list-item'
-import { getSessionTitle } from '../../global/helpers'
-import { listItemClasses } from '../../global/styles/list-item-common-styles'
-import type { ISessionProps, IExerciseProps } from '../../global/types'
-import { TEMPLATES, SESSIONS } from '../../store/keys'
-import { useSessionsStore } from '../../store/persistent-store/sessions-store'
-import { useTemplatesStore } from '../../store/persistent-store/templates-store'
+import { ExerciseListItem } from './exercises/exercise-list-item'
+
+import { getSessionTitle } from '@/global/helpers'
+import { listItemClasses } from '@/global/styles/list-item-common-styles'
+import type { ISessionProps, IExerciseProps } from '@/global/types'
+import { TEMPLATES, SESSIONS } from '@/store/keys'
+import { useSessionsStore } from '@/store/persistent-store/sessions-store'
+import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
 interface ISessionViewProps {
   isTemplate?: boolean

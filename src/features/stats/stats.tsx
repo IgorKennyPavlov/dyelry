@@ -4,11 +4,12 @@ import { Text, View, FlatList } from 'react-native'
 
 import { StatsListItem } from './stats-list-item'
 import { getWeeklyStats } from './weekly-stats'
-import { MusclesReadable } from '../../global/constants'
-import { listItemClasses } from '../../global/styles/list-item-common-styles'
-import { SESSIONS, EXERCISE_DATA } from '../../store/keys'
-import { useExerciseDataStore } from '../../store/persistent-store/exercise-data-store'
-import { useSessionsStore } from '../../store/persistent-store/sessions-store'
+
+import { MusclesReadable } from '@/global/constants'
+import { listItemClasses } from '@/global/styles/list-item-common-styles'
+import { SESSIONS, EXERCISE_DATA } from '@/store/keys'
+import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
+import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 
 export const Stats = () => {
   const { t } = useTranslation()

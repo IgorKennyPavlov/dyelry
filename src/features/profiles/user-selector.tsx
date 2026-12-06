@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { View, Button, FlatList, type ListRenderItemInfo, Text } from 'react-native'
 
 import { UserListItem } from './user-list-item'
-import { userFormSchema } from '../../global/schemas'
-import { USERS } from '../../store/keys'
-import { useUsersStore } from '../../store/persistent-store/users-store'
-import { Input } from '../forms/input'
-import { LangSelector } from '../i18n/lang-selector'
+
+import { Input } from '@/components/forms/input'
+import { LangSelector } from '@/components/i18n/lang-selector'
+import { userFormSchema } from '@/global/schemas'
+import { USERS } from '@/store/keys'
+import { useUsersStore } from '@/store/persistent-store/users-store'
 
 export const UserSelector = () => {
   const { t } = useTranslation()

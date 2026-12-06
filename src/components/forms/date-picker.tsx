@@ -2,7 +2,7 @@ import RNDateTimePicker, { type DateTimePickerEvent } from '@react-native-commun
 import { useState, useCallback } from 'react'
 import { View, Text, Pressable } from 'react-native'
 
-import { formClasses } from '../../global/styles/form-common-styles'
+import { formClasses } from '@/global/styles/form-common-styles'
 
 interface IDatePickerProps {
   name?: string

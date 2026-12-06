@@ -1,4 +1,4 @@
-import { Timer } from '../../../../../../../components/session/exercise/set/timer'
+import { Timer } from '@/features/workouts/session/timer'
 
 const TimerPage = () => <Timer />
 

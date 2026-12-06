@@ -8,7 +8,7 @@ Sessions, Templates, and Exercise Data use consistent backup controls on the Imp
 
 ## Context
 
-ImpEx repeats the control layout and confirmation handlers for each collection. The three stores already provide profile-specific import and export operations. [ImpEx screen](../../../../src/components/impex.tsx) · [Workout store](../../../../src/store/persistent-store/create-workout-store.ts)
+ImpEx repeats the control layout and confirmation handlers for each collection. The three stores already provide profile-specific import and export operations. [ImpEx screen](../../../../src/features/impex/impex.tsx) · [Workout store](../../../../src/store/persistent-store/create-workout-store.ts)
 
 ## Scope
 

@@ -2,8 +2,9 @@
 import { produce } from 'immer'
 
 import { createWorkoutStore } from './create-workout-store'
-import type { ISessionProps, IExerciseProps, ISetProps } from '../../global/types'
 import { TEMPLATES } from '../keys'
+
+import type { ISessionProps, IExerciseProps, ISetProps } from '@/global/types'
 
 interface ITemplatesStore {
   [TEMPLATES]: ISessionProps[]

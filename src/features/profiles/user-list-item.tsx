@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable, Alert } from 'react-native'
 import type { GestureResponderEvent } from 'react-native/Libraries/Types/CoreEventTypes'
 
-import { listItemClasses } from '../../global/styles/list-item-common-styles'
-import { useUsersStore } from '../../store/persistent-store/users-store'
+import { listItemClasses } from '@/global/styles/list-item-common-styles'
+import { useUsersStore } from '@/store/persistent-store/users-store'
 
 export const UserListItem = (props: ListRenderItemInfo<string>) => {
   const { t } = useTranslation()

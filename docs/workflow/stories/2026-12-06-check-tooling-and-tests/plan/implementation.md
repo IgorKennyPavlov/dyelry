@@ -7,5 +7,5 @@
 
 ## Verification
 
-- Run `bun run check` and `bun test`. Verify the lint and formatting commands include all eight files and the existing app inputs.
+- Run `bun run check` and `bun test`. Verify the lint and formatting commands include the listed root files, local rules, tests, and existing app inputs.
 - In a disposable checkout, introduce a lint issue and a formatting deviation outside `src/`. Confirm `bun run check` fails at the expected stage without editing files and that each fix command targets the same scope as its check.

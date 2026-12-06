@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router'
 
-import { nestedStackScreenOptions } from '../../../../components/nested-stack-header'
+import { nestedStackScreenOptions } from '@/components/nested-stack-header'
 
 const TemplateSessionLayout = () => {
   return (

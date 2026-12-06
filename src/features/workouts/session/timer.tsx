@@ -5,10 +5,10 @@ import { useTranslation } from 'react-i18next'
 import { Text, Button, View, Alert } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { getIntervalSeconds } from '../../../../global/helpers'
-import { SESSIONS } from '../../../../store/keys'
-import { useSessionsStore } from '../../../../store/persistent-store/sessions-store'
-import { useHideTabBar } from '../../../../store/tab-bar-store/use-hide-tab-bar'
+import { getIntervalSeconds } from '@/global/helpers'
+import { SESSIONS } from '@/store/keys'
+import { useSessionsStore } from '@/store/persistent-store/sessions-store'
+import { useHideTabBar } from '@/store/tab-bar-store/use-hide-tab-bar'
 
 export const Timer = () => {
   const { t } = useTranslation()

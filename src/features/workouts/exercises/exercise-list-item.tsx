@@ -5,9 +5,9 @@ import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable } from 'react-native'
 import type { GestureResponderEvent } from 'react-native/Libraries/Types/CoreEventTypes'
 
-import { getIntervalSeconds, getExerciseInterval } from '../../../global/helpers'
-import { listItemClasses } from '../../../global/styles/list-item-common-styles'
-import type { IExerciseProps } from '../../../global/types'
+import { getIntervalSeconds, getExerciseInterval } from '@/global/helpers'
+import { listItemClasses } from '@/global/styles/list-item-common-styles'
+import type { IExerciseProps } from '@/global/types'
 
 type TExerciseListItemProps = ListRenderItemInfo<IExerciseProps> & {
   sessionID: string

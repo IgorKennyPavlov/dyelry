@@ -3,8 +3,8 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Tabs } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 
-import { HeaderMenu } from '../../components/header-menu'
-import { useTabBarStore } from '../../store/tab-bar-store/tab-bar-store'
+import { HeaderMenu } from '@/components/header-menu'
+import { useTabBarStore } from '@/store/tab-bar-store/tab-bar-store'
 
 const AppTabs = () => {
   const { t } = useTranslation()

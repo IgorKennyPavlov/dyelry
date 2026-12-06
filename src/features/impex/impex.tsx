@@ -2,10 +2,10 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, Button, Alert } from 'react-native'
 
-import { useExerciseDataStore } from '../store/persistent-store/exercise-data-store'
-import { useSessionsStore } from '../store/persistent-store/sessions-store'
-import { useTemplatesStore } from '../store/persistent-store/templates-store'
-import { getActiveUsername, useUsersStore } from '../store/persistent-store/users-store'
+import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
+import { useSessionsStore } from '@/store/persistent-store/sessions-store'
+import { useTemplatesStore } from '@/store/persistent-store/templates-store'
+import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
 
 // TODO copy-pasted code. Refactoring is needed.
 export const Impex = () => {

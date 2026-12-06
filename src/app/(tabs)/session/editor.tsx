@@ -1,4 +1,4 @@
-import { SessionEditor } from '../../../components/session/session-editor'
+import { SessionEditor } from '@/features/workouts/session-editor'
 
 const SessionEditorPage = () => <SessionEditor />
 

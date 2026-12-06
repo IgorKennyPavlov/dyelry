@@ -1,9 +1,10 @@
 import { z } from 'zod'
 
 import { parseUniqueJson } from './store-json'
-import { Feels, Muscles, Sides } from '../../global/constants'
 import { EXERCISE_DATA, SESSIONS } from '../keys'
 import type { TWorkoutStore } from '../keys'
+
+import { Feels, Muscles, Sides } from '@/global/constants'
 
 export const WORKOUT_VERSION = 1
 

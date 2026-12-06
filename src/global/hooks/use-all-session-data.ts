@@ -1,6 +1,6 @@
-import { SESSIONS, TEMPLATES } from '../../store/keys'
-import { useSessionsStore } from '../../store/persistent-store/sessions-store'
-import { useTemplatesStore } from '../../store/persistent-store/templates-store'
+import { SESSIONS, TEMPLATES } from '@/store/keys'
+import { useSessionsStore } from '@/store/persistent-store/sessions-store'
+import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
 export const useAllSessionData = () => {
   const { [SESSIONS]: sessions } = useSessionsStore()

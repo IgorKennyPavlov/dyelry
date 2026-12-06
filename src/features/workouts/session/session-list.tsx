@@ -4,14 +4,15 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FlatList, View, Button, type ListRenderItemInfo, Text, Pressable, Animated, Dimensions } from 'react-native'
 
-import { DatePicker } from './forms/date-picker'
-import { SessionListItem } from './session/session-list-item'
-import { useSelectedWeek } from '../global/hooks/use-selected-week'
-import { useHorizontalSwipeAnimation, useSwipe } from '../global/hooks/use-swipe'
-import { listItemClasses } from '../global/styles/list-item-common-styles'
-import type { ISessionProps } from '../global/types'
-import { SESSIONS } from '../store/keys'
-import { useSessionsStore } from '../store/persistent-store/sessions-store'
+import { SessionListItem } from '../session-list-item'
+
+import { DatePicker } from '@/components/forms/date-picker'
+import { useSelectedWeek } from '@/global/hooks/use-selected-week'
+import { useHorizontalSwipeAnimation, useSwipe } from '@/global/hooks/use-swipe'
+import { listItemClasses } from '@/global/styles/list-item-common-styles'
+import type { ISessionProps } from '@/global/types'
+import { SESSIONS } from '@/store/keys'
+import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 
 export const SessionList = () => {
   const { t } = useTranslation()

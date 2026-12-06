@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, mock, test } from 'bun:test'
 
-import { getWeeklyStats } from '../src/components/stats/weekly-stats'
+import { getWeeklyStats } from '../src/features/stats/weekly-stats'
 import { setFormSchema } from '../src/global/schemas'
 import { EXERCISE_DATA, SESSIONS, TEMPLATES, USERS, WORKOUT_STORES, getWorkoutStoreKey } from '../src/store/keys'
 import { decodeWorkout } from '../src/store/persistent-store/workout-json'

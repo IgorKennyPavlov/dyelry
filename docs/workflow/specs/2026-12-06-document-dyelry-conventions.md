@@ -2,8 +2,8 @@
 
 The root `AGENTS.md` defines the contributor conventions for DYELry’s native app. [Contributor guidance](../../../AGENTS.md)
 
-- The session feature groups exercises and sets together. The session list and its items reuse shared NativeWind classes. [Session components](../../../src/components/session) [Shared styles](../../../src/global/styles)
-- The exercise editor validates its draft with Zod before saving. The session list supplies the selected date to the date picker, which controls its own visibility. [Exercise editor](../../../src/components/session/exercise/exercise-editor.tsx) [Zod schemas](../../../src/global/schemas.ts) [Session list](../../../src/components/session-list.tsx) [Date picker](../../../src/components/forms/date-picker.tsx)
+- The session feature groups exercises and sets together. The session list and its items reuse shared NativeWind classes. [Session components](../../../src/features/workouts) [Shared styles](../../../src/global/styles)
+- The exercise editor validates its draft with Zod before saving. The session list supplies the selected date to the date picker, which controls its own visibility. [Exercise editor](../../../src/features/workouts/exercises/exercise-editor.tsx) [Zod schemas](../../../src/global/schemas.ts) [Session list](../../../src/features/workouts/session/session-list.tsx) [Date picker](../../../src/components/forms/date-picker.tsx)
 - The route tree shows Expo Router’s layout files, route groups, and dynamic segments. [App routes](../../../src/app)
 
 ## Verification

@@ -1,5 +1,6 @@
 const { defineConfig } = require("eslint/config");
 const universeNative = require("eslint-config-universe/flat/native");
+const noChainedParentImports = require("./eslint-rules/no-chained-parent-imports");
 const noReExports = require("./eslint-rules/no-re-exports");
 
 // ESLint checks the name after removing the prefix. PascalCase alone accepts an empty name.
@@ -34,9 +35,15 @@ module.exports = defineConfig([
   {
     files: ["src/**/*.{js,jsx,ts,tsx}"],
     plugins: {
-      dyelry: { rules: { "no-re-exports": noReExports } },
+      dyelry: {
+        rules: {
+          "no-chained-parent-imports": noChainedParentImports,
+          "no-re-exports": noReExports,
+        },
+      },
     },
     rules: {
+      "dyelry/no-chained-parent-imports": "error",
       "dyelry/no-re-exports": "error",
     },
   },

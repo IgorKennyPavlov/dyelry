@@ -3,13 +3,13 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Text, View } from 'react-native'
 
-import { UserSelector } from '../components/user-selector/user-selector'
-import { useHydrated } from '../global/hooks/use-hydrated'
-import { USERS } from '../store/keys'
-import { useUsersStore } from '../store/persistent-store/users-store'
+import { UserSelector } from '@/features/profiles/user-selector'
+import { useHydrated } from '@/global/hooks/use-hydrated'
+import { USERS } from '@/store/keys'
+import { useUsersStore } from '@/store/persistent-store/users-store'
 
-import '../global/global.css'
-import '../global/i18n/i18n'
+import '@/global/global.css'
+import '@/global/i18n/i18n'
 
 const AppLayout = () => {
   const { t } = useTranslation()

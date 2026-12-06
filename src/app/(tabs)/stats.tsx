@@ -1,4 +1,4 @@
-import { Stats } from '../../components/stats/stats'
+import { Stats } from '@/features/stats/stats'
 
 const StatsPage = () => <Stats />
 

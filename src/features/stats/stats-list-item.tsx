@@ -1,6 +1,6 @@
 import { Text, type ListRenderItemInfo, View } from 'react-native'
 
-import { listItemClasses } from '../../global/styles/list-item-common-styles'
+import { listItemClasses } from '@/global/styles/list-item-common-styles'
 
 interface IDataByMuscleProps {
   title: string

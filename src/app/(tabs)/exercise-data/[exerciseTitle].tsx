@@ -1,4 +1,4 @@
-import { ExerciseDataEditor } from '../../../components/exercise-data/exercise-data-editor'
+import { ExerciseDataEditor } from '@/features/exercise-data/exercise-data-editor'
 
 const ExerciseDataEditorPage = () => <ExerciseDataEditor />
 

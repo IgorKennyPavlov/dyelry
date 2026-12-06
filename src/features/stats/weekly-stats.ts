@@ -1,6 +1,6 @@
-import { MusclesReadable, Sides } from '../../global/constants'
-import { getSessionInterval } from '../../global/helpers'
-import type { IExerciseDataProps, ISetProps, ISessionProps } from '../../global/types'
+import { MusclesReadable, Sides } from '@/global/constants'
+import { getSessionInterval } from '@/global/helpers'
+import type { IExerciseDataProps, ISetProps, ISessionProps } from '@/global/types'
 
 const getRawWeight = (sets?: ISetProps[]) => sets?.reduce((total, set) => total + (set.weight ?? 0) * (set.reps ?? 0), 0) ?? 0
 

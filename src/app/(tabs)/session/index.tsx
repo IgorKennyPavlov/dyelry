@@ -1,4 +1,4 @@
-import { SessionList } from '../../../components/session-list'
+import { SessionList } from '@/features/workouts/session/session-list'
 
 const SessionListPage = () => <SessionList />
 

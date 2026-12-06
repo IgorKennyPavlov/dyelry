@@ -5,13 +5,13 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, View, Alert } from 'react-native'
 
-import { getSessionTitle } from '../../global/helpers'
-import { useKeyboard } from '../../global/hooks/use-keyboard'
-import type { ISessionProps } from '../../global/types'
-import { TEMPLATES, SESSIONS } from '../../store/keys'
-import { useSessionsStore } from '../../store/persistent-store/sessions-store'
-import { useTemplatesStore } from '../../store/persistent-store/templates-store'
-import { Input } from '../forms/input'
+import { Input } from '@/components/forms/input'
+import { getSessionTitle } from '@/global/helpers'
+import { useKeyboard } from '@/global/hooks/use-keyboard'
+import type { ISessionProps } from '@/global/types'
+import { TEMPLATES, SESSIONS } from '@/store/keys'
+import { useSessionsStore } from '@/store/persistent-store/sessions-store'
+import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
 interface ISessionEditorProps {
   isTemplate?: boolean

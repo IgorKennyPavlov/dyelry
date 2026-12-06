@@ -4,13 +4,14 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, FlatList, View, Button, type ListRenderItemInfo } from 'react-native'
 
-import { SetListItem } from './set/set-list-item'
-import { getExerciseInterval } from '../../../global/helpers'
-import { listItemClasses } from '../../../global/styles/list-item-common-styles'
-import type { ISessionProps, IExerciseProps, ISetProps } from '../../../global/types'
-import { TEMPLATES, SESSIONS } from '../../../store/keys'
-import { useSessionsStore } from '../../../store/persistent-store/sessions-store'
-import { useTemplatesStore } from '../../../store/persistent-store/templates-store'
+import { SetListItem } from './set-list-item'
+
+import { getExerciseInterval } from '@/global/helpers'
+import { listItemClasses } from '@/global/styles/list-item-common-styles'
+import type { ISessionProps, IExerciseProps, ISetProps } from '@/global/types'
+import { TEMPLATES, SESSIONS } from '@/store/keys'
+import { useSessionsStore } from '@/store/persistent-store/sessions-store'
+import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
 interface IExerciseViewProps {
   isTemplate?: boolean

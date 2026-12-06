@@ -3,12 +3,13 @@ import { useMemo, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, Text, FlatList, type ListRenderItemInfo, Animated, Button, Dimensions } from 'react-native'
 
-import { useHorizontalSwipeAnimation, useSwipe } from '../global/hooks/use-swipe'
-import { listItemClasses } from '../global/styles/list-item-common-styles'
-import type { ISessionProps } from '../global/types'
-import { SessionListItem } from './session/session-list-item'
-import { TEMPLATES } from '../store/keys'
-import { useTemplatesStore } from '../store/persistent-store/templates-store'
+import { SessionListItem } from '../session-list-item'
+
+import { useHorizontalSwipeAnimation, useSwipe } from '@/global/hooks/use-swipe'
+import { listItemClasses } from '@/global/styles/list-item-common-styles'
+import type { ISessionProps } from '@/global/types'
+import { TEMPLATES } from '@/store/keys'
+import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
 const PAGE_SIZE = 10
 

@@ -1,4 +1,4 @@
-import { ExerciseEditor } from '../../../../components/session/exercise/exercise-editor'
+import { ExerciseEditor } from '@/features/workouts/exercises/exercise-editor'
 
 const TemplateExerciseEditorPage = () => <ExerciseEditor isTemplate />
 

@@ -8,7 +8,7 @@ Before replacing saved data, users can see the backup filename, the collection i
 
 ## Context
 
-ImpEx currently asks for confirmation before opening the file picker. The backup loader already validates version 0 and version 1 backups before replacing a collection. [ImpEx screen](../../../../src/components/impex.tsx) · [Backup file handling](../../../../src/store/persistent-store/file-system.ts)
+ImpEx currently asks for confirmation before opening the file picker. The backup loader already validates version 0 and version 1 backups before replacing a collection. [ImpEx screen](../../../../src/features/impex/impex.tsx) · [Backup file handling](../../../../src/store/persistent-store/file-system.ts)
 
 ## Scope
 

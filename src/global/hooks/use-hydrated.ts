@@ -2,12 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert } from 'react-native'
 
-import { EXERCISE_DATA, getWorkoutStoreKey, SESSIONS, TEMPLATES, USERS } from '../../store/keys'
-import { useExerciseDataStore } from '../../store/persistent-store/exercise-data-store'
-import { useSessionsStore } from '../../store/persistent-store/sessions-store'
-import { relocateLegacyStores } from '../../store/persistent-store/store-files'
-import { useTemplatesStore } from '../../store/persistent-store/templates-store'
-import { getActiveUsername, useUsersStore } from '../../store/persistent-store/users-store'
+import { EXERCISE_DATA, getWorkoutStoreKey, SESSIONS, TEMPLATES, USERS } from '@/store/keys'
+import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
+import { useSessionsStore } from '@/store/persistent-store/sessions-store'
+import { relocateLegacyStores } from '@/store/persistent-store/store-files'
+import { useTemplatesStore } from '@/store/persistent-store/templates-store'
+import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
 
 const workoutStores = [
   [SESSIONS, useSessionsStore],
