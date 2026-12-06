@@ -78,5 +78,5 @@ Start with Zod and Babel and the compatible transitive fixes. Apply SDK 54 maint
 | [Refresh NativeWind 4 and Tailwind 3](specs/2026-12-06-refresh-nativewind-tailwind.md) | Styling and Metro |
 | [Upgrade the ESLint toolchain](specs/2026-12-06-upgrade-eslint-toolchain.md) | Supported lint tooling |
 | [Refresh Prettier and its formatting baseline](specs/2026-12-06-refresh-prettier.md) | Formatting |
-| [Update the TypeScript toolchain](stories/2026-12-06-upgrade-typescript-toolchain/story.md) | Type checking |
+| [Update the TypeScript toolchain](specs/2026-12-06-upgrade-typescript-toolchain.md) | Type checking |
 | [Upgrade Expo and its native dependency set](stories/2026-12-06-upgrade-expo-sdk-and-native-dependencies/story.md) | SDK and native tooling |

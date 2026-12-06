@@ -3,6 +3,7 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
+    "types": ["expo/types"],
     "paths": {
       "@/*": ["./src/*"]
     }

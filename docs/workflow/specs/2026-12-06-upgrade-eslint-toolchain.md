@@ -22,7 +22,7 @@ The re-export test verifies the precise column and span of the exported binding.
 
 ## TypeScript compatibility
 
-Universe resolves `@typescript-eslint/parser` and `@typescript-eslint/eslint-plugin` at `8.73.0`. Both accept ESLint 10 and TypeScript `>=4.8.4 <6.1.0`. DYELry’s TypeScript pin is `5.9.3`. A compiler upgrade must fit both installed ranges and pass the Expo route-type and lint checks. A compiler at or above `6.1.0` requires a compatible parser and plugin before it can be adopted. [Lockfile](../../../bun.lock) [TypeScript checks](2026-12-06-tighten-eslint-and-typescript.md)
+Universe resolves `@typescript-eslint/parser` and `@typescript-eslint/eslint-plugin` at `8.73.0`. Both accept ESLint 10 and a TypeScript JavaScript API in `>=4.8.4 <6.1.0`. The `typescript` alias supplies the supported 6.0.3 API for linting. `bun run type-check` uses the separate TypeScript 7.0.2 compiler. [TypeScript compiler and API](2026-12-06-upgrade-typescript-toolchain.md#compiler-and-eslint) [Lockfile](../../../bun.lock)
 
 ## Dependency audit
 
