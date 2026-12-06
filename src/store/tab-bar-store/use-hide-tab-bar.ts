@@ -1,15 +1,15 @@
-import { useFocusEffect } from "expo-router";
-import { useCallback } from "react";
+import { useFocusEffect } from 'expo-router'
+import { useCallback } from 'react'
 
-import { useTabBarStore } from "./tab-bar-store";
+import { useTabBarStore } from './tab-bar-store'
 
 export const useHideTabBar = () => {
-  const { setTabBarVisibility } = useTabBarStore();
+  const { setTabBarVisibility } = useTabBarStore()
 
   useFocusEffect(
     useCallback(() => {
-      setTabBarVisibility(false);
-      return () => setTabBarVisibility(true);
+      setTabBarVisibility(false)
+      return () => setTabBarVisibility(true)
     }, [setTabBarVisibility]),
-  );
-};
+  )
+}

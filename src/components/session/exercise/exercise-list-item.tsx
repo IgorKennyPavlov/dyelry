@@ -1,80 +1,73 @@
-import MCI from "@expo/vector-icons/MaterialCommunityIcons";
-import { router } from "expo-router";
-import { useMemo, useCallback } from "react";
-import { useTranslation } from "react-i18next";
-import { Text, ListRenderItemInfo, Pressable } from "react-native";
-import type { GestureResponderEvent } from "react-native/Libraries/Types/CoreEventTypes";
+import MCI from '@expo/vector-icons/MaterialCommunityIcons'
+import { router } from 'expo-router'
+import { useMemo, useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Text, ListRenderItemInfo, Pressable } from 'react-native'
+import type { GestureResponderEvent } from 'react-native/Libraries/Types/CoreEventTypes'
 
-import {
-  listItemClasses,
-  getIntervalSeconds,
-  getExerciseInterval,
-} from "../../../global";
-import type { ExerciseProps } from "../../../global/types";
+import { listItemClasses, getIntervalSeconds, getExerciseInterval } from '../../../global'
+import type { ExerciseProps } from '../../../global/types'
 
 type ExerciseListItemProps = ListRenderItemInfo<ExerciseProps> & {
-  sessionID: string;
-  isTemplate?: boolean;
-};
+  sessionID: string
+  isTemplate?: boolean
+}
 
 export const ExerciseListItem = (props: ExerciseListItemProps) => {
-  const { item: targetExercise, sessionID, isTemplate } = props;
-  const { t } = useTranslation();
+  const { item: targetExercise, sessionID, isTemplate } = props
+  const { t } = useTranslation()
 
   const duration = useMemo(() => {
-    if (!targetExercise) return 0;
+    if (!targetExercise) return 0
 
-    const [start, end] = getExerciseInterval(targetExercise);
+    const [start, end] = getExerciseInterval(targetExercise)
 
-    if (!start) return 0;
+    if (!start) return 0
 
-    const tillTime = end || new Date();
-    return Math.round(getIntervalSeconds(tillTime, start) / 60) || 1;
-  }, [targetExercise]);
+    const tillTime = end || new Date()
+    return Math.round(getIntervalSeconds(tillTime, start) / 60) || 1
+  }, [targetExercise])
 
   const kgPerMin = useMemo(() => {
-    if (!targetExercise || !duration) return "--";
+    if (!targetExercise || !duration) return '--'
 
-    const sets = targetExercise.sets || [];
-    const weightSum = sets.reduce(
-      (acc, cur) => acc + (cur.weight || 0) * (cur.reps || 0),
-      0,
-    );
+    const sets = targetExercise.sets || []
+    const weightSum = sets.reduce((acc, cur) => acc + (cur.weight || 0) * (cur.reps || 0), 0)
 
-    if (!weightSum) return "--";
+    if (!weightSum) return '--'
 
-    return Math.round(weightSum / duration);
-  }, [duration, targetExercise]);
+    return Math.round(weightSum / duration)
+  }, [duration, targetExercise])
 
   const openExercise = useCallback(() => {
     router.push({
-      pathname: `/${isTemplate ? "template" : "session"}/[sessionID]/exercise/[exerciseID]`,
+      pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/exercise/[exerciseID]`,
       params: { sessionID, exerciseID: targetExercise.id },
-    });
-  }, [targetExercise.id, isTemplate, sessionID]);
+    })
+  }, [targetExercise.id, isTemplate, sessionID])
 
   const editExercise = useCallback(
     (event: GestureResponderEvent) => {
-      event.stopPropagation();
+      event.stopPropagation()
       router.push({
-        pathname: `/${isTemplate ? "template" : "session"}/[sessionID]/editor`,
+        pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/editor`,
         params: { sessionID, exerciseID: targetExercise.id },
-      });
+      })
     },
     [targetExercise.id, isTemplate, sessionID],
-  );
+  )
 
   return (
     <Pressable className={listItemClasses.plaque} onPress={openExercise}>
       <Text className="w-[40%]" numberOfLines={2}>
         {targetExercise.title}
       </Text>
-      <Text className="w-[30%]">{`~${duration} ${t("min")}`}</Text>
+      <Text className="w-[30%]">{`~${duration} ${t('min')}`}</Text>
       <Text className="w-[20%]">{kgPerMin}</Text>
 
       <Pressable className="w-[10%]" onPress={editExercise}>
         <MCI name="pencil-circle-outline" size={32} color="#444" />
       </Pressable>
     </Pressable>
-  );
-};
+  )
+}

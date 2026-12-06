@@ -1,2 +1,2 @@
-export * from "./us";
-export * from "./ru";
+export * from './us'
+export * from './ru'

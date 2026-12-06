@@ -1,5 +1,5 @@
-import { SessionList } from "../../../components";
+import { SessionList } from '../../../components'
 
-const SessionListPage = () => <SessionList />;
+const SessionListPage = () => <SessionList />
 
-export default SessionListPage;
+export default SessionListPage

@@ -1,5 +1,5 @@
-import { SetEditor } from "../../../../../../../components";
+import { SetEditor } from '../../../../../../../components'
 
-const TemplateSetEditorPage = () => <SetEditor isTemplate />;
+const TemplateSetEditorPage = () => <SetEditor isTemplate />
 
-export default TemplateSetEditorPage;
+export default TemplateSetEditorPage

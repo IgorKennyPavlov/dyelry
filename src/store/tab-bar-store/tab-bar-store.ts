@@ -1,9 +1,9 @@
-import { produce } from "immer";
-import { create } from "zustand";
+import { produce } from 'immer'
+import { create } from 'zustand'
 
 interface TabBarStore {
-  isTabBarVisible: boolean;
-  setTabBarVisibility: (isVisible: boolean) => void;
+  isTabBarVisible: boolean
+  setTabBarVisibility: (isVisible: boolean) => void
 }
 
 /** This is ridiculous, but this is the easiest way to set up the bottom tabBar visibility from deep-nested stack.
@@ -16,7 +16,7 @@ export const useTabBarStore = create<TabBarStore>()((set) => ({
   setTabBarVisibility: (isVisible: boolean) =>
     set(
       produce((state: TabBarStore) => {
-        state.isTabBarVisible = isVisible;
+        state.isTabBarVisible = isVisible
       }),
     ),
-}));
+}))

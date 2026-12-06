@@ -1,5 +1,5 @@
-import { SessionEditor } from "../../../components";
+import { SessionEditor } from '../../../components'
 
-const SessionEditorPage = () => <SessionEditor />;
+const SessionEditorPage = () => <SessionEditor />
 
-export default SessionEditorPage;
+export default SessionEditorPage

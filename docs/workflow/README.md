@@ -15,9 +15,9 @@ Check for an existing item before adding one. Resolve or explicitly discard mate
 
 Each implementation row is planned as its own commit. Start with formatting so later diffs focus on rules or behavior. Type-only imports and the hook renames can land before direct imports. The enum migration can proceed once its data decisions are settled, independently of the type-name and re-export decisions.
 
-| Order | Story | Commit scope |
+| Order | Work item | Commit scope |
 | --- | --- | --- |
-| 1 | [Adopt DYELry source formatting](stories/2026-12-06-source-formatting/story.md) | Apply the exact Prettier settings in a formatting-only commit. |
+| 1 | [Adopt DYELry source formatting](specs/2026-12-06-source-formatting.md) | Apply the exact Prettier settings in a formatting-only commit. |
 | 2 | [Unify local checks](stories/2026-12-06-unify-local-checks/story.md) | Run type checking, Expo lint and format checks together. |
 | 3 | [Tighten ESLint and TypeScript checks](stories/2026-12-06-tighten-eslint-and-typescript/story.md) | Enable strict equality, array shorthand, unused checks and the file length limit. |
 | 4 | [Require explicit type-only imports](stories/2026-12-06-require-type-only-imports/story.md) | Enable the rule and apply its targeted fixes. |

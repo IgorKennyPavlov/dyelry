@@ -1,5 +1,5 @@
-import { Stats } from "../../components";
+import { Stats } from '../../components'
 
-const StatsPage = () => <Stats />;
+const StatsPage = () => <Stats />
 
-export default StatsPage;
+export default StatsPage

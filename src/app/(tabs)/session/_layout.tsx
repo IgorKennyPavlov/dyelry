@@ -1,6 +1,6 @@
-import { Stack } from "expo-router";
+import { Stack } from 'expo-router'
 
-import { nestedStackScreenOptions } from "../../../components/nested-stack-header";
+import { nestedStackScreenOptions } from '../../../components/nested-stack-header'
 
 const SessionListLayout = () => {
   return (
@@ -8,7 +8,7 @@ const SessionListLayout = () => {
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="[sessionID]" options={{ headerShown: false }} />
     </Stack>
-  );
-};
+  )
+}
 
-export default SessionListLayout;
+export default SessionListLayout

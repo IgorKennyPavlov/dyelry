@@ -1,5 +1,5 @@
-import { TemplateList } from "../../../components";
+import { TemplateList } from '../../../components'
 
-const TemplateListPage = () => <TemplateList />;
+const TemplateListPage = () => <TemplateList />
 
-export default TemplateListPage;
+export default TemplateListPage

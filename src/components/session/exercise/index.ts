@@ -1,3 +1,3 @@
-export * from "./exercise";
-export * from "./exercise-editor";
-export * from "./exercise-list-item";
+export * from './exercise'
+export * from './exercise-editor'
+export * from './exercise-list-item'

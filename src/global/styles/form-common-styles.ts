@@ -1,4 +1,4 @@
 export const formClasses = {
-  label: "uppercase",
-  required: "text-red-500",
-};
+  label: 'uppercase',
+  required: 'text-red-500',
+}

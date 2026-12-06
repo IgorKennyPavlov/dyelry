@@ -1,2 +1,2 @@
-export * from "./persistent-store";
-export * from "./tab-bar-store";
+export * from './persistent-store'
+export * from './tab-bar-store'

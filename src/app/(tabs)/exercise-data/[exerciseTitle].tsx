@@ -1,5 +1,5 @@
-import { ExerciseDataEditor } from "../../../components";
+import { ExerciseDataEditor } from '../../../components'
 
-const ExerciseDataEditorPage = () => <ExerciseDataEditor />;
+const ExerciseDataEditorPage = () => <ExerciseDataEditor />
 
-export default ExerciseDataEditorPage;
+export default ExerciseDataEditorPage

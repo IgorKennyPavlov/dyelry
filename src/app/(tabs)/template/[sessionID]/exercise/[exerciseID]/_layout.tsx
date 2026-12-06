@@ -1,13 +1,13 @@
-import { Stack } from "expo-router";
+import { Stack } from 'expo-router'
 
-import { nestedStackScreenOptions } from "../../../../../../components/nested-stack-header";
+import { nestedStackScreenOptions } from '../../../../../../components/nested-stack-header'
 
 const TemplateExerciseLayout = () => {
   return (
     <Stack screenOptions={nestedStackScreenOptions}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
     </Stack>
-  );
-};
+  )
+}
 
-export default TemplateExerciseLayout;
+export default TemplateExerciseLayout

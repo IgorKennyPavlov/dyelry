@@ -1,5 +1,5 @@
-import { ExerciseEditor } from "../../../../components";
+import { ExerciseEditor } from '../../../../components'
 
-const TemplateExerciseEditorPage = () => <ExerciseEditor isTemplate />;
+const TemplateExerciseEditorPage = () => <ExerciseEditor isTemplate />
 
-export default TemplateExerciseEditorPage;
+export default TemplateExerciseEditorPage

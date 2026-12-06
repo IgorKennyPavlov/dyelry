@@ -1,5 +1,5 @@
-import { Impex } from "../../components";
+import { Impex } from '../../components'
 
-const ImpexPage = () => <Impex />;
+const ImpexPage = () => <Impex />
 
-export default ImpexPage;
+export default ImpexPage

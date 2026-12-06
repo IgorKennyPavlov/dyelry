@@ -1,179 +1,136 @@
-import { useForm } from "@tanstack/react-form";
-import { uuid } from "expo-modules-core";
-import { Stack, useLocalSearchParams, router } from "expo-router";
-import { useMemo, useCallback } from "react";
-import { useTranslation } from "react-i18next";
-import { Alert, View, Button } from "react-native";
+import { useForm } from '@tanstack/react-form'
+import { uuid } from 'expo-modules-core'
+import { Stack, useLocalSearchParams, router } from 'expo-router'
+import { useMemo, useCallback } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Alert, View, Button } from 'react-native'
 
-import {
-  useKeyboard,
-  getUniqueExerciseTitles,
-  exerciseFormSchema,
-} from "../../../global";
-import { useAllSessionData } from "../../../global/hooks/useAllSessionData";
-import type { ExerciseProps, SessionProps } from "../../../global/types";
-import { useSessionsStore, useTemplatesStore } from "../../../store";
-import { TEMPLATES, SESSIONS } from "../../../store/keys";
-import { Input } from "../../forms";
+import { useKeyboard, getUniqueExerciseTitles, exerciseFormSchema } from '../../../global'
+import { useAllSessionData } from '../../../global/hooks/useAllSessionData'
+import type { ExerciseProps, SessionProps } from '../../../global/types'
+import { useSessionsStore, useTemplatesStore } from '../../../store'
+import { TEMPLATES, SESSIONS } from '../../../store/keys'
+import { Input } from '../../forms'
 
 interface ExerciseEditorProps {
-  isTemplate?: boolean;
+  isTemplate?: boolean
 }
 
 export const ExerciseEditor = ({ isTemplate }: ExerciseEditorProps) => {
-  const { t } = useTranslation();
-  const { isKeyboardVisible } = useKeyboard();
+  const { t } = useTranslation()
+  const { isKeyboardVisible } = useKeyboard()
 
   const params = useLocalSearchParams<{
-    sessionID: string;
-    exerciseID?: string;
-  }>();
-  const { sessionID, exerciseID } = params;
+    sessionID: string
+    exerciseID?: string
+  }>()
+  const { sessionID, exerciseID } = params
 
-  const allSessions = useAllSessionData();
+  const allSessions = useAllSessionData()
 
-  const storeKey = isTemplate ? TEMPLATES : SESSIONS;
-  const useStore = isTemplate ? useTemplatesStore : useSessionsStore;
+  const storeKey = isTemplate ? TEMPLATES : SESSIONS
+  const useStore = isTemplate ? useTemplatesStore : useSessionsStore
 
-  const store = useStore();
-  const sessions = (store as unknown as Record<string, unknown>)[
-    storeKey
-  ] as SessionProps[];
-  const { addExercise, editExercise, deleteExercise } = store;
+  const store = useStore()
+  const sessions = (store as unknown as Record<string, unknown>)[storeKey] as SessionProps[]
+  const { addExercise, editExercise, deleteExercise } = store
 
-  const targetSession = useMemo(
-    () => sessions.find((s: SessionProps) => s.id === sessionID),
-    [sessions, sessionID],
-  );
+  const targetSession = useMemo(() => sessions.find((s: SessionProps) => s.id === sessionID), [sessions, sessionID])
 
-  const targetExercise = useMemo(
-    () =>
-      targetSession?.exercises?.find((e: ExerciseProps) => e.id === exerciseID),
-    [targetSession, exerciseID],
-  );
+  const targetExercise = useMemo(() => targetSession?.exercises?.find((e: ExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
 
   const form = useForm({
     defaultValues: {
-      title: targetExercise?.title || "",
-      comment: targetExercise?.comment || "",
+      title: targetExercise?.title || '',
+      comment: targetExercise?.comment || '',
     },
-  });
+  })
 
   const saveExercise = useCallback(() => {
-    if (!sessionID) return;
+    if (!sessionID) return
 
-    const formValues = form.state.values;
-    const result = exerciseFormSchema.safeParse(formValues);
+    const formValues = form.state.values
+    const result = exerciseFormSchema.safeParse(formValues)
 
     if (!result.success) {
-      alert(t("alert.fillRequired"));
-      return;
+      alert(t('alert.fillRequired'))
+      return
     }
 
     const exerciseData: ExerciseProps = {
       id: exerciseID || uuid.v4(),
       title: result.data.title.trim(),
       comment: result.data.comment.trim(),
-    };
-
-    if (exerciseID) {
-      editExercise(sessionID, exerciseID, exerciseData);
-      router.dismissTo({
-        pathname: `/${isTemplate ? "template" : "session"}/[sessionID]`,
-        params: { sessionID },
-      });
-      return;
     }
 
-    addExercise(sessionID, exerciseData);
+    if (exerciseID) {
+      editExercise(sessionID, exerciseID, exerciseData)
+      router.dismissTo({
+        pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]`,
+        params: { sessionID },
+      })
+      return
+    }
+
+    addExercise(sessionID, exerciseData)
     router.dismissTo({
-      pathname: `/${isTemplate ? "template" : "session"}/[sessionID]/exercise/[exerciseID]`,
+      pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/exercise/[exerciseID]`,
       params: { sessionID, exerciseID: exerciseData.id },
-    });
-  }, [addExercise, editExercise, form, exerciseID, sessionID, isTemplate, t]);
+    })
+  }, [addExercise, editExercise, form, exerciseID, sessionID, isTemplate, t])
 
   const confirmDelete = useCallback(() => {
-    if (!sessionID || !exerciseID) return;
+    if (!sessionID || !exerciseID) return
 
     Alert.alert(
-      t("alert.deleteExercise.title"),
-      t("areYouSure"),
+      t('alert.deleteExercise.title'),
+      t('areYouSure'),
       [
-        { text: t("action.cancel"), style: "cancel" },
+        { text: t('action.cancel'), style: 'cancel' },
         {
-          text: t("action.confirm"),
-          style: "default",
+          text: t('action.confirm'),
+          style: 'default',
           onPress: () => {
-            deleteExercise(sessionID, exerciseID);
+            deleteExercise(sessionID, exerciseID)
             router.dismissTo({
-              pathname: `/${isTemplate ? "template" : "session"}/[sessionID]`,
+              pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]`,
               params: { sessionID },
-            });
+            })
           },
         },
       ],
       { cancelable: true },
-    );
-  }, [t, deleteExercise, exerciseID, sessionID, isTemplate]);
+    )
+  }, [t, deleteExercise, exerciseID, sessionID, isTemplate])
 
   const title = useMemo(() => {
-    let res = exerciseID
-      ? t("header.editExercise")
-      : t("header.createExercise");
+    let res = exerciseID ? t('header.editExercise') : t('header.createExercise')
 
     if (targetExercise?.title) {
-      res += ` (${targetExercise.title})`;
+      res += ` (${targetExercise.title})`
     }
 
-    return (isTemplate ? "*" : "") + res;
-  }, [t, exerciseID, targetExercise?.title, isTemplate]);
+    return (isTemplate ? '*' : '') + res
+  }, [t, exerciseID, targetExercise?.title, isTemplate])
 
-  const uniqueExerciseTitles = useMemo(
-    () => getUniqueExerciseTitles(allSessions),
-    [allSessions],
-  );
+  const uniqueExerciseTitles = useMemo(() => getUniqueExerciseTitles(allSessions), [allSessions])
 
   return (
     <>
       <Stack.Screen options={{ title, headerBackVisible: false }} />
 
       <View className="flex-1">
-        <Input
-          form={form}
-          name="title"
-          className="mt-5"
-          label={t("label.title")}
-          autocomplete={uniqueExerciseTitles}
-          required
-        />
-        <Input
-          form={form}
-          name="comment"
-          className="mt-5"
-          label={t("label.comment")}
-        />
+        <Input form={form} name="title" className="mt-5" label={t('label.title')} autocomplete={uniqueExerciseTitles} required />
+        <Input form={form} name="comment" className="mt-5" label={t('label.comment')} />
       </View>
 
       {!isKeyboardVisible && (
         <View>
-          {targetExercise && (
-            <Button
-              title={t("action.deleteExercise")}
-              color="red"
-              onPress={confirmDelete}
-            />
-          )}
+          {targetExercise && <Button title={t('action.deleteExercise')} color="red" onPress={confirmDelete} />}
 
-          <Button
-            title={
-              targetExercise
-                ? t("action.updateExercise")
-                : t("action.addExercise")
-            }
-            onPress={saveExercise}
-          />
+          <Button title={targetExercise ? t('action.updateExercise') : t('action.addExercise')} onPress={saveExercise} />
         </View>
       )}
     </>
-  );
-};
+  )
+}

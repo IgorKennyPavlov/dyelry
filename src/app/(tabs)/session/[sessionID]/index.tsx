@@ -1,5 +1,5 @@
-import { Session } from "../../../../components";
+import { Session } from '../../../../components'
 
-const SessionPage = () => <Session />;
+const SessionPage = () => <Session />
 
-export default SessionPage;
+export default SessionPage

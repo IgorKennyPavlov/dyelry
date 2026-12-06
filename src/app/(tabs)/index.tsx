@@ -1,7 +1,7 @@
-import { Redirect } from "expo-router";
+import { Redirect } from 'expo-router'
 
 const Home = () => {
-  return <Redirect href="/session" />;
-};
+  return <Redirect href="/session" />
+}
 
-export default Home;
+export default Home

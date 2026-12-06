@@ -1,5 +1,5 @@
-import { ExerciseData } from "../../../components";
+import { ExerciseData } from '../../../components'
 
-const ExerciseDataPage = () => <ExerciseData />;
+const ExerciseDataPage = () => <ExerciseData />
 
-export default ExerciseDataPage;
+export default ExerciseDataPage

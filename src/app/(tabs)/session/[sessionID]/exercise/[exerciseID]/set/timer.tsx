@@ -1,5 +1,5 @@
-import { Timer } from "../../../../../../../components";
+import { Timer } from '../../../../../../../components'
 
-const TimerPage = () => <Timer />;
+const TimerPage = () => <Timer />
 
-export default TimerPage;
+export default TimerPage

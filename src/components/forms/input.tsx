@@ -1,73 +1,52 @@
-import { useState, useCallback } from "react";
-import {
-  View,
-  Text,
-  TextInput,
-  TextInputContentSizeChangeEvent,
-  Pressable,
-  ScrollView,
-  Dimensions,
-} from "react-native";
-import { InputModeOptions } from "react-native/Libraries/Components/TextInput/TextInput";
+import { useState, useCallback } from 'react'
+import { View, Text, TextInput, TextInputContentSizeChangeEvent, Pressable, ScrollView, Dimensions } from 'react-native'
+import { InputModeOptions } from 'react-native/Libraries/Components/TextInput/TextInput'
 
-import { FormWithField } from "./form-types";
-import { formClasses } from "../../global";
+import { FormWithField } from './form-types'
+import { formClasses } from '../../global'
 
 interface FormInputProps {
-  form: FormWithField;
-  name: string;
-  label?: string;
-  className?: string;
-  inputMode?: InputModeOptions;
-  multiline?: boolean;
-  autocomplete?: string[];
-  required?: boolean;
+  form: FormWithField
+  name: string
+  label?: string
+  className?: string
+  inputMode?: InputModeOptions
+  multiline?: boolean
+  autocomplete?: string[]
+  required?: boolean
 }
 
 export const Input = (props: FormInputProps) => {
-  const {
-    form,
-    name,
-    label,
-    className,
-    inputMode,
-    multiline,
-    required,
-    autocomplete,
-  } = props;
+  const { form, name, label, className, inputMode, multiline, required, autocomplete } = props
 
-  const [commentHeight, setCommentHeight] = useState(0);
-  const [valueChanged, setValueChanged] = useState(false);
+  const [commentHeight, setCommentHeight] = useState(0)
+  const [valueChanged, setValueChanged] = useState(false)
 
   const updateHeight = useCallback(
     (e: TextInputContentSizeChangeEvent) => {
       if (multiline) {
-        setCommentHeight(e.nativeEvent.contentSize.height + 24);
+        setCommentHeight(e.nativeEvent.contentSize.height + 24)
       }
     },
     [multiline],
-  );
+  )
 
   return (
     <form.Field name={name}>
       {(field) => {
         const renderAutocompleteList = (options: string[]) => {
-          const filtered = options.filter((option) =>
-            option
-              .toLowerCase()
-              .includes(field.state.value.trim().toLowerCase()),
-          );
+          const filtered = options.filter((option) => option.toLowerCase().includes(field.state.value.trim().toLowerCase()))
 
-          if (!filtered.length) return;
+          if (!filtered.length) return
 
           return (
             <>
               <Pressable
                 onPress={() => setValueChanged(false)}
                 style={{
-                  position: "absolute",
-                  minHeight: Dimensions.get("window").height,
-                  minWidth: Dimensions.get("window").width,
+                  position: 'absolute',
+                  minHeight: Dimensions.get('window').height,
+                  minWidth: Dimensions.get('window').width,
                 }}
               />
               <ScrollView className="absolute top-full z-[9] w-full max-h-[200px] border border-t-0 bg-white border-black rounded-b-lg">
@@ -76,8 +55,8 @@ export const Input = (props: FormInputProps) => {
                     key={idx}
                     className="h-10 justify-center mx-3"
                     onPress={() => {
-                      setValueChanged(false);
-                      field.handleChange(option);
+                      setValueChanged(false)
+                      field.handleChange(option)
                     }}
                   >
                     <Text className="text-xl">{option}</Text>
@@ -85,8 +64,8 @@ export const Input = (props: FormInputProps) => {
                 ))}
               </ScrollView>
             </>
-          );
-        };
+          )
+        }
 
         return (
           <View className={className}>
@@ -102,19 +81,16 @@ export const Input = (props: FormInputProps) => {
               style={{ height: multiline ? commentHeight : 44 }}
               value={field.state.value}
               onChangeText={(val: string) => {
-                setValueChanged(true);
-                field.handleChange(val);
+                setValueChanged(true)
+                field.handleChange(val)
               }}
               onBlur={field.handleBlur}
               onContentSizeChange={updateHeight}
             />
-            {autocomplete &&
-              field.state.value.trim() &&
-              valueChanged &&
-              renderAutocompleteList(autocomplete)}
+            {autocomplete && field.state.value.trim() && valueChanged && renderAutocompleteList(autocomplete)}
           </View>
-        );
+        )
       }}
     </form.Field>
-  );
-};
+  )
+}

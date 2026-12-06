@@ -1,49 +1,40 @@
-import { useMemo } from "react";
-import { useTranslation } from "react-i18next";
-import { View, Text, FlatList, ListRenderItemInfo } from "react-native";
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import { View, Text, FlatList, ListRenderItemInfo } from 'react-native'
 
-import {
-  ExerciseDataListItemProps,
-  ExerciseDataListItem,
-} from "./exercise-data-list-item";
-import { getUniqueExerciseTitles, listItemClasses } from "../../global";
-import { useAllSessionData } from "../../global/hooks/useAllSessionData";
-import { useExerciseDataStore } from "../../store";
-import { EXERCISE_DATA } from "../../store/keys";
+import { ExerciseDataListItemProps, ExerciseDataListItem } from './exercise-data-list-item'
+import { getUniqueExerciseTitles, listItemClasses } from '../../global'
+import { useAllSessionData } from '../../global/hooks/useAllSessionData'
+import { useExerciseDataStore } from '../../store'
+import { EXERCISE_DATA } from '../../store/keys'
 
 export const ExerciseData = () => {
-  const { t } = useTranslation();
-  const allSessions = useAllSessionData();
-  const { [EXERCISE_DATA]: exercises } = useExerciseDataStore();
+  const { t } = useTranslation()
+  const allSessions = useAllSessionData()
+  const { [EXERCISE_DATA]: exercises } = useExerciseDataStore()
 
   const uniqueExerciseTitles = useMemo(() => {
     return getUniqueExerciseTitles(allSessions)
       .map((title) => ({ title, isDescribed: !!exercises[title] }))
       .sort((a, b) => {
-        const notDescribed = Number(a.isDescribed) - Number(b.isDescribed);
-        if (notDescribed) return notDescribed;
-        return a.title < b.title ? -1 : 1;
-      });
-  }, [allSessions, exercises]);
+        const notDescribed = Number(a.isDescribed) - Number(b.isDescribed)
+        if (notDescribed) return notDescribed
+        return a.title < b.title ? -1 : 1
+      })
+  }, [allSessions, exercises])
 
   return (
     <View className="flex-1">
       {uniqueExerciseTitles?.length ? (
         <View className="pb-10">
           <View className={listItemClasses.header}>
-            <Text className="w-[75%]">
-              {t("list.exerciseData.title").toUpperCase()}
-            </Text>
-            <Text className="w-[25%] text-right">
-              {t("list.exerciseData.description").toUpperCase()}
-            </Text>
+            <Text className="w-[75%]">{t('list.exerciseData.title').toUpperCase()}</Text>
+            <Text className="w-[25%] text-right">{t('list.exerciseData.description').toUpperCase()}</Text>
           </View>
 
           <FlatList
             data={uniqueExerciseTitles}
-            renderItem={(
-              props: ListRenderItemInfo<ExerciseDataListItemProps>,
-            ) => <ExerciseDataListItem {...props} />}
+            renderItem={(props: ListRenderItemInfo<ExerciseDataListItemProps>) => <ExerciseDataListItem {...props} />}
           />
         </View>
       ) : (
@@ -52,5 +43,5 @@ export const ExerciseData = () => {
         </View>
       )}
     </View>
-  );
-};
+  )
+}

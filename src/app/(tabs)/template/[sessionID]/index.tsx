@@ -1,5 +1,5 @@
-import { Session } from "../../../../components";
+import { Session } from '../../../../components'
 
-const TemplatePage = () => <Session isTemplate />;
+const TemplatePage = () => <Session isTemplate />
 
-export default TemplatePage;
+export default TemplatePage
