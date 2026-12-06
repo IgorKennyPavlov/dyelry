@@ -2,10 +2,10 @@ import { useFocusEffect, router } from "expo-router";
 import type { RefObject } from "react";
 import { useRef, useState, useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, ListRenderItemInfo, StyleSheet, Pressable } from "react-native";
+import { Text, ListRenderItemInfo, Pressable } from "react-native";
 
 import {
-  listItemCommonStyles,
+  listItemClasses,
   FeelsReadable,
   getIntervalSeconds,
   FeelsColors,
@@ -137,40 +137,24 @@ export const SetListItem = (props: SetListItemProps) => {
 
   return (
     <Pressable
-      style={{
-        ...styles.plaque,
-        borderColor: targetSet.end ? "gray" : "orange",
-      }}
+      className={listItemClasses.plaque}
+      style={{ borderColor: targetSet.end ? "gray" : "orange" }}
       onPress={targetSet.end || isTemplate ? openExerciseSet : openTimer}
     >
-      <Text style={{ width: "15%" }}>{targetSet.weight}</Text>
-      <Text style={{ width: "15%" }}>{targetSet.reps}</Text>
-      <Text style={{ width: "20%" }}>
-        {targetSet?.end ? `${duration}s` : "--"}
-      </Text>
+      <Text className="w-[15%]">{targetSet.weight}</Text>
+      <Text className="w-[15%]">{targetSet.reps}</Text>
+      <Text className="w-[20%]">{targetSet?.end ? `${duration}s` : "--"}</Text>
 
       <Text
-        style={{
-          width: "30%",
-          color: FeelsColors.get(targetSet.feels as Feels),
-        }}
+        className="w-[30%]"
+        style={{ color: FeelsColors.get(targetSet.feels as Feels) }}
       >
         {t(FeelsReadable.get(targetSet.feels as Feels) || "")}
       </Text>
 
-      <Text
-        style={{
-          width: "20%",
-          ...(isTimerRunning ? styles.runningTimer : {}),
-        }}
-      >
+      <Text className={`w-[20%] ${isTimerRunning ? "text-green-600" : ""}`}>
         {rest}
       </Text>
     </Pressable>
   );
 };
-
-const styles = StyleSheet.create({
-  ...listItemCommonStyles,
-  runningTimer: { color: "green" },
-});

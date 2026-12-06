@@ -8,7 +8,7 @@ import {
 } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Button, View, StyleSheet, Alert, Dimensions } from "react-native";
+import { Button, View, Alert } from "react-native";
 
 import { useKeyboard, getSessionTitle } from "../../global";
 import type { SessionProps } from "../../global/types";
@@ -127,35 +127,33 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
     <>
       <Tabs.Screen options={{ title }} />
 
-      <View style={styles.formWrap}>
+      <View className="flex-1">
         <Input
           form={form}
           name="title"
-          style={styles.field}
+          className="mt-5"
           label={t("label.title")}
         />
         <Input
           form={form}
           name="comment"
-          style={styles.field}
+          className="mt-5"
           label={t("label.comment")}
         />
       </View>
 
       {!isKeyboardVisible && (
-        <>
+        <View>
           {sessionID && (
-            <View style={{ ...styles.btn, bottom: 40 }}>
-              <Button
-                title={t("action.deleteSession")}
-                color="red"
-                onPress={confirmDelete}
-              />
-            </View>
+            <Button
+              title={t("action.deleteSession")}
+              color="red"
+              onPress={confirmDelete}
+            />
           )}
 
-          <>
-            <View style={{ ...styles.btnCompact, ...styles.btnLeft }}>
+          <View className="flex-row">
+            <View className="flex-1">
               <Button
                 title={
                   targetSession
@@ -165,7 +163,7 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
                 onPress={saveSession}
               />
             </View>
-            <View style={{ ...styles.btnCompact, ...styles.btnRight }}>
+            <View className="flex-1">
               <Button
                 title={t("action.toTemplates")}
                 color="orange"
@@ -173,22 +171,9 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
                 onPress={copySession}
               />
             </View>
-          </>
-        </>
+          </View>
+        </View>
       )}
     </>
   );
 };
-
-const styles = StyleSheet.create({
-  formWrap: { flex: 1 },
-  field: { marginTop: 20 },
-  btn: { position: "absolute", bottom: 0, width: "100%" },
-  btnCompact: {
-    position: "absolute",
-    bottom: 0,
-    width: Dimensions.get("window").width / 2,
-  },
-  btnLeft: { left: 0 },
-  btnRight: { right: 0 },
-});

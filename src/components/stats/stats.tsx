@@ -1,13 +1,13 @@
 import { useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, StyleSheet, View, FlatList } from "react-native";
+import { Text, View, FlatList } from "react-native";
 
 import { StatsListItem } from "./stats-list-item";
 import {
   MusclesReadable,
   getSessionInterval,
   Sides,
-  listItemCommonStyles,
+  listItemClasses,
 } from "../../global";
 import type {
   ExerciseProps,
@@ -124,17 +124,17 @@ export const Stats = () => {
 
   return (
     <>
-      <View style={styles.statsWrap}>
+      <View className="flex-1 mb-10">
         {showStats ? (
           <View>
-            <View style={listItemCommonStyles.header}>
-              <Text style={{ width: "50%" }}>
+            <View className={listItemClasses.header}>
+              <Text className="w-[50%]">
                 {t("list.stats.muscle").toUpperCase()}
               </Text>
-              <Text style={{ width: "25%" }}>
+              <Text className="w-[25%]">
                 {t("list.stats.sets").toUpperCase()}
               </Text>
-              <Text style={{ width: "25%" }}>
+              <Text className="w-[25%]">
                 {t("list.stats.kg").toUpperCase()}
               </Text>
             </View>
@@ -144,7 +144,7 @@ export const Stats = () => {
             />
           </View>
         ) : (
-          <View style={styles.emptyStats}>
+          <View className="h-[200px] justify-center items-center gap-3">
             <Text>{t("list.stats.empty.title")}</Text>
             <Text>{t("list.stats.empty.text")}</Text>
           </View>
@@ -153,13 +153,3 @@ export const Stats = () => {
     </>
   );
 };
-
-const styles = StyleSheet.create({
-  statsWrap: { flex: 1, marginBottom: 40 },
-  emptyStats: {
-    height: 200,
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 12,
-  },
-});

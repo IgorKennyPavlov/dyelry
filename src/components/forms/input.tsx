@@ -3,9 +3,7 @@ import {
   View,
   Text,
   TextInput,
-  StyleSheet,
   TextInputContentSizeChangeEvent,
-  ViewStyle,
   Pressable,
   ScrollView,
   Dimensions,
@@ -13,13 +11,13 @@ import {
 import { InputModeOptions } from "react-native/Libraries/Components/TextInput/TextInput";
 
 import { FormWithField } from "./form-types";
-import { formCommonStyles } from "../../global";
+import { formClasses } from "../../global";
 
 interface FormInputProps {
   form: FormWithField;
   name: string;
   label?: string;
-  style?: ViewStyle;
+  className?: string;
   inputMode?: InputModeOptions;
   multiline?: boolean;
   autocomplete?: string[];
@@ -31,7 +29,7 @@ export const Input = (props: FormInputProps) => {
     form,
     name,
     label,
-    style,
+    className,
     inputMode,
     multiline,
     required,
@@ -66,19 +64,23 @@ export const Input = (props: FormInputProps) => {
             <>
               <Pressable
                 onPress={() => setValueChanged(false)}
-                style={styles.autocompleteDismissOverlay}
+                style={{
+                  position: "absolute",
+                  minHeight: Dimensions.get("window").height,
+                  minWidth: Dimensions.get("window").width,
+                }}
               />
-              <ScrollView style={styles.autocompleteList}>
+              <ScrollView className="absolute top-full z-[9] w-full max-h-[200px] border border-t-0 bg-white border-black rounded-b-lg">
                 {filtered.map((option, idx) => (
                   <Pressable
                     key={idx}
-                    style={styles.autocompleteOption}
+                    className="h-10 justify-center mx-3"
                     onPress={() => {
                       setValueChanged(false);
                       field.handleChange(option);
                     }}
                   >
-                    <Text style={styles.autocompleteOptionTitle}>{option}</Text>
+                    <Text className="text-xl">{option}</Text>
                   </Pressable>
                 ))}
               </ScrollView>
@@ -87,19 +89,17 @@ export const Input = (props: FormInputProps) => {
         };
 
         return (
-          <View style={style}>
-            <Text style={styles.label}>
-              {required && <Text style={styles.required}>* </Text>}
+          <View className={className}>
+            <Text className={formClasses.label}>
+              {required && <Text className={formClasses.required}>* </Text>}
               {label || name}
             </Text>
 
             <TextInput
               inputMode={inputMode}
               multiline={multiline}
-              style={{
-                ...styles.textField,
-                height: multiline ? commentHeight : 44,
-              }}
+              className="text-xl border border-black justify-center"
+              style={{ height: multiline ? commentHeight : 44 }}
               value={field.state.value}
               onChangeText={(val: string) => {
                 setValueChanged(true);
@@ -118,39 +118,3 @@ export const Input = (props: FormInputProps) => {
     </form.Field>
   );
 };
-
-const styles = StyleSheet.create({
-  ...formCommonStyles,
-  textField: {
-    fontSize: 20,
-    borderWidth: 1,
-    borderColor: "#000",
-    justifyContent: "center",
-  },
-  autocompleteDismissOverlay: {
-    position: "absolute",
-    minHeight: Dimensions.get("window").height,
-    minWidth: Dimensions.get("window").width,
-  },
-  autocompleteList: {
-    position: "absolute",
-    top: "100%",
-    zIndex: 9,
-    width: "100%",
-    maxHeight: 200,
-    borderWidth: 1,
-    borderTopWidth: 0,
-    backgroundColor: "#fff",
-    borderColor: "#000",
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
-  },
-  autocompleteOption: {
-    height: 40,
-    justifyContent: "center",
-    marginHorizontal: 12,
-  },
-  autocompleteOptionTitle: {
-    fontSize: 20,
-  },
-});

@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { View, Button, StyleSheet, Alert } from "react-native";
+import { View, Button, Alert } from "react-native";
 
 import {
   useUsersStore,
@@ -152,8 +152,8 @@ export const Impex = () => {
   }, [activeUser]);
 
   return (
-    <View style={styles.btnPanel}>
-      <View style={styles.confirmBtn}>
+    <View className="flex-1">
+      <View className="w-full h-10">
         <Button
           title={t("action.clearSessions")}
           color="red"
@@ -161,7 +161,7 @@ export const Impex = () => {
         />
       </View>
 
-      <View style={styles.confirmBtn}>
+      <View className="w-full h-10">
         <Button
           title={t("action.exportSessions")}
           color="orange"
@@ -169,7 +169,7 @@ export const Impex = () => {
         />
       </View>
 
-      <View style={styles.confirmBtn}>
+      <View className="w-full h-10">
         <Button
           title={t("action.importSessions")}
           color="green"
@@ -179,7 +179,7 @@ export const Impex = () => {
 
       {/*===========================================================*/}
 
-      <View style={{ ...styles.confirmBtn, marginTop: 40 }}>
+      <View className="w-full h-10 mt-10">
         <Button
           title={t("action.clearTemplates")}
           color="red"
@@ -187,7 +187,7 @@ export const Impex = () => {
         />
       </View>
 
-      <View style={styles.confirmBtn}>
+      <View className="w-full h-10">
         <Button
           title={t("action.exportTemplates")}
           color="orange"
@@ -195,7 +195,7 @@ export const Impex = () => {
         />
       </View>
 
-      <View style={styles.confirmBtn}>
+      <View className="w-full h-10">
         <Button
           title={t("action.importTemplates")}
           color="green"
@@ -205,7 +205,7 @@ export const Impex = () => {
 
       {/*===========================================================*/}
 
-      <View style={{ ...styles.confirmBtn, marginTop: 40 }}>
+      <View className="w-full h-10 mt-10">
         <Button
           title={t("action.clearExerciseData")}
           color="red"
@@ -213,7 +213,7 @@ export const Impex = () => {
         />
       </View>
 
-      <View style={styles.confirmBtn}>
+      <View className="w-full h-10">
         <Button
           title={t("action.exportExerciseData")}
           color="orange"
@@ -221,7 +221,7 @@ export const Impex = () => {
         />
       </View>
 
-      <View style={styles.confirmBtn}>
+      <View className="w-full h-10">
         <Button
           title={t("action.importExerciseData")}
           color="green"
@@ -231,8 +231,3 @@ export const Impex = () => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  btnPanel: { flex: 1 },
-  confirmBtn: { width: "100%", height: 40 },
-});

@@ -16,8 +16,8 @@ export const HeaderMenu = () => {
 
   return (
     <>
-      <LangSelector style={{ marginRight: 12 }} />
-      <Text style={{ marginRight: 12, color: "#fff" }}>{activeUser}</Text>
+      <LangSelector className="mr-3" />
+      <Text className="mr-3 text-white">{activeUser}</Text>
       <Ionicons name="exit-outline" color="#fff" size={32} onPress={signOut} />
     </>
   );

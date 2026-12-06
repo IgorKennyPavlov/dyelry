@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Text, ListRenderItemInfo, Pressable, Alert } from "react-native";
 import type { GestureResponderEvent } from "react-native/Libraries/Types/CoreEventTypes";
 
-import { listItemCommonStyles } from "../../global";
+import { listItemClasses } from "../../global";
 import { useUsersStore, clearUserStoredData } from "../../store";
 
 export const UserListItem = (props: ListRenderItemInfo<string>) => {
@@ -38,11 +38,12 @@ export const UserListItem = (props: ListRenderItemInfo<string>) => {
   );
 
   return (
-    <Pressable style={styles.plaque} onPress={() => selectUser(username)}>
-      <Text style={{ width: "90%" }}>{username}</Text>
+    <Pressable
+      className={listItemClasses.plaque}
+      onPress={() => selectUser(username)}
+    >
+      <Text className="w-[90%]">{username}</Text>
       <AntDesign name="close-circle" size={24} onPress={removeUser} />
     </Pressable>
   );
 };
-
-const styles = listItemCommonStyles;

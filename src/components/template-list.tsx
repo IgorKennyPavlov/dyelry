@@ -3,7 +3,6 @@ import { useMemo, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import {
   View,
-  StyleSheet,
   Text,
   FlatList,
   ListRenderItemInfo,
@@ -15,7 +14,7 @@ import {
 import {
   useHorizontalSwipeAnimation,
   useSwipe,
-  listItemCommonStyles,
+  listItemClasses,
 } from "../global";
 import { SessionProps } from "../global/types";
 import { useTemplatesStore } from "../store";
@@ -54,17 +53,15 @@ export const TemplateList = () => {
   return (
     <>
       <Animated.View
-        style={{
-          ...styles.swipeable,
-          transform: [{ translateX: animatedXPos }],
-        }}
+        className="grow"
+        style={{ transform: [{ translateX: animatedXPos }] }}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
         {page?.length ? (
-          <View style={styles.list}>
-            <View style={listItemCommonStyles.header}>
-              <Text style={{ width: "75%" }}>
+          <View className="pb-[116px]">
+            <View className={listItemClasses.header}>
+              <Text className="w-[75%]">
                 {t("list.template.tag").toUpperCase()}
               </Text>
             </View>
@@ -77,22 +74,15 @@ export const TemplateList = () => {
             />
           </View>
         ) : (
-          <View style={styles.emptyList}>
+          <View className="h-[200px] justify-center items-center">
             <Text>{t("list.template.empty.title")}</Text>
           </View>
         )}
       </Animated.View>
 
-      <View style={styles.confirmBtn}>
+      <View className="absolute bottom-0 w-full">
         <Button title={t("action.addTemplate")} onPress={addTemplate} />
       </View>
     </>
   );
 };
-
-const styles = StyleSheet.create({
-  swipeable: { flexGrow: 1 },
-  list: { paddingBottom: 116 },
-  emptyList: { height: 200, justifyContent: "center", alignItems: "center" },
-  confirmBtn: { position: "absolute", bottom: 0, width: "100%" },
-});

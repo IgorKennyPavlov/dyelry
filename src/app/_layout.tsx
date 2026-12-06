@@ -1,13 +1,14 @@
 import { Stack } from "expo-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, View, StyleSheet } from "react-native";
+import { Text, View } from "react-native";
 
 import { UserSelector } from "../components";
 import { useHydrated } from "../global";
 import { useUsersStore } from "../store";
 import { USERS } from "../store/keys";
 
+import "../global/global.css";
 import "../global/i18n/i18n";
 
 const AppLayout = () => {
@@ -23,7 +24,7 @@ const AppLayout = () => {
 
   if (!hydrated) {
     return (
-      <View style={styles.loading}>
+      <View className="flex-1 justify-center items-center">
         <Text>{t("loading").toUpperCase()}...</Text>
       </View>
     );
@@ -39,9 +40,5 @@ const AppLayout = () => {
     </Stack>
   );
 };
-
-const styles = StyleSheet.create({
-  loading: { flex: 1, justifyContent: "center", alignItems: "center" },
-});
 
 export default AppLayout;

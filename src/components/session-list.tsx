@@ -6,7 +6,6 @@ import {
   FlatList,
   View,
   Button,
-  StyleSheet,
   ListRenderItemInfo,
   Text,
   Pressable,
@@ -18,7 +17,7 @@ import {
   useSelectedWeek,
   useHorizontalSwipeAnimation,
   useSwipe,
-  listItemCommonStyles,
+  listItemClasses,
 } from "../global";
 import { SessionProps } from "../global/types";
 import { useSessionsStore } from "../store";
@@ -54,23 +53,21 @@ export const SessionList = () => {
   return (
     <>
       <Animated.View
-        style={{
-          ...styles.swipeable,
-          transform: [{ translateX: animatedXPos }],
-        }}
+        className="grow"
+        style={{ transform: [{ translateX: animatedXPos }] }}
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
         {weekSessions?.length ? (
-          <View style={styles.list}>
-            <View style={listItemCommonStyles.header}>
-              <Text style={{ width: "25%" }}>
+          <View className="pb-[140px]">
+            <View className={listItemClasses.header}>
+              <Text className="w-[25%]">
                 {t("list.session.date").toUpperCase()}
               </Text>
-              <Text style={{ width: "45%" }}>
+              <Text className="w-[45%]">
                 {t("list.session.tag").toUpperCase()}
               </Text>
-              <Text style={{ width: "20%" }}>
+              <Text className="w-[20%]">
                 {t("list.session.duration").toUpperCase()}
               </Text>
             </View>
@@ -83,50 +80,36 @@ export const SessionList = () => {
             />
           </View>
         ) : (
-          <View style={styles.emptyList}>
+          <View className="h-[200px] justify-center items-center">
             <Text>{t("list.session.empty.title")}</Text>
           </View>
         )}
       </Animated.View>
 
-      <View style={styles.paginationPanel}>
-        <Pressable style={styles.weekBtn} onPress={() => shiftWeek(-1)}>
-          <AntIcon size={32} name="left-circle" />
-        </Pressable>
-        <DatePicker
-          style={styles.weekPicker}
-          name="targetDate"
-          label={`${t("label.targetDate")} ${targetWeek}`}
-          value={targetDate}
-          onChange={selectDate}
-        />
-        <Pressable style={styles.weekBtn} onPress={() => shiftWeek(1)}>
-          <AntIcon size={32} name="right-circle" />
-        </Pressable>
-      </View>
-
-      <View style={styles.confirmBtn}>
+      <View className="absolute bottom-0 w-full gap-2">
+        <View className="flex-row justify-between items-end px-2">
+          <Pressable
+            className="justify-center h-11"
+            onPress={() => shiftWeek(-1)}
+          >
+            <AntIcon size={32} name="left-circle" />
+          </Pressable>
+          <DatePicker
+            className="flex-1 px-3"
+            name="targetDate"
+            label={`${t("label.targetDate")} ${targetWeek}`}
+            value={targetDate}
+            onChange={selectDate}
+          />
+          <Pressable
+            className="justify-center h-11"
+            onPress={() => shiftWeek(1)}
+          >
+            <AntIcon size={32} name="right-circle" />
+          </Pressable>
+        </View>
         <Button title={t("action.addSession")} onPress={addSession} />
       </View>
     </>
   );
 };
-
-const styles = StyleSheet.create({
-  swipeable: { flexGrow: 1 },
-  list: { paddingBottom: 140 },
-  emptyList: { height: 200, justifyContent: "center", alignItems: "center" },
-  paginationPanel: {
-    position: "absolute",
-    bottom: 40,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-end",
-    height: 64,
-    width: "100%",
-    paddingHorizontal: 8,
-  },
-  weekBtn: { justifyContent: "center", height: 44 },
-  weekPicker: { flex: 1, paddingHorizontal: 12 },
-  confirmBtn: { position: "absolute", bottom: 0, width: "100%" },
-});

@@ -1,26 +1,5 @@
-import { StyleSheet } from "react-native";
-
-export const listItemCommonStyles = StyleSheet.create({
-  header: {
-    width: "100%",
-    flexDirection: "row",
-    height: 40,
-    paddingHorizontal: 12,
-    alignItems: "center",
-    borderBottomWidth: 1,
-    borderBottomColor: "#ccc",
-  },
-  plaque: {
-    height: 44,
-    marginVertical: 8,
-    paddingVertical: 4,
-    paddingHorizontal: 12,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderWidth: 1,
-    borderStyle: "solid",
-    borderColor: "gray",
-    borderRadius: 8,
-  },
-});
+export const listItemClasses = {
+  header: "w-full flex-row h-10 px-3 items-center border-b border-[#ccc]",
+  plaque:
+    "h-11 my-2 py-1 px-3 flex-row items-center justify-between border border-gray-500 rounded-lg",
+};

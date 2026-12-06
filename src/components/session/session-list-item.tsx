@@ -7,7 +7,7 @@ import { Text, ListRenderItemInfo, Pressable } from "react-native";
 import type { GestureResponderEvent } from "react-native/Libraries/Types/CoreEventTypes";
 
 import {
-  listItemCommonStyles,
+  listItemClasses,
   getIntervalSeconds,
   getSessionInterval,
 } from "../../global";
@@ -74,34 +74,32 @@ export const SessionListItem = (props: SessionListItemProps) => {
   }, [targetSession, addSession]);
 
   return (
-    <Pressable style={styles.plaque} onPress={openSession}>
+    <Pressable className={listItemClasses.plaque} onPress={openSession}>
       {!isTemplate && (
-        <Text style={{ width: "25%" }}>
+        <Text className="w-[25%]">
           {targetSessionInterval[0]?.toLocaleDateString("ru-RU") || "--"}
         </Text>
       )}
 
-      <Text style={{ width: isTemplate ? "75%" : "45%" }} numberOfLines={2}>
+      <Text className={isTemplate ? "w-[75%]" : "w-[45%]"} numberOfLines={2}>
         {targetSession?.title}
       </Text>
 
       {!isTemplate && (
-        <Text style={{ width: "20%" }}>
+        <Text className="w-[20%]">
           {targetSessionInterval[1] ? `~${duration} ${t("min")}` : "--"}
         </Text>
       )}
 
       {isTemplate && (
-        <Pressable style={{ width: "15%" }} onPress={createSession}>
+        <Pressable className="w-[15%]" onPress={createSession}>
           <MCI name="plus" size={32} color="#444" />
         </Pressable>
       )}
 
-      <Pressable style={{ width: "10%" }} onPress={editSession}>
+      <Pressable className="w-[10%]" onPress={editSession}>
         <MCI name="pencil-circle-outline" size={32} color="#444" />
       </Pressable>
     </Pressable>
   );
 };
-
-const styles = listItemCommonStyles;

@@ -1,2 +1,2 @@
-export * from "./form-common-styles";
-export * from "./list-item-common-styles";
+export { formClasses } from "./form-common-styles";
+export { listItemClasses } from "./list-item-common-styles";

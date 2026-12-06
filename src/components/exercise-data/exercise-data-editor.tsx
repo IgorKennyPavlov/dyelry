@@ -8,14 +8,7 @@ import {
 } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Button,
-  View,
-  StyleSheet,
-  Pressable,
-  ScrollView,
-  Text,
-} from "react-native";
+import { Button, View, Pressable, ScrollView, Text } from "react-native";
 
 import {
   Muscles,
@@ -153,19 +146,13 @@ export const ExerciseDataEditor = () => {
     <>
       <Stack.Screen options={{ title, headerBackVisible: false }} />
 
-      <ScrollView
-        style={{
-          ...styles.formWrap,
-          ...(targetExerciseData ? { marginBottom: 80 } : {}),
-          ...(isKeyboardVisible ? { marginBottom: 0 } : {}),
-        }}
-      >
+      <ScrollView className="flex-1">
         <Checkbox form={form} name="unilateral" label={t("label.unilateral")} />
 
         <Input
           form={form}
           name="bodyWeightRate"
-          style={styles.field}
+          className="mt-5"
           label={t("label.bodyWeightRate")}
           inputMode="numeric"
         />
@@ -174,30 +161,24 @@ export const ExerciseDataEditor = () => {
           {(field) => (
             <>
               {!!field.state.value.length && (
-                <View
-                  style={{
-                    marginTop: 20,
-                    marginBottom: 12,
-                    flexDirection: "row",
-                  }}
-                >
-                  <Text style={{ width: "40%" }}>
+                <View className="mt-5 mb-3 flex-row">
+                  <Text className="w-[40%]">
                     {t("label.muscleGroup").toUpperCase()}
                   </Text>
-                  <Text style={{ width: "35%" }}>
+                  <Text className="w-[35%]">
                     {`${t("label.loadFraction").toUpperCase()} (%)`}
                   </Text>
                 </View>
               )}
 
               {field.state.value.map((_item, index) => (
-                <View key={index} style={styles.pairedFieldWrap}>
+                <View key={index} className="flex-row">
                   <Select
                     form={form}
                     name={`loadingDistribution[${index}].key`}
                     label=" "
                     options={muscleOptions}
-                    style={{ width: "40%" }}
+                    className="w-[40%]"
                   />
 
                   <Input
@@ -205,11 +186,11 @@ export const ExerciseDataEditor = () => {
                     name={`loadingDistribution[${index}].value`}
                     label=" "
                     inputMode="numeric"
-                    style={{ width: "35%" }}
+                    className="w-[35%]"
                   />
 
                   <Pressable
-                    style={styles.deleteBtn}
+                    className="w-[10%] h-10 items-center justify-center mt-5 ml-[10%]"
                     onPress={() =>
                       form.removeFieldValue("loadingDistribution", index)
                     }
@@ -219,7 +200,7 @@ export const ExerciseDataEditor = () => {
                 </View>
               ))}
 
-              <View style={{ marginTop: 12 }}>
+              <View className="mt-3">
                 <Button
                   title={`${t("action.addMuscleGroup")}`}
                   onPress={() =>
@@ -236,36 +217,17 @@ export const ExerciseDataEditor = () => {
       </ScrollView>
 
       {!isKeyboardVisible && (
-        <>
+        <View>
           {targetExerciseData && (
-            <View style={{ ...styles.btn, bottom: 40 }}>
-              <Button
-                title={t("action.delete")}
-                onPress={removeExerciseData}
-                color="red"
-              />
-            </View>
+            <Button
+              title={t("action.delete")}
+              onPress={removeExerciseData}
+              color="red"
+            />
           )}
-          <View style={styles.btn}>
-            <Button title={t("action.save")} onPress={saveExerciseData} />
-          </View>
-        </>
+          <Button title={t("action.save")} onPress={saveExerciseData} />
+        </View>
       )}
     </>
   );
 };
-
-const styles = StyleSheet.create({
-  formWrap: { flex: 1, marginBottom: 40 },
-  field: { marginTop: 20 },
-  pairedFieldWrap: { flexDirection: "row" },
-  deleteBtn: {
-    width: "10%",
-    height: 40,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 20,
-    marginLeft: "10%",
-  },
-  btn: { position: "absolute", bottom: 0, width: "100%" },
-});

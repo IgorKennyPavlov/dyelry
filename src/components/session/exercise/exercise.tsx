@@ -2,17 +2,10 @@ import { uuid } from "expo-modules-core";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Text,
-  StyleSheet,
-  FlatList,
-  View,
-  Button,
-  ListRenderItemInfo,
-} from "react-native";
+import { Text, FlatList, View, Button, ListRenderItemInfo } from "react-native";
 
 import { SetListItem } from "./set";
-import { getExerciseInterval, listItemCommonStyles } from "../../../global";
+import { getExerciseInterval, listItemClasses } from "../../../global";
 import type {
   SessionProps,
   ExerciseProps,
@@ -91,22 +84,16 @@ export const Exercise = ({ isTemplate }: ExerciseViewProps) => {
 
       {targetExercise?.sets?.length ? (
         <View style={{ paddingBottom: listOffset }}>
-          <View style={listItemCommonStyles.header}>
-            <Text style={{ width: "15%" }}>
+          <View className={listItemClasses.header}>
+            <Text className="w-[15%]">
               {t("list.set.weight").toUpperCase()}
             </Text>
-            <Text style={{ width: "15%" }}>
-              {t("list.set.reps").toUpperCase()}
-            </Text>
-            <Text style={{ width: "20%" }}>
+            <Text className="w-[15%]">{t("list.set.reps").toUpperCase()}</Text>
+            <Text className="w-[20%]">
               {t("list.set.duration").toUpperCase()}
             </Text>
-            <Text style={{ width: "30%" }}>
-              {t("list.set.feels").toUpperCase()}
-            </Text>
-            <Text style={{ width: "20%" }}>
-              {t("list.set.rest").toUpperCase()}
-            </Text>
+            <Text className="w-[30%]">{t("list.set.feels").toUpperCase()}</Text>
+            <Text className="w-[20%]">{t("list.set.rest").toUpperCase()}</Text>
           </View>
 
           <FlatList
@@ -122,13 +109,13 @@ export const Exercise = ({ isTemplate }: ExerciseViewProps) => {
           />
         </View>
       ) : (
-        <View style={styles.emptyList}>
+        <View className="h-[200px] justify-center items-center">
           <Text>{t("list.set.empty.title")}</Text>
         </View>
       )}
 
       {showAddBtn && (
-        <View style={styles.btn}>
+        <View className="absolute bottom-0 w-full">
           <Button
             title={t("action.addSet")}
             color="green"
@@ -139,8 +126,3 @@ export const Exercise = ({ isTemplate }: ExerciseViewProps) => {
     </>
   );
 };
-
-const styles = StyleSheet.create({
-  emptyList: { height: 200, justifyContent: "center", alignItems: "center" },
-  btn: { position: "absolute", bottom: 0, width: "100%" },
-});

@@ -2,8 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useLocales } from "expo-localization";
 import React, { useEffect, useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View, TouchableOpacity, ViewStyle } from "react-native";
-import { StyleProp } from "react-native/Libraries/StyleSheet/StyleSheet";
+import { View, TouchableOpacity } from "react-native";
 
 import { FlagUS, FlagRU } from "./flags";
 
@@ -17,7 +16,7 @@ const supportedLangs: LangConfig[] = [
   { locale: "ru-RU", flag: FlagRU },
 ];
 
-export const LangSelector = (props: { style?: StyleProp<ViewStyle> }) => {
+export const LangSelector = (props: { className?: string }) => {
   const { i18n } = useTranslation();
   const locales = useLocales();
 
@@ -53,11 +52,7 @@ export const LangSelector = (props: { style?: StyleProp<ViewStyle> }) => {
 
   return (
     <View
-      style={[
-        styles.container,
-        open && styles.openContainer,
-        props.style || {},
-      ]}
+      className={`h-8 overflow-hidden ${open ? "overflow-visible bg-[#eee]" : ""} ${props.className || ""}`}
     >
       {supportedLangs
         .sort((l) => (selectedLang !== l.locale ? 1 : -1))
@@ -65,7 +60,7 @@ export const LangSelector = (props: { style?: StyleProp<ViewStyle> }) => {
           <TouchableOpacity
             key={locale}
             onPress={() => (open ? changeLanguage(locale) : setOpen(true))}
-            style={[selectedLang !== locale && styles.inactiveFlag]}
+            className={selectedLang !== locale ? "bg-[#eee]" : ""}
           >
             <Flag />
           </TouchableOpacity>
@@ -73,15 +68,3 @@ export const LangSelector = (props: { style?: StyleProp<ViewStyle> }) => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    height: 32,
-    overflow: "hidden",
-  },
-  openContainer: {
-    overflow: "visible",
-    backgroundColor: "#eee",
-  },
-  inactiveFlag: { backgroundColor: "#eee" },
-});

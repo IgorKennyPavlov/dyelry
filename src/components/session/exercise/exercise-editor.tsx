@@ -3,7 +3,7 @@ import { uuid } from "expo-modules-core";
 import { Stack, useLocalSearchParams, router } from "expo-router";
 import { useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Alert, View, Button } from "react-native";
+import { Alert, View, Button } from "react-native";
 
 import {
   useKeyboard,
@@ -137,11 +137,11 @@ export const ExerciseEditor = ({ isTemplate }: ExerciseEditorProps) => {
     <>
       <Stack.Screen options={{ title, headerBackVisible: false }} />
 
-      <View style={styles.formWrap}>
+      <View className="flex-1">
         <Input
           form={form}
           name="title"
-          style={styles.field}
+          className="mt-5"
           label={t("label.title")}
           autocomplete={uniqueExerciseTitles}
           required
@@ -149,41 +149,31 @@ export const ExerciseEditor = ({ isTemplate }: ExerciseEditorProps) => {
         <Input
           form={form}
           name="comment"
-          style={styles.field}
+          className="mt-5"
           label={t("label.comment")}
         />
       </View>
 
       {!isKeyboardVisible && (
-        <>
+        <View>
           {targetExercise && (
-            <View style={{ ...styles.btn, bottom: 40 }}>
-              <Button
-                title={t("action.deleteExercise")}
-                color="red"
-                onPress={confirmDelete}
-              />
-            </View>
+            <Button
+              title={t("action.deleteExercise")}
+              color="red"
+              onPress={confirmDelete}
+            />
           )}
 
-          <View style={styles.btn}>
-            <Button
-              title={
-                targetExercise
-                  ? t("action.updateExercise")
-                  : t("action.addExercise")
-              }
-              onPress={saveExercise}
-            />
-          </View>
-        </>
+          <Button
+            title={
+              targetExercise
+                ? t("action.updateExercise")
+                : t("action.addExercise")
+            }
+            onPress={saveExercise}
+          />
+        </View>
       )}
     </>
   );
 };
-
-const styles = StyleSheet.create({
-  formWrap: { flex: 1 },
-  field: { marginTop: 20 },
-  btn: { position: "absolute", bottom: 0, width: "100%" },
-});

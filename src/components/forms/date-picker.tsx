@@ -2,21 +2,21 @@ import RNDateTimePicker, {
   DateTimePickerEvent,
 } from "@react-native-community/datetimepicker";
 import { useState, useCallback } from "react";
-import { StyleSheet, View, Text, Pressable, ViewStyle } from "react-native";
+import { View, Text, Pressable } from "react-native";
 
-import { formCommonStyles } from "../../global";
+import { formClasses } from "../../global";
 
 interface DatePickerProps {
   name?: string;
   value: Date;
   onChange: (event: DateTimePickerEvent, date?: Date) => void;
   label?: string;
-  style?: ViewStyle;
+  className?: string;
   required?: boolean;
 }
 
 export const DatePicker = (props: DatePickerProps) => {
-  const { name, label, style, value, required, onChange } = props;
+  const { name, label, className, value, required, onChange } = props;
 
   const [showDatePicker, setShowDatePicker] = useState(false);
   const dateChangeHandler = useCallback(
@@ -28,16 +28,17 @@ export const DatePicker = (props: DatePickerProps) => {
   );
 
   return (
-    <View style={style}>
-      <Text style={styles.label}>
-        {required && <Text style={styles.required}>* </Text>}
+    <View className={className}>
+      <Text className={formClasses.label}>
+        {required && <Text className={formClasses.required}>* </Text>}
         {label || name}
       </Text>
 
-      <Pressable style={styles.dateBtn} onPress={() => setShowDatePicker(true)}>
-        <Text style={styles.dateField}>
-          {value?.toLocaleDateString("ru-RU")}
-        </Text>
+      <Pressable
+        className="h-11 border border-black justify-center px-2"
+        onPress={() => setShowDatePicker(true)}
+      >
+        <Text className="text-xl">{value?.toLocaleDateString("ru-RU")}</Text>
       </Pressable>
 
       {showDatePicker && (
@@ -50,15 +51,3 @@ export const DatePicker = (props: DatePickerProps) => {
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  ...formCommonStyles,
-  dateBtn: {
-    height: 44,
-    fontSize: 20,
-    borderWidth: 1,
-    borderColor: "#000",
-    justifyContent: "center",
-  },
-  dateField: { fontSize: 20 },
-});

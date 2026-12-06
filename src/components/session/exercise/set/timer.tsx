@@ -7,7 +7,8 @@ import {
 } from "expo-router";
 import { useCallback, useState, useRef, RefObject, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, Button, View, StyleSheet, Alert } from "react-native";
+import { Text, Button, View, Alert } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { getIntervalSeconds } from "../../../../global";
 import { useHideTabBar, useSessionsStore } from "../../../../store";
@@ -109,23 +110,17 @@ export const Timer = () => {
     <>
       <Stack.Screen options={{ title }} />
 
-      <View style={styles.formWrap}>
-        <Text style={styles.timer}>{String(timer)}</Text>
+      <View className="flex-1">
+        <Text className="text-[44px] text-orange-500">{String(timer)}</Text>
       </View>
 
-      <View style={styles.btn}>
+      <SafeAreaView edges={["bottom"]}>
         <Button
           title={start ? t("action.stop") : t("action.start")}
           color={start ? "orange" : "green"}
           onPress={start ? finishExerciseSet : startExerciseSet}
         />
-      </View>
+      </SafeAreaView>
     </>
   );
 };
-
-const styles = StyleSheet.create({
-  formWrap: { flex: 1 },
-  timer: { fontSize: 44, color: "orange" },
-  btn: { position: "absolute", bottom: 0, width: "100%" },
-});

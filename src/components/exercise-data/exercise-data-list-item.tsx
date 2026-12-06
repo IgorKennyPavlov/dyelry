@@ -1,15 +1,9 @@
 import AntDesign from "@expo/vector-icons/AntDesign";
 import { router } from "expo-router";
 import { useCallback } from "react";
-import {
-  Text,
-  ListRenderItemInfo,
-  StyleSheet,
-  Pressable,
-  View,
-} from "react-native";
+import { Text, ListRenderItemInfo, Pressable, View } from "react-native";
 
-import { listItemCommonStyles } from "../../global";
+import { listItemClasses } from "../../global";
 
 export interface ExerciseDataListItemProps {
   title: string;
@@ -29,11 +23,11 @@ export const ExerciseDataListItem = (
   }, [title]);
 
   return (
-    <Pressable style={styles.plaque} onPress={editExerciseData}>
-      <Text style={{ width: "75%" }} numberOfLines={2}>
+    <Pressable className={listItemClasses.plaque} onPress={editExerciseData}>
+      <Text className="w-[75%]" numberOfLines={2}>
         {title}
       </Text>
-      <View style={{ width: "25%", alignItems: "flex-end" }}>
+      <View className="w-[25%] items-end">
         {isDescribed ? (
           <AntDesign name="check-square" size={24} />
         ) : (
@@ -43,8 +37,3 @@ export const ExerciseDataListItem = (
     </Pressable>
   );
 };
-
-const styles = StyleSheet.create({
-  ...listItemCommonStyles,
-  feels: { flexDirection: "row" },
-});

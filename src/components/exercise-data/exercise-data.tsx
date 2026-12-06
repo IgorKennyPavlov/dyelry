@@ -1,18 +1,12 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  View,
-  StyleSheet,
-  Text,
-  FlatList,
-  ListRenderItemInfo,
-} from "react-native";
+import { View, Text, FlatList, ListRenderItemInfo } from "react-native";
 
 import {
   ExerciseDataListItemProps,
   ExerciseDataListItem,
 } from "./exercise-data-list-item";
-import { getUniqueExerciseTitles, listItemCommonStyles } from "../../global";
+import { getUniqueExerciseTitles, listItemClasses } from "../../global";
 import { useAllSessionData } from "../../global/hooks/useAllSessionData";
 import { useExerciseDataStore } from "../../store";
 import { EXERCISE_DATA } from "../../store/keys";
@@ -33,14 +27,14 @@ export const ExerciseData = () => {
   }, [allSessions, exercises]);
 
   return (
-    <View style={styles.constructorWrap}>
+    <View className="flex-1">
       {uniqueExerciseTitles?.length ? (
-        <View style={styles.list}>
-          <View style={listItemCommonStyles.header}>
-            <Text style={{ width: "75%" }}>
+        <View className="pb-10">
+          <View className={listItemClasses.header}>
+            <Text className="w-[75%]">
               {t("list.exerciseData.title").toUpperCase()}
             </Text>
-            <Text style={{ width: "25%", textAlign: "right" }}>
+            <Text className="w-[25%] text-right">
               {t("list.exerciseData.description").toUpperCase()}
             </Text>
           </View>
@@ -53,16 +47,10 @@ export const ExerciseData = () => {
           />
         </View>
       ) : (
-        <View style={styles.emptyList}>
+        <View className="h-[200px] justify-center items-center">
           <Text>No sessions recorded</Text>
         </View>
       )}
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  constructorWrap: { flex: 1 },
-  list: { paddingBottom: 40 },
-  emptyList: { height: 200, justifyContent: "center", alignItems: "center" },
-});

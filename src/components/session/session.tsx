@@ -1,17 +1,10 @@
 import { useLocalSearchParams, router, Tabs } from "expo-router";
 import { useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Text,
-  View,
-  Button,
-  FlatList,
-  StyleSheet,
-  ListRenderItemInfo,
-} from "react-native";
+import { Text, View, Button, FlatList, ListRenderItemInfo } from "react-native";
 
 import { ExerciseListItem } from "./exercise";
-import { getSessionTitle, listItemCommonStyles } from "../../global";
+import { getSessionTitle, listItemClasses } from "../../global";
 import type { SessionProps, ExerciseProps } from "../../global/types";
 import { useSessionsStore, useTemplatesStore } from "../../store";
 import { TEMPLATES, SESSIONS } from "../../store/keys";
@@ -55,15 +48,15 @@ export const Session = ({ isTemplate }: SessionViewProps) => {
       <Tabs.Screen options={{ title, headerShown: true }} />
 
       {targetSession?.exercises?.length ? (
-        <View style={{ paddingBottom: 76 }}>
-          <View style={listItemCommonStyles.header}>
-            <Text style={{ width: "40%" }}>
+        <View className="pb-[76px]">
+          <View className={listItemClasses.header}>
+            <Text className="w-[40%]">
               {t("list.exercise.title").toUpperCase()}
             </Text>
-            <Text style={{ width: "30%" }}>
+            <Text className="w-[30%]">
               {t("list.exercise.duration").toUpperCase()}
             </Text>
-            <Text style={{ width: "20%" }}>
+            <Text className="w-[20%]">
               {t("list.exercise.kgPerMin").toUpperCase()}
             </Text>
           </View>
@@ -80,12 +73,12 @@ export const Session = ({ isTemplate }: SessionViewProps) => {
           />
         </View>
       ) : (
-        <View style={styles.emptyList}>
+        <View className="h-[200px] justify-center items-center">
           <Text>{t("list.exercise.empty.title")}</Text>
         </View>
       )}
 
-      <View style={styles.btn}>
+      <View className="absolute bottom-0 w-full">
         <Button
           title={t("action.addExercise")}
           color="green"
@@ -95,8 +88,3 @@ export const Session = ({ isTemplate }: SessionViewProps) => {
     </>
   );
 };
-
-const styles = StyleSheet.create({
-  emptyList: { height: 200, justifyContent: "center", alignItems: "center" },
-  btn: { position: "absolute", bottom: 0, width: "100%" },
-});

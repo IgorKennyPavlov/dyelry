@@ -7,14 +7,7 @@ import {
 } from "expo-router";
 import { useCallback, useState, useRef, RefObject, useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  Text,
-  Button,
-  View,
-  StyleSheet,
-  ScrollView,
-  Alert,
-} from "react-native";
+import { Text, Button, View, ScrollView, Alert } from "react-native";
 
 import {
   Feels,
@@ -217,12 +210,12 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
     <>
       <Stack.Screen options={{ title }} />
 
-      <ScrollView style={styles.formWrap}>
+      <ScrollView className="flex-1">
         {isUnilateral && (
           <Select
             form={form}
             name="side"
-            style={styles.field}
+            className="mt-5"
             label={t("label.side")}
             options={[
               { label: t("label.selectSide"), value: undefined },
@@ -235,7 +228,7 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
         <Input
           form={form}
           name="weight"
-          style={styles.field}
+          className="mt-5"
           label={t("label.weight")}
           inputMode="numeric"
           required
@@ -243,7 +236,7 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
         <Input
           form={form}
           name="reps"
-          style={styles.field}
+          className="mt-5"
           label={t("label.reps")}
           inputMode="numeric"
           required
@@ -251,49 +244,36 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
         <Select
           form={form}
           name="feels"
-          style={styles.field}
+          className="mt-5"
           label={t("label.feels")}
           options={feelingOptions}
         />
         <Input
           form={form}
           name="comment"
-          style={styles.field}
+          className="mt-5"
           label={t("label.comment")}
           multiline
         />
 
         {!isEditing && (
-          <View style={styles.timerWrap}>
+          <View className="mt-5">
             <Text>{t("label.restTimer").toUpperCase()}:</Text>
-            <Text style={styles.timer}>{String(timer)}</Text>
+            <Text className="text-[44px] text-green-600">{String(timer)}</Text>
           </View>
         )}
       </ScrollView>
 
       {!isKeyboardVisible && (
-        <>
-          <View style={{ ...styles.btn, bottom: 36 }}>
-            <Button
-              title={t("action.deleteSet")}
-              color="red"
-              onPress={confirmDelete}
-            />
-          </View>
-
-          <View style={styles.btn}>
-            <Button title={t("action.saveSet")} onPress={editSetParams} />
-          </View>
-        </>
+        <View>
+          <Button
+            title={t("action.deleteSet")}
+            color="red"
+            onPress={confirmDelete}
+          />
+          <Button title={t("action.saveSet")} onPress={editSetParams} />
+        </View>
       )}
     </>
   );
 };
-
-const styles = StyleSheet.create({
-  formWrap: { flex: 1, marginBottom: 70 },
-  field: { marginTop: 20 },
-  timerWrap: { marginTop: 20 },
-  timer: { fontSize: 44, color: "green" },
-  btn: { position: "absolute", bottom: 0, width: "100%" },
-});

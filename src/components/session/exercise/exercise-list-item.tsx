@@ -2,11 +2,11 @@ import MCI from "@expo/vector-icons/MaterialCommunityIcons";
 import { router } from "expo-router";
 import { useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { Text, ListRenderItemInfo, StyleSheet, Pressable } from "react-native";
+import { Text, ListRenderItemInfo, Pressable } from "react-native";
 import type { GestureResponderEvent } from "react-native/Libraries/Types/CoreEventTypes";
 
 import {
-  listItemCommonStyles,
+  listItemClasses,
   getIntervalSeconds,
   getExerciseInterval,
 } from "../../../global";
@@ -65,21 +65,16 @@ export const ExerciseListItem = (props: ExerciseListItemProps) => {
   );
 
   return (
-    <Pressable style={styles.plaque} onPress={openExercise}>
-      <Text style={{ width: "40%" }} numberOfLines={2}>
+    <Pressable className={listItemClasses.plaque} onPress={openExercise}>
+      <Text className="w-[40%]" numberOfLines={2}>
         {targetExercise.title}
       </Text>
-      <Text style={{ width: "30%" }}>{`~${duration} ${t("min")}`}</Text>
-      <Text style={{ width: "20%" }}>{kgPerMin}</Text>
+      <Text className="w-[30%]">{`~${duration} ${t("min")}`}</Text>
+      <Text className="w-[20%]">{kgPerMin}</Text>
 
-      <Pressable style={{ width: "10%" }} onPress={editExercise}>
+      <Pressable className="w-[10%]" onPress={editExercise}>
         <MCI name="pencil-circle-outline" size={32} color="#444" />
       </Pressable>
     </Pressable>
   );
 };
-
-const styles = StyleSheet.create({
-  ...listItemCommonStyles,
-  feels: { flexDirection: "row" },
-});
