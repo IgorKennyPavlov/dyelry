@@ -1,7 +1,7 @@
 import AntDesign from '@expo/vector-icons/AntDesign'
 import { router } from 'expo-router'
 import { useCallback } from 'react'
-import { Text, ListRenderItemInfo, Pressable, View } from 'react-native'
+import { Text, type ListRenderItemInfo, Pressable, View } from 'react-native'
 
 import { listItemClasses } from '../../global'
 

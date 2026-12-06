@@ -1,10 +1,10 @@
 import { router } from 'expo-router'
 import { useMemo, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View, Text, FlatList, ListRenderItemInfo, Animated, Button, Dimensions } from 'react-native'
+import { View, Text, FlatList, type ListRenderItemInfo, Animated, Button, Dimensions } from 'react-native'
 
 import { useHorizontalSwipeAnimation, useSwipe, listItemClasses } from '../global'
-import { SessionProps } from '../global/types'
+import type { SessionProps } from '../global/types'
 import { useTemplatesStore } from '../store'
 import { SessionListItem } from './session'
 import { TEMPLATES } from '../store/keys'

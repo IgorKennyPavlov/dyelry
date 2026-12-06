@@ -1,10 +1,10 @@
 import { useForm } from '@tanstack/react-form'
 import { Stack, useFocusEffect, useLocalSearchParams, router } from 'expo-router'
-import { useCallback, useState, useRef, RefObject, useMemo } from 'react'
+import { useCallback, useState, useRef, type RefObject, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, Button, View, ScrollView, Alert } from 'react-native'
 
-import { Feels, Sides, getIntervalSeconds, useKeyboard, FeelsReadable, FeelsColors, SidesReadable, setFormSchema } from '../../../../global'
+import { Feels, type Sides, getIntervalSeconds, useKeyboard, FeelsReadable, FeelsColors, SidesReadable, setFormSchema } from '../../../../global'
 import type { SessionProps, ExerciseProps } from '../../../../global/types'
 import { useExerciseDataStore, useSessionsStore, useTemplatesStore } from '../../../../store'
 import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '../../../../store/keys'

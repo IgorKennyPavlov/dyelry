@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, View, Pressable, ScrollView, Text } from 'react-native'
 
 import { Muscles, useKeyboard, MusclesReadable, exerciseDataFormSchema } from '../../global'
-import { ExerciseDataProps } from '../../global/types'
+import type { ExerciseDataProps } from '../../global/types'
 import { useExerciseDataStore } from '../../store'
 import { EXERCISE_DATA } from '../../store/keys'
 import { Input, Checkbox, Select } from '../forms'

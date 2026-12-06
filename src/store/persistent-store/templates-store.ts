@@ -2,7 +2,7 @@
 import { produce } from 'immer'
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
-import { StateStorage } from 'zustand/middleware/persist'
+import type { StateStorage } from 'zustand/middleware/persist'
 
 import { fileSystemStorage } from './file-system'
 import type { SessionProps, ExerciseProps, SetProps } from '../../global/types'

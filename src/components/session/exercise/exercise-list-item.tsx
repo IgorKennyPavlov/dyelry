@@ -2,7 +2,7 @@ import MCI from '@expo/vector-icons/MaterialCommunityIcons'
 import { router } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, ListRenderItemInfo, Pressable } from 'react-native'
+import { Text, type ListRenderItemInfo, Pressable } from 'react-native'
 import type { GestureResponderEvent } from 'react-native/Libraries/Types/CoreEventTypes'
 
 import { listItemClasses, getIntervalSeconds, getExerciseInterval } from '../../../global'

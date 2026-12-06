@@ -1,8 +1,8 @@
 import { useState, useCallback } from 'react'
-import { View, Text, TextInput, TextInputContentSizeChangeEvent, Pressable, ScrollView, Dimensions } from 'react-native'
-import { InputModeOptions } from 'react-native/Libraries/Components/TextInput/TextInput'
+import { View, Text, TextInput, type TextInputContentSizeChangeEvent, Pressable, ScrollView, Dimensions } from 'react-native'
+import type { InputModeOptions } from 'react-native/Libraries/Components/TextInput/TextInput'
 
-import { FormWithField } from './form-types'
+import type { FormWithField } from './form-types'
 import { formClasses } from '../../global'
 
 interface FormInputProps {

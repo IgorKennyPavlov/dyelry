@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { Dimensions, Animated } from 'react-native'
-import { GestureResponderEvent } from 'react-native/Libraries/Types/CoreEventTypes'
+import type { GestureResponderEvent } from 'react-native/Libraries/Types/CoreEventTypes'
 
 const windowWidth = Dimensions.get('window').width
 

@@ -1,7 +1,7 @@
 import { Picker } from '@react-native-picker/picker'
 import { View, Text, type TextStyle } from 'react-native'
 
-import { FormWithField } from './form-types'
+import type { FormWithField } from './form-types'
 import { formClasses } from '../../global'
 
 interface SelectOption {

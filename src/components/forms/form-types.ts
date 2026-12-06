@@ -1,4 +1,4 @@
-import { FieldComponent } from '@tanstack/react-form'
+import type { FieldComponent } from '@tanstack/react-form'
 
 // TanStack Form's FieldComponent has 12 invariant generic params.
 // For wrapper components accepting any form shape, `any` is unavoidable

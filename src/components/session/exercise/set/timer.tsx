@@ -1,6 +1,6 @@
 import { uuid } from 'expo-modules-core'
 import { useFocusEffect, useLocalSearchParams, router, Stack } from 'expo-router'
-import { useCallback, useState, useRef, RefObject, useMemo } from 'react'
+import { useCallback, useState, useRef, type RefObject, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, Button, View, Alert } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'

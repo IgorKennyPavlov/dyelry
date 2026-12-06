@@ -1,7 +1,7 @@
 import { Checkbox as ExpoCheckbox } from 'expo-checkbox'
 import { View, Text } from 'react-native'
 
-import { FormWithField } from './form-types'
+import type { FormWithField } from './form-types'
 import { formClasses } from '../../global'
 
 interface CheckboxProps {

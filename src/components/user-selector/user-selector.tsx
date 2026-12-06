@@ -1,7 +1,7 @@
 import { useForm } from '@tanstack/react-form'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View, Button, FlatList, ListRenderItemInfo, Text } from 'react-native'
+import { View, Button, FlatList, type ListRenderItemInfo, Text } from 'react-native'
 
 import { userFormSchema } from '../../global'
 import { useUsersStore } from '../../store'

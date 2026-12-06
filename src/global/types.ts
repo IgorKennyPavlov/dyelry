@@ -1,4 +1,4 @@
-import { Feels, Muscles, Sides } from './constants'
+import type { Feels, Muscles, Sides } from './constants'
 
 export interface SessionProps {
   id: string

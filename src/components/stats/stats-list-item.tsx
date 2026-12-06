@@ -1,4 +1,4 @@
-import { Text, ListRenderItemInfo, View } from 'react-native'
+import { Text, type ListRenderItemInfo, View } from 'react-native'
 
 import { listItemClasses } from '../../global'
 

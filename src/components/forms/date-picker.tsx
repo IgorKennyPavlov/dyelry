@@ -1,4 +1,4 @@
-import RNDateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker'
+import RNDateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker'
 import { useState, useCallback } from 'react'
 import { View, Text, Pressable } from 'react-native'
 

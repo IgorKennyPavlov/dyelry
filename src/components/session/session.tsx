@@ -1,7 +1,7 @@
 import { useLocalSearchParams, router, Tabs } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, View, Button, FlatList, ListRenderItemInfo } from 'react-native'
+import { Text, View, Button, FlatList, type ListRenderItemInfo } from 'react-native'
 
 import { ExerciseListItem } from './exercise'
 import { getSessionTitle, listItemClasses } from '../../global'

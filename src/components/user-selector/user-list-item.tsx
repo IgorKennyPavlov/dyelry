@@ -1,7 +1,7 @@
 import AntDesign from '@expo/vector-icons/AntDesign'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, ListRenderItemInfo, Pressable, Alert } from 'react-native'
+import { Text, type ListRenderItemInfo, Pressable, Alert } from 'react-native'
 import type { GestureResponderEvent } from 'react-native/Libraries/Types/CoreEventTypes'
 
 import { listItemClasses } from '../../global'

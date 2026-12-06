@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View, Text, FlatList, ListRenderItemInfo } from 'react-native'
+import { View, Text, FlatList, type ListRenderItemInfo } from 'react-native'
 
-import { ExerciseDataListItemProps, ExerciseDataListItem } from './exercise-data-list-item'
+import { type ExerciseDataListItemProps, ExerciseDataListItem } from './exercise-data-list-item'
 import { getUniqueExerciseTitles, listItemClasses } from '../../global'
 import { useAllSessionData } from '../../global/hooks/useAllSessionData'
 import { useExerciseDataStore } from '../../store'

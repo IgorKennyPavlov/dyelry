@@ -2,7 +2,7 @@ import { uuid } from 'expo-modules-core'
 import { Stack, useLocalSearchParams, router } from 'expo-router'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, FlatList, View, Button, ListRenderItemInfo } from 'react-native'
+import { Text, FlatList, View, Button, type ListRenderItemInfo } from 'react-native'
 
 import { SetListItem } from './set'
 import { getExerciseInterval, listItemClasses } from '../../../global'
