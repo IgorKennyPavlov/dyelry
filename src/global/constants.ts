@@ -1,12 +1,14 @@
-export const enum Feels {
-  LikeNothing = 1,
-  Easy,
-  Ok,
-  Hard,
-  Failed,
-}
+export const Feels = {
+  LikeNothing: 'LikeNothing',
+  Easy: 'Easy',
+  Ok: 'Ok',
+  Hard: 'Hard',
+  Failed: 'Failed',
+} as const
 
-export const FeelsReadable = new Map<Feels, string>([
+export type TFeel = (typeof Feels)[keyof typeof Feels]
+
+export const FeelsReadable = new Map<TFeel, string>([
   [Feels.LikeNothing, 'enums.feels.likeNothing'],
   [Feels.Easy, 'enums.feels.easy'],
   [Feels.Ok, 'enums.feels.ok'],
@@ -14,7 +16,7 @@ export const FeelsReadable = new Map<Feels, string>([
   [Feels.Failed, 'enums.feels.failed'],
 ])
 
-export const FeelsColors = new Map<Feels, string>([
+export const FeelsColors = new Map<TFeel, string>([
   [Feels.LikeNothing, 'gray'],
   [Feels.Easy, 'lightgreen'],
   [Feels.Ok, 'green'],
@@ -22,29 +24,31 @@ export const FeelsColors = new Map<Feels, string>([
   [Feels.Failed, 'red'],
 ])
 
-export const enum Muscles {
-  Pecs,
-  FrontDelts,
-  SideDelts,
-  RearDelts,
-  Bis,
-  Tris,
-  Forearms,
-  Abs,
-  Obliques,
-  UpperTraps,
-  LowerTraps,
-  Lats,
-  Erectors,
-  Quads,
-  Hams,
-  Glutes,
-  Abductors,
-  Adductors,
-  Calves,
-}
+export const Muscles = {
+  Pecs: 'Pecs',
+  FrontDelts: 'FrontDelts',
+  SideDelts: 'SideDelts',
+  RearDelts: 'RearDelts',
+  Bis: 'Bis',
+  Tris: 'Tris',
+  Forearms: 'Forearms',
+  Abs: 'Abs',
+  Obliques: 'Obliques',
+  UpperTraps: 'UpperTraps',
+  LowerTraps: 'LowerTraps',
+  Lats: 'Lats',
+  Erectors: 'Erectors',
+  Quads: 'Quads',
+  Hams: 'Hams',
+  Glutes: 'Glutes',
+  Abductors: 'Abductors',
+  Adductors: 'Adductors',
+  Calves: 'Calves',
+} as const
 
-export const MusclesReadable = new Map<Muscles, string>([
+export type TMuscle = (typeof Muscles)[keyof typeof Muscles]
+
+export const MusclesReadable = new Map<TMuscle, string>([
   [Muscles.Pecs, 'enums.muscles.pecs'],
   [Muscles.FrontDelts, 'enums.muscles.frontDelts'],
   [Muscles.SideDelts, 'enums.muscles.sideDelts'],
@@ -66,12 +70,14 @@ export const MusclesReadable = new Map<Muscles, string>([
   [Muscles.Calves, 'enums.muscles.calves'],
 ])
 
-export const enum Sides {
-  Left,
-  Right,
-}
+export const Sides = {
+  Left: 'Left',
+  Right: 'Right',
+} as const
 
-export const SidesReadable = new Map<Sides, string>([
+export type TSide = (typeof Sides)[keyof typeof Sides]
+
+export const SidesReadable = new Map<TSide, string>([
   [Sides.Left, 'enums.sides.left'],
   [Sides.Right, 'enums.sides.right'],
 ])

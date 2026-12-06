@@ -4,7 +4,7 @@ import { useRef, useState, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable } from 'react-native'
 
-import { FeelsReadable, FeelsColors, type Feels } from '../../../../global/constants'
+import { FeelsReadable, FeelsColors } from '../../../../global/constants'
 import { getIntervalSeconds, reduceSeconds, getExerciseInterval } from '../../../../global/helpers'
 import { listItemClasses } from '../../../../global/styles/list-item-common-styles'
 import type { ISessionProps, IExerciseProps, ISetProps } from '../../../../global/types'
@@ -103,6 +103,8 @@ export const SetListItem = (props: TSetListItemProps) => {
 
   const isTimerRunning = useMemo(() => intervalId.current && !getExerciseInterval(targetExercise)[1], [targetExercise])
 
+  const feel = targetSet.feels
+
   return (
     <Pressable
       className={listItemClasses.plaque}
@@ -113,8 +115,8 @@ export const SetListItem = (props: TSetListItemProps) => {
       <Text className="w-[15%]">{targetSet.reps}</Text>
       <Text className="w-[20%]">{targetSet?.end ? `${duration}s` : '--'}</Text>
 
-      <Text className="w-[30%]" style={{ color: FeelsColors.get(targetSet.feels as Feels) }}>
-        {t(FeelsReadable.get(targetSet.feels as Feels) || '')}
+      <Text className="w-[30%]" style={{ color: feel === undefined ? undefined : FeelsColors.get(feel) }}>
+        {feel === undefined ? '' : t(FeelsReadable.get(feel) ?? '')}
       </Text>
 
       <Text className={`w-[20%] ${isTimerRunning ? 'text-green-600' : ''}`}>{rest}</Text>

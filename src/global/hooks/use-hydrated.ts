@@ -1,45 +1,45 @@
-import { useFocusEffect } from 'expo-router'
-import { useState, useCallback, useMemo, useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Alert } from 'react-native'
 
-import { USERS, SESSIONS, TEMPLATES, EXERCISE_DATA } from '../../store/keys'
 import { useExerciseDataStore } from '../../store/persistent-store/exercise-data-store'
 import { useSessionsStore } from '../../store/persistent-store/sessions-store'
 import { useTemplatesStore } from '../../store/persistent-store/templates-store'
-import { useUsersStore } from '../../store/persistent-store/users-store'
+import { getActiveUsername, useUsersStore } from '../../store/persistent-store/users-store'
+
+const workoutStores = [useSessionsStore, useTemplatesStore, useExerciseDataStore]
 
 export const useHydrated = () => {
-  const [hydrated, setHydrated] = useState(false)
+  const { t } = useTranslation()
+  const [usersHydrated, setUsersHydrated] = useState(false)
+  const [loaded, setLoaded] = useState<{ username?: string }>()
+  const username = useUsersStore(getActiveUsername)
 
-  const { [USERS]: users } = useUsersStore()
-
-  const activeUser = useMemo(() => Object.keys(users).find((key) => users[key]), [users])
-
-  const rehydrateAll = useCallback(() => {
-    Promise.allSettled([
-      useSessionsStore.persist.rehydrate(),
-      useTemplatesStore.persist.rehydrate(),
-      useExerciseDataStore.persist.rehydrate(),
-      useUsersStore.persist.rehydrate(),
-    ]).then(() => setHydrated(true))
-
-    setHydrated(
-      useSessionsStore.persist.hasHydrated() &&
-        useTemplatesStore.persist.hasHydrated() &&
-        useTemplatesStore.persist.hasHydrated() &&
-        useUsersStore.persist.hasHydrated(),
-    )
+  useEffect(() => {
+    let mounted = true
+    Promise.resolve(useUsersStore.persist.rehydrate()).then(() => {
+      if (mounted) setUsersHydrated(true)
+    })
+    return () => {
+      mounted = false
+    }
   }, [])
 
   useEffect(() => {
-    const postfix = activeUser ? `-${activeUser.replaceAll(' ', '_')}` : ''
-    useSessionsStore.persist.setOptions({ name: SESSIONS + postfix })
-    useTemplatesStore.persist.setOptions({ name: TEMPLATES + postfix })
-    useExerciseDataStore.persist.setOptions({ name: EXERCISE_DATA + postfix })
+    if (!usersHydrated) return
 
-    rehydrateAll()
-  }, [activeUser, rehydrateAll])
+    const errors: string[] = []
+    for (const store of workoutStores) {
+      try {
+        store.load(username)
+      } catch (error) {
+        errors.push(error instanceof Error ? error.message : String(error))
+      }
+    }
+    setLoaded({ username })
 
-  useFocusEffect(rehydrateAll)
+    if (errors.length) Alert.alert(t('alert.workoutLoadFailed'), errors.join('\n\n'))
+  }, [usersHydrated, username, t])
 
-  return hydrated
+  return usersHydrated && !!loaded && loaded.username === username
 }

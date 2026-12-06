@@ -1,24 +1,20 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, Button, Alert } from 'react-native'
 
-import { USERS, SESSIONS, TEMPLATES, EXERCISE_DATA } from '../store/keys'
 import { useExerciseDataStore } from '../store/persistent-store/exercise-data-store'
-import { importStoreAsync, exportStoreAsync } from '../store/persistent-store/file-system'
 import { useSessionsStore } from '../store/persistent-store/sessions-store'
 import { useTemplatesStore } from '../store/persistent-store/templates-store'
-import { useUsersStore } from '../store/persistent-store/users-store'
+import { getActiveUsername, useUsersStore } from '../store/persistent-store/users-store'
 
 // TODO copy-pasted code. Refactoring is needed.
 export const Impex = () => {
   const { t } = useTranslation()
-  const { [USERS]: users } = useUsersStore()
+  const activeUser = useUsersStore(getActiveUsername)
 
   const { clearSessions } = useSessionsStore()
   const { clearSessions: clearTemplates } = useTemplatesStore()
   const { clearExerciseData } = useExerciseDataStore()
-
-  const activeUser = useMemo(() => Object.keys(users).find((key) => users[key]), [users])
 
   const tryToClearSessions = useCallback(() => {
     Alert.alert(
@@ -26,17 +22,19 @@ export const Impex = () => {
       t('alert.cleanStorageConfirm.text'),
       [
         { text: t('action.cancel'), style: 'cancel' },
-        { text: t('action.confirm'), style: 'default', onPress: clearSessions },
+        {
+          text: t('action.confirm'),
+          style: 'default',
+          onPress: () => {
+            if (getActiveUsername(useUsersStore.getState()) === activeUser) clearSessions()
+          },
+        },
       ],
       { cancelable: true },
     )
-  }, [clearSessions, t])
+  }, [activeUser, clearSessions, t])
 
-  const importSessionsStore = useCallback(async () => {
-    const postfix = activeUser ? `-${activeUser.replaceAll(' ', '_')}` : ''
-    await importStoreAsync(SESSIONS + postfix)
-    useSessionsStore.persist.rehydrate()
-  }, [activeUser])
+  const importSessionsStore = useCallback(() => useSessionsStore.importBackup(activeUser), [activeUser])
 
   const tryToImportSessions = useCallback(() => {
     Alert.alert(
@@ -54,10 +52,7 @@ export const Impex = () => {
     )
   }, [importSessionsStore, t])
 
-  const exportSessions = useCallback(async () => {
-    const postfix = activeUser ? `-${activeUser.replaceAll(' ', '_')}` : ''
-    await exportStoreAsync(SESSIONS + postfix)
-  }, [activeUser])
+  const exportSessions = useCallback(() => useSessionsStore.exportBackup(activeUser), [activeUser])
 
   const tryToClearTemplates = useCallback(() => {
     Alert.alert(
@@ -68,18 +63,16 @@ export const Impex = () => {
         {
           text: t('action.confirm'),
           style: 'default',
-          onPress: clearTemplates,
+          onPress: () => {
+            if (getActiveUsername(useUsersStore.getState()) === activeUser) clearTemplates()
+          },
         },
       ],
       { cancelable: true },
     )
-  }, [clearTemplates, t])
+  }, [activeUser, clearTemplates, t])
 
-  const importTemplatesStore = useCallback(async () => {
-    const postfix = activeUser ? `-${activeUser.replaceAll(' ', '_')}` : ''
-    await importStoreAsync(TEMPLATES + postfix)
-    useTemplatesStore.persist.rehydrate()
-  }, [activeUser])
+  const importTemplatesStore = useCallback(() => useTemplatesStore.importBackup(activeUser), [activeUser])
 
   const tryToImportTemplates = useCallback(() => {
     Alert.alert(
@@ -97,10 +90,7 @@ export const Impex = () => {
     )
   }, [importTemplatesStore, t])
 
-  const exportTemplates = useCallback(async () => {
-    const postfix = activeUser ? `-${activeUser.replaceAll(' ', '_')}` : ''
-    await exportStoreAsync(TEMPLATES + postfix)
-  }, [activeUser])
+  const exportTemplates = useCallback(() => useTemplatesStore.exportBackup(activeUser), [activeUser])
 
   const tryToClearExerciseData = useCallback(() => {
     Alert.alert(
@@ -111,18 +101,16 @@ export const Impex = () => {
         {
           text: t('action.confirm'),
           style: 'default',
-          onPress: clearExerciseData,
+          onPress: () => {
+            if (getActiveUsername(useUsersStore.getState()) === activeUser) clearExerciseData()
+          },
         },
       ],
       { cancelable: true },
     )
-  }, [clearExerciseData, t])
+  }, [activeUser, clearExerciseData, t])
 
-  const importExerciseDataStore = useCallback(async () => {
-    const postfix = activeUser ? `-${activeUser.replaceAll(' ', '_')}` : ''
-    await importStoreAsync(EXERCISE_DATA + postfix)
-    useExerciseDataStore.persist.rehydrate()
-  }, [activeUser])
+  const importExerciseDataStore = useCallback(() => useExerciseDataStore.importBackup(activeUser), [activeUser])
 
   const tryToImportExerciseData = useCallback(() => {
     Alert.alert(
@@ -140,10 +128,7 @@ export const Impex = () => {
     )
   }, [importExerciseDataStore, t])
 
-  const exportExerciseData = useCallback(async () => {
-    const postfix = activeUser ? `-${activeUser.replaceAll(' ', '_')}` : ''
-    await exportStoreAsync(EXERCISE_DATA + postfix)
-  }, [activeUser])
+  const exportExerciseData = useCallback(() => useExerciseDataStore.exportBackup(activeUser), [activeUser])
 
   return (
     <View className="flex-1">

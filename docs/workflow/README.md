@@ -13,7 +13,7 @@ Check for an existing item before adding one. Resolve or explicitly discard mate
 
 ## Code-style migration
 
-Each implementation row is planned as its own commit. Start with formatting so later diffs focus on rules or behavior. Type-only imports and the hook renames can land before direct imports.
+All nine migration work items are recorded as specs. The table records their original implementation order and commit scope.
 
 | Order | Work item | Commit scope |
 | --- | --- | --- |
@@ -25,9 +25,7 @@ Each implementation row is planned as its own commit. Start with formatting so l
 | 6 | [Standardize regular source filenames](specs/2026-12-06-standardize-source-filenames.md) | Rename five shared hook files and update consumers. |
 | 7 | [Standardize interface and type names](specs/2026-12-06-standardize-type-names.md) | Require `I` on interfaces and `T` on type aliases. |
 | 8 | [Prefer imports from defining modules](specs/2026-12-06-prefer-direct-imports.md) | Ban re-exports and import directly from defining modules. |
-| 9 | [Replace workout enums and migrate saved data](stories/2026-12-06-migrate-persisted-enums/story.md) | Ship the type conversion, persistence migration and compatibility tests together. |
-
-The formatter settings and separate commits are agreed. Replacing the three enums and migrating saved records are agreed.
+| 9 | [Replace workout enums and migrate saved data](specs/2026-12-06-migrate-persisted-enums.md) | Add stable workout strings, versioned storage and compatibility tests. |
 
 ## Persistent storage
 

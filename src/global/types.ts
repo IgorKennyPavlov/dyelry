@@ -1,4 +1,4 @@
-import type { Feels, Muscles, Sides } from './constants'
+import type { TFeel, TMuscle, TSide } from './constants'
 
 export interface ISessionProps {
   id: string
@@ -18,15 +18,15 @@ export interface ISetProps {
   id: string
   start?: Date
   end?: Date
-  weight?: number
-  reps?: number
-  feels?: Feels
+  weight?: number | null
+  reps?: number | null
+  feels?: TFeel
   comment?: string
-  side?: Sides
+  side?: TSide
 }
 
 export interface IExerciseDataProps {
-  loadingDistribution: Record<Muscles, number>
+  loadingDistribution: Partial<Record<TMuscle, number | null>>
   unilateral?: boolean
-  bodyWeightRate?: number
+  bodyWeightRate?: number | null
 }

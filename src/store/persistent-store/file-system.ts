@@ -3,6 +3,12 @@ import { File, Directory, Paths } from 'expo-file-system'
 import * as Sharing from 'expo-sharing'
 import { t } from 'i18next'
 
+import { loadWorkoutFile } from './workout-files'
+import { decodeWorkout } from './workout-json'
+import type { IWorkoutEnvelope } from './workout-json'
+import { getWorkoutStoreKey, WORKOUT_STORES } from '../keys'
+import type { TWorkoutStore } from '../keys'
+
 const ensureStore = (key: string) => {
   const storeDir = new Directory(Paths.cache, `${key}/`)
 
@@ -48,64 +54,44 @@ const removeItem = async (key: string) => {
   }
 }
 
-export const exportStoreAsync = async (key: string) => {
+export const exportStoreAsync = async (collection: TWorkoutStore, key: string) => {
   try {
-    const file = ensureStore(key)
-    await Sharing.shareAsync(file.uri)
-  } catch (e) {
-    console.error('FileSystem: Failed to export storage', e)
+    const { uri } = loadWorkoutFile(collection, key)
+    await Sharing.shareAsync(uri)
+  } catch (error) {
+    alert(`${t('alert.workoutExportFailed')}
+${key}: ${String(error)}`)
   }
 }
 
-// TODO add import strategies [override, merge, append, prepend]
-export const importStoreAsync = async (key: string) => {
+export const importStoreAsync = async (collection: TWorkoutStore, key: string, replace: (envelope: IWorkoutEnvelope) => void) => {
   try {
-    const pickerOptions = { type: 'application/json' }
-    const result = await DocumentPicker.getDocumentAsync(pickerOptions)
-
+    const result = await DocumentPicker.getDocumentAsync({ type: 'application/json' })
     if (result.canceled) return
 
     const uri = result.assets[0]?.uri
-
     if (!uri) return
 
     const importedFile = new File(uri)
-    const importedDataString = await importedFile.text()
-    importedFile.delete()
-
-    // TODO think of more precise validation maybe?
-    const importedState = JSON.parse(importedDataString)?.state
-    const targetStateKey = key.split('-')?.[0]
-    const hasRequiredData = importedState?.[targetStateKey]
-
-    if (!hasRequiredData) {
-      alert(t('alert.importNotValid'))
-      return
-    }
-
-    await setItem(key, importedDataString)
-  } catch (err) {
-    console.error(err)
+    const text = await importedFile.text()
+    const { envelope } = decodeWorkout(text, collection, `Import ${key}`)
+    replace(envelope)
+  } catch (error) {
+    alert(`${t('alert.workoutImportFailed')} (${key})
+${error instanceof Error ? error.message : String(error)}`)
   }
 }
 
 export const clearUserStoredData = async (username: string) => {
   try {
-    const cacheDir = new Directory(Paths.cache)
-
-    if (!cacheDir.exists) {
-      console.error(`Couldn't find the cache directory. cacheDir===${cacheDir.uri}`)
-      return
+    const cache = new Directory(Paths.cache)
+    if (!cache.exists) return
+    const keys = new Set(WORKOUT_STORES.map((collection) => getWorkoutStoreKey(collection, username)))
+    for (const entry of cache.list()) {
+      if (entry instanceof Directory && keys.has(entry.name)) entry.delete()
     }
-
-    const entries = cacheDir.list()
-    const userSuffix = `-${username.replaceAll(' ', '_')}`
-
-    const userEntries = entries.filter((entry) => entry.name.endsWith(userSuffix))
-
-    await Promise.allSettled(userEntries.map((entry) => entry.delete()))
-  } catch (e) {
-    console.error(`FileSystem: Failed to clear data of user ${username}`, e)
+  } catch (error) {
+    console.error(`FileSystem: Failed to clear data of user ${username}`, error)
   }
 }
 

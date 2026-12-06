@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Button, View, Pressable, ScrollView, Text } from 'react-native'
 
 import { Muscles, MusclesReadable } from '../../global/constants'
+import type { TMuscle } from '../../global/constants'
 import { useKeyboard } from '../../global/hooks/use-keyboard'
 import { exerciseDataFormSchema } from '../../global/schemas'
 import type { IExerciseDataProps } from '../../global/types'
@@ -16,7 +17,7 @@ import { Input } from '../forms/input'
 import { Select } from '../forms/select'
 
 interface ILoadingDistributionItem {
-  key: Muscles
+  key: TMuscle
   value: string
 }
 
@@ -34,25 +35,28 @@ export const ExerciseDataEditor = () => {
   }, [exercises, exerciseTitle])
 
   const storedLoadingDistribution = useMemo(() => {
-    const entries = targetExerciseData ? (Object.entries(targetExerciseData.loadingDistribution) as unknown as [Muscles, string][]) : []
-
-    return entries.map(([key, value]) => ({ key, value: String(value) }))
+    const items: ILoadingDistributionItem[] = []
+    for (const key of MusclesReadable.keys()) {
+      const value = targetExerciseData?.loadingDistribution[key]
+      if (value !== undefined) items.push({ key, value: String(value ?? '') })
+    }
+    return items
   }, [targetExerciseData])
   const isEditing = useMemo(() => !!targetExerciseData, [targetExerciseData])
 
   const form = useForm({
     defaultValues: {
       unilateral: targetExerciseData?.unilateral || false,
-      bodyWeightRate: String(targetExerciseData?.bodyWeightRate || ''),
-      loadingDistribution: storedLoadingDistribution as ILoadingDistributionItem[],
+      bodyWeightRate: String(targetExerciseData?.bodyWeightRate ?? ''),
+      loadingDistribution: storedLoadingDistribution,
     },
   })
 
   useFocusEffect(
     useCallback(() => {
       form.setFieldValue('unilateral', targetExerciseData?.unilateral || false)
-      form.setFieldValue('bodyWeightRate', String(targetExerciseData?.bodyWeightRate || ''))
-      form.setFieldValue('loadingDistribution', storedLoadingDistribution as ILoadingDistributionItem[])
+      form.setFieldValue('bodyWeightRate', String(targetExerciseData?.bodyWeightRate ?? ''))
+      form.setFieldValue('loadingDistribution', storedLoadingDistribution)
 
       return () => {
         form.reset()
@@ -77,21 +81,16 @@ export const ExerciseDataEditor = () => {
     }
 
     const { unilateral, bodyWeightRate, loadingDistribution } = result.data
-
-    const loadingDistributionDict = Object.fromEntries(
-      loadingDistribution
-        .map((item) => ({ ...item, value: Number(item.value) }))
-        .filter((item) => item.value)
-        .map(({ key, value }) => [key, value]),
-    ) as Record<Muscles, number>
+    const distribution: IExerciseDataProps['loadingDistribution'] = {}
+    for (const { key, value } of loadingDistribution) {
+      if (value.trim()) distribution[key] = Number(value)
+      else if (targetExerciseData?.loadingDistribution[key] === null) distribution[key] = null
+    }
 
     const exerciseDataValue: IExerciseDataProps = {
       unilateral,
-      loadingDistribution: loadingDistributionDict,
-    }
-
-    if (Number(bodyWeightRate)) {
-      exerciseDataValue.bodyWeightRate = Number(bodyWeightRate)
+      bodyWeightRate: bodyWeightRate.trim() ? Number(bodyWeightRate) : targetExerciseData?.bodyWeightRate === null ? null : undefined,
+      loadingDistribution: distribution,
     }
 
     if (isEditing) {
@@ -100,7 +99,7 @@ export const ExerciseDataEditor = () => {
       addExerciseData(exerciseTitle as string, exerciseDataValue)
     }
     router.dismissTo('/exercise-data')
-  }, [t, addExerciseData, editExerciseData, form, isEditing, exerciseTitle])
+  }, [t, addExerciseData, editExerciseData, form, isEditing, exerciseTitle, targetExerciseData])
 
   const removeExerciseData = useCallback(() => {
     deleteExerciseData(exerciseTitle as string)
@@ -114,7 +113,7 @@ export const ExerciseDataEditor = () => {
   const muscleOptions = useMemo(
     () =>
       Array.from(MusclesReadable.entries()).map(([value, translationKey]) => {
-        return { label: t(translationKey), value: String(value) }
+        return { label: t(translationKey), value }
       }),
     [t],
   )

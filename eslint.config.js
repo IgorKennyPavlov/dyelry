@@ -20,6 +20,7 @@ module.exports = defineConfig([
   {
     files: ["**/*.ts", "**/*.tsx"],
     rules: {
+      "no-restricted-syntax": ["error", { selector: "TSEnumDeclaration", message: "Use an as const catalog and a derived union." }],
       "@typescript-eslint/array-type": ["error", { default: "array" }],
       "@typescript-eslint/consistent-type-imports": "error",
       "@typescript-eslint/naming-convention": [

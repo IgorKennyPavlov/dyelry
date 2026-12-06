@@ -4,7 +4,7 @@ import { useCallback, useState, useRef, type RefObject, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, Button, View, ScrollView, Alert } from 'react-native'
 
-import { Feels, type Sides, FeelsReadable, FeelsColors, SidesReadable } from '../../../../global/constants'
+import { Feels, FeelsReadable, FeelsColors, SidesReadable } from '../../../../global/constants'
 import { getIntervalSeconds } from '../../../../global/helpers'
 import { useKeyboard } from '../../../../global/hooks/use-keyboard'
 import { setFormSchema } from '../../../../global/schemas'
@@ -52,11 +52,11 @@ export const SetEditor = ({ isTemplate }: ISetEditorProps) => {
 
   const form = useForm({
     defaultValues: {
-      weight: String(targetSet?.weight || ''),
-      reps: String(targetSet?.reps || ''),
-      feels: targetSet?.feels || Feels.Ok,
+      weight: String(targetSet?.weight ?? ''),
+      reps: String(targetSet?.reps ?? ''),
+      feels: isEditing ? targetSet.feels : (targetSet?.feels ?? Feels.Ok),
       comment: String(targetSet?.comment || ''),
-      side: targetSet?.side as Sides | undefined,
+      side: targetSet?.side,
     },
   })
 
@@ -81,25 +81,26 @@ export const SetEditor = ({ isTemplate }: ISetEditorProps) => {
     if (!sessionID || !exerciseID || !setID) return
 
     const formValues = form.state.values
-    const result = setFormSchema.safeParse(formValues)
+    const { weight, reps } = formValues
+    const result = setFormSchema.safeParse({
+      ...formValues,
+      weight: targetSet?.weight === null && !weight.trim() ? null : weight,
+      reps: targetSet?.reps === null && !reps.trim() ? null : reps,
+    })
 
     if (!result.success) {
       alert(t('alert.fillRequired'))
       return
     }
 
-    if (isUnilateral && !result.data.side) {
+    if (isUnilateral && result.data.side === undefined) {
       alert(t('alert.selectSideForUnilateral'))
       return
     }
 
-    const updatedSet = {
-      weight: +result.data.weight,
-      reps: +result.data.reps,
-      feels: result.data.feels as Feels,
-      side: result.data.side as Sides | undefined,
-      comment: result.data.comment.trim(),
-    }
+    // Include absent picker values so clearing a selection removes the stored value.
+    const { weight: savedWeight, reps: savedReps, feels, side, comment } = result.data
+    const updatedSet = { weight: savedWeight, reps: savedReps, feels, side, comment: comment.trim() }
 
     if (targetSet) {
       editSet(sessionID, exerciseID, setID, updatedSet)
@@ -162,7 +163,7 @@ export const SetEditor = ({ isTemplate }: ISetEditorProps) => {
   const sideOptions = useMemo(
     () =>
       Array.from(SidesReadable.entries()).map(([value, translationKey]) => {
-        return { label: t(translationKey), value: String(value) }
+        return { label: t(translationKey), value }
       }),
     [t],
   )
@@ -183,9 +184,9 @@ export const SetEditor = ({ isTemplate }: ISetEditorProps) => {
           />
         )}
 
-        <Input form={form} name="weight" className="mt-5" label={t('label.weight')} inputMode="numeric" required />
-        <Input form={form} name="reps" className="mt-5" label={t('label.reps')} inputMode="numeric" required />
-        <Select form={form} name="feels" className="mt-5" label={t('label.feels')} options={feelingOptions} />
+        <Input form={form} name="weight" className="mt-5" label={t('label.weight')} inputMode="numeric" required={targetSet?.weight !== null} />
+        <Input form={form} name="reps" className="mt-5" label={t('label.reps')} inputMode="numeric" required={targetSet?.reps !== null} />
+        <Select form={form} name="feels" className="mt-5" label={t('label.feels')} options={[{ label: t('label.noFeel') }, ...feelingOptions]} />
         <Input form={form} name="comment" className="mt-5" label={t('label.comment')} multiline />
 
         {!isEditing && (

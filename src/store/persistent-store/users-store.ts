@@ -48,7 +48,10 @@ export const useUsersStore = create<IUsersStore>()(
     }),
     {
       name: USERS,
+      skipHydration: true,
       storage: createJSONStorage(() => fileSystemStorage as StateStorage),
     },
   ),
 )
+
+export const getActiveUsername = (state: IUsersStore) => Object.keys(state[USERS]).find((name) => state[USERS][name])

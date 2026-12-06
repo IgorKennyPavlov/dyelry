@@ -35,6 +35,7 @@
     "selectSide": "Select side",
     "weight": "weight",
     "reps": "reps",
+    "noFeel": "No feeling recorded",
     "feels": "feels",
     "restTimer": "Rest timer"
   },
@@ -120,7 +121,10 @@
     "userExists": "User {{newUser}} already exists!",
     "100PercentOverflow": "Percent value can't be more than 100",
     "removeDuplicates": "Remove duplicates!",
-    "importNotValid": "The imported file doesn't contain the required data! Make sure you're importing the correct file!",
+    "workoutLoadFailed": "Could not load workout data",
+    "workoutSaveFailed": "Could not save workout data",
+    "workoutExportFailed": "Could not export workout data",
+    "workoutImportFailed": "Could not import workout data",
     "fillRequired": "Fill the required fields!",
     "selectSideForUnilateral": "The exercise is unilateral! Select the trained side!",
     "confirmDeleteUser": {
