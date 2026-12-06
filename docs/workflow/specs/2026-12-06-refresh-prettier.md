@@ -1,6 +1,6 @@
 # Refresh Prettier and its formatting baseline
 
-DYELry pins Prettier `3.10.1` as a development dependency. The root configuration sets `singleQuote: true`, `semi: false`, `trailingComma: "all"`, and `printWidth: 150`. Both `bun run format` and `bun run format:check` target `src/**/*.{ts,tsx}`. ESLint uses the same configuration and reports `prettier/prettier` at warning severity. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Prettier configuration](../../../.prettierrc.json) [ESLint configuration](../../../eslint.config.js)
+DYELry pins Prettier `3.10.1` as a development dependency. The root configuration sets `singleQuote: true`, `semi: false`, `trailingComma: "all"`, and `printWidth: 150`. Both `bun run format` and `bun run format:check` cover `src/**/*.{ts,tsx}` and the tooling and test files in the local check scope. ESLint uses the same configuration and reports `prettier/prettier` at warning severity. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Prettier configuration](../../../.prettierrc.json) [ESLint configuration](../../../eslint.config.js) [Local check scope](2026-12-06-unify-local-checks.md)
 
 ## Release selection
 

@@ -1,8 +1,8 @@
-process.env.EXPO_ROUTER_APP_ROOT = "../../src/app";
+process.env.EXPO_ROUTER_APP_ROOT = '../../src/app'
 
-module.exports = function(api) {
-  api.cache(true);
+module.exports = function (api) {
+  api.cache(true)
   return {
-    presets: ["babel-preset-expo", "nativewind/babel"]
-  };
-};
+    presets: ['babel-preset-expo', 'nativewind/babel'],
+  }
+}

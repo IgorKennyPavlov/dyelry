@@ -48,7 +48,7 @@ All nine migration work items are recorded as specs. The table records their ori
 
 ## Source linting
 
-- [Include tooling and tests in lint and formatting checks](stories/2026-12-06-check-tooling-and-tests/story.md) brings root configs, local rules, and tests into the standard checks.
+- [Include tooling and tests in lint and formatting checks](specs/2026-12-06-check-tooling-and-tests.md) brings root configs, local rules, and tests into the standard checks.
 - [Convert local rules and tests to TypeScript](stories/2026-12-06-convert-rules-and-tests-to-typescript/story.md) follows that scope expansion and brings local rule and test code into type checking.
 - [Enforce Expo-aware source filenames](stories/2026-12-06-enforce-expo-aware-filenames/story.md) checks kebab-case filenames and recognizes Expo Router’s route naming conventions.
 - [Use `attempt` helpers for app errors](stories/2026-12-06-use-attempt-for-app-errors/story.md) adds shared helpers and enforces their use with `prefer-attempt`. Start after the persistent-storage migration is merged and verified.
