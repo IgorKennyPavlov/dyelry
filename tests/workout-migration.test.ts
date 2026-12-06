@@ -233,6 +233,122 @@ beforeEach(() => {
   deletions.length = 0
 })
 
+describe('workout store actions', () => {
+  for (const collection of [SESSIONS, TEMPLATES] as const) {
+    test(`preserves ${collection} mutations and missing-ID write behavior`, () => {
+      const store = stores[collection]
+      const unchanged = { id: 'other', title: 'Other workout' }
+      const uri = seedFile(collection, raw(collection, [unchanged], 1))
+      store.load()
+      const actions = store.getState()
+      const saved = () => decodeWorkout(readFile(uri), collection, uri, true).envelope.state[collection]
+      const work = { id: 'work', title: 'Original', comment: 'Keep' }
+      const exercise = { id: 'exercise', title: 'Press' }
+
+      const initial = store.getState()
+      actions.editSession(work.id, { title: 'Missing' })
+      actions.addExercise(work.id, exercise)
+      actions.editExercise(work.id, exercise.id, { title: 'Missing' })
+      actions.deleteExercise(work.id, exercise.id)
+      actions.addSet(work.id, exercise.id, { id: 'set' })
+      actions.editSet(work.id, exercise.id, 'set', { reps: 1 })
+      actions.deleteSet(work.id, exercise.id, 'set')
+      expect(store.getState()).toBe(initial)
+      expect(moves).toHaveLength(0)
+
+      const publications = () => moves.filter(([from, to]) => from.endsWith('.pending') && to === uri).length
+      actions.deleteSession(work.id)
+      expect(publications()).toBe(1)
+      expect(saved()).toEqual([unchanged])
+
+      actions.addSession(work)
+      actions.editSession(work.id, { title: 'Edited' })
+      actions.editExercise(work.id, exercise.id, { title: 'Missing' })
+      actions.addSet(work.id, exercise.id, { id: 'set' })
+      actions.editSet(work.id, exercise.id, 'set', { reps: 1 })
+      actions.deleteSet(work.id, exercise.id, 'set')
+      expect(publications()).toBe(3)
+
+      // The first deletion assigns undefined to the absent property. The second is a no-op.
+      actions.deleteExercise(work.id, exercise.id)
+      actions.deleteExercise(work.id, exercise.id)
+      expect(publications()).toBe(4)
+      expect(saved()).toEqual([unchanged, { ...work, title: 'Edited' }])
+
+      actions.addExercise(work.id, exercise)
+      actions.editExercise(work.id, exercise.id, { comment: 'Warm up' })
+      actions.deleteSet(work.id, exercise.id, 'set')
+      actions.deleteSet(work.id, exercise.id, 'set')
+      expect(publications()).toBe(7)
+      expect(saved()).toEqual([unchanged, { ...work, title: 'Edited', exercises: [{ ...exercise, comment: 'Warm up' }] }])
+
+      actions.addSet(work.id, exercise.id, { id: 'set', weight: 20 })
+      actions.editSet(work.id, exercise.id, 'set', { reps: 8 })
+      const beforeMissingIds = readFile(uri)
+      actions.editSet(work.id, exercise.id, 'missing', { reps: 8 })
+      expect(publications()).toBe(9)
+      actions.deleteSet(work.id, exercise.id, 'missing')
+      expect(publications()).toBe(10)
+      actions.deleteExercise(work.id, 'missing')
+      expect(publications()).toBe(11)
+      expect(readFile(uri)).toBe(beforeMissingIds)
+      expect(saved()).toEqual([
+        unchanged,
+        { ...work, title: 'Edited', exercises: [{ ...exercise, comment: 'Warm up', sets: [{ id: 'set', weight: 20, reps: 8 }] }] },
+      ])
+
+      actions.deleteSet(work.id, exercise.id, 'set')
+      expect(saved()).toEqual([unchanged, { ...work, title: 'Edited', exercises: [{ ...exercise, comment: 'Warm up', sets: [] }] }])
+      actions.deleteExercise(work.id, exercise.id)
+      expect(saved()).toEqual([unchanged, { ...work, title: 'Edited', exercises: [] }])
+      actions.deleteSession(work.id)
+      expect(saved()).toEqual([unchanged])
+      actions.clearSessions()
+      actions.clearSessions()
+      expect(publications()).toBe(16)
+      expect(saved()).toEqual([])
+    })
+
+    test(`keeps ${collection} live state and file intact after failed publication, then retries in isolation`, () => {
+      const otherCollection = collection === SESSIONS ? TEMPLATES : SESSIONS
+      const store = stores[collection]
+      const otherStore = stores[otherCollection]
+      const username = 'Active Profile'
+      const original = raw(collection, workout([], 'Active'), 1)
+      const inactive = raw(collection, workout([], 'Inactive'), 1)
+      const other = raw(otherCollection, workout([], 'Other collection'), 1)
+      const uri = seedFile(collection, original, username)
+      const inactiveUri = seedFile(collection, inactive, 'Inactive Profile')
+      const otherUri = seedFile(otherCollection, other, username)
+      useUsersStore.getState().selectUser(username)
+      store.load(username)
+      otherStore.load(username)
+      const live = store.getState()
+      const otherLive = otherStore.getState()
+
+      interceptMove = (from, to) => {
+        if (from.endsWith('.pending') && to === uri) throw new Error('Interrupted publication')
+      }
+      live.editSession('session', { title: 'Edited' })
+      expect(alertUser).toHaveBeenCalledTimes(1)
+      expect(store.getState()).toBe(live)
+      expect(readFile(uri)).toBe(original)
+
+      interceptMove = undefined
+      live.editSession('session', { title: 'Edited' })
+      store.load(username)
+      const restored = collection === SESSIONS ? useSessionsStore.getState().sessions : useTemplatesStore.getState().templates
+      expect(restored[0].title).toBe('Edited')
+
+      live.clearSessions()
+      expect(JSON.parse(readFile(uri))).toEqual(envelope(collection, [], 1))
+      expect(readFile(inactiveUri)).toBe(inactive)
+      expect(readFile(otherUri)).toBe(other)
+      expect(otherStore.getState()).toBe(otherLive)
+    })
+  }
+})
+
 describe('versioned workout data', () => {
   for (const collection of [SESSIONS, TEMPLATES] as const) {
     test(`migrates all ${collection} values, optional fields, timestamps and unrelated metadata`, () => {
