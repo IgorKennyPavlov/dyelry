@@ -11,7 +11,14 @@ When environment is loaded, press `r` in console to rebuild the app one more tim
 
 # BUILD
 
-`npx eas-cli@latest build --profile preview --platform android`
+Install dependencies with `bun install --frozen-lockfile`.
+Both Android build commands use the pinned EAS CLI, which requires Node `^20.18.3 || >=22.0.0`.
+EAS build profiles use Bun 1.4.2 to install from the shared lockfile.
+
+| Command | Android build profile |
+| --- | --- |
+| `bun run build:android` | `preview` |
+| `bun run build:prod:android` | `production` |
 
 ## Development workflow
 

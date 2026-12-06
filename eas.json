@@ -1,25 +1,29 @@
 {
   "cli": {
-    "version": ">= 7.6.2",
+    "version": "27.11.0",
     "appVersionSource": "remote"
   },
   "build": {
     "development": {
       "developmentClient": true,
-      "distribution": "internal"
+      "distribution": "internal",
+      "bun": "1.4.2"
     },
     "development-simulator": {
       "developmentClient": true,
       "distribution": "internal",
       "ios": {
         "simulator": true
-      }
+      },
+      "bun": "1.4.2"
     },
     "preview": {
-      "distribution": "internal"
+      "distribution": "internal",
+      "bun": "1.4.2"
     },
     "production": {
-      "autoIncrement": true
+      "autoIncrement": true,
+      "bun": "1.4.2"
     }
   },
   "submit": {
