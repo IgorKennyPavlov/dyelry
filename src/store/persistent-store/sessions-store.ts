@@ -4,36 +4,36 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import type { StateStorage } from 'zustand/middleware/persist'
 
 import { fileSystemStorage } from './file-system'
-import type { SessionProps, ExerciseProps, SetProps } from '../../global/types'
+import type { ISessionProps, IExerciseProps, ISetProps } from '../../global/types'
 import { SESSIONS } from '../keys'
 
-interface SessionsStore {
-  [SESSIONS]: SessionProps[]
-  addSession: (newSession: SessionProps) => void
-  editSession: (sessionId: string, editedSession: Partial<SessionProps>) => void
+interface ISessionsStore {
+  [SESSIONS]: ISessionProps[]
+  addSession: (newSession: ISessionProps) => void
+  editSession: (sessionId: string, editedSession: Partial<ISessionProps>) => void
   deleteSession: (sessionId: string) => void
-  addExercise: (sessionId: string, newExercise: ExerciseProps) => void
-  editExercise: (sessionId: string, exerciseId: string, editedExercise: Partial<ExerciseProps>) => void
+  addExercise: (sessionId: string, newExercise: IExerciseProps) => void
+  editExercise: (sessionId: string, exerciseId: string, editedExercise: Partial<IExerciseProps>) => void
   deleteExercise: (sessionId: string, exerciseId: string) => void
-  addSet: (sessionId: string, exerciseId: string, newSet: SetProps) => void
-  editSet: (sessionId: string, exerciseId: string, setId: string, updatedSet: Partial<SetProps>) => void
+  addSet: (sessionId: string, exerciseId: string, newSet: ISetProps) => void
+  editSet: (sessionId: string, exerciseId: string, setId: string, updatedSet: Partial<ISetProps>) => void
   deleteSet: (sessionId: string, exerciseId: string, setId: string) => void
   clearSessions: () => void
 }
 
-export const useSessionsStore = create<SessionsStore>()(
+export const useSessionsStore = create<ISessionsStore>()(
   persist(
     (set) => ({
-      [SESSIONS]: [] as SessionProps[],
+      [SESSIONS]: [] as ISessionProps[],
       addSession: (newSession) =>
         set(
-          produce((state: SessionsStore) => {
+          produce((state: ISessionsStore) => {
             state[SESSIONS].push(newSession)
           }),
         ),
       editSession: (sessionId, editedSession) =>
         set(
-          produce((state: SessionsStore) => {
+          produce((state: ISessionsStore) => {
             const sessions = state[SESSIONS]
             const session = sessions.find((s) => s.id === sessionId)
 
@@ -44,13 +44,13 @@ export const useSessionsStore = create<SessionsStore>()(
         ),
       deleteSession: (sessionId) =>
         set(
-          produce((state: SessionsStore) => {
+          produce((state: ISessionsStore) => {
             state[SESSIONS] = state[SESSIONS].filter((s) => s.id !== sessionId)
           }),
         ),
       addExercise: (sessionId, newExercise) =>
         set(
-          produce((state: SessionsStore) => {
+          produce((state: ISessionsStore) => {
             const sessions = state[SESSIONS]
             const session = sessions.find((s) => s.id === sessionId)
 
@@ -65,7 +65,7 @@ export const useSessionsStore = create<SessionsStore>()(
         ),
       editExercise: (sessionId, exerciseId, editedExercise) =>
         set(
-          produce((state: SessionsStore) => {
+          produce((state: ISessionsStore) => {
             const sessions = state[SESSIONS]
             const session = sessions.find((s) => s.id === sessionId)
             const exercise = session?.exercises?.find((e) => e.id === exerciseId)
@@ -77,7 +77,7 @@ export const useSessionsStore = create<SessionsStore>()(
         ),
       deleteExercise: (sessionId, exerciseId) =>
         set(
-          produce((state: SessionsStore) => {
+          produce((state: ISessionsStore) => {
             const sessions = state[SESSIONS]
             const session = sessions.find((s) => s.id === sessionId)
 
@@ -88,7 +88,7 @@ export const useSessionsStore = create<SessionsStore>()(
         ),
       addSet: (sessionId, exerciseId, newSet) =>
         set(
-          produce((state: SessionsStore) => {
+          produce((state: ISessionsStore) => {
             const sessions = state[SESSIONS]
             const session = sessions.find((s) => s.id === sessionId)
             const exercise = session?.exercises?.find((e) => e.id === exerciseId)
@@ -104,7 +104,7 @@ export const useSessionsStore = create<SessionsStore>()(
         ),
       editSet: (sessionId, exerciseId, setId, updatedSet) =>
         set(
-          produce((state: SessionsStore) => {
+          produce((state: ISessionsStore) => {
             const sessions = state[SESSIONS]
             const session = sessions.find((s) => s.id === sessionId)
             const exercise = session?.exercises?.find((e) => e.id === exerciseId)
@@ -117,7 +117,7 @@ export const useSessionsStore = create<SessionsStore>()(
         ),
       deleteSet: (sessionId, exerciseId, setId) =>
         set(
-          produce((state: SessionsStore) => {
+          produce((state: ISessionsStore) => {
             const sessions = state[SESSIONS]
             const session = sessions.find((s) => s.id === sessionId)
             const exercise = session?.exercises?.find((e) => e.id === exerciseId)
@@ -129,7 +129,7 @@ export const useSessionsStore = create<SessionsStore>()(
         ),
       clearSessions: () =>
         set(
-          produce((state: SessionsStore) => {
+          produce((state: ISessionsStore) => {
             state[SESSIONS] = []
           }),
         ),
@@ -156,7 +156,7 @@ export const useSessionsStore = create<SessionsStore>()(
         },
       }),
       merge: (persisted, current) => {
-        const p = persisted as Partial<SessionsStore>
+        const p = persisted as Partial<ISessionsStore>
         return {
           ...current,
           ...p,

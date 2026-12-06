@@ -1,18 +1,18 @@
 import { Checkbox as ExpoCheckbox } from 'expo-checkbox'
 import { View, Text } from 'react-native'
 
-import type { FormWithField } from './form-types'
+import type { TFormWithField } from './form-types'
 import { formClasses } from '../../global'
 
-interface CheckboxProps {
-  form: FormWithField
+interface ICheckboxProps {
+  form: TFormWithField
   name: string
   label?: string
   className?: string
   required?: boolean
 }
 
-export const Checkbox = (props: CheckboxProps) => {
+export const Checkbox = (props: ICheckboxProps) => {
   const { form, name, label, className, required } = props
 
   return (

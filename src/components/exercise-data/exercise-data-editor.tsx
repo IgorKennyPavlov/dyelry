@@ -6,12 +6,12 @@ import { useTranslation } from 'react-i18next'
 import { Button, View, Pressable, ScrollView, Text } from 'react-native'
 
 import { Muscles, useKeyboard, MusclesReadable, exerciseDataFormSchema } from '../../global'
-import type { ExerciseDataProps } from '../../global/types'
+import type { IExerciseDataProps } from '../../global/types'
 import { useExerciseDataStore } from '../../store'
 import { EXERCISE_DATA } from '../../store/keys'
 import { Input, Checkbox, Select } from '../forms'
 
-interface LoadingDistributionItem {
+interface ILoadingDistributionItem {
   key: Muscles
   value: string
 }
@@ -40,7 +40,7 @@ export const ExerciseDataEditor = () => {
     defaultValues: {
       unilateral: targetExerciseData?.unilateral || false,
       bodyWeightRate: String(targetExerciseData?.bodyWeightRate || ''),
-      loadingDistribution: storedLoadingDistribution as LoadingDistributionItem[],
+      loadingDistribution: storedLoadingDistribution as ILoadingDistributionItem[],
     },
   })
 
@@ -48,7 +48,7 @@ export const ExerciseDataEditor = () => {
     useCallback(() => {
       form.setFieldValue('unilateral', targetExerciseData?.unilateral || false)
       form.setFieldValue('bodyWeightRate', String(targetExerciseData?.bodyWeightRate || ''))
-      form.setFieldValue('loadingDistribution', storedLoadingDistribution as LoadingDistributionItem[])
+      form.setFieldValue('loadingDistribution', storedLoadingDistribution as ILoadingDistributionItem[])
 
       return () => {
         form.reset()
@@ -81,7 +81,7 @@ export const ExerciseDataEditor = () => {
         .map(({ key, value }) => [key, value]),
     ) as Record<Muscles, number>
 
-    const exerciseDataValue: ExerciseDataProps = {
+    const exerciseDataValue: IExerciseDataProps = {
       unilateral,
       loadingDistribution: loadingDistributionDict,
     }

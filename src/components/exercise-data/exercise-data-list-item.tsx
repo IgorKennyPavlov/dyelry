@@ -5,12 +5,12 @@ import { Text, type ListRenderItemInfo, Pressable, View } from 'react-native'
 
 import { listItemClasses } from '../../global'
 
-export interface ExerciseDataListItemProps {
+export interface IExerciseDataListItemProps {
   title: string
   isDescribed: boolean
 }
 
-export const ExerciseDataListItem = (props: ListRenderItemInfo<ExerciseDataListItemProps>) => {
+export const ExerciseDataListItem = (props: ListRenderItemInfo<IExerciseDataListItemProps>) => {
   const { title, isDescribed } = props.item
 
   const editExerciseData = useCallback(() => {

@@ -6,12 +6,12 @@ import { View, TouchableOpacity } from 'react-native'
 
 import { FlagUS, FlagRU } from './flags'
 
-interface LangConfig {
+interface ILangConfig {
   locale: string
   flag: React.FC
 }
 
-const supportedLangs: LangConfig[] = [
+const supportedLangs: ILangConfig[] = [
   { locale: 'en-US', flag: FlagUS },
   { locale: 'ru-RU', flag: FlagRU },
 ]

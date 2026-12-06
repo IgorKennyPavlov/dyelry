@@ -1,6 +1,9 @@
 const { defineConfig } = require("eslint/config");
 const universeNative = require("eslint-config-universe/flat/native");
 
+// ESLint checks the name after removing the prefix. PascalCase alone accepts an empty name.
+const startsWithLetter = { regex: "^\\p{L}", match: true };
+
 module.exports = defineConfig([
   ...universeNative,
   {
@@ -18,6 +21,11 @@ module.exports = defineConfig([
     rules: {
       "@typescript-eslint/array-type": ["error", { default: "array" }],
       "@typescript-eslint/consistent-type-imports": "error",
+      "@typescript-eslint/naming-convention": [
+        "error",
+        { selector: "interface", format: ["PascalCase"], prefix: ["I"], custom: startsWithLetter },
+        { selector: "typeAlias", format: ["PascalCase"], prefix: ["T"], custom: startsWithLetter },
+      ],
       "@typescript-eslint/no-unused-vars": "error",
     },
   },

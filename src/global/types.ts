@@ -1,20 +1,20 @@
 import type { Feels, Muscles, Sides } from './constants'
 
-export interface SessionProps {
+export interface ISessionProps {
   id: string
   title?: string
-  exercises?: ExerciseProps[]
+  exercises?: IExerciseProps[]
   comment?: string
 }
 
-export interface ExerciseProps {
+export interface IExerciseProps {
   id: string
   title: string
-  sets?: SetProps[]
+  sets?: ISetProps[]
   comment?: string
 }
 
-export interface SetProps {
+export interface ISetProps {
   id: string
   start?: Date
   end?: Date
@@ -25,7 +25,7 @@ export interface SetProps {
   side?: Sides
 }
 
-export interface ExerciseDataProps {
+export interface IExerciseDataProps {
   loadingDistribution: Record<Muscles, number>
   unilateral?: boolean
   bodyWeightRate?: number

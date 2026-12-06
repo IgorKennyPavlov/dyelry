@@ -2,13 +2,13 @@ import { Text, type ListRenderItemInfo, View } from 'react-native'
 
 import { listItemClasses } from '../../global'
 
-interface DataByMuscleProps {
+interface IDataByMuscleProps {
   title: string
   sets: number
   weight: [number, number]
 }
 
-export const StatsListItem = (props: ListRenderItemInfo<DataByMuscleProps>) => {
+export const StatsListItem = (props: ListRenderItemInfo<IDataByMuscleProps>) => {
   const {
     title,
     sets,

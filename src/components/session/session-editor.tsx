@@ -6,18 +6,18 @@ import { useTranslation } from 'react-i18next'
 import { Button, View, Alert } from 'react-native'
 
 import { useKeyboard, getSessionTitle } from '../../global'
-import type { SessionProps } from '../../global/types'
+import type { ISessionProps } from '../../global/types'
 import { useSessionsStore, useTemplatesStore } from '../../store'
 import { TEMPLATES, SESSIONS } from '../../store/keys'
 import { Input } from '../forms'
 
-interface SessionEditorProps {
+interface ISessionEditorProps {
   isTemplate?: boolean
 }
 
 const REPLACER = ['id', 'title', 'exercises', 'sets', 'weight', 'reps', 'side']
 
-export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
+export const SessionEditor = ({ isTemplate }: ISessionEditorProps) => {
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
 
@@ -31,10 +31,10 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore
 
   const store = useStore()
-  const sessions = (store as unknown as Record<string, unknown>)[storeKey] as SessionProps[]
+  const sessions = (store as unknown as Record<string, unknown>)[storeKey] as ISessionProps[]
   const { addSession, editSession, deleteSession } = store
 
-  const targetSession = useMemo(() => sessions.find((s: SessionProps) => s.id === sessionID), [sessions, sessionID])
+  const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])
 
   const title = useMemo(() => getSessionTitle(targetSession, isTemplate), [targetSession, isTemplate])
 
@@ -54,7 +54,7 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
 
   const saveSession = useCallback(() => {
     const { comment, title } = form.state.values
-    const sessionData: SessionProps = {
+    const sessionData: ISessionProps = {
       id: sessionID || uuid.v4(),
       comment: comment.trim(),
       title: title.trim(),
@@ -98,7 +98,7 @@ export const SessionEditor = ({ isTemplate }: SessionEditorProps) => {
     if (!targetSession) return
 
     const tplString = JSON.stringify(targetSession, REPLACER)
-    const sessionCopy: SessionProps = JSON.parse(tplString, (key: string, value: unknown) => (key === 'id' ? uuid.v4() : value))
+    const sessionCopy: ISessionProps = JSON.parse(tplString, (key: string, value: unknown) => (key === 'id' ? uuid.v4() : value))
 
     addTemplateSession({
       ...sessionCopy,

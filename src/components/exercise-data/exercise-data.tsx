@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, Text, FlatList, type ListRenderItemInfo } from 'react-native'
 
-import { type ExerciseDataListItemProps, ExerciseDataListItem } from './exercise-data-list-item'
+import { type IExerciseDataListItemProps, ExerciseDataListItem } from './exercise-data-list-item'
 import { getUniqueExerciseTitles, listItemClasses } from '../../global'
 import { useAllSessionData } from '../../global/hooks/use-all-session-data'
 import { useExerciseDataStore } from '../../store'
@@ -34,7 +34,7 @@ export const ExerciseData = () => {
 
           <FlatList
             data={uniqueExerciseTitles}
-            renderItem={(props: ListRenderItemInfo<ExerciseDataListItemProps>) => <ExerciseDataListItem {...props} />}
+            renderItem={(props: ListRenderItemInfo<IExerciseDataListItemProps>) => <ExerciseDataListItem {...props} />}
           />
         </View>
       ) : (

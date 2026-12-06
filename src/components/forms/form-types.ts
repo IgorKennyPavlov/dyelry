@@ -4,6 +4,6 @@ import type { FieldComponent } from '@tanstack/react-form'
 // For wrapper components accepting any form shape, `any` is unavoidable
 // due to invariance constraints. Centralized here as the single source.
 
-export type FormWithField = {
+export type TFormWithField = {
   Field: FieldComponent<any, any, any, any, any, any, any, any, any, any, any, any>
 }

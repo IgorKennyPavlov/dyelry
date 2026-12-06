@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { FlatList, View, Button, type ListRenderItemInfo, Text, Pressable, Animated, Dimensions } from 'react-native'
 
 import { useSelectedWeek, useHorizontalSwipeAnimation, useSwipe, listItemClasses } from '../global'
-import type { SessionProps } from '../global/types'
+import type { ISessionProps } from '../global/types'
 import { useSessionsStore } from '../store'
 import { DatePicker } from './forms'
 import { SessionListItem } from './session'
@@ -47,7 +47,7 @@ export const SessionList = () => {
               <Text className="w-[20%]">{t('list.session.duration').toUpperCase()}</Text>
             </View>
 
-            <FlatList data={weekSessions} renderItem={(props: ListRenderItemInfo<SessionProps>) => <SessionListItem {...props} />} />
+            <FlatList data={weekSessions} renderItem={(props: ListRenderItemInfo<ISessionProps>) => <SessionListItem {...props} />} />
           </View>
         ) : (
           <View className="h-[200px] justify-center items-center">

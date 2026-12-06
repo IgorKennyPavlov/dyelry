@@ -7,16 +7,16 @@ import { Alert, View, Button } from 'react-native'
 
 import { useKeyboard, getUniqueExerciseTitles, exerciseFormSchema } from '../../../global'
 import { useAllSessionData } from '../../../global/hooks/use-all-session-data'
-import type { ExerciseProps, SessionProps } from '../../../global/types'
+import type { IExerciseProps, ISessionProps } from '../../../global/types'
 import { useSessionsStore, useTemplatesStore } from '../../../store'
 import { TEMPLATES, SESSIONS } from '../../../store/keys'
 import { Input } from '../../forms'
 
-interface ExerciseEditorProps {
+interface IExerciseEditorProps {
   isTemplate?: boolean
 }
 
-export const ExerciseEditor = ({ isTemplate }: ExerciseEditorProps) => {
+export const ExerciseEditor = ({ isTemplate }: IExerciseEditorProps) => {
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
 
@@ -32,12 +32,12 @@ export const ExerciseEditor = ({ isTemplate }: ExerciseEditorProps) => {
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore
 
   const store = useStore()
-  const sessions = (store as unknown as Record<string, unknown>)[storeKey] as SessionProps[]
+  const sessions = (store as unknown as Record<string, unknown>)[storeKey] as ISessionProps[]
   const { addExercise, editExercise, deleteExercise } = store
 
-  const targetSession = useMemo(() => sessions.find((s: SessionProps) => s.id === sessionID), [sessions, sessionID])
+  const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])
 
-  const targetExercise = useMemo(() => targetSession?.exercises?.find((e: ExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
+  const targetExercise = useMemo(() => targetSession?.exercises?.find((e: IExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
 
   const form = useForm({
     defaultValues: {
@@ -57,7 +57,7 @@ export const ExerciseEditor = ({ isTemplate }: ExerciseEditorProps) => {
       return
     }
 
-    const exerciseData: ExerciseProps = {
+    const exerciseData: IExerciseProps = {
       id: exerciseID || uuid.v4(),
       title: result.data.title.trim(),
       comment: result.data.comment.trim(),

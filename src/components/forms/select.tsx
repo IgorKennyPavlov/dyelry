@@ -1,25 +1,25 @@
 import { Picker } from '@react-native-picker/picker'
 import { View, Text, type TextStyle } from 'react-native'
 
-import type { FormWithField } from './form-types'
+import type { TFormWithField } from './form-types'
 import { formClasses } from '../../global'
 
-interface SelectOption {
+interface ISelectOption {
   label: string
   value?: string | number
   style?: TextStyle
 }
 
-interface SelectProps {
-  form: FormWithField
+interface ISelectProps {
+  form: TFormWithField
   name: string
-  options: SelectOption[]
+  options: ISelectOption[]
   label?: string
   className?: string
   required?: boolean
 }
 
-export const Select = (props: SelectProps) => {
+export const Select = (props: ISelectProps) => {
   const { form, name, label, className, options, required } = props
 
   return (

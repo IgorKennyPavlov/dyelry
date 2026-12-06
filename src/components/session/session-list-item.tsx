@@ -7,16 +7,16 @@ import { Text, type ListRenderItemInfo, Pressable } from 'react-native'
 import type { GestureResponderEvent } from 'react-native/Libraries/Types/CoreEventTypes'
 
 import { listItemClasses, getIntervalSeconds, getSessionInterval } from '../../global'
-import type { SessionProps } from '../../global/types'
+import type { ISessionProps } from '../../global/types'
 import { useSessionsStore } from '../../store'
 
-type SessionListItemProps = ListRenderItemInfo<SessionProps> & {
+type TSessionListItemProps = ListRenderItemInfo<ISessionProps> & {
   isTemplate?: boolean
 }
 
 const REPLACER = ['id', 'title', 'exercises', 'sets', 'weight', 'reps', 'side']
 
-export const SessionListItem = (props: SessionListItemProps) => {
+export const SessionListItem = (props: TSessionListItemProps) => {
   const { item: targetSession, isTemplate } = props
   const basePart = isTemplate ? 'template' : 'session'
   const { t } = useTranslation()
@@ -57,7 +57,7 @@ export const SessionListItem = (props: SessionListItemProps) => {
     if (!targetSession) return
 
     const tplString = JSON.stringify(targetSession, REPLACER)
-    const sessionCopy: SessionProps = JSON.parse(tplString, (key: string, value: unknown) => (key === 'id' ? uuid.v4() : value))
+    const sessionCopy: ISessionProps = JSON.parse(tplString, (key: string, value: unknown) => (key === 'id' ? uuid.v4() : value))
 
     addSession(sessionCopy)
     router.push('/session')

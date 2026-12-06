@@ -4,7 +4,7 @@ import { Text, View, FlatList } from 'react-native'
 
 import { StatsListItem } from './stats-list-item'
 import { MusclesReadable, getSessionInterval, Sides, listItemClasses } from '../../global'
-import type { ExerciseProps, ExerciseDataProps, SetProps } from '../../global/types'
+import type { IExerciseProps, IExerciseDataProps, ISetProps } from '../../global/types'
 import { useSessionsStore, useExerciseDataStore } from '../../store'
 import { SESSIONS, EXERCISE_DATA } from '../../store/keys'
 
@@ -23,7 +23,7 @@ export const Stats = () => {
 
     const filteredExercises = lastWeekSessions?.flatMap((s) => s.exercises).filter((e) => e)
 
-    return filteredExercises as ExerciseProps[] | undefined
+    return filteredExercises as IExerciseProps[] | undefined
   }, [sessions])
 
   const showStats = useMemo(() => {
@@ -38,7 +38,7 @@ export const Stats = () => {
     return lastWeekExercises.some((e) => describedExercises[e.title])
   }, [describedExercises, lastWeekExercises])
 
-  const getRawWeight = (sets?: SetProps[]) => {
+  const getRawWeight = (sets?: ISetProps[]) => {
     if (!sets) return 0
     return sets.reduce((a, c) => a + (c.weight || 0) * (c.reps || 0), 0)
   }
@@ -56,7 +56,7 @@ export const Stats = () => {
     const describedLastWeek = lastWeekExercises
       .filter((e) => describedExercises[e.title])
       .map(({ title, sets }) => {
-        const data: ExerciseDataProps = describedExercises[title]
+        const data: IExerciseDataProps = describedExercises[title]
         const { loadingDistribution, bodyWeightRate } = data
 
         const setsAmount = sets?.length || 0

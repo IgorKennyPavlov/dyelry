@@ -4,30 +4,30 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import type { StateStorage } from 'zustand/middleware/persist'
 
 import { fileSystemStorage } from './file-system'
-import type { ExerciseDataProps } from '../../global/types'
+import type { IExerciseDataProps } from '../../global/types'
 import { EXERCISE_DATA } from '../keys'
 
-interface ExerciseDataStore {
-  [EXERCISE_DATA]: Record<string, ExerciseDataProps>
-  addExerciseData: (title: string, data: ExerciseDataProps) => void
-  editExerciseData: (title: string, editedExerciseData: Partial<ExerciseDataProps>) => void
+interface IExerciseDataStore {
+  [EXERCISE_DATA]: Record<string, IExerciseDataProps>
+  addExerciseData: (title: string, data: IExerciseDataProps) => void
+  editExerciseData: (title: string, editedExerciseData: Partial<IExerciseDataProps>) => void
   deleteExerciseData: (title: string) => void
   clearExerciseData: () => void
 }
 
-export const useExerciseDataStore = create<ExerciseDataStore>()(
+export const useExerciseDataStore = create<IExerciseDataStore>()(
   persist(
     (set) => ({
-      [EXERCISE_DATA]: {} as Record<string, ExerciseDataProps>,
-      addExerciseData: (title: string, data: ExerciseDataProps) =>
+      [EXERCISE_DATA]: {} as Record<string, IExerciseDataProps>,
+      addExerciseData: (title: string, data: IExerciseDataProps) =>
         set(
-          produce((state: ExerciseDataStore) => {
+          produce((state: IExerciseDataStore) => {
             state[EXERCISE_DATA][title] = data
           }),
         ),
-      editExerciseData: (title: string, editedExerciseData: Partial<ExerciseDataProps>) =>
+      editExerciseData: (title: string, editedExerciseData: Partial<IExerciseDataProps>) =>
         set(
-          produce((state: ExerciseDataStore) => {
+          produce((state: IExerciseDataStore) => {
             const sessions = state[EXERCISE_DATA]
             if (!sessions[title]) return
             Object.assign(sessions[title], editedExerciseData)
@@ -35,13 +35,13 @@ export const useExerciseDataStore = create<ExerciseDataStore>()(
         ),
       deleteExerciseData: (title: string) =>
         set(
-          produce((state: ExerciseDataStore) => {
+          produce((state: IExerciseDataStore) => {
             delete state[EXERCISE_DATA][title]
           }),
         ),
       clearExerciseData: () =>
         set(
-          produce((state: ExerciseDataStore) => {
+          produce((state: IExerciseDataStore) => {
             state[EXERCISE_DATA] = {}
           }),
         ),
@@ -50,7 +50,7 @@ export const useExerciseDataStore = create<ExerciseDataStore>()(
       name: EXERCISE_DATA,
       storage: createJSONStorage(() => fileSystemStorage as StateStorage),
       merge: (persisted, current) => {
-        const p = persisted as Partial<ExerciseDataStore>
+        const p = persisted as Partial<IExerciseDataStore>
         return {
           ...current,
           ...p,

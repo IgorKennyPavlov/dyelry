@@ -6,14 +6,14 @@ import { Text, type ListRenderItemInfo, Pressable } from 'react-native'
 import type { GestureResponderEvent } from 'react-native/Libraries/Types/CoreEventTypes'
 
 import { listItemClasses, getIntervalSeconds, getExerciseInterval } from '../../../global'
-import type { ExerciseProps } from '../../../global/types'
+import type { IExerciseProps } from '../../../global/types'
 
-type ExerciseListItemProps = ListRenderItemInfo<ExerciseProps> & {
+type TExerciseListItemProps = ListRenderItemInfo<IExerciseProps> & {
   sessionID: string
   isTemplate?: boolean
 }
 
-export const ExerciseListItem = (props: ExerciseListItemProps) => {
+export const ExerciseListItem = (props: TExerciseListItemProps) => {
   const { item: targetExercise, sessionID, isTemplate } = props
   const { t } = useTranslation()
 

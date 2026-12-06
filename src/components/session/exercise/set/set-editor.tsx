@@ -5,16 +5,16 @@ import { useTranslation } from 'react-i18next'
 import { Text, Button, View, ScrollView, Alert } from 'react-native'
 
 import { Feels, type Sides, getIntervalSeconds, useKeyboard, FeelsReadable, FeelsColors, SidesReadable, setFormSchema } from '../../../../global'
-import type { SessionProps, ExerciseProps } from '../../../../global/types'
+import type { ISessionProps, IExerciseProps } from '../../../../global/types'
 import { useExerciseDataStore, useSessionsStore, useTemplatesStore } from '../../../../store'
 import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '../../../../store/keys'
 import { Input, Select } from '../../../forms'
 
-interface SetEditorProps {
+interface ISetEditorProps {
   isTemplate?: boolean
 }
 
-export const SetEditor = ({ isTemplate }: SetEditorProps) => {
+export const SetEditor = ({ isTemplate }: ISetEditorProps) => {
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
 
@@ -23,7 +23,7 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
   const storeKey = isTemplate ? TEMPLATES : SESSIONS
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore
   const store = useStore()
-  const sessions = (store as unknown as Record<string, unknown>)[storeKey] as SessionProps[]
+  const sessions = (store as unknown as Record<string, unknown>)[storeKey] as ISessionProps[]
   const { addSet, editSet, deleteSet } = store
 
   const params = useLocalSearchParams<{
@@ -33,9 +33,9 @@ export const SetEditor = ({ isTemplate }: SetEditorProps) => {
   }>()
   const { sessionID, exerciseID, setID } = params
 
-  const targetSession = useMemo(() => sessions.find((s: SessionProps) => s.id === sessionID), [sessions, sessionID])
+  const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])
 
-  const targetExercise = useMemo(() => targetSession?.exercises?.find((e: ExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
+  const targetExercise = useMemo(() => targetSession?.exercises?.find((e: IExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
 
   const targetSet = useMemo(() => targetExercise?.sets?.find((s) => s.id === setID), [targetExercise, setID])
 

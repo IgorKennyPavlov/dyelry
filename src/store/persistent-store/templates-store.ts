@@ -5,36 +5,36 @@ import { persist, createJSONStorage } from 'zustand/middleware'
 import type { StateStorage } from 'zustand/middleware/persist'
 
 import { fileSystemStorage } from './file-system'
-import type { SessionProps, ExerciseProps, SetProps } from '../../global/types'
+import type { ISessionProps, IExerciseProps, ISetProps } from '../../global/types'
 import { TEMPLATES } from '../keys'
 
-interface TemplatesStore {
-  [TEMPLATES]: SessionProps[]
-  addSession: (newSession: SessionProps) => void
-  editSession: (sessionId: string, editedSession: Partial<SessionProps>) => void
+interface ITemplatesStore {
+  [TEMPLATES]: ISessionProps[]
+  addSession: (newSession: ISessionProps) => void
+  editSession: (sessionId: string, editedSession: Partial<ISessionProps>) => void
   deleteSession: (sessionId: string) => void
-  addExercise: (sessionId: string, newExercise: ExerciseProps) => void
-  editExercise: (sessionId: string, exerciseId: string, editedExercise: Partial<ExerciseProps>) => void
+  addExercise: (sessionId: string, newExercise: IExerciseProps) => void
+  editExercise: (sessionId: string, exerciseId: string, editedExercise: Partial<IExerciseProps>) => void
   deleteExercise: (sessionId: string, exerciseId: string) => void
-  addSet: (sessionId: string, exerciseId: string, newSet: SetProps) => void
-  editSet: (sessionId: string, exerciseId: string, setId: string, updatedSet: Partial<SetProps>) => void
+  addSet: (sessionId: string, exerciseId: string, newSet: ISetProps) => void
+  editSet: (sessionId: string, exerciseId: string, setId: string, updatedSet: Partial<ISetProps>) => void
   deleteSet: (sessionId: string, exerciseId: string, setId: string) => void
   clearSessions: () => void
 }
 
-export const useTemplatesStore = create<TemplatesStore>()(
+export const useTemplatesStore = create<ITemplatesStore>()(
   persist(
     (set) => ({
-      [TEMPLATES]: [] as SessionProps[],
+      [TEMPLATES]: [] as ISessionProps[],
       addSession: (newSession) =>
         set(
-          produce((state: TemplatesStore) => {
+          produce((state: ITemplatesStore) => {
             state[TEMPLATES].push(newSession)
           }),
         ),
       editSession: (sessionId, editedSession) =>
         set(
-          produce((state: TemplatesStore) => {
+          produce((state: ITemplatesStore) => {
             const sessions = state[TEMPLATES]
             const session = sessions.find((s) => s.id === sessionId)
 
@@ -45,13 +45,13 @@ export const useTemplatesStore = create<TemplatesStore>()(
         ),
       deleteSession: (sessionId) =>
         set(
-          produce((state: TemplatesStore) => {
+          produce((state: ITemplatesStore) => {
             state[TEMPLATES] = state[TEMPLATES].filter((s) => s.id !== sessionId)
           }),
         ),
       addExercise: (sessionId, newExercise) =>
         set(
-          produce((state: TemplatesStore) => {
+          produce((state: ITemplatesStore) => {
             const sessions = state[TEMPLATES]
             const session = sessions.find((s) => s.id === sessionId)
 
@@ -66,7 +66,7 @@ export const useTemplatesStore = create<TemplatesStore>()(
         ),
       editExercise: (sessionId, exerciseId, editedExercise) =>
         set(
-          produce((state: TemplatesStore) => {
+          produce((state: ITemplatesStore) => {
             const sessions = state[TEMPLATES]
             const session = sessions.find((s) => s.id === sessionId)
             const exercise = session?.exercises?.find((e) => e.id === exerciseId)
@@ -78,7 +78,7 @@ export const useTemplatesStore = create<TemplatesStore>()(
         ),
       deleteExercise: (sessionId, exerciseId) =>
         set(
-          produce((state: TemplatesStore) => {
+          produce((state: ITemplatesStore) => {
             const sessions = state[TEMPLATES]
             const session = sessions.find((s) => s.id === sessionId)
 
@@ -89,7 +89,7 @@ export const useTemplatesStore = create<TemplatesStore>()(
         ),
       addSet: (sessionId, exerciseId, newSet) =>
         set(
-          produce((state: TemplatesStore) => {
+          produce((state: ITemplatesStore) => {
             const sessions = state[TEMPLATES]
             const session = sessions.find((s) => s.id === sessionId)
             const exercise = session?.exercises?.find((e) => e.id === exerciseId)
@@ -105,7 +105,7 @@ export const useTemplatesStore = create<TemplatesStore>()(
         ),
       editSet: (sessionId, exerciseId, setId, updatedSet) =>
         set(
-          produce((state: TemplatesStore) => {
+          produce((state: ITemplatesStore) => {
             const sessions = state[TEMPLATES]
             const session = sessions.find((s) => s.id === sessionId)
             const exercise = session?.exercises?.find((e) => e.id === exerciseId)
@@ -118,7 +118,7 @@ export const useTemplatesStore = create<TemplatesStore>()(
         ),
       deleteSet: (sessionId, exerciseId, setId) =>
         set(
-          produce((state: TemplatesStore) => {
+          produce((state: ITemplatesStore) => {
             const sessions = state[TEMPLATES]
             const session = sessions.find((s) => s.id === sessionId)
             const exercise = session?.exercises?.find((e) => e.id === exerciseId)
@@ -130,7 +130,7 @@ export const useTemplatesStore = create<TemplatesStore>()(
         ),
       clearSessions: () =>
         set(
-          produce((state: TemplatesStore) => {
+          produce((state: ITemplatesStore) => {
             state[TEMPLATES] = []
           }),
         ),
@@ -139,7 +139,7 @@ export const useTemplatesStore = create<TemplatesStore>()(
       name: TEMPLATES,
       storage: createJSONStorage(() => fileSystemStorage as StateStorage),
       merge: (persisted, current) => {
-        const p = persisted as Partial<TemplatesStore>
+        const p = persisted as Partial<ITemplatesStore>
         return {
           ...current,
           ...p,

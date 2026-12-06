@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { View, Text, FlatList, type ListRenderItemInfo, Animated, Button, Dimensions } from 'react-native'
 
 import { useHorizontalSwipeAnimation, useSwipe, listItemClasses } from '../global'
-import type { SessionProps } from '../global/types'
+import type { ISessionProps } from '../global/types'
 import { useTemplatesStore } from '../store'
 import { SessionListItem } from './session'
 import { TEMPLATES } from '../store/keys'
@@ -44,7 +44,7 @@ export const TemplateList = () => {
               <Text className="w-[75%]">{t('list.template.tag').toUpperCase()}</Text>
             </View>
 
-            <FlatList data={page} renderItem={(props: ListRenderItemInfo<SessionProps>) => <SessionListItem isTemplate {...props} />} />
+            <FlatList data={page} renderItem={(props: ListRenderItemInfo<ISessionProps>) => <SessionListItem isTemplate {...props} />} />
           </View>
         ) : (
           <View className="h-[200px] justify-center items-center">

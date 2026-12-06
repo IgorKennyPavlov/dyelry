@@ -2,9 +2,9 @@ import type { DateTimePickerEvent } from '@react-native-community/datetimepicker
 import { useCallback, useMemo, useState } from 'react'
 
 import { getSessionInterval } from '../helpers'
-import type { SessionProps } from '../types'
+import type { ISessionProps } from '../types'
 
-export const useSelectedWeek = (sessions: SessionProps[]) => {
+export const useSelectedWeek = (sessions: ISessionProps[]) => {
   const getLastMonday = useCallback((date: Date) => {
     const monday = new Date(date)
     monday.setDate(date.getDate() - ((date.getDay() + 6) % 7))

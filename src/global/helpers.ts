@@ -1,8 +1,8 @@
 import { t } from 'i18next'
 
-import type { SessionProps, ExerciseProps } from './types'
+import type { ISessionProps, IExerciseProps } from './types'
 
-type Interval = [Date | undefined, Date | undefined]
+type TInterval = [Date | undefined, Date | undefined]
 
 export const getIntervalSeconds = (from: Date, to: Date) => Math.floor((from.valueOf() - to.valueOf()) / 1000)
 
@@ -26,13 +26,13 @@ export const reduceSeconds = (seconds: number): string => {
   return `${seconds}s`
 }
 
-export const getExerciseInterval = (e?: ExerciseProps): Interval => {
+export const getExerciseInterval = (e?: IExerciseProps): TInterval => {
   if (!e?.sets?.length) return [undefined, undefined]
   const [first] = e.sets
   return [first.start, e.sets.at(-1)?.end]
 }
 
-export const getSessionInterval = (s?: SessionProps): Interval => {
+export const getSessionInterval = (s?: ISessionProps): TInterval => {
   if (!s?.exercises?.length) return [undefined, undefined]
   const [first] = s.exercises
   const [start] = getExerciseInterval(first)
@@ -40,7 +40,7 @@ export const getSessionInterval = (s?: SessionProps): Interval => {
   return [start, end]
 }
 
-export const getSessionTitle = (targetSession?: SessionProps, isTemplate?: boolean) => {
+export const getSessionTitle = (targetSession?: ISessionProps, isTemplate?: boolean) => {
   let res: string
 
   if (isTemplate) {
@@ -66,7 +66,7 @@ export const getSessionTitle = (targetSession?: SessionProps, isTemplate?: boole
   return res
 }
 
-export const getUniqueExerciseTitles = (sessions: SessionProps[]) => {
+export const getUniqueExerciseTitles = (sessions: ISessionProps[]) => {
   const exerciseTitles = sessions.flatMap((s) => s.exercises || []).map((e) => e.title)
   return Array.from(new Set(exerciseTitles))
 }

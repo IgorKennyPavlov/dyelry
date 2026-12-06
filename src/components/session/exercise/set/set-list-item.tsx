@@ -5,17 +5,17 @@ import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable } from 'react-native'
 
 import { listItemClasses, FeelsReadable, getIntervalSeconds, FeelsColors, type Feels, reduceSeconds, getExerciseInterval } from '../../../../global'
-import type { SessionProps, ExerciseProps, SetProps } from '../../../../global/types'
+import type { ISessionProps, IExerciseProps, ISetProps } from '../../../../global/types'
 import { useSessionsStore, useTemplatesStore } from '../../../../store'
 import { TEMPLATES, SESSIONS } from '../../../../store/keys'
 
-type SetListItemProps = ListRenderItemInfo<SetProps> & {
+type TSetListItemProps = ListRenderItemInfo<ISetProps> & {
   sessionID: string
   exerciseID: string
   isTemplate?: boolean
 }
 
-export const SetListItem = (props: SetListItemProps) => {
+export const SetListItem = (props: TSetListItemProps) => {
   const { item: targetSet, sessionID, exerciseID, isTemplate } = props
   const { t } = useTranslation()
 
@@ -23,11 +23,11 @@ export const SetListItem = (props: SetListItemProps) => {
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore
 
   const store = useStore()
-  const sessions = (store as unknown as Record<string, unknown>)[storeKey] as SessionProps[]
+  const sessions = (store as unknown as Record<string, unknown>)[storeKey] as ISessionProps[]
 
-  const targetSession = useMemo(() => sessions.find((s: SessionProps) => s.id === sessionID), [sessions, sessionID])
+  const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])
 
-  const targetExercise = useMemo(() => targetSession?.exercises?.find((e: ExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
+  const targetExercise = useMemo(() => targetSession?.exercises?.find((e: IExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
 
   const intervalId: RefObject<number | null> = useRef(null)
   const [rest, setRest] = useState('--')

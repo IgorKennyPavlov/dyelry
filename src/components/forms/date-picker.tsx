@@ -4,7 +4,7 @@ import { View, Text, Pressable } from 'react-native'
 
 import { formClasses } from '../../global'
 
-interface DatePickerProps {
+interface IDatePickerProps {
   name?: string
   value: Date
   onChange: (event: DateTimePickerEvent, date?: Date) => void
@@ -13,7 +13,7 @@ interface DatePickerProps {
   required?: boolean
 }
 
-export const DatePicker = (props: DatePickerProps) => {
+export const DatePicker = (props: IDatePickerProps) => {
   const { name, label, className, value, required, onChange } = props
 
   const [showDatePicker, setShowDatePicker] = useState(false)

@@ -6,42 +6,42 @@ import type { StateStorage } from 'zustand/middleware/persist'
 import { fileSystemStorage } from './file-system'
 import { USERS } from '../keys'
 
-type Users = Record<string, boolean>
+type TUsers = Record<string, boolean>
 
-interface UsersStore {
-  [USERS]: Users
+interface IUsersStore {
+  [USERS]: TUsers
   addUser: (name: string) => void
   selectUser: (name: string) => void
   deleteUser: (name: string) => void
   signOut: () => void
 }
 
-export const useUsersStore = create<UsersStore>()(
+export const useUsersStore = create<IUsersStore>()(
   persist(
     (set) => ({
-      [USERS]: {} as Users,
+      [USERS]: {} as TUsers,
       addUser: (name) =>
         set(
-          produce((state: UsersStore) => {
+          produce((state: IUsersStore) => {
             state[USERS][name] = false
           }),
         ),
       selectUser: (name) =>
         set(
-          produce((state: UsersStore) => {
+          produce((state: IUsersStore) => {
             Object.keys(state[USERS]).forEach((key) => (state[USERS][key] = false))
             state[USERS][name] = true
           }),
         ),
       deleteUser: (name) =>
         set(
-          produce((state: UsersStore) => {
+          produce((state: IUsersStore) => {
             delete state[USERS][name]
           }),
         ),
       signOut: () =>
         set(
-          produce((state: UsersStore) => {
+          produce((state: IUsersStore) => {
             Object.keys(state[USERS]).forEach((key) => (state[USERS][key] = false))
           }),
         ),

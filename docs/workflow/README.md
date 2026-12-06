@@ -23,7 +23,7 @@ Each implementation row is planned as its own commit. Start with formatting so l
 | 4 | [Require explicit type-only imports](specs/2026-12-06-require-type-only-imports.md) | Enable the rule and apply its targeted fixes. |
 | 5 | [Document DYELry’s code conventions](specs/2026-12-06-document-dyelry-conventions.md) | Write the short project-specific `AGENTS.md`. |
 | 6 | [Standardize regular source filenames](specs/2026-12-06-standardize-source-filenames.md) | Rename five shared hook files and update consumers. |
-| 7 | [Standardize interface and type names](stories/2026-12-06-standardize-type-names/story.md) | Require `I` on interfaces and `T` on type aliases. |
+| 7 | [Standardize interface and type names](specs/2026-12-06-standardize-type-names.md) | Require `I` on interfaces and `T` on type aliases. |
 | 8 | [Prefer imports from defining modules](stories/2026-12-06-prefer-direct-imports/story.md) | Ban re-exports and import directly from defining modules. |
 | 9 | [Replace workout enums and migrate saved data](stories/2026-12-06-migrate-persisted-enums/story.md) | Ship the type conversion, persistence migration and compatibility tests together. |
 

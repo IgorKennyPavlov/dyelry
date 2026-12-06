@@ -2,11 +2,11 @@ import { useState, useCallback } from 'react'
 import { View, Text, TextInput, type TextInputContentSizeChangeEvent, Pressable, ScrollView, Dimensions } from 'react-native'
 import type { InputModeOptions } from 'react-native/Libraries/Components/TextInput/TextInput'
 
-import type { FormWithField } from './form-types'
+import type { TFormWithField } from './form-types'
 import { formClasses } from '../../global'
 
-interface FormInputProps {
-  form: FormWithField
+interface IFormInputProps {
+  form: TFormWithField
   name: string
   label?: string
   className?: string
@@ -16,7 +16,7 @@ interface FormInputProps {
   required?: boolean
 }
 
-export const Input = (props: FormInputProps) => {
+export const Input = (props: IFormInputProps) => {
   const { form, name, label, className, inputMode, multiline, required, autocomplete } = props
 
   const [commentHeight, setCommentHeight] = useState(0)

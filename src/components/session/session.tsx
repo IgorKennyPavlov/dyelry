@@ -5,26 +5,26 @@ import { Text, View, Button, FlatList, type ListRenderItemInfo } from 'react-nat
 
 import { ExerciseListItem } from './exercise'
 import { getSessionTitle, listItemClasses } from '../../global'
-import type { SessionProps, ExerciseProps } from '../../global/types'
+import type { ISessionProps, IExerciseProps } from '../../global/types'
 import { useSessionsStore, useTemplatesStore } from '../../store'
 import { TEMPLATES, SESSIONS } from '../../store/keys'
 
-interface SessionViewProps {
+interface ISessionViewProps {
   isTemplate?: boolean
 }
 
-export const Session = ({ isTemplate }: SessionViewProps) => {
+export const Session = ({ isTemplate }: ISessionViewProps) => {
   const { t } = useTranslation()
   const storeKey = isTemplate ? TEMPLATES : SESSIONS
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore
 
   const store = useStore()
-  const sessions = (store as unknown as Record<string, unknown>)[storeKey] as SessionProps[]
+  const sessions = (store as unknown as Record<string, unknown>)[storeKey] as ISessionProps[]
 
   const params = useLocalSearchParams<{ sessionID: string }>()
   const { sessionID } = params
 
-  const targetSession = useMemo(() => sessions.find((s: SessionProps) => s.id === sessionID), [sessions, sessionID])
+  const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])
 
   const addExercise = useCallback(() => {
     router.push({
@@ -49,7 +49,7 @@ export const Session = ({ isTemplate }: SessionViewProps) => {
 
           <FlatList
             data={targetSession.exercises}
-            renderItem={(props: ListRenderItemInfo<ExerciseProps>) => <ExerciseListItem sessionID={sessionID} isTemplate={isTemplate} {...props} />}
+            renderItem={(props: ListRenderItemInfo<IExerciseProps>) => <ExerciseListItem sessionID={sessionID} isTemplate={isTemplate} {...props} />}
           />
         </View>
       ) : (

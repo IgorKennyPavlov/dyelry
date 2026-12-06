@@ -6,15 +6,15 @@ import { Text, FlatList, View, Button, type ListRenderItemInfo } from 'react-nat
 
 import { SetListItem } from './set'
 import { getExerciseInterval, listItemClasses } from '../../../global'
-import type { SessionProps, ExerciseProps, SetProps } from '../../../global/types'
+import type { ISessionProps, IExerciseProps, ISetProps } from '../../../global/types'
 import { useSessionsStore, useTemplatesStore } from '../../../store'
 import { TEMPLATES, SESSIONS } from '../../../store/keys'
 
-interface ExerciseViewProps {
+interface IExerciseViewProps {
   isTemplate?: boolean
 }
 
-export const Exercise = ({ isTemplate }: ExerciseViewProps) => {
+export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
   const params = useLocalSearchParams<{
     sessionID: string
     exerciseID: string
@@ -26,12 +26,12 @@ export const Exercise = ({ isTemplate }: ExerciseViewProps) => {
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore
 
   const store = useStore()
-  const sessions = (store as unknown as Record<string, unknown>)[storeKey] as SessionProps[]
+  const sessions = (store as unknown as Record<string, unknown>)[storeKey] as ISessionProps[]
   const { addSet } = store
 
-  const targetSession = useMemo(() => sessions.find((s: SessionProps) => s.id === sessionID), [sessions, sessionID])
+  const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])
 
-  const targetExercise = useMemo(() => targetSession?.exercises?.find((e: ExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
+  const targetExercise = useMemo(() => targetSession?.exercises?.find((e: IExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
 
   const createSet = useCallback(() => {
     if (!isTemplate) {
@@ -78,7 +78,7 @@ export const Exercise = ({ isTemplate }: ExerciseViewProps) => {
 
           <FlatList
             data={targetExercise.sets}
-            renderItem={(props: ListRenderItemInfo<SetProps>) => (
+            renderItem={(props: ListRenderItemInfo<ISetProps>) => (
               <SetListItem sessionID={sessionID} exerciseID={exerciseID} isTemplate={isTemplate} {...props} />
             )}
           />
