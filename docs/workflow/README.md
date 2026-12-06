@@ -33,6 +33,10 @@ All nine migration work items are recorded as specs. The table records their ori
 
 [Colocate components and shorten imports](specs/2026-12-06-colocate-components-and-alias-imports.md) defines component ownership, the `@/` alias, and the source lint rule for chained parent imports.
 
+## Navigation
+
+[Derive tab-bar visibility from the active route](stories/2026-12-07-derive-tab-bar-visibility-from-route/story.md) makes the tabs layout hide the bar on the session timer route.
+
 ## Source linting
 
 - [Include tooling and tests in lint and formatting checks](stories/2026-12-06-check-tooling-and-tests/story.md) brings root configs, local rules, and tests into the standard checks.
