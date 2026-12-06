@@ -47,7 +47,6 @@ export const UserSelector = () => {
 
   return (
     <>
-      {/*TODO include in stack to use not custom, but stack header?*/}
       <View className="flex-row justify-between items-center h-16 bg-primary px-3">
         <Text className="text-white text-base">{t('header.userSelect')}</Text>
         <LangSelector />
