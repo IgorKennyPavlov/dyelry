@@ -13,7 +13,7 @@ import { decodeWorkout } from '@/store/persistent-store/workout-json'
 
 type TCollection = TWorkoutStore | typeof USERS
 type TPathPart = string | MockDirectory | MockFile
-type TPickResult = { canceled: true } | { canceled: false; assets: Pick<DocumentPickerAsset, 'uri'>[] }
+type TPickResult = { canceled: true } | { canceled: false; assets: Pick<DocumentPickerAsset, 'uri' | 'name'>[] }
 type TFinishPicking = (result: TPickResult) => void
 type TFileTransfer = [source: string, target: string]
 
@@ -187,10 +187,12 @@ const seedFile = (collection: TCollection, text: string, user?: string, extensio
 }
 const seedCache = (collection: TCollection, text: string, user?: string, extension?: string) => seedFile(collection, text, user, extension, '/cache')
 
-const pick = (text: string) => {
-  const uri = '/picked/backup.json'
+const confirmImport = async () => true
+
+const pick = (text: string, name = 'backup.json') => {
+  const uri = `/picked/${encodeURIComponent(name)}`
   files.set(uri, text)
-  pickDocument = async () => ({ canceled: false, assets: [{ uri }] })
+  pickDocument = async () => ({ canceled: false, assets: [{ uri, name }] })
   return uri
 }
 
@@ -403,7 +405,7 @@ describe('versioned workout data', () => {
       expect(JSON.parse(sharedText(0))).toEqual(envelope(collection, workout(current), 1))
 
       pick(sharedText(0))
-      await store.importBackup()
+      await store.importBackup(undefined, confirmImport)
       const editedWeight = setFormSchema.parse({ weight: null, reps: '3', side: 'Left', feels: 'LikeNothing', comment: 'edited' })
       const editedReps = setFormSchema.parse({ weight: '0', reps: null, side: 'Right', feels: 'Easy', comment: 'edited' })
       expect(editedWeight).toMatchObject({ weight: null, reps: 3 })
@@ -430,13 +432,13 @@ describe('versioned workout data', () => {
     const legacy = { Press: { loadingDistribution: { 0: Number('-Infinity'), 18: 50 }, bodyWeightRate: Number('1e309') } }
     const current = { Press: { loadingDistribution: { Pecs: null, Calves: 50 }, bodyWeightRate: null } }
     pick(raw(EXERCISE_DATA, legacy))
-    await useExerciseDataStore.importBackup()
+    await useExerciseDataStore.importBackup(undefined, confirmImport)
     expect(useExerciseDataStore.getState().exerciseData).toEqual(current)
     await useExerciseDataStore.exportBackup()
     expect(JSON.parse(sharedText(0))).toEqual(envelope(EXERCISE_DATA, current, 1))
 
     pick(sharedText(0))
-    await useExerciseDataStore.importBackup()
+    await useExerciseDataStore.importBackup(undefined, confirmImport)
     useExerciseDataStore.getState().editExerciseData('Press', { unilateral: true })
     await useExerciseDataStore.exportBackup()
     expect(JSON.parse(sharedText(1))).toEqual(envelope(EXERCISE_DATA, { Press: { ...current.Press, unilateral: true } }, 1))
@@ -490,7 +492,7 @@ describe('versioned workout data', () => {
 
     const backup = '{"version":1,"state":{"exerciseData":{"Press":{"loadingDistribution":{"Pecs":"discarded","Pecs":20}}}}}'
     const source = pick(backup)
-    await useExerciseDataStore.importBackup()
+    await useExerciseDataStore.importBackup(undefined, confirmImport)
     expect(useExerciseDataStore.getState().exerciseData).toEqual({ Press: { loadingDistribution: { Pecs: 20 } } })
     expect(JSON.parse(readFile(uri))).toEqual(envelope(EXERCISE_DATA, { Press: { loadingDistribution: { Pecs: 20 } } }, 1))
     expect(files.get(source)).toBe(backup)
@@ -515,18 +517,82 @@ describe('versioned workout data', () => {
       const legacy = collection === EXERCISE_DATA ? { Press: { loadingDistribution: { 0: 50 } } } : workout(legacySets)
       const current = collection === EXERCISE_DATA ? { Press: { loadingDistribution: { Pecs: 50 } } } : workout(currentSets)
       const source = pick(raw(collection, legacy))
-      await store.importBackup()
+      await store.importBackup(undefined, confirmImport)
       await store.exportBackup()
       expect(JSON.parse(sharedText(0))).toEqual(envelope(collection, current, 1))
       expect(files.get(source)).toBe(raw(collection, legacy))
       const exported = sharedText(0)
       pick(exported)
-      await store.importBackup()
+      await store.importBackup(undefined, confirmImport)
       await store.exportBackup()
       expect(shared[1].text).toBe(exported)
       expect(alertUser).not.toHaveBeenCalled()
     })
   }
+})
+
+describe('backup import confirmation', () => {
+  test('does not request confirmation if the picker is canceled', async () => {
+    const original = raw(SESSIONS, workout(currentSets), 1)
+    const uri = seedFile(SESSIONS, original)
+    useSessionsStore.load()
+    const live = useSessionsStore.getState()
+    const confirm = mock(confirmImport)
+
+    await useSessionsStore.importBackup(undefined, confirm)
+
+    expect(confirm).not.toHaveBeenCalled()
+    expect(useSessionsStore.getState()).toBe(live)
+    expect(readFile(uri)).toBe(original)
+    expect(moves).toHaveLength(0)
+    expect(alertUser).not.toHaveBeenCalled()
+  })
+
+  test('passes the display filename and preserves the source and destination if confirmation is declined', async () => {
+    const original = raw(SESSIONS, workout(currentSets), 1)
+    const uri = seedFile(SESSIONS, original)
+    useSessionsStore.load()
+    const live = useSessionsStore.getState()
+    const filename = 'Workout 100% & progress.json'
+    const backup = raw(SESSIONS, workout(legacySets, 'Restored'))
+    const source = pick(backup, filename)
+    const confirm = mock<(filename: string) => Promise<boolean>>(async () => false)
+
+    await useSessionsStore.importBackup(undefined, confirm)
+
+    expect(confirm.mock.calls).toEqual([[filename]])
+    expect(useSessionsStore.getState()).toBe(live)
+    expect(readFile(uri)).toBe(original)
+    expect(readFile(source)).toBe(backup)
+    expect(moves).toHaveLength(0)
+    expect(alertUser).not.toHaveBeenCalled()
+  })
+
+  test('writes the validated contents even if the picked file changes while confirmation is pending', async () => {
+    const original = raw(SESSIONS, workout(currentSets), 1)
+    const uri = seedFile(SESSIONS, original)
+    useSessionsStore.load()
+    const live = useSessionsStore.getState()
+    const source = pick(raw(SESSIONS, workout(legacySets, 'Validated')))
+    const prompted = Promise.withResolvers<void>()
+    const confirmation = Promise.withResolvers<boolean>()
+    const pending = useSessionsStore.importBackup(undefined, () => {
+      prompted.resolve()
+      return confirmation.promise
+    })
+
+    await prompted.promise
+    expect(readFile(uri)).toBe(original)
+    expect(useSessionsStore.getState()).toBe(live)
+    const changed = raw(SESSIONS, workout(currentSets, 'Changed after validation'), 1)
+    files.set(source, changed)
+    confirmation.resolve(true)
+    await pending
+
+    expect(readFile(uri)).toBe(raw(SESSIONS, workout(currentSets, 'Validated'), 1))
+    expect(useSessionsStore.getState().sessions[0].title).toBe('Validated')
+    expect(readFile(source)).toBe(changed)
+  })
 })
 
 describe('rejections', () => {
@@ -542,6 +608,7 @@ describe('rejections', () => {
       /Invalid loadingDistribution percentage/,
     ],
     [SESSIONS, raw(SESSIONS, [], 3), /Unsupported version 3/],
+    [SESSIONS, raw(TEMPLATES, [], 1), /Missing collection "sessions"/],
     [TEMPLATES, '{"version":0,"state":{"templates":{}}}', /templates|array/],
     [EXERCISE_DATA, '{"version":0,"state":{"exerciseData":{"Early":{"loadingDistribution":{}},"Late":{"loadingDistribution":{"2":"bad"}}}}}', /Late/],
     [EXERCISE_DATA, raw(EXERCISE_DATA, { Press: { loadingDistribution: null, bodyWeightRate: null } }), /loadingDistribution/],
@@ -559,7 +626,9 @@ describe('rejections', () => {
       store.load()
       const live = store.getState()
       const source = pick(invalid)
-      await store.importBackup()
+      const confirm = mock(confirmImport)
+      await store.importBackup(undefined, confirm)
+      expect(confirm).not.toHaveBeenCalled()
       expect(alertUser.mock.calls[0][0]).toContain(`Import ${collection}: `)
       expect(alertUser.mock.calls[0][0]).toMatch(reason)
       expect(files.get(source)).toBe(invalid)
@@ -586,7 +655,7 @@ describe('rejections', () => {
     const uri = seedFile(SESSIONS, invalid)
     expect(() => useSessionsStore.load()).toThrow('Unknown side value 72')
     const source = pick(raw(SESSIONS, workout(legacySets)))
-    await useSessionsStore.importBackup()
+    await useSessionsStore.importBackup(undefined, confirmImport)
     useSessionsStore.getState().editSet('session', 'press', 'one', { side: 'Right' })
     expect(JSON.parse(readFile(uri)).state.sessions[0].exercises[0].sets[0].side).toBe('Right')
     expect(files.get(source)).toBe(raw(SESSIONS, workout(legacySets)))
@@ -650,12 +719,13 @@ describe('recoverable writes and account routing', () => {
     interceptMove = (from) => {
       if (from.endsWith('.pending')) throw new Error('Interrupted install')
     }
-    await useExerciseDataStore.importBackup()
+    await useExerciseDataStore.importBackup(undefined, confirmImport)
+    expect(alertUser.mock.calls).toEqual([[expect.stringContaining('Interrupted install')]])
     expect(files.get(uri)).toBe(existing)
     expect(files.get(source)).toBe(imported)
     expect(useExerciseDataStore.getState()).toBe(live)
     interceptMove = undefined
-    await useExerciseDataStore.importBackup()
+    await useExerciseDataStore.importBackup(undefined, confirmImport)
     expect(useExerciseDataStore.getState().exerciseData).toEqual({ New: { loadingDistribution: { Pecs: 75 } } })
   })
 
@@ -678,12 +748,12 @@ describe('recoverable writes and account routing', () => {
       new Promise((resolve) => {
         finishPicking = resolve
       })
-    const pendingImport = useSessionsStore.importBackup('Alice Example')
+    const pendingImport = useSessionsStore.importBackup('Alice Example', confirmImport)
     useUsersStore.getState().selectUser('Bob')
     useSessionsStore.load('Bob')
     useSessionsStore.load('Alice Example')
     assert.ok(finishPicking)
-    finishPicking({ canceled: false, assets: [{ uri: source }] })
+    finishPicking({ canceled: false, assets: [{ uri: source, name: 'backup.json' }] })
     await pendingImport
 
     expect(useSessionsStore.getState().sessions[0].title).toBe('Bob')
@@ -698,27 +768,58 @@ describe('recoverable writes and account routing', () => {
     expect(JSON.parse(readFile(bob)).state.sessions[0].title).toBe('Bob')
   })
 
-  test('an import started before profile deletion does not recreate files for a reused profile name', async () => {
-    const username = 'Deleted Profile'
-    useUsersStore.getState().selectUser(username)
-    seedFile(TEMPLATES, raw(TEMPLATES, workout(legacySets)), username)
-    useTemplatesStore.load(username)
-    const source = pick(raw(TEMPLATES, workout(legacySets, 'Imported after deletion')))
-    let finishPicking: TFinishPicking | undefined
-    pickDocument = () =>
-      new Promise((resolve) => {
-        finishPicking = resolve
-      })
-    const pending = useTemplatesStore.importBackup(username)
+  test('writes to the captured profile after switching profiles during confirmation', async () => {
+    const alice = seedFile(SESSIONS, raw(SESSIONS, workout(currentSets, 'Alice'), 1), 'Alice')
+    const bobOriginal = raw(SESSIONS, workout(currentSets, 'Bob'), 1)
+    const bob = seedFile(SESSIONS, bobOriginal, 'Bob')
+    useUsersStore.getState().selectUser('Alice')
+    useSessionsStore.load('Alice')
+    const backup = raw(SESSIONS, workout(currentSets, 'Restored'), 1)
+    const source = pick(backup)
 
-    useUsersStore.getState().deleteUser(username)
-    useUsersStore.getState().addUser(username)
-    assert.ok(finishPicking)
-    finishPicking({ canceled: false, assets: [{ uri: source }] })
-    await pending
-    expect(files.has(path(TEMPLATES, username))).toBe(false)
-    expect(files.has(source)).toBe(true)
+    await useSessionsStore.importBackup('Alice', async () => {
+      useUsersStore.getState().selectUser('Bob')
+      useSessionsStore.load('Bob')
+      return true
+    })
+
+    expect(readFile(alice)).toBe(backup)
+    expect(readFile(bob)).toBe(bobOriginal)
+    expect(useSessionsStore.getState().sessions[0].title).toBe('Bob')
+    expect(readFile(source)).toBe(backup)
   })
+
+  for (const stage of ['picker', 'confirmation']) {
+    test(`does not recreate files for a profile deleted and reused during the ${stage}`, async () => {
+      const username = 'Deleted Profile'
+      useUsersStore.getState().selectUser(username)
+      seedFile(TEMPLATES, raw(TEMPLATES, workout(legacySets)), username)
+      useTemplatesStore.load(username)
+      const backup = raw(TEMPLATES, workout(legacySets, 'Imported after deletion'))
+      const source = pick(backup)
+      const deleteAndRecreateProfile = () => {
+        useUsersStore.getState().deleteUser(username)
+        expect(Object.hasOwn(useUsersStore.getState()[USERS], username)).toBe(false)
+        expect(useUsersStore.getState().addUser(username)).toBe(true)
+      }
+      if (stage === 'picker') {
+        const selectBackup = pickDocument
+        pickDocument = () => {
+          deleteAndRecreateProfile()
+          return selectBackup()
+        }
+      }
+
+      await useTemplatesStore.importBackup(username, async () => {
+        if (stage === 'confirmation') deleteAndRecreateProfile()
+        return true
+      })
+
+      expect(files.has(path(TEMPLATES, username))).toBe(false)
+      expect(readFile(source)).toBe(backup)
+      expect(alertUser).not.toHaveBeenCalled()
+    })
+  }
 
   test('deletes only the named user’s recognized files, starting with the legacy files', () => {
     useUsersStore.getState().addUser('Sam')
@@ -865,7 +966,7 @@ describe('moving stores out of cache', () => {
     expect(files.has(path(SESSIONS))).toBe(false)
 
     pick(raw(SESSIONS, workout(legacySets, 'Backup')))
-    await useSessionsStore.importBackup()
+    await useSessionsStore.importBackup(undefined, confirmImport)
     expect(useSessionsStore.getState().sessions[0].title).toBe('Backup')
     expect(files.get(legacy)).toBe(invalid)
     expect(files.has(recovery)).toBe(true)

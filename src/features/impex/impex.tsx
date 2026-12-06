@@ -20,32 +20,35 @@ export const Impex = () => {
     <View className="flex-1">
       <BackupSection
         activeUser={activeUser}
+        collectionLabel={t('alert.importStorageConfirm.collections.sessions')}
         clearLabel={t('action.clearSessions')}
         exportLabel={t('action.exportSessions')}
         importLabel={t('action.importSessions')}
         onClear={clearSessions}
         onExport={() => useSessionsStore.exportBackup(activeUser)}
-        onImport={() => useSessionsStore.importBackup(activeUser)}
+        onImport={useSessionsStore.importBackup}
       />
       <BackupSection
         activeUser={activeUser}
+        collectionLabel={t('alert.importStorageConfirm.collections.templates')}
         clearLabel={t('action.clearTemplates')}
         exportLabel={t('action.exportTemplates')}
         importLabel={t('action.importTemplates')}
         withTopSpacing
         onClear={clearTemplates}
         onExport={() => useTemplatesStore.exportBackup(activeUser)}
-        onImport={() => useTemplatesStore.importBackup(activeUser)}
+        onImport={useTemplatesStore.importBackup}
       />
       <BackupSection
         activeUser={activeUser}
+        collectionLabel={t('alert.importStorageConfirm.collections.exerciseData')}
         clearLabel={t('action.clearExerciseData')}
         exportLabel={t('action.exportExerciseData')}
         importLabel={t('action.importExerciseData')}
         withTopSpacing
         onClear={clearExerciseData}
         onExport={() => useExerciseDataStore.exportBackup(activeUser)}
-        onImport={() => useExerciseDataStore.importBackup(activeUser)}
+        onImport={useExerciseDataStore.importBackup}
       />
     </View>
   )

@@ -140,8 +140,14 @@
       "text": "Are you REALLY sure?"
     },
     "importStorageConfirm": {
-      "title": "Importing data",
-      "text": "Are you REALLY sure? Your old data will be overridden!"
+      "title": "Replace saved data?",
+      "text": "Replace the saved collection “{{- collection}}” in profile “{{- profile}}” with the backup “{{- filename}}”?",
+      "defaultProfile": "Default",
+      "collections": {
+        "sessions": "Sessions",
+        "templates": "Templates",
+        "exerciseData": "Exercise Data"
+      }
     },
     "finishingSet": {
       "title": "Finishing set"

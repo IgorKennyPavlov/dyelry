@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import type { StateCreator, StoreApi } from 'zustand'
 
 import { exportStoreAsync, importStoreAsync } from './file-system'
+import type { TConfirmBackupImport } from './file-system'
 import { resolveStoreFile } from './store-files'
 import { getActiveUsername, useUsersStore } from './users-store'
 import { loadWorkoutFile, replaceWorkoutFile } from './workout-files'
@@ -80,13 +81,13 @@ export const createWorkoutStore =
           throw new Error(`${key}: ${error instanceof Error ? error.message : String(error)}`)
         }
       },
-      importBackup: (username?: string) => {
+      importBackup: (username: string | undefined, confirm: TConfirmBackupImport) => {
         const key = getWorkoutStoreKey(collection, username)
         let profileExists = accountExists(username)
         const unsubscribe = useUsersStore.subscribe(() => {
           profileExists &&= accountExists(username)
         })
-        return importStoreAsync(collection, key, (envelope) => {
+        return importStoreAsync(collection, key, confirm, (envelope) => {
           if (!profileExists) return
           replaceWorkoutFile(key, envelope)
           apply(username, envelope)

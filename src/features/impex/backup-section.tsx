@@ -1,21 +1,24 @@
 import { useTranslation } from 'react-i18next'
 import { Alert, Button, View } from 'react-native'
 
+import type { TConfirmBackupImport } from '@/store/persistent-store/file-system'
 import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
 
 interface IBackupSectionProps {
   activeUser: string | undefined
+  collectionLabel: string
   clearLabel: string
   exportLabel: string
   importLabel: string
   withTopSpacing?: boolean
   onClear: () => void
   onExport: () => Promise<void>
-  onImport: () => Promise<void>
+  onImport: (username: string | undefined, confirm: TConfirmBackupImport) => Promise<void>
 }
 
 export const BackupSection = ({
   activeUser,
+  collectionLabel,
   clearLabel,
   exportLabel,
   importLabel,
@@ -44,15 +47,24 @@ export const BackupSection = ({
     )
   }
 
-  const confirmImport = () => {
-    Alert.alert(
-      t('alert.importStorageConfirm.title'),
-      t('alert.importStorageConfirm.text'),
-      [
-        { text: t('action.cancel'), style: 'cancel' },
-        { text: t('action.confirm'), style: 'default', onPress: onImport },
-      ],
-      { cancelable: true },
+  const importBackup = () => {
+    const username = getActiveUsername(useUsersStore.getState())
+    const profile = username ?? t('alert.importStorageConfirm.defaultProfile')
+
+    return onImport(
+      username,
+      (filename) =>
+        new Promise((resolve) => {
+          Alert.alert(
+            t('alert.importStorageConfirm.title'),
+            t('alert.importStorageConfirm.text', { filename, collection: collectionLabel, profile }),
+            [
+              { text: t('action.cancel'), style: 'cancel', onPress: () => resolve(false) },
+              { text: t('action.confirm'), style: 'default', onPress: () => resolve(true) },
+            ],
+            { cancelable: true, onDismiss: () => resolve(false) },
+          )
+        }),
     )
   }
 
@@ -65,7 +77,7 @@ export const BackupSection = ({
         <Button title={exportLabel} color="orange" onPress={onExport} />
       </View>
       <View className="w-full h-10">
-        <Button title={importLabel} color="green" onPress={confirmImport} />
+        <Button title={importLabel} color="green" onPress={importBackup} />
       </View>
     </>
   )
