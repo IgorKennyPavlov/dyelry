@@ -37,6 +37,12 @@ All nine migration work items are recorded as specs. The table records their ori
 
 [Move workout data to persistent storage](stories/2026-12-06-move-workout-data-to-documents/story.md) moves the authoritative JSON stores to `Paths.document`. Complete this and verify the legacy upgrade path before applying the File System patch that changes where Android Expo Go exposes its files.
 
+## Workout stores and backups
+
+- [Share session and template store actions](stories/2026-12-06-share-session-and-template-store-actions/story.md) gives both workout editors one implementation for their store mutations.
+- [Share ImpEx backup controls](stories/2026-12-06-share-impex-backup-controls/story.md) uses one section component for the three collections.
+- [Confirm the selected backup before replacing data](stories/2026-12-06-confirm-selected-backup/story.md) shows the file, collection, and profile after validation. Implement this after the ImpEx controls refactor.
+
 ## Dependency updates
 
 The versions and advisories in these work items reflect the December 6, 2026 review. Recheck release ages, peer ranges, and current advisories before implementation. Use exact direct pins and review lockfile changes. Run a frozen-lockfile install and `bun run check` for each implementation. For security work, compare the audit before and after the update.
