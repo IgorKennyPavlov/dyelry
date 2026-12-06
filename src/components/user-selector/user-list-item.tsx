@@ -5,7 +5,6 @@ import { Text, type ListRenderItemInfo, Pressable, Alert } from 'react-native'
 import type { GestureResponderEvent } from 'react-native/Libraries/Types/CoreEventTypes'
 
 import { listItemClasses } from '../../global/styles/list-item-common-styles'
-import { clearUserStoredData } from '../../store/persistent-store/file-system'
 import { useUsersStore } from '../../store/persistent-store/users-store'
 
 export const UserListItem = (props: ListRenderItemInfo<string>) => {
@@ -26,10 +25,7 @@ export const UserListItem = (props: ListRenderItemInfo<string>) => {
           {
             text: t('action.confirm'),
             style: 'default',
-            onPress: async () => {
-              await clearUserStoredData(username)
-              deleteUser(username)
-            },
+            onPress: () => deleteUser(username),
           },
         ],
         { cancelable: true },

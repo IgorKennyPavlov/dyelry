@@ -1,57 +1,73 @@
+import { t } from 'i18next'
 import { produce } from 'immer'
 import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
-import type { StateStorage } from 'zustand/middleware/persist'
 
-import { fileSystemStorage } from './file-system'
+import { recoverProfileDeletion, replaceStoreFile, resolveStoreFile, saveUserIndex } from './store-files'
+import { decodeUsers, encodeUsers } from './users-json'
+import type { TUsers } from './users-json'
 import { USERS } from '../keys'
-
-type TUsers = Record<string, boolean>
 
 interface IUsersStore {
   [USERS]: TUsers
-  addUser: (name: string) => void
+  load: () => void
+  addUser: (name: string) => boolean
   selectUser: (name: string) => void
   deleteUser: (name: string) => void
   signOut: () => void
 }
 
-export const useUsersStore = create<IUsersStore>()(
-  persist(
-    (set) => ({
-      [USERS]: {} as TUsers,
-      addUser: (name) =>
-        set(
-          produce((state: IUsersStore) => {
-            state[USERS][name] = false
-          }),
-        ),
-      selectUser: (name) =>
-        set(
-          produce((state: IUsersStore) => {
-            Object.keys(state[USERS]).forEach((key) => (state[USERS][key] = false))
-            state[USERS][name] = true
-          }),
-        ),
-      deleteUser: (name) =>
-        set(
-          produce((state: IUsersStore) => {
-            delete state[USERS][name]
-          }),
-        ),
-      signOut: () =>
-        set(
-          produce((state: IUsersStore) => {
-            Object.keys(state[USERS]).forEach((key) => (state[USERS][key] = false))
-          }),
-        ),
-    }),
-    {
-      name: USERS,
-      skipHydration: true,
-      storage: createJSONStorage(() => fileSystemStorage as StateStorage),
+export const useUsersStore = create<IUsersStore>()((set, get) => {
+  let loaded = false
+
+  const save = (edit: (users: TUsers) => void, deleteName?: string) => {
+    try {
+      if (!loaded) throw new Error(t('alert.usersLoadFailed'))
+      const current = get()[USERS]
+      const users = produce(current, edit)
+      if (current === users) return true
+
+      saveUserIndex(users, deleteName)
+      set({ [USERS]: users })
+      return true
+    } catch (error) {
+      const message = deleteName === undefined ? t('alert.usersSaveFailed') : t('alert.deleteUserFailed', { username: deleteName })
+      alert(`${message}\n${String(error)}`)
+      return false
+    }
+  }
+
+  return {
+    [USERS]: {},
+    load: () => {
+      loaded = false
+      recoverProfileDeletion()
+      const file = resolveStoreFile(USERS)
+      const users = file.exists ? decodeUsers(file.textSync()) : {}
+      if (!file.exists) replaceStoreFile(USERS, encodeUsers(users))
+      loaded = true
+      set({ [USERS]: users })
     },
-  ),
-)
+    addUser: (name) =>
+      save((users) => {
+        users[name] = false
+      }),
+    selectUser: (name) => {
+      save((users) => {
+        for (const user of Object.keys(users)) users[user] = false
+        users[name] = true
+      })
+    },
+    deleteUser: (name) => {
+      save((users) => {
+        delete users[name]
+      }, name)
+    },
+    signOut: () => {
+      save((users) => {
+        for (const user of Object.keys(users)) users[user] = false
+      })
+    },
+  }
+})
 
 export const getActiveUsername = (state: IUsersStore) => Object.keys(state[USERS]).find((name) => state[USERS][name])

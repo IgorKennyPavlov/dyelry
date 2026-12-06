@@ -42,7 +42,7 @@ All nine migration work items are recorded as specs. The table records their ori
 
 ## Persistent storage
 
-[Move workout data to persistent storage](stories/2026-12-06-move-workout-data-to-documents/story.md) moves the authoritative JSON stores to `Paths.document`. Complete this and verify the legacy upgrade path before applying the File System patch that changes where Android Expo Go exposes its files.
+[Move workout data to persistent storage](specs/2026-12-06-move-workout-data-to-documents.md) defines the authoritative document stores and records the verified legacy upgrade path. Use its [Android build and startup harness](specs/2026-12-06-move-workout-data-to-documents.md#android-build-and-startup-harness) for SDK 54 maintenance verification.
 
 ## Workout stores and backups
 

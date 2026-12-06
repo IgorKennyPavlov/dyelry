@@ -41,8 +41,7 @@ export const UserSelector = () => {
       return
     }
 
-    addUser(newUser)
-    form.reset()
+    if (addUser(newUser)) form.reset()
   }, [users, form, addUser, t])
 
   return (

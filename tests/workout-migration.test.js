@@ -2,14 +2,18 @@ import { beforeEach, describe, expect, mock, test } from 'bun:test'
 
 import { getWeeklyStats } from '../src/components/stats/weekly-stats'
 import { setFormSchema } from '../src/global/schemas'
-import { EXERCISE_DATA, SESSIONS, TEMPLATES, WORKOUT_STORES, getWorkoutStoreKey } from '../src/store/keys'
+import { EXERCISE_DATA, SESSIONS, TEMPLATES, USERS, WORKOUT_STORES, getWorkoutStoreKey } from '../src/store/keys'
 import { decodeWorkout } from '../src/store/persistent-store/workout-json'
 
 const files = new Map()
 const directories = new Set()
 const moves = []
+const copies = []
+const deletions = []
 const shared = []
 let interceptMove
+let interceptCopy
+let interceptDelete
 let pickDocument
 let failAfterWriting
 const alertUser = mock(() => {})
@@ -24,17 +28,26 @@ class MockDirectory {
   get exists() {
     return directories.has(this.uri)
   }
-  create() {
+  create({ intermediates } = {}) {
+    if (intermediates) {
+      for (let end = this.uri.lastIndexOf('/'); end > 0; end = this.uri.lastIndexOf('/', end - 1)) {
+        directories.add(this.uri.slice(0, end))
+      }
+    }
     directories.add(this.uri)
   }
   get name() {
     return this.uri.split('/').at(-1)
   }
   list() {
-    return [...directories].filter((uri) => uri.slice(0, uri.lastIndexOf('/')) === this.uri).map((uri) => new MockDirectory(uri))
+    const children = (entries) => [...entries].filter((uri) => uri.slice(0, uri.lastIndexOf('/')) === this.uri)
+    return [...children(directories).map((uri) => new MockDirectory(uri)), ...children(files.keys()).map((uri) => new MockFile(uri))]
   }
   delete() {
-    directories.delete(this.uri)
+    interceptDelete?.(this.uri)
+    for (const uri of directories) {
+      if (uri === this.uri || uri.startsWith(this.uri + '/')) directories.delete(uri)
+    }
     for (const uri of files.keys()) {
       if (uri.startsWith(this.uri + '/')) files.delete(uri)
     }
@@ -59,7 +72,9 @@ class MockFile {
     files.set(this.uri, '')
   }
   delete() {
+    interceptDelete?.(this.uri)
     files.delete(this.uri)
+    deletions.push(this.uri)
   }
   write(text) {
     if (failAfterWriting && this.uri.endsWith('.pending')) {
@@ -75,6 +90,15 @@ class MockFile {
   async text() {
     return this.textSync()
   }
+  bytesSync() {
+    return new TextEncoder().encode(this.textSync())
+  }
+  copy(target) {
+    if (target.exists) throw new Error('Expo copy destination already exists')
+    files.set(target.uri, this.textSync())
+    copies.push([this.uri, target.uri])
+    interceptCopy?.(target.uri)
+  }
   move(target) {
     if (target.exists) throw new Error('Expo move destination already exists')
     interceptMove?.(this.uri, target.uri)
@@ -86,7 +110,11 @@ class MockFile {
   }
 }
 
-mock.module('expo-file-system', () => ({ File: MockFile, Directory: MockDirectory, Paths: { cache: '/cache' } }))
+mock.module('expo-file-system', () => ({
+  File: MockFile,
+  Directory: MockDirectory,
+  Paths: { cache: new MockDirectory('/cache'), document: new MockDirectory('/documents') },
+}))
 mock.module('expo-document-picker', () => ({ getDocumentAsync: () => pickDocument() }))
 mock.module('expo-sharing', () => ({ shareAsync: async (uri) => shared.push({ uri, text: files.get(uri) }) }))
 
@@ -95,24 +123,25 @@ globalThis.alert = alertUser
 const { useExerciseDataStore } = await import('../src/store/persistent-store/exercise-data-store')
 const { useSessionsStore } = await import('../src/store/persistent-store/sessions-store')
 const { useTemplatesStore } = await import('../src/store/persistent-store/templates-store')
-const { useUsersStore } = await import('../src/store/persistent-store/users-store')
-const { clearUserStoredData } = await import('../src/store/persistent-store/file-system')
+const { getActiveUsername, useUsersStore } = await import('../src/store/persistent-store/users-store')
+const { relocateLegacyStores, resolveStoreFile } = await import('../src/store/persistent-store/store-files')
 
 const stores = { [SESSIONS]: useSessionsStore, [TEMPLATES]: useTemplatesStore, [EXERCISE_DATA]: useExerciseDataStore }
 const start = { revivingType: 'data', value: '2026-12-05T06:15:00.000Z' }
 const end = { revivingType: 'data', value: '2026-12-05T06:15:30.000Z' }
 const envelope = (collection, data, version = 0) => ({ version, state: { [collection]: data } })
 const raw = (collection, data, version = 0) => JSON.stringify(envelope(collection, data, version))
-const path = (collection, user, extension = 'json') => {
+const path = (collection, user, extension = 'json', root = '/documents/dyelry') => {
   const key = getWorkoutStoreKey(collection, user)
-  return `/cache/${key}/${key}.${extension}`
+  return `${root}/${key}/${key}.${extension}`
 }
-const seedFile = (collection, text, user, extension) => {
-  const uri = path(collection, user, extension)
+const seedFile = (collection, text, user, extension, root) => {
+  const uri = path(collection, user, extension, root)
   directories.add(uri.slice(0, uri.lastIndexOf('/')))
   files.set(uri, text)
   return uri
 }
+const seedCache = (collection, text, user, extension) => seedFile(collection, text, user, extension, '/cache')
 
 const pick = (text) => {
   const uri = '/picked/backup.json'
@@ -147,13 +176,17 @@ beforeEach(() => {
   files.clear()
   directories.clear()
   directories.add('/cache')
-  moves.length = 0
   shared.length = 0
   interceptMove = undefined
+  interceptCopy = undefined
+  interceptDelete = undefined
   failAfterWriting = false
   pickDocument = async () => ({ canceled: true })
   alertUser.mockClear()
-  useUsersStore.getState().signOut()
+  useUsersStore.getState().load()
+  moves.length = 0
+  copies.length = 0
+  deletions.length = 0
 })
 
 describe('versioned workout data', () => {
@@ -492,7 +525,7 @@ describe('recoverable writes and account routing', () => {
     expect(JSON.parse(files.get(bob)).state.sessions[0].title).toBe('Bob')
   })
 
-  test('an import started before profile deletion does not recreate its files', async () => {
+  test('an import started before profile deletion does not recreate files for a reused profile name', async () => {
     const username = 'Deleted Profile'
     useUsersStore.getState().selectUser(username)
     seedFile(TEMPLATES, raw(TEMPLATES, workout(legacySets)), username)
@@ -505,22 +538,342 @@ describe('recoverable writes and account routing', () => {
       })
     const pending = useTemplatesStore.importBackup(username)
 
-    await clearUserStoredData(username)
     useUsersStore.getState().deleteUser(username)
+    useUsersStore.getState().addUser(username)
     finishPicking({ canceled: false, assets: [{ uri: source }] })
     await pending
     expect(files.has(path(TEMPLATES, username))).toBe(false)
     expect(files.has(source)).toBe(true)
   })
 
-  test('deletes only the named user’s workout files', async () => {
-    const sam = seedFile(SESSIONS, raw(SESSIONS, []), 'Sam')
-    const other = seedFile(SESSIONS, raw(SESSIONS, []), 'Other-Sam')
-    const fallback = seedFile(SESSIONS, raw(SESSIONS, []))
-    await clearUserStoredData('Sam')
-    expect(files.has(sam)).toBe(false)
-    expect(files.has(other)).toBe(true)
-    expect(files.has(fallback)).toBe(true)
+  test('deletes only the named user’s recognized files, starting with the legacy files', () => {
+    useUsersStore.getState().addUser('Sam')
+    const targets = WORKOUT_STORES.flatMap((collection) =>
+      ['json', 'previous', 'pending'].flatMap((extension) => [
+        seedFile(collection, 'document', 'Sam', extension),
+        seedCache(collection, 'cache', 'Sam', extension),
+      ]),
+    )
+    const untouched = [
+      seedCache(SESSIONS, raw(SESSIONS, []), 'Other-Sam'),
+      seedFile(SESSIONS, 'default'),
+      seedCache(SESSIONS, 'unrelated', 'Sam', 'txt'),
+    ]
+    deletions.length = 0
+    useUsersStore.getState().deleteUser('Sam')
+    expect(targets.every((uri) => !files.has(uri))).toBe(true)
+    expect(untouched.every((uri) => files.has(uri))).toBe(true)
+    expect(deletions.slice(0, 9).every((uri) => uri.startsWith('/cache/'))).toBe(true)
+    expect(Object.hasOwn(useUsersStore.getState().users, 'Sam')).toBe(false)
+    expect(relocateLegacyStores().size).toBe(0)
+    expect(files.has(path(SESSIONS, 'Sam'))).toBe(false)
+  })
+})
+
+describe('moving stores out of cache', () => {
+  test('starts fresh stores in documents', () => {
+    for (const collection of WORKOUT_STORES) stores[collection].load()
+    expect(JSON.parse(files.get(path(USERS)))).toEqual({ version: 0, state: { users: {} } })
+    expect(JSON.parse(files.get(path(SESSIONS)))).toEqual(envelope(SESSIONS, [], 1))
+    expect(JSON.parse(files.get(path(TEMPLATES)))).toEqual(envelope(TEMPLATES, [], 1))
+    expect(JSON.parse(files.get(path(EXERCISE_DATA)))).toEqual(envelope(EXERCISE_DATA, {}, 1))
+    expect([...files.keys()].every((uri) => uri.startsWith('/documents/dyelry/'))).toBe(true)
+  })
+
+  test('relocates the selected profile, inactive profiles, and default files byte for byte before conversion', async () => {
+    const index = '{\n  "state" : {"users": { "Alice Example": true, "Bob": false }}, "version" : 0\n}\n'
+    files.delete(path(USERS))
+    seedCache(USERS, index)
+    const examples = [
+      [SESSIONS, '\n' + raw(SESSIONS, workout(legacySets, 'Default 🏋')) + '\n'],
+      [SESSIONS, raw(SESSIONS, workout(legacySets, 'Alice')), 'Alice Example'],
+      [TEMPLATES, raw(TEMPLATES, workout(legacySets, 'Bob')), 'Bob'],
+      [EXERCISE_DATA, raw(EXERCISE_DATA, { Press: { loadingDistribution: { 0: 50 } } }), 'Bob'],
+    ]
+    for (const [collection, text, user] of examples) seedCache(collection, text, user)
+    seedCache(SESSIONS, 'arbitrary file', 'Unrelated', 'txt')
+    seedCache(SESSIONS, 'partial file', 'Interrupted', 'pending')
+
+    useUsersStore.getState().load()
+    expect(getActiveUsername(useUsersStore.getState())).toBe('Alice Example')
+    expect(files.get(path(USERS))).toBe(index)
+    expect(relocateLegacyStores().size).toBe(0)
+    for (const [collection, text, user] of examples) {
+      expect(files.get(path(collection, user))).toBe(text)
+    }
+    expect(directories.has('/documents/dyelry/sessions-Unrelated')).toBe(false)
+    expect(directories.has('/documents/dyelry/sessions-Interrupted')).toBe(false)
+    const copyCount = copies.length
+    expect(relocateLegacyStores().size).toBe(0)
+    expect(copies).toHaveLength(copyCount)
+
+    new MockDirectory('/cache').delete()
+    useUsersStore.getState().load()
+    useSessionsStore.load('Alice Example')
+    expect(useSessionsStore.getState().sessions[0].title).toBe('Alice')
+    useUsersStore.getState().selectUser('Bob')
+    useTemplatesStore.load('Bob')
+    useExerciseDataStore.load('Bob')
+    expect(useTemplatesStore.getState().templates[0].title).toBe('Bob')
+    expect(useExerciseDataStore.getState().exerciseData.Press.loadingDistribution).toEqual({ Pecs: 50 })
+    await useTemplatesStore.exportBackup('Bob')
+    expect(shared[0].uri).toBe(path(TEMPLATES, 'Bob'))
+    expect(JSON.parse(shared[0].text).version).toBe(1)
+  })
+
+  test('uses document current before document previous, and document previous before either cache file', () => {
+    const current = raw(SESSIONS, workout(currentSets, 'Document'), 1)
+    const live = seedFile(SESSIONS, current)
+    const previous = raw(SESSIONS, workout(currentSets, 'Previous'), 1)
+    const recovery = seedFile(SESSIONS, previous, undefined, 'previous')
+    seedCache(SESSIONS, raw(SESSIONS, workout(currentSets, 'Cache current'), 1))
+    seedCache(SESSIONS, raw(SESSIONS, workout(currentSets, 'Cache previous'), 1), undefined, 'previous')
+    expect(relocateLegacyStores().size).toBe(0)
+    expect(files.get(live)).toBe(current)
+    expect(files.get(recovery)).toBe(previous)
+
+    files.set(live, '{malformed')
+    expect(() => useSessionsStore.load()).toThrow()
+    expect(files.get(live)).toBe('{malformed')
+    files.delete(live)
+    expect(resolveStoreFile(SESSIONS).uri).toBe(live)
+    expect(files.get(live)).toBe(previous)
+    expect(files.has(recovery)).toBe(false)
+    expect(copies).toHaveLength(0)
+  })
+
+  test('copies a cache-only previous file exactly and ignores an interrupted candidate', () => {
+    const original = '\n' + raw(TEMPLATES, workout(legacySets, 'Recovered')) + '\n'
+    const recovery = seedCache(TEMPLATES, original, 'Inactive Profile', 'previous')
+    seedCache(TEMPLATES, 'unverified', 'Inactive Profile', 'pending')
+    seedFile(TEMPLATES, 'also unverified', 'Inactive Profile', 'pending')
+    expect(relocateLegacyStores().size).toBe(0)
+    expect(files.get(path(TEMPLATES, 'Inactive Profile'))).toBe(original)
+    expect(files.get(recovery)).toBe(original)
+  })
+
+  test('blocks ordinary profile saves on malformed legacy data and retries the user index', () => {
+    const invalid = '{"state":{"users":{"Alice":"true"}},"version":0}'
+    const userIndex = path(USERS)
+    files.delete(userIndex)
+    const legacy = seedCache(USERS, invalid)
+    expect(() => useUsersStore.getState().load()).toThrow()
+    expect(useUsersStore.getState().addUser('Bob')).toBe(false)
+    expect(alertUser).toHaveBeenCalledTimes(1)
+    expect(files.get(legacy)).toBe(invalid)
+    expect(files.has(userIndex)).toBe(false)
+
+    const valid = '{"state":{"users":{"Alice":true}},"version":0}\n'
+    files.set(legacy, valid)
+    useUsersStore.getState().load()
+    expect(getActiveUsername(useUsersStore.getState())).toBe('Alice')
+    expect(files.get(userIndex)).toBe(valid)
+  })
+
+  test('blocks edits and export on malformed legacy data until a validated backup replaces it', async () => {
+    const invalid = raw(SESSIONS, workout([{ id: 'bad', side: 5 }]))
+    const legacy = seedCache(SESSIONS, invalid)
+    const recovery = seedCache(SESSIONS, raw(SESSIONS, workout(legacySets)), undefined, 'previous')
+    expect(relocateLegacyStores().get(SESSIONS)).toContain('Unknown side value 5')
+    expect(() => useSessionsStore.load()).toThrow('Unknown side value 5')
+    useSessionsStore.getState().clearSessions()
+    await useSessionsStore.exportBackup()
+    expect(alertUser).toHaveBeenCalledTimes(2)
+    expect(shared).toHaveLength(0)
+    expect(files.has(path(SESSIONS))).toBe(false)
+
+    pick(raw(SESSIONS, workout(legacySets, 'Backup')))
+    await useSessionsStore.importBackup()
+    expect(useSessionsStore.getState().sessions[0].title).toBe('Backup')
+    expect(files.get(legacy)).toBe(invalid)
+    expect(files.has(recovery)).toBe(true)
+    await useSessionsStore.exportBackup()
+    expect(shared[0].uri).toBe(path(SESSIONS))
+  })
+
+  test('preserves the source on a partial copy and publishes once when reads and a write retry together', async () => {
+    const original = raw(SESSIONS, workout(currentSets), 1)
+    const legacy = seedCache(SESSIONS, original)
+    const document = path(SESSIONS)
+    interceptCopy = (uri) => files.set(uri, original.slice(0, -1) + ' ')
+    expect(() => useSessionsStore.load()).toThrow('Could not verify relocated file')
+    useSessionsStore.getState().clearSessions()
+    expect(files.get(legacy)).toBe(original)
+    expect(files.has(document)).toBe(false)
+    expect(files.has(path(SESSIONS, undefined, 'pending'))).toBe(true)
+
+    interceptCopy = undefined
+    interceptMove = (source, target) => {
+      if (source.endsWith('.pending') && target === document) throw new Error('Interrupted publication')
+    }
+    expect(() => useSessionsStore.load()).toThrow('Interrupted publication')
+    expect(files.get(legacy)).toBe(original)
+    expect(files.has(document)).toBe(false)
+
+    interceptMove = undefined
+    copies.length = 0
+    await Promise.all([
+      Promise.resolve().then(() => useSessionsStore.load()),
+      Promise.resolve().then(() => useSessionsStore.getState().editSession('session', { title: 'Newer' })),
+      Promise.resolve().then(() => useSessionsStore.exportBackup()),
+    ])
+    expect(copies).toHaveLength(1)
+    expect(files.get(legacy)).toBe(original)
+    expect(JSON.parse(files.get(document)).state.sessions[0].title).toBe('Newer')
+    expect(shared[0].text).toBe(files.get(document))
+  })
+
+  test('rolls back files removed before an error partway through deletion, then retries', () => {
+    const user = 'Sam'
+    useUsersStore.getState().addUser(user)
+    const index = files.get(path(USERS))
+    const older = seedCache(SESSIONS, raw(SESSIONS, workout(legacySets, 'Legacy')), user)
+    const current = seedFile(SESSIONS, raw(SESSIONS, workout(currentSets), 1), user)
+    const later = seedFile(TEMPLATES, raw(TEMPLATES, [], 1), user)
+    const originals = [older, current, later].map((uri) => [uri, files.get(uri)])
+    interceptDelete = (uri) => {
+      if (uri !== later) return
+      expect(files.has(older)).toBe(false)
+      expect(files.has(current)).toBe(false)
+      throw new Error('Could not delete the template file')
+    }
+    useUsersStore.getState().deleteUser(user)
+    expect(alertUser).toHaveBeenCalledTimes(1)
+    expect(files.get(path(USERS))).toBe(index)
+    expect(useUsersStore.getState().users).toEqual({ Sam: false })
+    for (const [uri, text] of originals) expect(files.get(uri)).toBe(text)
+
+    interceptDelete = undefined
+    useUsersStore.getState().deleteUser(user)
+    expect(originals.every(([uri]) => !files.has(uri))).toBe(true)
+    expect(useUsersStore.getState().users).toEqual({})
+  })
+
+  test('preserves the workout files if the new profile index cannot be staged', () => {
+    useUsersStore.getState().addUser('Sam')
+    const legacy = seedCache(SESSIONS, raw(SESSIONS, []), 'Sam')
+    const document = seedFile(SESSIONS, raw(SESSIONS, [], 1), 'Sam')
+    failAfterWriting = true
+    useUsersStore.getState().deleteUser('Sam')
+    expect(alertUser).toHaveBeenCalledTimes(1)
+    expect(files.has(legacy)).toBe(true)
+    expect(files.has(document)).toBe(true)
+    expect(JSON.parse(files.get(path(USERS))).state.users).toEqual({ Sam: false })
+  })
+
+  test('recovers both storage locations if the staged profile index cannot be published', () => {
+    const user = 'Sam Example'
+    useUsersStore.getState().selectUser(user)
+    const index = files.get(path(USERS))
+    const legacyText = raw(SESSIONS, workout(legacySets, 'Legacy copy')) + '\n'
+    const documentText = raw(SESSIONS, workout(currentSets, 'Newer document'), 1)
+    const legacy = seedCache(SESSIONS, legacyText, user)
+    const document = seedFile(SESSIONS, documentText, user)
+    let attemptedPublication = false
+    interceptMove = (source, destination) => {
+      if (source !== path(USERS, undefined, 'pending') || destination !== path(USERS)) return
+      attemptedPublication = true
+      expect(files.has(legacy)).toBe(false)
+      expect(files.has(document)).toBe(false)
+      throw new Error('Could not publish users.pending')
+    }
+
+    useUsersStore.getState().deleteUser(user)
+    expect(attemptedPublication).toBe(true)
+    expect(alertUser.mock.calls[0][0]).toContain('Could not publish users.pending')
+    expect(files.get(path(USERS))).toBe(index)
+    expect(getActiveUsername(useUsersStore.getState())).toBe(user)
+    expect(files.get(legacy)).toBe(legacyText)
+    expect(files.get(document)).toBe(documentText)
+    expect([...files.keys()].some((uri) => uri.includes('/profile-deletion/'))).toBe(false)
+  })
+
+  test('recovers the profile on load when publication and immediate rollback were both interrupted', () => {
+    const user = 'Sam'
+    useUsersStore.getState().selectUser(user)
+    const index = files.get(path(USERS))
+    const legacyText = raw(TEMPLATES, workout(legacySets, 'Cache-only recovery')) + '\n'
+    const documentText = raw(SESSIONS, workout(currentSets), 1)
+    const legacy = seedCache(TEMPLATES, legacyText, user, 'previous')
+    const document = seedFile(SESSIONS, documentText, user)
+    interceptMove = (source, destination) => {
+      if (destination === path(USERS)) throw new Error(`Interrupted index move from ${source}`)
+    }
+    const warning = console.warn
+    console.warn = () => {}
+    try {
+      useUsersStore.getState().deleteUser(user)
+    } finally {
+      console.warn = warning
+    }
+    expect(files.get(path(USERS, undefined, 'previous'))).toBe(index)
+    expect(files.has(legacy)).toBe(false)
+    expect(files.has(document)).toBe(false)
+    expect(() => resolveStoreFile(getWorkoutStoreKey(TEMPLATES, user))).toThrow('Interrupted index move')
+
+    new MockDirectory('/cache').delete()
+    interceptMove = undefined
+    interceptCopy = (uri) => {
+      if (uri !== legacy) return
+      files.set(uri, 'Incomplete restore')
+      throw new Error('Interrupted restore')
+    }
+    expect(() => useUsersStore.getState().load()).toThrow('Interrupted restore')
+    expect(files.get(path(USERS))).toBe(index)
+
+    interceptCopy = undefined
+    useUsersStore.getState().load()
+    expect(getActiveUsername(useUsersStore.getState())).toBe(user)
+    expect(files.get(legacy)).toBe(legacyText)
+    expect(files.get(document)).toBe(documentText)
+    expect([...files.keys()].some((uri) => uri.includes('/profile-deletion/'))).toBe(false)
+    useUsersStore.getState().deleteUser(user)
+    expect(useUsersStore.getState().users).toEqual({})
+    expect(files.has(legacy)).toBe(false)
+    expect(files.has(document)).toBe(false)
+  })
+
+  test('finishes cleanup after the index committed without recovering any deleted files', () => {
+    const user = 'Sam'
+    useUsersStore.getState().selectUser(user)
+    const legacy = seedCache(SESSIONS, raw(SESSIONS, []), user)
+    const document = seedFile(SESSIONS, raw(SESSIONS, workout(currentSets), 1), user)
+    interceptDelete = (uri) => {
+      if (uri.endsWith('/profile-deletion')) throw new Error('Interrupted cleanup')
+    }
+    const warning = console.warn
+    console.warn = () => {}
+    try {
+      useUsersStore.getState().deleteUser(user)
+    } finally {
+      console.warn = warning
+    }
+    expect(useUsersStore.getState().users).toEqual({})
+    expect(files.has(legacy)).toBe(false)
+    expect(files.has(document)).toBe(false)
+    expect([...files.keys()].some((uri) => uri.includes('/profile-deletion/'))).toBe(true)
+    expect(() => useUsersStore.getState().load()).toThrow('Interrupted cleanup')
+
+    interceptDelete = undefined
+    useUsersStore.getState().load()
+    expect(relocateLegacyStores().size).toBe(0)
+    expect(files.has(legacy)).toBe(false)
+    expect(files.has(document)).toBe(false)
+    expect(useUsersStore.getState().users).toEqual({})
+    expect([...files.keys()].some((uri) => uri.includes('/profile-deletion/'))).toBe(false)
+  })
+
+  test('keeps shared legacy keys until the last profile using them is deleted', () => {
+    useUsersStore.getState().addUser('Sam Test')
+    useUsersStore.getState().addUser('Sam_Test')
+    const document = seedFile(SESSIONS, raw(SESSIONS, [], 1), 'Sam Test')
+    const legacy = seedCache(SESSIONS, raw(SESSIONS, []), 'Sam_Test')
+    useUsersStore.getState().deleteUser('Sam Test')
+    expect(files.has(document)).toBe(true)
+    expect(files.has(legacy)).toBe(true)
+    useUsersStore.getState().deleteUser('Sam_Test')
+    expect(files.has(document)).toBe(false)
+    expect(files.has(legacy)).toBe(false)
   })
 })
 

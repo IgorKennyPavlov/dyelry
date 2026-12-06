@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import type { StateCreator, StoreApi } from 'zustand'
 
 import { exportStoreAsync, importStoreAsync } from './file-system'
+import { resolveStoreFile } from './store-files'
 import { getActiveUsername, useUsersStore } from './users-store'
 import { loadWorkoutFile, replaceWorkoutFile } from './workout-files'
 import { encodeWorkoutCollection, reviveWorkoutCollection } from './workout-json'
@@ -37,6 +38,7 @@ export const createWorkoutStore =
 
         try {
           const envelope = encodeWorkoutCollection(collection, account.envelope, next[collection])
+          resolveStoreFile(key)
           replaceWorkoutFile(key, envelope)
           account.envelope = envelope
         } catch (error) {
@@ -80,11 +82,15 @@ export const createWorkoutStore =
       },
       importBackup: (username?: string) => {
         const key = getWorkoutStoreKey(collection, username)
+        let profileExists = accountExists(username)
+        const unsubscribe = useUsersStore.subscribe(() => {
+          profileExists &&= accountExists(username)
+        })
         return importStoreAsync(collection, key, (envelope) => {
-          if (!accountExists(username)) return
+          if (!profileExists) return
           replaceWorkoutFile(key, envelope)
           apply(username, envelope)
-        })
+        }).finally(unsubscribe)
       },
       exportBackup: (username?: string) => exportStoreAsync(collection, getWorkoutStoreKey(collection, username)),
     })
