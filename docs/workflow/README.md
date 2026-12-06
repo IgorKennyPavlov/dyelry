@@ -39,13 +39,13 @@ All nine migration work items are recorded as specs. The table records their ori
 
 ## Dependency updates
 
-The versions and advisories in these stories reflect the December 6, 2026 review. Recheck release ages, peer ranges, and current advisories before implementation. Use exact direct pins and review lockfile changes. Run a frozen-lockfile install and `bun run check` for each implementation. For security work, compare the audit before and after the update.
+The versions and advisories in these work items reflect the December 6, 2026 review. Recheck release ages, peer ranges, and current advisories before implementation. Use exact direct pins and review lockfile changes. Run a frozen-lockfile install and `bun run check` for each implementation. For security work, compare the audit before and after the update.
 
-Start with Zod and Babel and the compatible transitive fixes. Apply SDK 54 maintenance after the storage move. Verify native compatibility before adopting the larger framework, styling, and toolchain changes. Each story has its own scope and verification.
+Start with Zod and Babel and the compatible transitive fixes. Apply SDK 54 maintenance after the storage move. Verify native compatibility before adopting the larger framework, styling, and toolchain changes. Each work item has its own scope and verification.
 
-| Story | Focus |
+| Work item | Focus |
 | --- | --- |
-| [Patch Zod and Babel security advisories](stories/2026-12-06-patch-zod-and-babel/story.md) | Security patches |
+| [Patch Zod and Babel security advisories](specs/2026-12-06-patch-zod-and-babel.md) | Security patches |
 | [Apply Expo SDK 54 maintenance patches](stories/2026-12-06-apply-expo-54-maintenance-patches/story.md) | SDK 54 security and reliability |
 | [Remediate locked dependency advisories](stories/2026-12-06-remediate-locked-dependency-advisories/story.md) | Transitive security fixes |
 | [Pin the Android build CLI](stories/2026-12-06-pin-eas-cli/story.md) | Build reproducibility |
