@@ -13,7 +13,7 @@ Check for an existing item before adding one. Resolve or explicitly discard mate
 
 ## Code-style migration
 
-Each implementation row is planned as its own commit. Start with formatting so later diffs focus on rules or behavior. Type-only imports and the hook renames can land before direct imports. The enum migration can proceed once its data decisions are settled.
+Each implementation row is planned as its own commit. Start with formatting so later diffs focus on rules or behavior. Type-only imports and the hook renames can land before direct imports.
 
 | Order | Work item | Commit scope |
 | --- | --- | --- |
@@ -27,4 +27,4 @@ Each implementation row is planned as its own commit. Start with formatting so l
 | 8 | [Prefer imports from defining modules](stories/2026-12-06-prefer-direct-imports/story.md) | Ban re-exports and import directly from defining modules. |
 | 9 | [Replace workout enums and migrate saved data](stories/2026-12-06-migrate-persisted-enums/story.md) | Ship the type conversion, persistence migration and compatibility tests together. |
 
-The formatter settings and separate commits are agreed. Replacing the three enums and migrating saved records are agreed. The remaining compatibility decisions are in the [stored-data questions](stories/2026-12-06-migrate-persisted-enums/questions.md).
+The formatter settings and separate commits are agreed. Replacing the three enums and migrating saved records are agreed.
