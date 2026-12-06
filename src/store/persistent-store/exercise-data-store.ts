@@ -1,44 +1,50 @@
-import { produce } from 'immer'
-
 import { createWorkoutStore } from './create-workout-store'
+import type { TWorkoutMutationOutcome } from './create-workout-store'
 import { EXERCISE_DATA } from '../keys'
 
+import type { TMuscle } from '@/global/constants'
 import type { IExerciseDataProps } from '@/global/types'
 
 interface IExerciseDataStore {
   [EXERCISE_DATA]: Record<string, IExerciseDataProps>
-  addExerciseData: (title: string, data: IExerciseDataProps) => void
-  editExerciseData: (title: string, editedExerciseData: Partial<IExerciseDataProps>) => void
-  deleteExerciseData: (title: string) => void
+  addExerciseData: (title: string, data: IExerciseDataProps) => TWorkoutMutationOutcome
+  editExerciseData: (title: string, editedExerciseData: Partial<IExerciseDataProps>) => TWorkoutMutationOutcome
+  deleteExerciseData: (title: string) => TWorkoutMutationOutcome
   clearExerciseData: () => void
 }
 
-export const useExerciseDataStore = createWorkoutStore<IExerciseDataStore>()(EXERCISE_DATA, (set) => ({
+export const useExerciseDataStore = createWorkoutStore<IExerciseDataStore>()(EXERCISE_DATA, (mutate) => ({
   [EXERCISE_DATA]: {} as Record<string, IExerciseDataProps>,
   addExerciseData: (title: string, data: IExerciseDataProps) =>
-    set(
-      produce((state: IExerciseDataStore) => {
-        state[EXERCISE_DATA][title] = data
-      }),
-    ),
-  editExerciseData: (title: string, editedExerciseData: Partial<IExerciseDataProps>) =>
-    set(
-      produce((state: IExerciseDataStore) => {
-        const sessions = state[EXERCISE_DATA]
-        if (!sessions[title]) return
-        Object.assign(sessions[title], editedExerciseData)
-      }),
-    ),
+    mutate((state) => {
+      state[EXERCISE_DATA][title] = data
+    }),
+  editExerciseData: (title, editedExerciseData) =>
+    mutate((state) => {
+      const exercises = state[EXERCISE_DATA]
+      if (!Object.hasOwn(exercises, title)) return false
+
+      const data = exercises[title]
+      const { loadingDistribution, ...changes } = editedExerciseData
+      Object.assign(data, changes)
+      if (!Object.hasOwn(editedExerciseData, 'loadingDistribution')) return
+
+      const storedDistribution = data.loadingDistribution
+      const unchanged =
+        loadingDistribution &&
+        Object.keys(loadingDistribution).length === Object.keys(storedDistribution).length &&
+        Object.entries(loadingDistribution).every(
+          ([key, value]) => Object.hasOwn(storedDistribution, key) && storedDistribution[key as TMuscle] === value,
+        )
+      if (!unchanged) Object.assign(data, { loadingDistribution })
+    }),
   deleteExerciseData: (title: string) =>
-    set(
-      produce((state: IExerciseDataStore) => {
-        delete state[EXERCISE_DATA][title]
-      }),
-    ),
+    mutate((state) => {
+      if (!Object.hasOwn(state[EXERCISE_DATA], title)) return false
+      delete state[EXERCISE_DATA][title]
+    }),
   clearExerciseData: () =>
-    set(
-      produce((state: IExerciseDataStore) => {
-        state[EXERCISE_DATA] = {}
-      }),
-    ),
+    mutate((state) => {
+      state[EXERCISE_DATA] = {}
+    }),
 }))

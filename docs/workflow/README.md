@@ -36,8 +36,8 @@ All nine migration work items are recorded as specs. The table records their ori
 ## Navigation
 
 - [Derive tab-bar visibility from the active route](stories/2026-12-07-derive-tab-bar-visibility-from-route/story.md) makes the tabs layout hide the bar on the session timer route.
-- [Keep editors open when workout writes fail](stories/2026-12-07-navigate-after-successful-workout-writes/story.md) gives navigation handlers a confirmed save or delete outcome.
-- [Make Back navigation predictable](stories/2026-12-07-make-back-navigation-predictable/story.md) follows the write-outcome work and defines draft handling and Sessions as the home tab.
+- [Keep editors open when workout writes fail](specs/2026-12-07-navigate-after-successful-workout-writes.md) gives navigation handlers a confirmed save or delete outcome.
+- [Make Back navigation predictable](stories/2026-12-07-make-back-navigation-predictable/story.md) defines draft handling and Sessions as the home tab.
 - [Flatten the Session and Template stacks](stories/2026-12-07-flatten-session-and-template-stacks/story.md) follows both behavior fixes and keeps one stack per workout tab.
 
 ## Settings and appearance

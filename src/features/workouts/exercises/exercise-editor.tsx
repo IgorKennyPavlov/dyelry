@@ -60,14 +60,14 @@ export const ExerciseEditor = ({ isTemplate }: IExerciseEditorProps) => {
       return
     }
 
-    const exerciseData: IExerciseProps = {
-      id: exerciseID || uuid.v4(),
-      title: result.data.title.trim(),
-      comment: result.data.comment.trim(),
-    }
+    const { title, comment } = result.data
 
     if (exerciseID) {
-      editExercise(sessionID, exerciseID, exerciseData)
+      const changes = {
+        ...(title !== targetExercise?.title && { title: title.trim() }),
+        ...(comment !== (targetExercise?.comment ?? '') && { comment: comment.trim() }),
+      }
+      if (editExercise(sessionID, exerciseID, changes) !== 'success') return
       router.dismissTo({
         pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]`,
         params: { sessionID },
@@ -75,12 +75,13 @@ export const ExerciseEditor = ({ isTemplate }: IExerciseEditorProps) => {
       return
     }
 
-    addExercise(sessionID, exerciseData)
-    router.dismissTo({
+    const id = uuid.v4()
+    if (addExercise(sessionID, { id, title: title.trim(), comment: comment.trim() }) !== 'success') return
+    router.replace({
       pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/exercise/[exerciseID]`,
-      params: { sessionID, exerciseID: exerciseData.id },
+      params: { sessionID, exerciseID: id },
     })
-  }, [addExercise, editExercise, form, exerciseID, sessionID, isTemplate, t])
+  }, [addExercise, editExercise, form, exerciseID, sessionID, isTemplate, t, targetExercise])
 
   const confirmDelete = useCallback(() => {
     if (!sessionID || !exerciseID) return
@@ -94,7 +95,7 @@ export const ExerciseEditor = ({ isTemplate }: IExerciseEditorProps) => {
           text: t('action.confirm'),
           style: 'default',
           onPress: () => {
-            deleteExercise(sessionID, exerciseID)
+            if (deleteExercise(sessionID, exerciseID) !== 'success') return
             router.dismissTo({
               pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]`,
               params: { sessionID },

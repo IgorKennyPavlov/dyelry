@@ -237,7 +237,7 @@ beforeEach(() => {
 
 describe('workout store actions', () => {
   for (const collection of [SESSIONS, TEMPLATES] as const) {
-    test(`preserves ${collection} mutations and missing-ID write behavior`, () => {
+    test(`reports ${collection} mutations, unchanged edits and missing targets`, () => {
       const store = stores[collection]
       const unchanged = { id: 'other', title: 'Other workout' }
       const uri = seedFile(collection, raw(collection, [unchanged], 1))
@@ -248,66 +248,56 @@ describe('workout store actions', () => {
       const exercise = { id: 'exercise', title: 'Press' }
 
       const initial = store.getState()
-      actions.editSession(work.id, { title: 'Missing' })
-      actions.addExercise(work.id, exercise)
-      actions.editExercise(work.id, exercise.id, { title: 'Missing' })
-      actions.deleteExercise(work.id, exercise.id)
-      actions.addSet(work.id, exercise.id, { id: 'set' })
-      actions.editSet(work.id, exercise.id, 'set', { reps: 1 })
-      actions.deleteSet(work.id, exercise.id, 'set')
+      expect(actions.editSession(work.id, { title: 'Missing' })).toBe('failure')
+      expect(actions.deleteSession(work.id)).toBe('failure')
+      expect(actions.addExercise(work.id, exercise)).toBe('failure')
+      expect(actions.editExercise(work.id, exercise.id, { title: 'Missing' })).toBe('failure')
+      expect(actions.deleteExercise(work.id, exercise.id)).toBe('failure')
+      expect(actions.addSet(work.id, exercise.id, { id: 'set' })).toBe('failure')
+      expect(actions.editSet(work.id, exercise.id, 'set', { reps: 1 })).toBe('failure')
+      expect(actions.deleteSet(work.id, exercise.id, 'set')).toBe('failure')
       expect(store.getState()).toBe(initial)
       expect(moves).toHaveLength(0)
 
       const publications = () => moves.filter(([from, to]) => from.endsWith('.pending') && to === uri).length
-      actions.deleteSession(work.id)
-      expect(publications()).toBe(1)
-      expect(saved()).toEqual([unchanged])
-
-      actions.addSession(work)
-      actions.editSession(work.id, { title: 'Edited' })
-      actions.editExercise(work.id, exercise.id, { title: 'Missing' })
-      actions.addSet(work.id, exercise.id, { id: 'set' })
-      actions.editSet(work.id, exercise.id, 'set', { reps: 1 })
-      actions.deleteSet(work.id, exercise.id, 'set')
-      expect(publications()).toBe(3)
-
-      // The first deletion assigns undefined to the absent property. The second is a no-op.
-      actions.deleteExercise(work.id, exercise.id)
-      actions.deleteExercise(work.id, exercise.id)
-      expect(publications()).toBe(4)
+      expect(actions.addSession(work)).toBe('success')
+      expect(actions.editSession(work.id, { title: 'Edited' })).toBe('success')
+      expect(actions.editSession(work.id, { title: 'Edited' })).toBe('success')
+      expect(actions.addSet(work.id, exercise.id, { id: 'set' })).toBe('failure')
+      expect(actions.deleteExercise(work.id, exercise.id)).toBe('failure')
+      expect(publications()).toBe(2)
       expect(saved()).toEqual([unchanged, { ...work, title: 'Edited' }])
 
-      actions.addExercise(work.id, exercise)
-      actions.editExercise(work.id, exercise.id, { comment: 'Warm up' })
-      actions.deleteSet(work.id, exercise.id, 'set')
-      actions.deleteSet(work.id, exercise.id, 'set')
-      expect(publications()).toBe(7)
+      expect(actions.addExercise(work.id, exercise)).toBe('success')
+      expect(actions.editExercise(work.id, exercise.id, { comment: 'Warm up' })).toBe('success')
+      expect(actions.editExercise(work.id, exercise.id, { comment: 'Warm up' })).toBe('success')
+      expect(actions.deleteSet(work.id, exercise.id, 'set')).toBe('failure')
+      expect(publications()).toBe(4)
       expect(saved()).toEqual([unchanged, { ...work, title: 'Edited', exercises: [{ ...exercise, comment: 'Warm up' }] }])
 
-      actions.addSet(work.id, exercise.id, { id: 'set', weight: 20 })
-      actions.editSet(work.id, exercise.id, 'set', { reps: 8 })
+      expect(actions.addSet(work.id, exercise.id, { id: 'set', weight: 20 })).toBe('success')
+      expect(actions.editSet(work.id, exercise.id, 'set', { reps: 8 })).toBe('success')
+      expect(actions.editSet(work.id, exercise.id, 'set', { reps: 8 })).toBe('success')
       const beforeMissingIds = readFile(uri)
-      actions.editSet(work.id, exercise.id, 'missing', { reps: 8 })
-      expect(publications()).toBe(9)
-      actions.deleteSet(work.id, exercise.id, 'missing')
-      expect(publications()).toBe(10)
-      actions.deleteExercise(work.id, 'missing')
-      expect(publications()).toBe(11)
+      expect(actions.editSet(work.id, exercise.id, 'missing', { reps: 8 })).toBe('failure')
+      expect(actions.deleteSet(work.id, exercise.id, 'missing')).toBe('failure')
+      expect(actions.deleteExercise(work.id, 'missing')).toBe('failure')
+      expect(publications()).toBe(6)
       expect(readFile(uri)).toBe(beforeMissingIds)
       expect(saved()).toEqual([
         unchanged,
         { ...work, title: 'Edited', exercises: [{ ...exercise, comment: 'Warm up', sets: [{ id: 'set', weight: 20, reps: 8 }] }] },
       ])
 
-      actions.deleteSet(work.id, exercise.id, 'set')
+      expect(actions.deleteSet(work.id, exercise.id, 'set')).toBe('success')
       expect(saved()).toEqual([unchanged, { ...work, title: 'Edited', exercises: [{ ...exercise, comment: 'Warm up', sets: [] }] }])
-      actions.deleteExercise(work.id, exercise.id)
+      expect(actions.deleteExercise(work.id, exercise.id)).toBe('success')
       expect(saved()).toEqual([unchanged, { ...work, title: 'Edited', exercises: [] }])
-      actions.deleteSession(work.id)
+      expect(actions.deleteSession(work.id)).toBe('success')
       expect(saved()).toEqual([unchanged])
       actions.clearSessions()
       actions.clearSessions()
-      expect(publications()).toBe(16)
+      expect(publications()).toBe(11)
       expect(saved()).toEqual([])
     })
 
@@ -331,13 +321,13 @@ describe('workout store actions', () => {
       interceptMove = (from, to) => {
         if (from.endsWith('.pending') && to === uri) throw new Error('Interrupted publication')
       }
-      live.editSession('session', { title: 'Edited' })
+      expect(live.editSession('session', { title: 'Edited' })).toBe('failure')
       expect(alertUser).toHaveBeenCalledTimes(1)
       expect(store.getState()).toBe(live)
       expect(readFile(uri)).toBe(original)
 
       interceptMove = undefined
-      live.editSession('session', { title: 'Edited' })
+      expect(live.editSession('session', { title: 'Edited' })).toBe('success')
       store.load(username)
       const restored = collection === SESSIONS ? useSessionsStore.getState().sessions : useTemplatesStore.getState().templates
       expect(restored[0].title).toBe('Edited')
@@ -349,6 +339,35 @@ describe('workout store actions', () => {
       expect(otherStore.getState()).toBe(otherLive)
     })
   }
+
+  test('reports Exercise Data outcomes and preserves a rejected edit for retry', () => {
+    const store = useExerciseDataStore
+    const original = raw(EXERCISE_DATA, { Press: { loadingDistribution: { Pecs: 50 }, unilateral: false, bodyWeightRate: 0.5 } }, 1)
+    const uri = seedFile(EXERCISE_DATA, original)
+    store.load()
+    const live = store.getState()
+
+    expect(live.editExerciseData('Missing', {})).toBe('failure')
+    expect(live.deleteExerciseData('Missing')).toBe('failure')
+    alertUser.mockClear()
+    failAfterWriting = true
+    expect(live.editExerciseData('Press', { loadingDistribution: { Pecs: 50 }, unilateral: false, bodyWeightRate: 0.5 })).toBe('success')
+    expect(alertUser).not.toHaveBeenCalled()
+    expect(store.getState()).toBe(live)
+    expect(moves).toHaveLength(0)
+
+    expect(live.editExerciseData('Press', { unilateral: true })).toBe('failure')
+    expect(alertUser).toHaveBeenCalledTimes(1)
+    expect(store.getState()).toBe(live)
+    expect(readFile(uri)).toBe(original)
+
+    failAfterWriting = false
+    expect(live.editExerciseData('Press', { loadingDistribution: { Pecs: 0 }, unilateral: true })).toBe('success')
+    expect(store.getState().exerciseData.Press).toEqual({ loadingDistribution: { Pecs: 0 }, unilateral: true, bodyWeightRate: 0.5 })
+    expect(live.deleteExerciseData('Press')).toBe('success')
+    expect(live.addExerciseData('Row', { loadingDistribution: {} })).toBe('success')
+    expect(JSON.parse(readFile(uri))).toEqual(envelope(EXERCISE_DATA, { Row: { loadingDistribution: {} } }, 1))
+  })
 })
 
 describe('versioned workout data', () => {
@@ -738,7 +757,7 @@ describe('recoverable writes and account routing', () => {
     expect(useSessionsStore.getState().sessions[0].title).toBe('Default')
 
     useUsersStore.getState().selectUser('Alice Example')
-    useSessionsStore.getState().editSession('session', { title: 'Stale write' })
+    expect(useSessionsStore.getState().editSession('session', { title: 'Stale write' })).toBe('failure')
     useSessionsStore.load('Alice Example')
     expect(useSessionsStore.getState().sessions[0].title).toBe('Alice')
 

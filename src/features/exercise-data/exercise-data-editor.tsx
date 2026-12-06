@@ -1,7 +1,7 @@
 import AntDesign from '@expo/vector-icons/AntDesign'
 import { useForm } from '@tanstack/react-form'
 import { Stack, useFocusEffect, router, useLocalSearchParams } from 'expo-router'
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, View, Pressable, ScrollView, Text } from 'react-native'
 
@@ -31,7 +31,7 @@ export const ExerciseDataEditor = () => {
   }>()
 
   const targetExerciseData = useMemo(() => {
-    return exercises[exerciseTitle || ''] || null
+    return Object.hasOwn(exercises, exerciseTitle) ? exercises[exerciseTitle] : undefined
   }, [exercises, exerciseTitle])
 
   const storedLoadingDistribution = useMemo(() => {
@@ -42,7 +42,7 @@ export const ExerciseDataEditor = () => {
     }
     return items
   }, [targetExerciseData])
-  const isEditing = useMemo(() => !!targetExerciseData, [targetExerciseData])
+  const [isEditing] = useState(() => !!targetExerciseData)
 
   const form = useForm({
     defaultValues: {
@@ -87,23 +87,21 @@ export const ExerciseDataEditor = () => {
       else if (targetExerciseData?.loadingDistribution[key] === null) distribution[key] = null
     }
 
-    const exerciseDataValue: IExerciseDataProps = {
-      unilateral,
-      bodyWeightRate: bodyWeightRate.trim() ? Number(bodyWeightRate) : targetExerciseData?.bodyWeightRate === null ? null : undefined,
+    const rate = bodyWeightRate.trim() ? Number(bodyWeightRate) : targetExerciseData?.bodyWeightRate === null ? null : undefined
+    const changes = {
+      ...(unilateral !== (targetExerciseData?.unilateral ?? false) && { unilateral }),
+      ...(rate !== targetExerciseData?.bodyWeightRate && { bodyWeightRate: rate }),
       loadingDistribution: distribution,
     }
 
-    if (isEditing) {
-      editExerciseData(exerciseTitle as string, exerciseDataValue)
-    } else {
-      addExerciseData(exerciseTitle as string, exerciseDataValue)
-    }
-    router.dismissTo('/exercise-data')
+    const outcome = isEditing
+      ? editExerciseData(exerciseTitle, changes)
+      : addExerciseData(exerciseTitle, { unilateral, bodyWeightRate: rate, loadingDistribution: distribution })
+    if (outcome === 'success') router.dismissTo('/exercise-data')
   }, [t, addExerciseData, editExerciseData, form, isEditing, exerciseTitle, targetExerciseData])
 
   const removeExerciseData = useCallback(() => {
-    deleteExerciseData(exerciseTitle as string)
-    router.dismissTo('/exercise-data')
+    if (deleteExerciseData(exerciseTitle) === 'success') router.dismissTo('/exercise-data')
   }, [deleteExerciseData, exerciseTitle])
 
   const title = useMemo(() => {

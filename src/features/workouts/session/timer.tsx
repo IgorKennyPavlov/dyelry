@@ -49,23 +49,19 @@ export const Timer = () => {
 
   const startExerciseSet = useCallback(() => {
     const start = new Date()
+    const id = targetSetID ?? uuid.v4()
+    const result = targetSetID ? editSet(sessionID, exerciseID, id, { start }) : addSet(sessionID, exerciseID, { id, start })
+    if (result !== 'success') return
+
     setStart(start)
-
-    if (targetSetID) {
-      editSet(sessionID, exerciseID, targetSetID, { start })
-      return
-    }
-
-    const id = uuid.v4()
-    addSet(sessionID, exerciseID, { id, start })
     setTargetSetID(id)
-  }, [addSet, editSet, setTargetSetID, exerciseID, sessionID, targetSetID])
+  }, [addSet, editSet, exerciseID, sessionID, targetSetID])
 
   const endExerciseSet = useCallback(() => {
     if (!targetSetID) return
 
     const end = new Date()
-    editSet(sessionID, exerciseID, targetSetID, { end })
+    if (editSet(sessionID, exerciseID, targetSetID, { end }) !== 'success') return
     router.replace({
       pathname: '/session/[sessionID]/exercise/[exerciseID]/set/[setID]',
       params: { sessionID, exerciseID, setID: targetSetID },

@@ -30,7 +30,7 @@ export const SetEditor = ({ isTemplate }: ISetEditorProps) => {
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore
   const store = useStore()
   const sessions = (store as unknown as Record<string, unknown>)[storeKey] as ISessionProps[]
-  const { addSet, editSet, deleteSet } = store
+  const { editSet, deleteSet } = store
 
   const params = useLocalSearchParams<{
     sessionID: string
@@ -98,21 +98,22 @@ export const SetEditor = ({ isTemplate }: ISetEditorProps) => {
       return
     }
 
-    // Include absent picker values so clearing a selection removes the stored value.
     const { weight: savedWeight, reps: savedReps, feels, side, comment } = result.data
-    const updatedSet = { weight: savedWeight, reps: savedReps, feels, side, comment: comment.trim() }
-
-    if (targetSet) {
-      editSet(sessionID, exerciseID, setID, updatedSet)
-    } else {
-      addSet(sessionID, exerciseID, { id: setID, ...updatedSet })
+    const updatedSet = {
+      weight: savedWeight,
+      reps: savedReps,
+      ...(feels !== targetSet?.feels && { feels }),
+      ...(side !== targetSet?.side && { side }),
+      ...(comment !== (targetSet?.comment ?? '') && { comment: comment.trim() }),
     }
+
+    if (editSet(sessionID, exerciseID, setID, updatedSet) !== 'success') return
 
     router.dismissTo({
       pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/exercise/[exerciseID]`,
       params: { sessionID, exerciseID },
     })
-  }, [t, form, editSet, sessionID, exerciseID, setID, targetSet, addSet, isTemplate, isUnilateral])
+  }, [t, form, editSet, sessionID, exerciseID, setID, targetSet, isTemplate, isUnilateral])
 
   const confirmDelete = useCallback(() => {
     if (!sessionID || !exerciseID || !setID) return
@@ -126,7 +127,7 @@ export const SetEditor = ({ isTemplate }: ISetEditorProps) => {
           text: t('action.confirm'),
           style: 'default',
           onPress: () => {
-            deleteSet(sessionID, exerciseID, setID)
+            if (deleteSet(sessionID, exerciseID, setID) !== 'success') return
             router.dismissTo({
               pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/exercise/[exerciseID]`,
               params: { sessionID, exerciseID },

@@ -1,6 +1,5 @@
-import { produce } from 'immer'
-
 import { createWorkoutStore } from './create-workout-store'
+import type { TWorkoutMutationOutcome } from './create-workout-store'
 import type { SESSIONS, TEMPLATES } from '../keys'
 
 import type { ISessionProps, IExerciseProps, ISetProps } from '@/global/types'
@@ -8,24 +7,24 @@ import type { ISessionProps, IExerciseProps, ISetProps } from '@/global/types'
 type TSessionCollection = typeof SESSIONS | typeof TEMPLATES
 
 interface ISessionActions {
-  addSession: (newSession: ISessionProps) => void
-  editSession: (sessionId: string, editedSession: Partial<ISessionProps>) => void
-  deleteSession: (sessionId: string) => void
-  addExercise: (sessionId: string, newExercise: IExerciseProps) => void
-  editExercise: (sessionId: string, exerciseId: string, editedExercise: Partial<IExerciseProps>) => void
-  deleteExercise: (sessionId: string, exerciseId: string) => void
-  addSet: (sessionId: string, exerciseId: string, newSet: ISetProps) => void
-  editSet: (sessionId: string, exerciseId: string, setId: string, updatedSet: Partial<ISetProps>) => void
-  deleteSet: (sessionId: string, exerciseId: string, setId: string) => void
+  addSession: (newSession: ISessionProps) => TWorkoutMutationOutcome
+  editSession: (sessionId: string, editedSession: Partial<ISessionProps>) => TWorkoutMutationOutcome
+  deleteSession: (sessionId: string) => TWorkoutMutationOutcome
+  addExercise: (sessionId: string, newExercise: IExerciseProps) => TWorkoutMutationOutcome
+  editExercise: (sessionId: string, exerciseId: string, editedExercise: Partial<IExerciseProps>) => TWorkoutMutationOutcome
+  deleteExercise: (sessionId: string, exerciseId: string) => TWorkoutMutationOutcome
+  addSet: (sessionId: string, exerciseId: string, newSet: ISetProps) => TWorkoutMutationOutcome
+  editSet: (sessionId: string, exerciseId: string, setId: string, updatedSet: Partial<ISetProps>) => TWorkoutMutationOutcome
+  deleteSet: (sessionId: string, exerciseId: string, setId: string) => TWorkoutMutationOutcome
   clearSessions: () => void
 }
 
 type TSessionStore<TCollection extends TSessionCollection> = Record<TCollection, ISessionProps[]> & ISessionActions
 
 export const createSessionStore = <TCollection extends TSessionCollection>(collection: TCollection) =>
-  createWorkoutStore<TSessionStore<TCollection>>()(collection, (set) => {
+  createWorkoutStore<TSessionStore<TCollection>>()(collection, (mutateStore) => {
     const workouts = { [collection]: [] as ISessionProps[] } as Record<TCollection, ISessionProps[]>
-    const mutate = (recipe: (draft: Record<TCollection, ISessionProps[]>) => void) => set((state) => produce(state, recipe))
+    const mutate: (recipe: (draft: typeof workouts) => void | false) => TWorkoutMutationOutcome = mutateStore
 
     return {
       ...workouts,
@@ -38,20 +37,23 @@ export const createSessionStore = <TCollection extends TSessionCollection>(colle
           const sessions = state[collection]
           const session = sessions.find((s) => s.id === sessionId)
 
-          if (!session) return
+          if (!session) return false
 
           Object.assign(session, editedSession)
         }),
       deleteSession: (sessionId) =>
         mutate((state) => {
-          state[collection] = state[collection].filter((s) => s.id !== sessionId)
+          const sessions = state[collection]
+          const remaining = sessions.filter((s) => s.id !== sessionId)
+          if (remaining.length === sessions.length) return false
+          state[collection] = remaining
         }),
       addExercise: (sessionId, newExercise) =>
         mutate((state) => {
           const sessions = state[collection]
           const session = sessions.find((s) => s.id === sessionId)
 
-          if (!session) return
+          if (!session) return false
 
           if (!session.exercises) {
             session.exercises = []
@@ -65,7 +67,7 @@ export const createSessionStore = <TCollection extends TSessionCollection>(colle
           const session = sessions.find((s) => s.id === sessionId)
           const exercise = session?.exercises?.find((e) => e.id === exerciseId)
 
-          if (!exercise) return
+          if (!exercise) return false
 
           Object.assign(exercise, editedExercise)
         }),
@@ -74,9 +76,11 @@ export const createSessionStore = <TCollection extends TSessionCollection>(colle
           const sessions = state[collection]
           const session = sessions.find((s) => s.id === sessionId)
 
-          if (!session) return
+          if (!session?.exercises) return false
 
-          session.exercises = session.exercises?.filter((e) => e.id !== exerciseId)
+          const remaining = session.exercises.filter((e) => e.id !== exerciseId)
+          if (remaining.length === session.exercises.length) return false
+          session.exercises = remaining
         }),
       addSet: (sessionId, exerciseId, newSet) =>
         mutate((state) => {
@@ -84,7 +88,7 @@ export const createSessionStore = <TCollection extends TSessionCollection>(colle
           const session = sessions.find((s) => s.id === sessionId)
           const exercise = session?.exercises?.find((e) => e.id === exerciseId)
 
-          if (!exercise) return
+          if (!exercise) return false
 
           if (!exercise.sets) {
             exercise.sets = []
@@ -99,7 +103,7 @@ export const createSessionStore = <TCollection extends TSessionCollection>(colle
           const exercise = session?.exercises?.find((e) => e.id === exerciseId)
           const targetSet = exercise?.sets?.find((s) => s.id === setId)
 
-          if (!targetSet) return
+          if (!targetSet) return false
 
           Object.assign(targetSet, updatedSet)
         }),
@@ -109,9 +113,11 @@ export const createSessionStore = <TCollection extends TSessionCollection>(colle
           const session = sessions.find((s) => s.id === sessionId)
           const exercise = session?.exercises?.find((e) => e.id === exerciseId)
 
-          if (!exercise) return
+          if (!exercise?.sets) return false
 
-          exercise.sets = exercise.sets?.filter((s) => s.id !== setId)
+          const remaining = exercise.sets.filter((s) => s.id !== setId)
+          if (remaining.length === exercise.sets.length) return false
+          exercise.sets = remaining
         }),
       clearSessions: () =>
         mutate((state) => {

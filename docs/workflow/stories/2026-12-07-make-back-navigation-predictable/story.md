@@ -13,7 +13,7 @@ The Exercise and Exercise Data editors hide the header Back arrow. Exercise Data
 ## Scope
 
 - Make header and Android Back follow the same editor exit policy. Provide a visible exit and a route-specific fallback for editors opened directly. Confirm discard only when leaving would remove an editor with unsaved changes.
-- Preserve a draft across tab switches while its editor remains open for the same profile. Use the successful-write outcome from the Save story to close after Save or Delete without a discard prompt.
+- Preserve a draft across tab switches while its editor remains open for the same profile. Use the confirmed workout write outcome to close after Save or Delete without a discard prompt. [Workout write outcomes](../../specs/2026-12-07-navigate-after-successful-workout-writes.md)
 - Make Sessions the home tab. Keep the `/` redirect outside tab history and handle copying between Sessions and Templates as a tab transition.
 
 ## Acceptance Direction

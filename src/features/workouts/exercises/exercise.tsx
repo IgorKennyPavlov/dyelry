@@ -46,7 +46,7 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
     }
 
     const id = uuid.v4()
-    addSet(sessionID, exerciseID, { id })
+    if (addSet(sessionID, exerciseID, { id }) !== 'success') return
     router.push({
       pathname: `/template/[sessionID]/exercise/[exerciseID]/set/[setID]`,
       params: { sessionID, exerciseID, setID: id },

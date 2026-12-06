@@ -8,6 +8,7 @@ import { Button, View, Alert } from 'react-native'
 import { Input } from '@/components/forms/input'
 import { getSessionTitle } from '@/global/helpers'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
+import { sessionFormSchema } from '@/global/schemas'
 import type { ISessionProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
@@ -55,25 +56,31 @@ export const SessionEditor = ({ isTemplate }: ISessionEditorProps) => {
   )
 
   const saveSession = useCallback(() => {
-    const { comment, title } = form.state.values
-    const sessionData: ISessionProps = {
-      id: sessionID || uuid.v4(),
-      comment: comment.trim(),
-      title: title.trim(),
+    const result = sessionFormSchema.safeParse(form.state.values)
+    if (!result.success) {
+      alert(t('alert.fillRequired'))
+      return
     }
 
+    const { comment, title } = result.data
+
     if (sessionID) {
-      editSession(sessionID, sessionData)
+      const changes = {
+        ...(comment !== (targetSession?.comment ?? '') && { comment: comment.trim() }),
+        ...(title !== (targetSession?.title ?? '') && { title: title.trim() }),
+      }
+      if (editSession(sessionID, changes) !== 'success') return
       router.dismissTo(`/${isTemplate ? 'template' : 'session'}`)
       return
     }
 
-    addSession(sessionData)
-    router.dismissTo({
+    const id = uuid.v4()
+    if (addSession({ id, comment: comment.trim(), title: title.trim() }) !== 'success') return
+    router.replace({
       pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]`,
-      params: { sessionID: sessionData.id },
+      params: { sessionID: id },
     })
-  }, [addSession, editSession, form, sessionID, isTemplate])
+  }, [addSession, editSession, form, sessionID, isTemplate, t, targetSession])
 
   const confirmDelete = useCallback(() => {
     if (!sessionID) return
@@ -87,8 +94,8 @@ export const SessionEditor = ({ isTemplate }: ISessionEditorProps) => {
           text: t('action.confirm'),
           style: 'default',
           onPress: () => {
+            if (deleteSession(sessionID) !== 'success') return
             router.dismissTo(`/${isTemplate ? 'template' : 'session'}`)
-            deleteSession(sessionID)
           },
         },
       ],
@@ -102,11 +109,11 @@ export const SessionEditor = ({ isTemplate }: ISessionEditorProps) => {
     const tplString = JSON.stringify(targetSession, REPLACER)
     const sessionCopy: ISessionProps = JSON.parse(tplString, (key: string, value: unknown) => (key === 'id' ? uuid.v4() : value))
 
-    addTemplateSession({
+    const result = addTemplateSession({
       ...sessionCopy,
       title: sessionCopy.title + `(${t('copy')})`,
     })
-    router.replace('/template')
+    if (result === 'success') router.replace('/template')
   }, [addTemplateSession, targetSession, t])
 
   return (

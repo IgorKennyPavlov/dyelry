@@ -1,14 +1,15 @@
 # Share session and template store actions
 
-The session and template hooks use one typed initializer for their ten workout, exercise, and set actions. `useSessionsStore` exposes the `sessions` collection and `useTemplatesStore` exposes the `templates` collection. Both hooks keep their action names, parameters, and `void` return types. [Session hook](../../../src/store/persistent-store/sessions-store.ts) [Template hook](../../../src/store/persistent-store/templates-store.ts) [Shared initializer](../../../src/store/persistent-store/create-session-store.ts)
+The session and template hooks use one typed initializer for their ten workout, exercise, and set actions. `useSessionsStore` exposes the `sessions` collection and `useTemplatesStore` exposes the `templates` collection. The nine actions for adding, editing, and deleting records return a typed outcome. The clear action is typed as `void`. [Session hook](../../../src/store/persistent-store/sessions-store.ts) [Template hook](../../../src/store/persistent-store/templates-store.ts) [Shared initializer](../../../src/store/persistent-store/create-session-store.ts)
 
 ## Mutation and persistence contracts
 
-- Adding the first exercise or set initializes its parent’s optional array. Partial edits preserve fields outside the edit. An edit with a missing target and a nested mutation with a missing parent leave the live state and file alone.
-- Deleting a missing ID from an existing array still filters and replaces that array. Deleting from an absent optional array assigns `undefined`, which publishes a write on the first assignment and leaves subsequent identical assignments alone. Clearing a collection replaces its array even when it is already empty. [Shared initializer](../../../src/store/persistent-store/create-session-store.ts) [Store action tests](../../../tests/workout-migration.test.ts)
+- Adding the first exercise or set initializes its parent’s optional array. Partial edits preserve fields outside the edit. Mutations with missing targets or parents return failure and preserve the live state and file. Clearing a collection replaces its array even when it is already empty. [Workout write outcomes](2026-12-07-navigate-after-successful-workout-writes.md) [Shared initializer](../../../src/store/persistent-store/create-session-store.ts)
 - The persistence wrapper loads and writes each collection under its existing key for the active profile. It publishes the file before updating live state, and a failed write preserves the previous data. Loading, recovery, and versioned backups follow the existing storage contracts. Exercise Data uses its own actions. [Persistence wrapper](../../../src/store/persistent-store/create-workout-store.ts) [Persistent storage](2026-12-06-move-workout-data-to-documents.md) [Workout format](2026-12-06-migrate-persisted-enums.md)
 
 ## Verification
+
+These checks describe the original shared-action refactor.
 
 - The frozen Bun install, `bun run check`, all 93 Bun tests, and `git diff --check` passed. The four new store tests also passed against the original hooks. Bun verified backup round trips for both collections. Independent review repeated the full checks and matched live state, exact file bytes, filesystem operations, and alerts across 38 baseline and refactored operations. [Workout tests](../../../tests/workout-migration.test.ts)
 - On a disposable API 36 Fold7 running Expo Go 58.0.6, both normal editors saved edits that reopened after a cold restart. Denying collection directory writes produced an error in each editor and preserved the SHA-256 hashes of all ten fixture files. Switching between the two synthetic profiles showed their own sessions and templates and preserved all nine workout files byte for byte.

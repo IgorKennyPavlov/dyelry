@@ -59,8 +59,7 @@ export const SessionListItem = (props: TSessionListItemProps) => {
     const tplString = JSON.stringify(targetSession, REPLACER)
     const sessionCopy: ISessionProps = JSON.parse(tplString, (key: string, value: unknown) => (key === 'id' ? uuid.v4() : value))
 
-    addSession(sessionCopy)
-    router.push('/session')
+    if (addSession(sessionCopy) === 'success') router.push('/session')
   }, [targetSession, addSession])
 
   return (

@@ -1,6 +1,7 @@
 import { t } from 'i18next'
+import { produce } from 'immer'
 import { create } from 'zustand'
-import type { StateCreator, StoreApi } from 'zustand'
+import type { StoreApi } from 'zustand'
 
 import { exportStoreAsync, importStoreAsync } from './file-system'
 import type { TConfirmBackupImport } from './file-system'
@@ -12,9 +13,13 @@ import type { IWorkoutEnvelope } from './workout-json'
 import { getWorkoutStoreKey, USERS } from '../keys'
 import type { TWorkoutStore } from '../keys'
 
+export type TWorkoutMutationOutcome = 'success' | 'failure'
+
+type TWorkoutMutation<T> = (recipe: (draft: T) => void | false) => TWorkoutMutationOutcome
+
 export const createWorkoutStore =
   <T>() =>
-  (collection: TWorkoutStore & keyof T, initialize: StateCreator<T>) => {
+  (collection: TWorkoutStore & keyof T, initialize: (mutate: TWorkoutMutation<T>) => T) => {
     let loaded: { username: string | undefined; envelope?: IWorkoutEnvelope } | undefined
     let updateLive: StoreApi<T>['setState']
 
@@ -23,19 +28,20 @@ export const createWorkoutStore =
 
     const useStore = create<T>()((set, get, api) => {
       updateLive = set
-      const write: typeof set = (update, replace) => {
+      const write = (update: (current: T) => T | Partial<T> | undefined, replace?: boolean): TWorkoutMutationOutcome => {
         const account = loaded
-        if (!account || !isActive(account.username)) return
-
-        const key = getWorkoutStoreKey(collection, account.username)
-        if (!account.envelope) {
-          alert(`${t('alert.workoutSaveFailed')}\n${key}`)
-          return
+        const key = getWorkoutStoreKey(collection, account?.username)
+        const reject = (context: string): TWorkoutMutationOutcome => {
+          alert(`${t('alert.workoutSaveFailed')}\n${context}`)
+          return 'failure'
         }
+        if (!account || !isActive(account.username) || !account.envelope) return reject(key)
 
         const current = get()
-        const next = typeof update === 'function' ? (update as (state: T) => T | Partial<T>)(current) : update
-        if (Object.is(current, next) || !Object.hasOwn(next, collection) || !isActive(account.username) || loaded !== account) return
+        const next = update(current)
+        if (!next || !isActive(account.username) || loaded !== account) return reject(key)
+        if (Object.is(current, next)) return 'success'
+        if (!Object.hasOwn(next, collection)) return reject(key)
 
         try {
           const envelope = encodeWorkoutCollection(collection, account.envelope, next[collection])
@@ -43,8 +49,7 @@ export const createWorkoutStore =
           replaceWorkoutFile(key, envelope)
           account.envelope = envelope
         } catch (error) {
-          alert(`${t('alert.workoutSaveFailed')}\n${key}: ${String(error)}`)
-          return
+          return reject(`${key}: ${String(error)}`)
         }
 
         if (replace) {
@@ -52,10 +57,21 @@ export const createWorkoutStore =
         } else {
           set(next)
         }
+        return 'success'
       }
 
-      api.setState = write
-      return initialize(write, get, api)
+      api.setState = (update, replace) => {
+        write(typeof update === 'function' ? (update as (state: T) => T | Partial<T>) : () => update, replace)
+      }
+      return initialize((recipe) =>
+        write((current) => {
+          let valid = true
+          const next = produce(current, (draft) => {
+            valid = recipe(draft as T) !== false
+          })
+          return valid ? next : undefined
+        }),
+      )
     })
 
     const apply = (username: string | undefined, envelope: IWorkoutEnvelope) => {
