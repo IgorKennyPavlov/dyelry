@@ -1,4 +1,6 @@
-module.exports = {
+import type { TSESLint, TSESTree } from '@typescript-eslint/utils'
+
+export default {
   meta: {
     type: 'suggestion',
     schema: [],
@@ -7,8 +9,10 @@ module.exports = {
     },
   },
   create(context) {
-    const checkPath = (node) => {
-      const path = node?.type === 'TemplateLiteral' && node.expressions.length === 0 ? node.quasis[0].value.cooked : node?.value
+    const checkPath = (node?: TSESTree.Node) => {
+      if (!node) return
+      const literal = 'value' in node ? node.value : undefined
+      const path = node.type === 'TemplateLiteral' && node.expressions.length === 0 ? node.quasis[0].value.cooked : literal
 
       if (typeof path === 'string' && path.startsWith('../../')) {
         context.report({ node, messageId: 'chainedParents' })
@@ -20,7 +24,7 @@ module.exports = {
       ImportExpression: (node) => checkPath(node.source),
       TSImportType: (node) => checkPath(node.source),
       TSExternalModuleReference: (node) => checkPath(node.expression),
-      "CallExpression[callee.type='Identifier'][callee.name='require']": (node) => checkPath(node.arguments[0]),
+      "CallExpression[callee.type='Identifier'][callee.name='require']": (node: TSESTree.CallExpression) => checkPath(node.arguments[0]),
     }
   },
-}
+} satisfies TSESLint.RuleModule<'chainedParents'>

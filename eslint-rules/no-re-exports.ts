@@ -1,13 +1,14 @@
-const transparentExpressions = new Set([
-  'ChainExpression',
-  'TSAsExpression',
-  'TSInstantiationExpression',
-  'TSNonNullExpression',
-  'TSSatisfiesExpression',
-  'TSTypeAssertion',
-])
+import type { TSESLint, TSESTree } from '@typescript-eslint/utils'
 
-module.exports = {
+const isTransparentExpression = (node: TSESTree.Node) =>
+  node.type === 'ChainExpression' ||
+  node.type === 'TSAsExpression' ||
+  node.type === 'TSInstantiationExpression' ||
+  node.type === 'TSNonNullExpression' ||
+  node.type === 'TSSatisfiesExpression' ||
+  node.type === 'TSTypeAssertion'
+
+export default {
   meta: {
     type: 'problem',
     schema: [],
@@ -17,17 +18,17 @@ module.exports = {
   },
   create(context) {
     const { sourceCode } = context
-    const report = (node) => context.report({ node, messageId: 'reExport' })
+    const report = (node: TSESTree.Node) => context.report({ node, messageId: 'reExport' })
 
-    const getImportDefinition = (node) => {
+    const getImportDefinition = (node: TSESTree.Node) => {
       if (node.type !== 'Identifier') return undefined
 
       const reference = sourceCode.getScope(node).references.find(({ identifier }) => identifier === node)
       return reference?.resolved?.defs.find(({ type }) => type === 'ImportBinding')?.node
     }
 
-    const isImportedReference = (node, seen = new Set()) => {
-      while (transparentExpressions.has(node.type)) node = node.expression
+    const isImportedReference = (node: TSESTree.Node, seen = new Set<TSESTree.Node>()): boolean => {
+      while (isTransparentExpression(node)) node = node.expression
 
       if (node.type === 'TSExternalModuleReference') return true
       if (node.type === 'TSQualifiedName') return isImportedReference(node.left, seen)
@@ -42,7 +43,7 @@ module.exports = {
       return isImportedReference(definition.moduleReference, seen)
     }
 
-    const checkReference = (node, reference) => {
+    const checkReference = (node: TSESTree.Node, reference: TSESTree.Node) => {
       if (isImportedReference(reference)) report(node)
     }
 
@@ -69,4 +70,4 @@ module.exports = {
       },
     }
   },
-}
+} satisfies TSESLint.RuleModule<'reExport'>

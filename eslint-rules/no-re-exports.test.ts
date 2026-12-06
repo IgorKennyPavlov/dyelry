@@ -1,11 +1,11 @@
-const { ESLint } = require('eslint')
-const assert = require('node:assert/strict')
-const path = require('node:path')
-const { test } = require('node:test')
+import { ESLint } from 'eslint'
+import assert from 'node:assert/strict'
+import path from 'node:path'
+import { test } from 'node:test'
 
-const eslint = new ESLint({ cwd: path.resolve(__dirname, '..') })
+const eslint = new ESLint({ cwd: path.resolve(import.meta.dirname, '..') })
 
-async function check(source, expectedCount, extension = 'ts') {
+async function check(source: string, expectedCount: number, extension: 'ts' | 'tsx' | 'js' | 'jsx' = 'ts') {
   const [{ messages }] = await eslint.lintText(`${source}\n`, { filePath: `src/re-export-fixture.${extension}` })
   assert.deepEqual(
     messages.filter((message) => message.fatal),
@@ -48,7 +48,9 @@ const reExports = {
 }
 
 for (const [name, source] of Object.entries(reExports)) {
-  test(`rejects ${name}`, () => check(source, 1))
+  test(`rejects ${name}`, async () => {
+    await check(source, 1)
+  })
 }
 
 test('reports only the imported binding in a mixed export list', async () => {
@@ -56,6 +58,7 @@ test('reports only the imported binding in a mixed export list', async () => {
   const [report] = await check(source, 1)
   assert.equal(report.message, 'Import this dependency directly from its defining module.')
   assert.equal(report.column, source.lastIndexOf('item') + 1)
+  assert.ok(report.endColumn !== undefined)
   assert.equal(report.endColumn - report.column, 'item'.length)
 })
 
@@ -79,5 +82,7 @@ const localExports = {
 }
 
 for (const [name, source] of Object.entries(localExports)) {
-  test(`allows ${name}`, () => check(source, 0, 'tsx'))
+  test(`allows ${name}`, async () => {
+    await check(source, 0, 'tsx')
+  })
 }

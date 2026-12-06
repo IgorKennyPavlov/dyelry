@@ -8,7 +8,7 @@ Workout backups and profile data use standard JSON parsing with the existing dat
 
 ## Context
 
-`store-json.ts` scans raw JSON for duplicate object keys before calling `JSON.parse`. The workout and profile decoders are its two callers. DYELry serializes objects when it writes these files, and the duplicate-key examples in the test suite are synthetic. [Custom parser](../../../../src/store/persistent-store/store-json.ts) · [Migration tests](../../../../tests/workout-migration.test.js)
+`store-json.ts` scans raw JSON for duplicate object keys before calling `JSON.parse`. The workout and profile decoders are its two callers. DYELry serializes objects when it writes these files, and the duplicate-key examples in the test suite are synthetic. [Custom parser](../../../../src/store/persistent-store/store-json.ts) · [Migration tests](../../../../tests/workout-migration.test.ts)
 
 ## Scope
 

@@ -27,7 +27,7 @@ The command stops at the first failing check.
 
 | Command | Purpose |
 | --- | --- |
-| `bun run type-check` | Check TypeScript types. |
+| `bun run type-check` | Check the app and the local rules and tests in separate TypeScript projects. |
 | `bun run lint` | Run ESLint on `src/` and the tooling and test files below. |
 | `bun run format:check` | Check formatting of `.ts` and `.tsx` files under `src/` and the tooling and test files below. |
 | `bun run fix` | Apply ESLint fixes to the same files as `lint`. |

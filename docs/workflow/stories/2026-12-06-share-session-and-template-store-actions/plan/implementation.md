@@ -8,4 +8,4 @@
 ## Verification
 
 - Run `bun run check` and `bun test`. Exercise the shared actions through both hooks, including creating the first exercise and set, editing and deleting nested records, missing IDs, and clearing one collection while the other remains populated.
-- Verify the existing profile and backup round trips. On Android, edit and reopen a session and a template through their normal screens. [Workout migration tests](../../../../../tests/workout-migration.test.js)
+- Verify the existing profile and backup round trips. On Android, edit and reopen a session and a template through their normal screens. [Workout migration tests](../../../../../tests/workout-migration.test.ts)

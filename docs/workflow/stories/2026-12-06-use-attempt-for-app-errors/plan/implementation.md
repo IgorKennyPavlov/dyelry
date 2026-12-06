@@ -9,4 +9,4 @@
 ## Verification
 
 - Cover successful results, synchronous thrown values, and promise rejections. Verify the configured rule flags `try` statements and typed promise `.catch()` while accepting the helpers and Zod’s `.catch()`.
-- Run `bun run check` and `bun test`, including storage recovery and backup cases. On Android with disposable data, verify hydration and a failed backup import leave the current workout data available. [Workout migration and recovery tests](../../../../../tests/workout-migration.test.js)
+- Run `bun run check` and `bun test`, including storage recovery and backup cases. On Android with disposable data, verify hydration and a failed backup import leave the current workout data available. [Workout migration and recovery tests](../../../../../tests/workout-migration.test.ts)

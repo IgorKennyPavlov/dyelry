@@ -15,7 +15,7 @@ Verify recovery copies of the profile’s recognized files in documents before r
 
 ## Verification
 
-- `bun install --frozen-lockfile`, `bun run check`, all 89 Bun tests, and `git diff --check` passed. Tests cover file precedence, exact bytes and versions, malformed input, interruption and retry, profile routing and deletion, and backup flows. [Storage tests](../../../tests/workout-migration.test.js)
+- `bun install --frozen-lockfile`, `bun run check`, all 89 Bun tests, and `git diff --check` passed. Tests cover file precedence, exact bytes and versions, malformed input, interruption and retry, profile routing and deletion, and backup flows. [Storage tests](../../../tests/workout-migration.test.ts)
 - Android Expo Go 54.0.6 on API 36 relocated default and inactive stores, including a cache-only `.previous` template. Android Settings reported zero cache bytes after clearing. The selected profile survived a cold restart, and the inactive profile loaded all three collections on its first open. A system-picker import and a local share receiver verified the exported version 1 JSON by SHA-256.
 - A disposable standalone debug APK upgraded in place. All ten document files matched the pre-upgrade cache bytes. Both profiles loaded after a cache-only clear. Confirmed deletion removed the profile and a leftover cache copy, and the other profile and default stores survived restart.
 - A follow-up standalone APK injected a failure publishing `users.pending`. The live index and the other 19 fixture files matched their original SHA-256 values after rollback. Retrying deletion removed both copies of the profile’s workout files, and a cold restart preserved the result.

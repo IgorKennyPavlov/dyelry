@@ -18,7 +18,7 @@ DYELry pins ESLint `10.15.0`, Universe `16.1.2`, React Hooks `7.1.1`, and `@esli
 
 ESLint’s official `fixupConfigRules` wraps Universe’s native flat config and adapts inherited plugin rules to the current rule context API. `eslint-plugin-react` calls `context.getFilename`, which ESLint 10 removed. An unwrapped run crashed while loading a React rule. Universe’s `eslint-plugin-react` `7.37.5` and `eslint-plugin-import` `2.32.0` declare peer support through ESLint 9. The wrapped plugins passed DYELry’s checks and probes under ESLint 10. [ESLint compatibility utilities](https://eslint.org/blog/2024/05/eslint-compatibility-utilities/#fixing-an-imported-configuration) [ESLint 10 migration guide](https://eslint.org/docs/latest/use/migrate-to-10.0.0#removal-of-deprecated-context-members)
 
-The re-export test verifies the precise column and span of the exported binding. ESLint 10 removed `LintMessage.nodeType`. [Re-export tests](../../../eslint-rules/no-re-exports.test.js) [ESLint diagnostic changes](https://eslint.org/docs/latest/use/migrate-to-10.0.0#removal-of-nodetype-property-in-lintmessage-objects)
+The re-export test verifies the precise column and span of the exported binding. ESLint 10 removed `LintMessage.nodeType`. [Re-export tests](../../../eslint-rules/no-re-exports.test.ts) [ESLint diagnostic changes](https://eslint.org/docs/latest/use/migrate-to-10.0.0#removal-of-nodetype-property-in-lintmessage-objects)
 
 ## TypeScript compatibility
 

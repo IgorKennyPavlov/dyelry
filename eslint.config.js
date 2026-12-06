@@ -2,8 +2,8 @@ const { fixupConfigRules } = require('@eslint/compat')
 const { defineConfig } = require('eslint/config')
 const universeNative = require('eslint-config-universe/flat/native')
 
-const noChainedParentImports = require('./eslint-rules/no-chained-parent-imports')
-const noReExports = require('./eslint-rules/no-re-exports')
+const noChainedParentImports = require('./eslint-rules/no-chained-parent-imports.ts').default
+const noReExports = require('./eslint-rules/no-re-exports.ts').default
 
 // Keep the two Hooks rules that DYELry used before Universe added the React Compiler preset.
 const nativeConfig = universeNative.map((config) => {
@@ -32,15 +32,9 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['metro.config.js', 'eslint-rules/no-re-exports.test.js'],
+    files: ['metro.config.js'],
     languageOptions: {
       globals: { __dirname: 'readonly' },
-    },
-  },
-  {
-    files: ['tests/workout-migration.test.js'],
-    languageOptions: {
-      globals: { TextEncoder: 'readonly' },
     },
   },
   {

@@ -3,7 +3,7 @@
 ## Implementation
 
 - Change `decodeWorkout` and `decodeUsers` to use `JSON.parse` and pass the parsed data through their existing validation. Preserve the workout decoder’s contextual errors. Delete the shared helper and remove both imports. [Workout decoder](../../../../../src/store/persistent-store/workout-json.ts) · [Profile decoder](../../../../../src/store/persistent-store/users-json.ts)
-- Retire the fixtures and assertions specific to duplicate-key scanning. Keep coverage for malformed JSON, invalid fields, version 0 migration, version 1 imports, and recovery. Update the current parsing contract in the [workout migration spec](../../../specs/2026-12-06-migrate-persisted-enums.md). [Workout and profile storage tests](../../../../../tests/workout-migration.test.js)
+- Retire the fixtures and assertions specific to duplicate-key scanning. Keep coverage for malformed JSON, invalid fields, version 0 migration, version 1 imports, and recovery. Update the current parsing contract in the [workout migration spec](../../../specs/2026-12-06-migrate-persisted-enums.md). [Workout and profile storage tests](../../../../../tests/workout-migration.test.ts)
 
 ## Verification
 

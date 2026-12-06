@@ -10,4 +10,4 @@
 ## Verification
 
 - Exercise the configured rule with ordinary collection methods and each covered `for` form, including `for await...of`. Verify the migrated source contains no covered loops, scope exemptions, or rule suppressions. Confirm the existing enum and re-export checks still apply.
-- Run `bun run check` and `bun test`. Check version 0 and version 1 workout data, import and profile deletion recovery, and weekly totals. [Workout and recovery tests](../../../../../tests/workout-migration.test.js)
+- Run `bun run check` and `bun test`. Check version 0 and version 1 workout data, import and profile deletion recovery, and weekly totals. [Workout and recovery tests](../../../../../tests/workout-migration.test.ts)
