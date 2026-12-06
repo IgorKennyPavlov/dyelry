@@ -21,5 +21,4 @@ The Android build scripts and README use `npx eas-cli@latest`. That resolves the
 
 ## Story Documents
 
-- [Questions](questions.md)
 - [Implementation plan](plan/implementation.md)

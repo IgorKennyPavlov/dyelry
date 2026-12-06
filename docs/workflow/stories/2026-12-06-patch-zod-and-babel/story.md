@@ -21,5 +21,4 @@ The dependency audit flagged Zod’s collection validation and Babel’s handlin
 
 ## Story Documents
 
-- [Questions](questions.md)
 - [Implementation plan](plan/implementation.md)

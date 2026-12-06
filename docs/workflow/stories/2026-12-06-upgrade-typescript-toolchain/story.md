@@ -20,5 +20,4 @@ DYELry pins TypeScript `5.9.3`. TypeScript 6 is the transition release, and Type
 
 ## Story Documents
 
-- [Questions](questions.md)
 - [Implementation plan](plan/implementation.md)

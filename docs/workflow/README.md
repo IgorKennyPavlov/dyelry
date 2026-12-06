@@ -5,11 +5,11 @@ Keep each work item in one stage. Markdown holds its current scope, decisions an
 | Stage | Location | What belongs there |
 | --- | --- | --- |
 | Idea | `ideas/` | Raw findings and possible directions |
-| Story | `stories/YYYY-MM-DD-short-title/` | User value, scope, acceptance direction, `questions.md` and a `plan/` |
+| Story | `stories/YYYY-MM-DD-short-title/` | User value, scope, acceptance direction, a `plan/`, and `questions.md` when decisions are open |
 | Task | `tasks/YYYY-MM-DD-short-title.md` | Resolved scope, implementation, acceptance criteria and validation |
 | Spec | `specs/YYYY-MM-DD-short-title.md` | Current behavior, contracts, source references and verification |
 
-Check for an existing item before adding one. Resolve or explicitly discard material questions before starting a task. Keep the dated title and remove the previous stage’s document in the same change that adds the next one. Write the final spec as the current contract. If part of a story is taken out of scope, return that part to `ideas/` if it is still worth exploring.
+Check for an existing item before adding one. Resolve or explicitly discard material questions before starting a task. Include `questions.md` only while a story has unresolved questions. Remove the file and its links once the last question is resolved. Keep the dated title and remove the previous stage’s document in the same change that adds the next one. Write the final spec as the current contract. If part of a story is taken out of scope, return that part to `ideas/` if it is still worth exploring.
 
 ## Code-style migration
 

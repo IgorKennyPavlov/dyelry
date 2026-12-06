@@ -20,5 +20,4 @@ Zustand `5.1.0` makes rehydration awaitable and improves asynchronous migration 
 
 ## Story Documents
 
-- [Questions](questions.md)
 - [Implementation plan](plan/implementation.md)

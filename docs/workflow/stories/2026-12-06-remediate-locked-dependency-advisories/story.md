@@ -21,5 +21,4 @@ The December audit flagged 31 package names across the locked graph. Some fixes 
 
 ## Story Documents
 
-- [Questions](questions.md)
 - [Implementation plan](plan/implementation.md)

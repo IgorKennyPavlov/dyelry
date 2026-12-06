@@ -20,5 +20,4 @@ The audit found NativeWind `4.2.7` and Tailwind `3.4.19` on the current integrat
 
 ## Story Documents
 
-- [Questions](questions.md)
 - [Implementation plan](plan/implementation.md)

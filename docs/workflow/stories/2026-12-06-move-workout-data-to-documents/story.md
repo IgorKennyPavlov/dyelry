@@ -29,5 +29,4 @@ Store DYELry’s data in a dedicated folder under `Paths.document` and safely re
 
 ## Story Documents
 
-- [Questions](questions.md)
 - [Implementation plan](plan/implementation.md)

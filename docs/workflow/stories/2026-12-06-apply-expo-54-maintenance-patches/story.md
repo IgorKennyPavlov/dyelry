@@ -20,5 +20,4 @@ The SDK 54 maintenance release adds Android File System security fixes and Route
 
 ## Story Documents
 
-- [Questions](questions.md)
 - [Implementation plan](plan/implementation.md)

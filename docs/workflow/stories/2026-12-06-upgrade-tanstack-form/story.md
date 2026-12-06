@@ -20,5 +20,4 @@ TanStack Form releases through `1.33.5` fix stale field bindings and preserve si
 
 ## Story Documents
 
-- [Questions](questions.md)
 - [Implementation plan](plan/implementation.md)

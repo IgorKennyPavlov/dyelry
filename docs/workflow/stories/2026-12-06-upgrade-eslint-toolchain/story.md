@@ -20,5 +20,4 @@ ESLint 9 is end-of-life. ESLint 10 updates JSX reference tracking and config loo
 
 ## Story Documents
 
-- [Questions](questions.md)
 - [Implementation plan](plan/implementation.md)

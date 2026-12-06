@@ -20,5 +20,4 @@ Prettier 3.9 and 3.10 improve parser and no-semicolon formatting behavior. A too
 
 ## Story Documents
 
-- [Questions](questions.md)
 - [Implementation plan](plan/implementation.md)
