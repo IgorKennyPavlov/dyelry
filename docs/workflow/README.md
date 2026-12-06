@@ -33,6 +33,11 @@ All nine migration work items are recorded as specs. The table records their ori
 
 [Colocate components and shorten imports](stories/2026-12-06-colocate-components-and-alias-imports/story.md) defines where routes, feature-owned components, and shared UI belong. It adds the `@/` alias and makes chained parent imports a lint error throughout `src/`.
 
+## Source linting
+
+- [Enforce Expo-aware source filenames](stories/2026-12-06-enforce-expo-aware-filenames/story.md) checks kebab-case filenames and recognizes Expo Router’s route naming conventions.
+- [Use `attempt` helpers for app errors](stories/2026-12-06-use-attempt-for-app-errors/story.md) adds shared helpers and enforces their use with `prefer-attempt`. Start after the persistent-storage migration is merged and verified.
+
 ## Persistent storage
 
 [Move workout data to persistent storage](stories/2026-12-06-move-workout-data-to-documents/story.md) moves the authoritative JSON stores to `Paths.document`. Complete this and verify the legacy upgrade path before applying the File System patch that changes where Android Expo Go exposes its files.
