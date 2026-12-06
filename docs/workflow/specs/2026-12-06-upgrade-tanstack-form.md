@@ -1,0 +1,16 @@
+# Update TanStack Form
+
+DYELry pins `@tanstack/react-form` to `1.33.5`, the newest stable adapter that met the 14-day release-age minimum on December 7, 2026. Version `1.33.6` reaches that minimum on December 10 at 18:13 Tashkent time. The adapter pins form-core `1.33.5`. The lockfile resolves React Store `0.11.4`, Store `0.11.3`, and Devtools Event Client `0.4.4`. Form-core and React Store both resolve Store `0.11.3`. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Release-age policy](../../../bunfig.toml) [React Form registry](https://registry.npmjs.org/@tanstack%2Freact-form) [Form-core registry](https://registry.npmjs.org/@tanstack%2Fform-core) [React Store registry](https://registry.npmjs.org/@tanstack%2Freact-store) [Store registry](https://registry.npmjs.org/@tanstack%2Fstore)
+
+React `19.1.0` satisfies the peer ranges declared by React Form and React Store. React Store also accepts the locked React DOM `18.3.1` and optional React types `19.1.17`. React DOM `18.3.1` itself requires React `^18.3.1`, which conflicts with the app's React `19.1.0`. That transitive mismatch predates the upgrade. Android verification used React Native. Web was outside verification. [Lockfile](../../../bun.lock) [React DOM registry](https://registry.npmjs.org/react-dom/18.3.1)
+
+## Form behavior
+
+The editors initialize and save through their existing defaults, validation, and store actions. The upgrade required no app source changes. React Form refreshes field bindings when a field name changes, and form-core preserves sibling fields whose names share a prefix during deletion. Form-core now gives explicit field-level defaults precedence during resets. DYELry's editors supply their defaults at the form level, including the indexed Exercise Data rows. [React adapter changelog](https://github.com/TanStack/form/blob/main/packages/react-form/CHANGELOG.md) [Form-core changelog](https://github.com/TanStack/form/blob/main/packages/form-core/CHANGELOG.md) [Exercise Data editor](../../../src/features/exercise-data/exercise-data-editor.tsx)
+
+## Verification
+
+- A clean Bun `1.4.2` frozen install, `bun run check`, all 89 Bun tests, and `git diff --check` passed. The Android production export generated Hermes bytecode version 96. The baseline and upgraded audits reported the same 36 advisory IDs, with none assigned to the upgraded TanStack packages.
+- A disposable Android API 36 emulator running Expo Go `54.0.8` created and reopened a profile, a session and exercise with distinct titles and comments, a set with `42` kg, `7` reps, a `Hard` rating and a comment, and an Exercise Data record. Empty profile and set submissions showed the required-fields alert. Reopening a session after leaving an unsaved edit restored the saved comment.
+- Exercise Data saved a checked unilateral flag and a `63%` body-weight rate. The draft contained Pecs `21%`, Front Delts `34%`, and Side Delts `45%`. Removing the middle row preserved the Pecs and Side Delts keys and values immediately, after saving and reopening, and after a cold app launch. An independent mounted form-core check also preserved an edited sibling on removal and restored the original values on reset.
+- No iOS simulator runtime was available.
