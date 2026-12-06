@@ -18,7 +18,7 @@ Each implementation row is planned as its own commit. Start with formatting so l
 | Order | Work item | Commit scope |
 | --- | --- | --- |
 | 1 | [Adopt DYELry source formatting](specs/2026-12-06-source-formatting.md) | Apply the exact Prettier settings in a formatting-only commit. |
-| 2 | [Unify local checks](stories/2026-12-06-unify-local-checks/story.md) | Run type checking, Expo lint and format checks together. |
+| 2 | [Unify local checks](specs/2026-12-06-unify-local-checks.md) | Run TypeScript, ESLint and Prettier checks together. |
 | 3 | [Tighten ESLint and TypeScript checks](stories/2026-12-06-tighten-eslint-and-typescript/story.md) | Enable strict equality, array shorthand, unused checks and the file length limit. |
 | 4 | [Require explicit type-only imports](stories/2026-12-06-require-type-only-imports/story.md) | Enable the rule and apply its targeted fixes. |
 | 5 | [Document DYELry’s code conventions](stories/2026-12-06-document-dyelry-conventions/story.md) | Write the short project-specific `AGENTS.md`. |

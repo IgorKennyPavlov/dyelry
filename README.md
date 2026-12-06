@@ -14,4 +14,15 @@ When environment is loaded, press `r` in console to rebuild the app one more tim
 
 ## Development workflow
 
+Run `bun run check` to check types, lint, and formatting without changing files.
+The command stops at the first failing check.
+
+| Command | Purpose |
+| --- | --- |
+| `bun run type-check` | Check TypeScript types. |
+| `bun run lint` | Run ESLint on `src/`. |
+| `bun run format:check` | Check formatting of `.ts` and `.tsx` files under `src/`. |
+| `bun run fix` | Apply ESLint fixes in `src/`. |
+| `bun run format` | Format `.ts` and `.tsx` files under `src/`. |
+
 [Workflow and current stories](docs/workflow/README.md)
