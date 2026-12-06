@@ -8,21 +8,21 @@ Type names follow a documented project convention, giving contributors a consist
 
 ## Context
 
-A dry run of the proposed `I` interface and `T` type-alias prefixes flagged 29 DYELry declarations.
+A dry run of the `I` interface and `T` type-alias prefixes flagged 29 DYELry declarations.
 
 ## Goal
 
-Decide whether the prefix convention is worth the rename and, if adopted, apply the convention consistently.
+Require `I` prefixes on interfaces and `T` prefixes on type aliases in DYELry source.
 
 ## Scope
 
-- Evaluate the prefix rule for interfaces and type aliases in authored source.
-- If adopted, rename affected symbols and their references in a mechanical commit and enforce the agreed rule. Update the contributor guidance.
+- Rename affected declarations and their references, enforce the prefixes in ESLint, and document the convention in the contributor guidance.
+- Allow an exception only when an external library requires a specific declaration name. Add a comment at the declaration explaining the requirement.
 
 ## Constraints and Acceptance Direction
 
-- The prefix decision is recorded and matches the rule and documentation.
-- For an adopted rule, `bun run check` passes and the rename changes only type-level names and references.
+- ESLint reports interfaces and type aliases that lack the required prefix. Each exception identifies the external library and explains why the name is required.
+- The rename is limited to type declarations and references. `bun run check` passes.
 
 ## Story Documents
 
