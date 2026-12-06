@@ -1,13 +1,36 @@
+const { fixupConfigRules } = require("@eslint/compat");
 const { defineConfig } = require("eslint/config");
 const universeNative = require("eslint-config-universe/flat/native");
 const noChainedParentImports = require("./eslint-rules/no-chained-parent-imports");
 const noReExports = require("./eslint-rules/no-re-exports");
 
+// Keep the two Hooks rules that DYELry used before Universe added the React Compiler preset.
+const nativeConfig = universeNative.map((config) => {
+  if (!config.rules) {
+    return config;
+  }
+
+  const rules = Object.fromEntries(
+    Object.entries(config.rules).filter(
+      ([rule]) => !rule.startsWith("react-hooks/") || rule === "react-hooks/rules-of-hooks" || rule === "react-hooks/exhaustive-deps",
+    ),
+  );
+  return { ...config, rules };
+});
+
 // ESLint checks the name after removing the prefix. PascalCase alone accepts an empty name.
 const startsWithLetter = { regex: "^\\p{L}", match: true };
 
 module.exports = defineConfig([
-  ...universeNative,
+  // Universe’s React plugin still calls the rule context API removed in ESLint 10.
+  ...fixupConfigRules(nativeConfig),
+  {
+    rules: {
+      "import/no-named-as-default": "warn",
+      "no-shadow-restricted-names": ["warn", { reportGlobalThis: false }],
+      "prettier/prettier": "warn",
+    },
+  },
   {
     files: ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"],
     rules: {

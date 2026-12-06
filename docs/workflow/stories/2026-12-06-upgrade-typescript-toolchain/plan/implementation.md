@@ -2,7 +2,7 @@
 
 ## Implementation Notes
 
-- Use the [TypeScript 7 release and migration notes](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/). Coordinate after the lint tooling update and align `@types/react` with the runtime React version.
+- Check each compiler candidate against the lint parser and plugin peer ranges, and align `@types/react` with the runtime React version. [ESLint TypeScript compatibility](../../../specs/2026-12-06-upgrade-eslint-toolchain.md#typescript-compatibility) [TypeScript 7 migration notes](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/)
 
 ## Validation
 

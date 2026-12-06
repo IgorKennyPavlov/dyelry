@@ -46,9 +46,10 @@ for (const [name, source] of Object.entries(reExports)) {
 }
 
 test("reports only the imported binding in a mixed export list", async () => {
-  const [report] = await check("import { item } from './dep'; const local = 1; export { local, item }", 1);
+  const source = "import { item } from './dep'; const local = 1; export { local, item }";
+  const [report] = await check(source, 1);
   assert.equal(report.message, "Import this dependency directly from its defining module.");
-  assert.equal(report.nodeType, "ExportSpecifier");
+  assert.equal(report.column, source.lastIndexOf("item") + 1);
   assert.equal(report.endColumn - report.column, "item".length);
 });
 
