@@ -8,11 +8,11 @@ Before replacing saved data, users can see the backup filename, the collection i
 
 ## Context
 
-ImpEx currently asks for confirmation before opening the file picker. The backup loader already validates version 0 and version 1 backups before replacing a collection. [ImpEx screen](../../../../src/features/impex/impex.tsx) · [Backup file handling](../../../../src/store/persistent-store/file-system.ts)
+ImpEx currently asks for confirmation before opening the file picker. The backup loader already validates version 0 and version 1 backups before replacing a collection. [Shared ImpEx controls spec](../../specs/2026-12-06-share-impex-backup-controls.md#backup-actions) · [Backup file handling](../../../../src/store/persistent-store/file-system.ts)
 
 ## Scope
 
-- Implement after the shared ImpEx controls refactor. Open the picker first and validate the selected file using the existing decoder.
+- Open the picker first and validate the selected file using the existing decoder.
 - Show a localized replacement confirmation naming the file, collection, and profile. Replace the captured profile’s collection only after confirmation.
 
 ## Acceptance Direction
