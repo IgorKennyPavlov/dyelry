@@ -717,15 +717,15 @@ describe('recoverable writes and account routing', () => {
     const publishError = { step: 'publish' }
     const rollbackError = { step: 'rollback' }
     const order: string[] = []
-    const warning = spyOn(console, 'warn').mockImplementation(() => {
-      order.push('warn')
-    })
     interceptMove = (from, to) => {
       order.push(`${from} -> ${to}`)
       if (from === staged) throw publishError
       if (from === previous) throw rollbackError
     }
-    try {
+    {
+      using warning = spyOn(console, 'warn').mockImplementation(() => {
+        order.push('warn')
+      })
       assert.throws(
         () => replaceStoreFile(SESSIONS, raw(SESSIONS, [], 1)),
         (error) => error === publishError,
@@ -735,8 +735,6 @@ describe('recoverable writes and account routing', () => {
       expect(warning.mock.calls[0][1]).toBe(rollbackError)
       expect(files.has(uri)).toBe(false)
       expect(readFile(previous)).toBe(existing)
-    } finally {
-      warning.mockRestore()
     }
 
     interceptMove = undefined
@@ -755,16 +753,12 @@ describe('recoverable writes and account routing', () => {
       expect(readFile(uri)).toBe(replacement)
       throw cleanupError
     }
-    const warning = spyOn(console, 'warn').mockImplementation(() => {})
-    try {
-      replaceStoreFile(SESSIONS, replacement)
-      expect(warning).toHaveBeenCalledTimes(1)
-      expect(warning.mock.calls[0][1]).toBe(cleanupError)
-      expect(readFile(previous)).toBe(existing)
-      expect(resolveStoreFile(SESSIONS).textSync()).toBe(replacement)
-    } finally {
-      warning.mockRestore()
-    }
+    using warning = spyOn(console, 'warn').mockImplementation(() => {})
+    replaceStoreFile(SESSIONS, replacement)
+    expect(warning).toHaveBeenCalledTimes(1)
+    expect(warning.mock.calls[0][1]).toBe(cleanupError)
+    expect(readFile(previous)).toBe(existing)
+    expect(resolveStoreFile(SESSIONS).textSync()).toBe(replacement)
   })
 
   test('leaves the original live file in place when staging is interrupted and can retry', () => {
@@ -784,15 +778,13 @@ describe('recoverable writes and account routing', () => {
     const original = raw(TEMPLATES, workout(legacySets))
     const uri = seedFile(TEMPLATES, original)
     const backup = path(TEMPLATES, undefined, 'previous')
-    const warning = console.warn
-    console.warn = () => {}
     interceptMove = (source) => {
       if (source.endsWith('.pending') || source.endsWith('.previous')) throw new Error('Interrupted move')
     }
-    try {
+    {
+      using warning = spyOn(console, 'warn').mockImplementation(() => {})
       expect(() => useTemplatesStore.load()).toThrow('Interrupted move')
-    } finally {
-      console.warn = warning
+      expect(warning).toHaveBeenCalled()
     }
     expect(files.has(uri)).toBe(false)
     expect(files.get(backup)).toBe(original)
@@ -1186,12 +1178,10 @@ describe('moving stores out of cache', () => {
     interceptMove = (source, destination) => {
       if (destination === path(USERS)) throw new Error(`Interrupted index move from ${source}`)
     }
-    const warning = console.warn
-    console.warn = () => {}
-    try {
+    {
+      using warning = spyOn(console, 'warn').mockImplementation(() => {})
       useUsersStore.getState().deleteUser(user)
-    } finally {
-      console.warn = warning
+      expect(warning).toHaveBeenCalledWith('Profile deletion recovery will retry', expect.any(Error))
     }
     expect(files.get(path(USERS, undefined, 'previous'))).toBe(index)
     expect(files.has(legacy)).toBe(false)
@@ -1228,12 +1218,10 @@ describe('moving stores out of cache', () => {
     interceptDelete = (uri) => {
       if (uri.endsWith('/profile-deletion')) throw new Error('Interrupted cleanup')
     }
-    const warning = console.warn
-    console.warn = () => {}
-    try {
+    {
+      using warning = spyOn(console, 'warn').mockImplementation(() => {})
       useUsersStore.getState().deleteUser(user)
-    } finally {
-      console.warn = warning
+      expect(warning).toHaveBeenCalledWith('Profile deletion recovery will retry', expect.any(Error))
     }
     expect(useUsersStore.getState().users).toEqual({})
     expect(files.has(legacy)).toBe(false)
