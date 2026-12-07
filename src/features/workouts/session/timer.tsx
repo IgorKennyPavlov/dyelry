@@ -6,6 +6,7 @@ import { Text, Button, View, Alert } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { getIntervalSeconds } from '@/global/helpers'
+import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 import { useHideTabBar } from '@/store/tab-bar-store/use-hide-tab-bar'
@@ -20,6 +21,11 @@ export const Timer = () => {
     setID?: string
   }>()
   const { sessionID, exerciseID, setID } = params
+  const closeToExercise = useCallback(
+    () => router.dismissTo({ pathname: '/session/[sessionID]/exercise/[exerciseID]', params: { sessionID, exerciseID } }),
+    [sessionID, exerciseID],
+  )
+  const headerLeft = useOwnerBack(closeToExercise)
 
   const [targetSetID, setTargetSetID] = useState<string | null>(setID || null)
 
@@ -88,7 +94,7 @@ export const Timer = () => {
 
   return (
     <>
-      <Stack.Screen options={{ title }} />
+      <Stack.Screen options={{ title, headerLeft }} />
 
       <View className="flex-1">
         <Text className="text-[44px] text-orange-500">{String(timer)}</Text>

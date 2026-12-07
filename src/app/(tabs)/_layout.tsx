@@ -6,12 +6,15 @@ import { useTranslation } from 'react-i18next'
 import { HeaderMenu } from '@/components/header-menu'
 import { useTabBarStore } from '@/store/tab-bar-store/tab-bar-store'
 
+export const unstable_settings = { anchor: 'session' }
+
 const AppTabs = () => {
   const { t } = useTranslation()
   const { isTabBarVisible } = useTabBarStore()
 
   return (
     <Tabs
+      backBehavior="initialRoute"
       screenOptions={{
         headerStyle: { backgroundColor: '#1c357f' },
         headerTintColor: '#fff',
@@ -21,8 +24,6 @@ const AppTabs = () => {
         headerRightContainerStyle: { paddingHorizontal: 12 },
       }}
     >
-      <Tabs.Screen name="index" options={{ href: null }} />
-
       <Tabs.Screen
         name="session"
         options={{

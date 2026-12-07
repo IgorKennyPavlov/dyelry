@@ -1,6 +1,5 @@
-import { useForm } from '@tanstack/react-form'
 import { uuid } from 'expo-modules-core'
-import { Stack, useLocalSearchParams, router } from 'expo-router'
+import { Stack, router } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, View, Button } from 'react-native'
@@ -8,7 +7,9 @@ import { Alert, View, Button } from 'react-native'
 import { Input } from '@/components/forms/input'
 import { getUniqueExerciseTitles } from '@/global/helpers'
 import { useAllSessionData } from '@/global/hooks/use-all-session-data'
+import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
+import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { exerciseFormSchema } from '@/global/schemas'
 import type { IExerciseProps, ISessionProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
@@ -17,18 +18,13 @@ import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
 interface IExerciseEditorProps {
   isTemplate?: boolean
+  sessionID: string
+  exerciseID?: string
 }
 
-export const ExerciseEditor = ({ isTemplate }: IExerciseEditorProps) => {
+export const ExerciseEditor = ({ sessionID, exerciseID, isTemplate }: IExerciseEditorProps) => {
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
-
-  const params = useLocalSearchParams<{
-    sessionID: string
-    exerciseID?: string
-  }>()
-  const { sessionID, exerciseID } = params
-
   const allSessions = useAllSessionData()
 
   const storeKey = isTemplate ? TEMPLATES : SESSIONS
@@ -42,12 +38,17 @@ export const ExerciseEditor = ({ isTemplate }: IExerciseEditorProps) => {
 
   const targetExercise = useMemo(() => targetSession?.exercises?.find((e: IExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
 
-  const form = useForm({
-    defaultValues: {
-      title: targetExercise?.title || '',
-      comment: targetExercise?.comment || '',
-    },
+  const { form, closeAfterWrite } = useEditorDraft({
+    title: targetExercise?.title ?? '',
+    comment: targetExercise?.comment ?? '',
   })
+
+  const sessionPath = isTemplate ? '/template' : '/session'
+  const closeToSession = useCallback(
+    () => router.dismissTo({ pathname: `${sessionPath}/[sessionID]`, params: { sessionID } }),
+    [sessionID, sessionPath],
+  )
+  const headerLeft = useOwnerBack(closeToSession)
 
   const saveExercise = useCallback(() => {
     if (!sessionID) return
@@ -68,20 +69,19 @@ export const ExerciseEditor = ({ isTemplate }: IExerciseEditorProps) => {
         ...(comment !== (targetExercise?.comment ?? '') && { comment: comment.trim() }),
       }
       if (editExercise(sessionID, exerciseID, changes) !== 'success') return
-      router.dismissTo({
-        pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]`,
-        params: { sessionID },
-      })
+      closeAfterWrite(closeToSession)
       return
     }
 
     const id = uuid.v4()
     if (addExercise(sessionID, { id, title: title.trim(), comment: comment.trim() }) !== 'success') return
-    router.replace({
-      pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/exercise/[exerciseID]`,
-      params: { sessionID, exerciseID: id },
+    closeAfterWrite(() => {
+      router.replace({
+        pathname: `${sessionPath}/[sessionID]/exercise/[exerciseID]`,
+        params: { sessionID, exerciseID: id },
+      })
     })
-  }, [addExercise, editExercise, form, exerciseID, sessionID, isTemplate, t, targetExercise])
+  }, [addExercise, closeAfterWrite, closeToSession, editExercise, form, exerciseID, sessionID, sessionPath, t, targetExercise])
 
   const confirmDelete = useCallback(() => {
     if (!sessionID || !exerciseID) return
@@ -96,16 +96,13 @@ export const ExerciseEditor = ({ isTemplate }: IExerciseEditorProps) => {
           style: 'default',
           onPress: () => {
             if (deleteExercise(sessionID, exerciseID) !== 'success') return
-            router.dismissTo({
-              pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]`,
-              params: { sessionID },
-            })
+            closeAfterWrite(closeToSession)
           },
         },
       ],
       { cancelable: true },
     )
-  }, [t, deleteExercise, exerciseID, sessionID, isTemplate])
+  }, [t, closeAfterWrite, closeToSession, deleteExercise, exerciseID, sessionID])
 
   const title = useMemo(() => {
     let res = exerciseID ? t('header.editExercise') : t('header.createExercise')
@@ -121,7 +118,7 @@ export const ExerciseEditor = ({ isTemplate }: IExerciseEditorProps) => {
 
   return (
     <>
-      <Stack.Screen options={{ title, headerBackVisible: false }} />
+      <Stack.Screen options={{ title, headerLeft }} />
 
       <View className="flex-1">
         <Input form={form} name="title" className="mt-5" label={t('label.title')} autocomplete={uniqueExerciseTitles} required />

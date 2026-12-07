@@ -1,13 +1,15 @@
-import { useForm } from '@tanstack/react-form'
 import { uuid } from 'expo-modules-core'
-import { Tabs, useFocusEffect, useLocalSearchParams, router } from 'expo-router'
+import { Stack, useNavigation, router } from 'expo-router'
+import { TabActions } from 'expo-router/react-navigation'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, View, Alert } from 'react-native'
 
 import { Input } from '@/components/forms/input'
 import { getSessionTitle } from '@/global/helpers'
+import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
+import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { sessionFormSchema } from '@/global/schemas'
 import type { ISessionProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
@@ -16,17 +18,15 @@ import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
 interface ISessionEditorProps {
   isTemplate?: boolean
+  sessionID?: string
 }
 
 const REPLACER = ['id', 'title', 'exercises', 'sets', 'weight', 'reps', 'side']
 
-export const SessionEditor = ({ isTemplate }: ISessionEditorProps) => {
+export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) => {
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
-
-  const { sessionID } = useLocalSearchParams<{
-    sessionID?: string
-  }>()
+  const tabs = useNavigation('/(tabs)')
 
   const { addSession: addTemplateSession } = useTemplatesStore()
 
@@ -41,19 +41,14 @@ export const SessionEditor = ({ isTemplate }: ISessionEditorProps) => {
 
   const title = useMemo(() => getSessionTitle(targetSession, isTemplate), [targetSession, isTemplate])
 
-  const form = useForm({
-    defaultValues: {
-      title: '',
-      comment: '',
-    },
+  const { form, closeAfterWrite } = useEditorDraft({
+    title: targetSession?.title ?? '',
+    comment: targetSession?.comment ?? '',
   })
 
-  useFocusEffect(
-    useCallback(() => {
-      form.setFieldValue('title', targetSession?.title || '')
-      form.setFieldValue('comment', targetSession?.comment || '')
-    }, [form, targetSession]),
-  )
+  const listPath = isTemplate ? '/template' : '/session'
+  const closeToList = useCallback(() => router.dismissTo(listPath), [listPath])
+  const headerLeft = useOwnerBack(closeToList)
 
   const saveSession = useCallback(() => {
     const result = sessionFormSchema.safeParse(form.state.values)
@@ -70,17 +65,19 @@ export const SessionEditor = ({ isTemplate }: ISessionEditorProps) => {
         ...(title !== (targetSession?.title ?? '') && { title: title.trim() }),
       }
       if (editSession(sessionID, changes) !== 'success') return
-      router.dismissTo(`/${isTemplate ? 'template' : 'session'}`)
+      closeAfterWrite(closeToList)
       return
     }
 
     const id = uuid.v4()
     if (addSession({ id, comment: comment.trim(), title: title.trim() }) !== 'success') return
-    router.replace({
-      pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]`,
-      params: { sessionID: id },
+    closeAfterWrite(() => {
+      router.replace({
+        pathname: `${listPath}/[sessionID]`,
+        params: { sessionID: id },
+      })
     })
-  }, [addSession, editSession, form, sessionID, isTemplate, t, targetSession])
+  }, [addSession, closeAfterWrite, closeToList, editSession, form, sessionID, listPath, t, targetSession])
 
   const confirmDelete = useCallback(() => {
     if (!sessionID) return
@@ -95,13 +92,13 @@ export const SessionEditor = ({ isTemplate }: ISessionEditorProps) => {
           style: 'default',
           onPress: () => {
             if (deleteSession(sessionID) !== 'success') return
-            router.dismissTo(`/${isTemplate ? 'template' : 'session'}`)
+            closeAfterWrite(closeToList)
           },
         },
       ],
       { cancelable: true },
     )
-  }, [deleteSession, sessionID, isTemplate, t])
+  }, [closeAfterWrite, closeToList, deleteSession, sessionID, t])
 
   const copySession = useCallback(() => {
     if (!targetSession) return
@@ -113,12 +110,15 @@ export const SessionEditor = ({ isTemplate }: ISessionEditorProps) => {
       ...sessionCopy,
       title: sessionCopy.title + `(${t('copy')})`,
     })
-    if (result === 'success') router.replace('/template')
-  }, [addTemplateSession, targetSession, t])
+    if (result !== 'success') return
+
+    if (isTemplate) closeToList()
+    else tabs.dispatch(TabActions.jumpTo('template'))
+  }, [addTemplateSession, closeToList, isTemplate, tabs, targetSession, t])
 
   return (
     <>
-      <Tabs.Screen options={{ title }} />
+      <Stack.Screen options={{ title, headerLeft }} />
 
       <View className="flex-1">
         <Input form={form} name="title" className="mt-5" label={t('label.title')} />

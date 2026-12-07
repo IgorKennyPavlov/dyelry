@@ -1,6 +1,5 @@
 import AntDesign from '@expo/vector-icons/AntDesign'
-import { useForm } from '@tanstack/react-form'
-import { Stack, useFocusEffect, router, useLocalSearchParams } from 'expo-router'
+import { Stack, router } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, View, Pressable, ScrollView, Text } from 'react-native'
@@ -10,7 +9,9 @@ import { Input } from '@/components/forms/input'
 import { Select } from '@/components/forms/select'
 import { Muscles, MusclesReadable } from '@/global/constants'
 import type { TMuscle } from '@/global/constants'
+import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
+import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { exerciseDataFormSchema } from '@/global/schemas'
 import type { IExerciseDataProps } from '@/global/types'
 import { EXERCISE_DATA } from '@/store/keys'
@@ -21,14 +22,16 @@ interface ILoadingDistributionItem {
   value: string
 }
 
-export const ExerciseDataEditor = () => {
+interface IExerciseDataEditorProps {
+  exerciseTitle: string
+}
+
+const closeToExerciseData = () => router.dismissTo('/exercise-data')
+
+export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) => {
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
   const { [EXERCISE_DATA]: exercises, addExerciseData, editExerciseData, deleteExerciseData } = useExerciseDataStore()
-
-  const { exerciseTitle } = useLocalSearchParams<{
-    exerciseTitle: string
-  }>()
 
   const targetExerciseData = useMemo(() => {
     return Object.hasOwn(exercises, exerciseTitle) ? exercises[exerciseTitle] : undefined
@@ -43,26 +46,13 @@ export const ExerciseDataEditor = () => {
     return items
   }, [targetExerciseData])
   const [isEditing] = useState(() => !!targetExerciseData)
+  const headerLeft = useOwnerBack(closeToExerciseData)
 
-  const form = useForm({
-    defaultValues: {
-      unilateral: targetExerciseData?.unilateral || false,
-      bodyWeightRate: String(targetExerciseData?.bodyWeightRate ?? ''),
-      loadingDistribution: storedLoadingDistribution,
-    },
+  const { form, closeAfterWrite } = useEditorDraft({
+    unilateral: targetExerciseData?.unilateral ?? false,
+    bodyWeightRate: String(targetExerciseData?.bodyWeightRate ?? ''),
+    loadingDistribution: storedLoadingDistribution,
   })
-
-  useFocusEffect(
-    useCallback(() => {
-      form.setFieldValue('unilateral', targetExerciseData?.unilateral || false)
-      form.setFieldValue('bodyWeightRate', String(targetExerciseData?.bodyWeightRate ?? ''))
-      form.setFieldValue('loadingDistribution', storedLoadingDistribution)
-
-      return () => {
-        form.reset()
-      }
-    }, [form, storedLoadingDistribution, targetExerciseData]),
-  )
 
   const saveExerciseData = useCallback(() => {
     const formValues = form.state.values
@@ -97,12 +87,12 @@ export const ExerciseDataEditor = () => {
     const outcome = isEditing
       ? editExerciseData(exerciseTitle, changes)
       : addExerciseData(exerciseTitle, { unilateral, bodyWeightRate: rate, loadingDistribution: distribution })
-    if (outcome === 'success') router.dismissTo('/exercise-data')
-  }, [t, addExerciseData, editExerciseData, form, isEditing, exerciseTitle, targetExerciseData])
+    if (outcome === 'success') closeAfterWrite(closeToExerciseData)
+  }, [t, addExerciseData, closeAfterWrite, editExerciseData, form, isEditing, exerciseTitle, targetExerciseData])
 
   const removeExerciseData = useCallback(() => {
-    if (deleteExerciseData(exerciseTitle) === 'success') router.dismissTo('/exercise-data')
-  }, [deleteExerciseData, exerciseTitle])
+    if (deleteExerciseData(exerciseTitle) === 'success') closeAfterWrite(closeToExerciseData)
+  }, [closeAfterWrite, deleteExerciseData, exerciseTitle])
 
   const title = useMemo(() => {
     return `${(isEditing ? t('action.edit') : t('action.add')).toUpperCase()} (${exerciseTitle})`
@@ -118,7 +108,7 @@ export const ExerciseDataEditor = () => {
 
   return (
     <>
-      <Stack.Screen options={{ title, headerBackVisible: false }} />
+      <Stack.Screen options={{ title, headerLeft }} />
 
       <ScrollView className="flex-1">
         <Checkbox form={form} name="unilateral" label={t('label.unilateral')} />

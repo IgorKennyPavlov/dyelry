@@ -2,6 +2,8 @@ import { Stack } from 'expo-router'
 
 import { nestedStackScreenOptions } from '@/components/nested-stack-header'
 
+export const unstable_settings = { anchor: 'index' }
+
 const ExerciseLayout = () => {
   return (
     <Stack screenOptions={nestedStackScreenOptions}>

@@ -92,6 +92,8 @@
     "delete": "delete",
     "save": "save",
     "cancel": "cancel",
+    "back": "Back",
+    "discard": "discard",
     "confirm": "confirm",
     "retry": "retry",
     "stop": "stop",
@@ -119,6 +121,10 @@
     "saveSet": "save set"
   },
   "alert": {
+    "discardChanges": {
+      "title": "Discard unsaved changes?",
+      "text": "Your changes will be lost if you leave this editor."
+    },
     "userExists": "User {{newUser}} already exists!",
     "100PercentOverflow": "Percent value can't be more than 100",
     "removeDuplicates": "Remove duplicates!",

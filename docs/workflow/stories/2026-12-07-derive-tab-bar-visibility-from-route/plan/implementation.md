@@ -3,7 +3,7 @@
 ## Implementation
 
 - Read `useSegments()` in the [tabs layout](../../../../../src/app/%28tabs%29/_layout.tsx). Match the full `(tabs)/session/[sessionID]/exercise/[exerciseID]/set/timer` route and set `tabBarStyle` to hide the bar there. Keep `tabBarHideOnKeyboard` and the current tab options.
-- Remove the visibility hook from the [timer component](../../../../../src/features/workouts/session/timer.tsx) and delete the now-unused hook and store. Keep the timer’s bottom safe-area wrapper and its existing route transitions.
+- Remove the visibility hook from the timer component and delete the now-unused hook and store. Keep the timer’s bottom safe-area wrapper and its existing route transitions. [Timer component](../../../../../src/features/workouts/session/timer.tsx) · [Back navigation](../../../specs/2026-12-07-make-back-navigation-predictable.md)
 
 ## Verification
 

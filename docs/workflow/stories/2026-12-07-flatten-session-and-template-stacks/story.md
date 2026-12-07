@@ -12,7 +12,7 @@ Each workout tab currently adds a stack for the tab, the selected workout, and t
 
 ## Scope
 
-- Start after the Back and Save behavior is implemented and verified. Remove the two inner stack layouts in each workout tab and keep one stack per tab.
+- Preserve the verified Back and Save behavior as each workout tab moves to one stack. Remove the two inner stack layouts per workout tab. [Back navigation](../../specs/2026-12-07-make-back-navigation-predictable.md) · [Workout write outcomes](../../specs/2026-12-07-navigate-after-successful-workout-writes.md)
 - Keep the route directories, public paths, parameter names, and separate Session and Template histories. Apply each moved screen’s header options in its owning stack.
 
 ## Acceptance Direction

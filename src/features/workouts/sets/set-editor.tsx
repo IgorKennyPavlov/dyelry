@@ -1,5 +1,4 @@
-import { useForm } from '@tanstack/react-form'
-import { Stack, useFocusEffect, useLocalSearchParams, router } from 'expo-router'
+import { Stack, useFocusEffect, router } from 'expo-router'
 import { useCallback, useState, useRef, type RefObject, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, Button, View, ScrollView, Alert } from 'react-native'
@@ -8,7 +7,9 @@ import { Input } from '@/components/forms/input'
 import { Select } from '@/components/forms/select'
 import { Feels, FeelsReadable, FeelsColors, SidesReadable } from '@/global/constants'
 import { getIntervalSeconds } from '@/global/helpers'
+import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
+import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { setFormSchema } from '@/global/schemas'
 import type { ISessionProps, IExerciseProps } from '@/global/types'
 import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '@/store/keys'
@@ -18,9 +19,12 @@ import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
 interface ISetEditorProps {
   isTemplate?: boolean
+  sessionID: string
+  exerciseID: string
+  setID: string
 }
 
-export const SetEditor = ({ isTemplate }: ISetEditorProps) => {
+export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEditorProps) => {
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
 
@@ -31,13 +35,6 @@ export const SetEditor = ({ isTemplate }: ISetEditorProps) => {
   const store = useStore()
   const sessions = (store as unknown as Record<string, unknown>)[storeKey] as ISessionProps[]
   const { editSet, deleteSet } = store
-
-  const params = useLocalSearchParams<{
-    sessionID: string
-    exerciseID: string
-    setID: string
-  }>()
-  const { sessionID, exerciseID, setID } = params
 
   const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])
 
@@ -50,15 +47,23 @@ export const SetEditor = ({ isTemplate }: ISetEditorProps) => {
 
   const isEditing = targetSet?.weight !== undefined && targetSet.reps !== undefined
 
-  const form = useForm({
-    defaultValues: {
-      weight: String(targetSet?.weight ?? ''),
-      reps: String(targetSet?.reps ?? ''),
-      feels: isEditing ? targetSet.feels : (targetSet?.feels ?? Feels.Ok),
-      comment: String(targetSet?.comment || ''),
-      side: targetSet?.side,
-    },
+  const { form, closeAfterWrite } = useEditorDraft({
+    weight: String(targetSet?.weight ?? ''),
+    reps: String(targetSet?.reps ?? ''),
+    feels: isEditing ? targetSet.feels : (targetSet?.feels ?? Feels.Ok),
+    comment: targetSet?.comment ?? '',
+    side: targetSet?.side,
   })
+
+  const closeToExercise = useCallback(
+    () =>
+      router.dismissTo({
+        pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/exercise/[exerciseID]`,
+        params: { sessionID, exerciseID },
+      }),
+    [sessionID, exerciseID, isTemplate],
+  )
+  const headerLeft = useOwnerBack(closeToExercise)
 
   useFocusEffect(
     useCallback(() => {
@@ -109,11 +114,8 @@ export const SetEditor = ({ isTemplate }: ISetEditorProps) => {
 
     if (editSet(sessionID, exerciseID, setID, updatedSet) !== 'success') return
 
-    router.dismissTo({
-      pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/exercise/[exerciseID]`,
-      params: { sessionID, exerciseID },
-    })
-  }, [t, form, editSet, sessionID, exerciseID, setID, targetSet, isTemplate, isUnilateral])
+    closeAfterWrite(closeToExercise)
+  }, [t, form, closeAfterWrite, closeToExercise, editSet, sessionID, exerciseID, setID, targetSet, isUnilateral])
 
   const confirmDelete = useCallback(() => {
     if (!sessionID || !exerciseID || !setID) return
@@ -128,16 +130,13 @@ export const SetEditor = ({ isTemplate }: ISetEditorProps) => {
           style: 'default',
           onPress: () => {
             if (deleteSet(sessionID, exerciseID, setID) !== 'success') return
-            router.dismissTo({
-              pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/exercise/[exerciseID]`,
-              params: { sessionID, exerciseID },
-            })
+            closeAfterWrite(closeToExercise)
           },
         },
       ],
       { cancelable: true },
     )
-  }, [t, deleteSet, exerciseID, sessionID, setID, isTemplate])
+  }, [t, closeAfterWrite, closeToExercise, deleteSet, exerciseID, sessionID, setID])
 
   const title = useMemo(() => {
     let res = isEditing ? t('header.editSet') : t('header.inputSetParams')
@@ -171,7 +170,7 @@ export const SetEditor = ({ isTemplate }: ISetEditorProps) => {
 
   return (
     <>
-      <Stack.Screen options={{ title }} />
+      <Stack.Screen options={{ title, headerLeft }} />
 
       <ScrollView className="flex-1">
         {isUnilateral && (

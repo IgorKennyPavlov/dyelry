@@ -1,6 +1,7 @@
 import MCI from '@expo/vector-icons/MaterialCommunityIcons'
 import { uuid } from 'expo-modules-core'
-import { router } from 'expo-router'
+import { router, useNavigation } from 'expo-router'
+import { TabActions } from 'expo-router/react-navigation'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable, type GestureResponderEvent } from 'react-native'
@@ -20,6 +21,7 @@ export const SessionListItem = (props: TSessionListItemProps) => {
   const { item: targetSession, isTemplate } = props
   const basePart = isTemplate ? 'template' : 'session'
   const { t } = useTranslation()
+  const tabs = useNavigation('/(tabs)')
 
   const { addSession } = useSessionsStore()
 
@@ -59,8 +61,8 @@ export const SessionListItem = (props: TSessionListItemProps) => {
     const tplString = JSON.stringify(targetSession, REPLACER)
     const sessionCopy: ISessionProps = JSON.parse(tplString, (key: string, value: unknown) => (key === 'id' ? uuid.v4() : value))
 
-    if (addSession(sessionCopy) === 'success') router.push('/session')
-  }, [targetSession, addSession])
+    if (addSession(sessionCopy) === 'success') tabs.dispatch(TabActions.jumpTo('session'))
+  }, [targetSession, addSession, tabs])
 
   return (
     <Pressable className={listItemClasses.plaque} onPress={openSession}>
