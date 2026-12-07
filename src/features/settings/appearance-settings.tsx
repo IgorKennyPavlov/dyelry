@@ -5,17 +5,15 @@ import { SettingsOption } from './settings-option'
 
 import { appearancePreferences, type TAppearancePreference } from '@/global/appearance/appearance-preference'
 import { useAppAppearance } from '@/global/appearance/appearance-provider'
+import { attemptAsync } from '@/global/attempt'
 
 export const AppearanceSettings = () => {
   const { t } = useTranslation()
   const { preference, saving, changeAppearance } = useAppAppearance()
 
   const selectAppearance = async (selection: TAppearancePreference) => {
-    try {
-      await changeAppearance(selection)
-    } catch {
-      Alert.alert(t('alert.appearanceSaveFailed'))
-    }
+    const saved = await attemptAsync(() => changeAppearance(selection))
+    if (!saved.ok) Alert.alert(t('alert.appearanceSaveFailed'))
   }
 
   return (

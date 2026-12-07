@@ -3,7 +3,14 @@ import assert from 'node:assert/strict'
 import path from 'node:path'
 import { test } from 'node:test'
 
-const eslint = new ESLint({ cwd: path.resolve(import.meta.dirname, '..') })
+const eslint = new ESLint({
+  cwd: path.resolve(import.meta.dirname, '..'),
+  // These in-memory fixtures only exercise syntax and do not belong to the app's TypeScript project.
+  overrideConfig: {
+    languageOptions: { parserOptions: { projectService: false } },
+    rules: { 'dyelry/prefer-attempt': 'off' },
+  },
+})
 
 async function check(source: string, expectedCount: number, extension: 'ts' | 'tsx' | 'js' | 'jsx' = 'ts') {
   const [{ messages }] = await eslint.lintText(`${source}\n`, { filePath: `src/re-export-fixture.${extension}` })

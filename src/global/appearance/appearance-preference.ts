@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { Appearance } from 'react-native'
 
+import { attemptAsync } from '@/global/attempt'
+
 const appearanceKey = 'appearance'
 
 export const appearancePreferences = ['light', 'dark', 'system'] as const
@@ -12,13 +14,12 @@ export const applyNativeAppearance = (preference: TAppearancePreference) => {
 }
 
 const loadAppearance = async (): Promise<TAppearancePreference> => {
-  try {
-    const saved = await AsyncStorage.getItem(appearanceKey)
-    return appearancePreferences.find((preference) => preference === saved) ?? 'system'
-  } catch (error) {
-    console.warn('Could not load the appearance preference', error)
+  const saved = await attemptAsync(() => AsyncStorage.getItem(appearanceKey))
+  if (!saved.ok) {
+    console.warn('Could not load the appearance preference', saved.error)
     return 'system'
   }
+  return appearancePreferences.find((preference) => preference === saved.value) ?? 'system'
 }
 
 export const appearanceReady = loadAppearance().then((preference) => {

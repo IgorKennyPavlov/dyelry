@@ -13,6 +13,8 @@ import type { IWorkoutEnvelope } from './workout-json'
 import { getWorkoutStoreKey, USERS } from '../keys'
 import type { TWorkoutStore } from '../keys'
 
+import { attempt } from '@/global/attempt'
+
 export type TWorkoutMutationOutcome = 'success' | 'failure'
 
 type TWorkoutMutation<T> = (recipe: (draft: T) => void | false) => TWorkoutMutationOutcome
@@ -43,14 +45,15 @@ export const createWorkoutStore =
         if (Object.is(current, next)) return 'success'
         if (!Object.hasOwn(next, collection)) return reject(key)
 
-        try {
-          const envelope = encodeWorkoutCollection(collection, account.envelope, next[collection])
+        const previous = account.envelope
+        const saved = attempt(() => {
+          const envelope = encodeWorkoutCollection(collection, previous, next[collection])
           resolveStoreFile(key)
           replaceWorkoutFile(key, envelope)
-          account.envelope = envelope
-        } catch (error) {
-          return reject(`${key}: ${String(error)}`)
-        }
+          return envelope
+        })
+        if (!saved.ok) return reject(`${key}: ${String(saved.error)}`)
+        account.envelope = saved.value
 
         if (replace) {
           set(next as T, true)
@@ -85,15 +88,17 @@ export const createWorkoutStore =
       load: (username?: string) => {
         if (!isActive(username)) return
         const key = getWorkoutStoreKey(collection, username)
-        try {
+        const result = attempt(() => {
           const { envelope } = loadWorkoutFile(collection, key)
           apply(username, envelope)
-        } catch (error) {
+        })
+        if (!result.ok) {
           if (isActive(username)) {
             const sameAccount = loaded?.username === username
             loaded = { username }
             if (!sameAccount) updateLive({ [collection]: useStore.getInitialState()[collection] } as Partial<T>)
           }
+          const { error } = result
           throw new Error(`${key}: ${error instanceof Error ? error.message : String(error)}`)
         }
       },

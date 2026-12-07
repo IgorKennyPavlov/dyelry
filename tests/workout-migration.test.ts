@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, mock, test } from 'bun:test'
+import { beforeEach, describe, expect, mock, spyOn, test } from 'bun:test'
 import type { DocumentPickerAsset } from 'expo-document-picker'
 import type { DirectoryCreateOptions } from 'expo-file-system'
 import assert from 'node:assert/strict'
@@ -168,7 +168,7 @@ const { useExerciseDataStore } = await import('@/store/persistent-store/exercise
 const { useSessionsStore } = await import('@/store/persistent-store/sessions-store')
 const { useTemplatesStore } = await import('@/store/persistent-store/templates-store')
 const { getActiveUsername, useUsersStore } = await import('@/store/persistent-store/users-store')
-const { relocateLegacyStores, resolveStoreFile } = await import('@/store/persistent-store/store-files')
+const { relocateLegacyStores, replaceStoreFile, resolveStoreFile } = await import('@/store/persistent-store/store-files')
 
 const stores = { [SESSIONS]: useSessionsStore, [TEMPLATES]: useTemplatesStore, [EXERCISE_DATA]: useExerciseDataStore }
 const start: ISerializedDate = { revivingType: 'data', value: '2026-12-05T06:15:00.000Z' }
@@ -551,6 +551,33 @@ describe('versioned workout data', () => {
 })
 
 describe('backup import confirmation', () => {
+  test('reports a synchronous picker failure and rejected confirmation without replacing the backup destination', async () => {
+    const original = raw(SESSIONS, workout(currentSets), 1)
+    const uri = seedFile(SESSIONS, original)
+    useSessionsStore.load()
+    const live = useSessionsStore.getState()
+    const confirm = mock(async () => {
+      throw new Error('Confirmation interrupted')
+    })
+    const pickerError = 'Native picker unavailable'
+    pickDocument = () => {
+      throw pickerError
+    }
+    await useSessionsStore.importBackup(undefined, confirm)
+    expect(confirm).not.toHaveBeenCalled()
+
+    const backup = raw(SESSIONS, workout(currentSets, 'Restored'), 1)
+    const source = pick(backup)
+    await useSessionsStore.importBackup(undefined, confirm)
+
+    expect(confirm).toHaveBeenCalledTimes(1)
+    expect(alertUser.mock.calls).toEqual([[expect.stringContaining(pickerError)], [expect.stringContaining('Confirmation interrupted')]])
+    expect(useSessionsStore.getState()).toBe(live)
+    expect(readFile(uri)).toBe(original)
+    expect(readFile(source)).toBe(backup)
+    expect(moves).toHaveLength(0)
+  })
+
   test('does not request confirmation if the picker is canceled', async () => {
     const original = raw(SESSIONS, workout(currentSets), 1)
     const uri = seedFile(SESSIONS, original)
@@ -682,6 +709,64 @@ describe('rejections', () => {
 })
 
 describe('recoverable writes and account routing', () => {
+  test('tries rollback before rethrowing the original publication failure', () => {
+    const existing = raw(SESSIONS, workout(currentSets), 1)
+    const uri = seedFile(SESSIONS, existing)
+    const previous = path(SESSIONS, undefined, 'previous')
+    const staged = path(SESSIONS, undefined, 'pending')
+    const publishError = { step: 'publish' }
+    const rollbackError = { step: 'rollback' }
+    const order: string[] = []
+    const warning = spyOn(console, 'warn').mockImplementation(() => {
+      order.push('warn')
+    })
+    interceptMove = (from, to) => {
+      order.push(`${from} -> ${to}`)
+      if (from === staged) throw publishError
+      if (from === previous) throw rollbackError
+    }
+    try {
+      assert.throws(
+        () => replaceStoreFile(SESSIONS, raw(SESSIONS, [], 1)),
+        (error) => error === publishError,
+      )
+      expect(order).toEqual([`${uri} -> ${previous}`, `${staged} -> ${uri}`, `${previous} -> ${uri}`, 'warn'])
+      expect(warning).toHaveBeenCalledTimes(1)
+      expect(warning.mock.calls[0][1]).toBe(rollbackError)
+      expect(files.has(uri)).toBe(false)
+      expect(readFile(previous)).toBe(existing)
+    } finally {
+      warning.mockRestore()
+    }
+
+    interceptMove = undefined
+    expect(resolveStoreFile(SESSIONS).textSync()).toBe(existing)
+    expect(files.has(previous)).toBe(false)
+  })
+
+  test('warns about unsuccessful cleanup after publishing the replacement', () => {
+    const existing = raw(SESSIONS, workout(currentSets), 1)
+    const replacement = raw(SESSIONS, [], 1)
+    const uri = seedFile(SESSIONS, existing)
+    const previous = path(SESSIONS, undefined, 'previous')
+    const cleanupError = { step: 'cleanup' }
+    interceptDelete = (target) => {
+      expect(target).toBe(previous)
+      expect(readFile(uri)).toBe(replacement)
+      throw cleanupError
+    }
+    const warning = spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      replaceStoreFile(SESSIONS, replacement)
+      expect(warning).toHaveBeenCalledTimes(1)
+      expect(warning.mock.calls[0][1]).toBe(cleanupError)
+      expect(readFile(previous)).toBe(existing)
+      expect(resolveStoreFile(SESSIONS).textSync()).toBe(replacement)
+    } finally {
+      warning.mockRestore()
+    }
+  })
+
   test('leaves the original live file in place when staging is interrupted and can retry', () => {
     const original = raw(SESSIONS, workout(legacySets))
     const uri = seedFile(SESSIONS, original)

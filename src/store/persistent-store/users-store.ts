@@ -7,6 +7,8 @@ import { decodeUsers, encodeUsers } from './users-json'
 import type { TUsers } from './users-json'
 import { USERS } from '../keys'
 
+import { attempt } from '@/global/attempt'
+
 interface IUsersStore {
   [USERS]: TUsers
   load: () => void
@@ -20,20 +22,20 @@ export const useUsersStore = create<IUsersStore>()((set, get) => {
   let loaded = false
 
   const save = (edit: (users: TUsers) => void, deleteName?: string) => {
-    try {
+    const saved = attempt(() => {
       if (!loaded) throw new Error(t('alert.usersLoadFailed'))
       const current = get()[USERS]
       const users = produce(current, edit)
-      if (current === users) return true
+      if (current === users) return
 
       saveUserIndex(users, deleteName)
       set({ [USERS]: users })
-      return true
-    } catch (error) {
-      const message = deleteName === undefined ? t('alert.usersSaveFailed') : t('alert.deleteUserFailed', { username: deleteName })
-      alert(`${message}\n${String(error)}`)
-      return false
-    }
+    })
+    if (saved.ok) return true
+
+    const message = deleteName === undefined ? t('alert.usersSaveFailed') : t('alert.deleteUserFailed', { username: deleteName })
+    alert(`${message}\n${String(saved.error)}`)
+    return false
   }
 
   return {

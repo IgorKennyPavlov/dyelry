@@ -5,6 +5,8 @@ import type { TUsers } from './users-json'
 import { decodeWorkout } from './workout-json'
 import { getWorkoutStoreKey, SESSIONS, USERS, WORKOUT_STORES } from '../keys'
 
+import { attempt } from '@/global/attempt'
+
 const documentDirectory = () => new Directory(Paths.document, 'dyelry')
 const workoutCollection = (key: string) =>
   WORKOUT_STORES.find((collection) => key === collection || (key.startsWith(`${collection}-`) && key.length > collection.length + 1))
@@ -95,31 +97,28 @@ export const resolveStoreFile = (key: string) => {
 export const relocateLegacyStores = (excluded: readonly string[] = []) => {
   const failures = new Map<string, string>()
   const keys = new Set<string>([USERS, ...WORKOUT_STORES])
-  try {
+  const scan = attempt(() => {
     const cache = Paths.cache
     if (cache.exists) {
       for (const entry of cache.list()) {
         if (!(entry instanceof Directory)) continue
         const key = entry.name
         if (!isStoreKey(key) || keys.has(key) || excluded.includes(key)) continue
-        try {
-          if (entry.list().some((file) => file instanceof File && (file.name === `${key}.json` || file.name === `${key}.previous`))) {
-            keys.add(key)
-          }
-        } catch (error) {
-          failures.set(key, `${key}: ${String(error)}`)
-        }
+        const hasStore = attempt(() =>
+          entry.list().some((file) => file instanceof File && (file.name === `${key}.json` || file.name === `${key}.previous`)),
+        )
+        if (!hasStore.ok) failures.set(key, `${key}: ${String(hasStore.error)}`)
+        else if (hasStore.value) keys.add(key)
       }
     }
-  } catch (error) {
-    failures.set('', String(error))
-  }
+  })
+  if (!scan.ok) failures.set('', String(scan.error))
 
   for (const key of keys) {
     if (excluded.includes(key)) continue
-    try {
-      resolveStoreFile(key)
-    } catch (error) {
+    const relocated = attempt(() => resolveStoreFile(key))
+    if (!relocated.ok) {
+      const { error } = relocated
       failures.set(key, `${key}: ${error instanceof Error ? error.message : String(error)}`)
     }
   }
@@ -139,23 +138,18 @@ export const replaceStoreFile = (key: string, text: string, beforePublish?: () =
     removeFile(previous)
     new File(current).moveSync(previous)
   }
-  try {
-    staged.moveSync(current)
-  } catch (error) {
+  const installed = attempt(() => staged.moveSync(current))
+  if (!installed.ok) {
     if (!current.exists && previous.exists) {
-      try {
-        new File(previous).moveSync(current)
-      } catch (restoreError) {
-        console.warn(`Could not restore ${key} immediately. Retry will use the previous file`, restoreError)
+      const restored = attempt(() => new File(previous).moveSync(current))
+      if (!restored.ok) {
+        console.warn(`Could not restore ${key} immediately. Retry will use the previous file`, restored.error)
       }
     }
-    throw error
+    throw installed.error
   }
-  try {
-    removeFile(previous)
-  } catch (error) {
-    console.warn(`Could not remove replaced file ${key}`, error)
-  }
+  const cleanup = attempt(() => removeFile(previous))
+  if (!cleanup.ok) console.warn(`Could not remove replaced file ${key}`, cleanup.error)
 }
 
 const deletionDirectory = () => new Directory(documentDirectory(), 'profile-deletion')
@@ -235,13 +229,11 @@ export const saveUserIndex = (users: TUsers, deleted?: string) => {
   const text = encodeUsers(users)
   if (!deleted || ownsProfileFiles(users, deleted)) return replaceStoreFile(USERS, text)
 
+  // eslint-disable-next-line dyelry/prefer-attempt -- Resolve the deletion marker even when publishing the index throws.
   try {
     replaceStoreFile(USERS, text, () => stageProfileDeletion(deleted))
   } finally {
-    try {
-      recoverProfileDeletion()
-    } catch (error) {
-      console.warn('Profile deletion recovery will retry', error)
-    }
+    const recovery = attempt(() => recoverProfileDeletion())
+    if (!recovery.ok) console.warn('Profile deletion recovery will retry', recovery.error)
   }
 }

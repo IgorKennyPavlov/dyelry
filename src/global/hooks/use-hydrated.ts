@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert } from 'react-native'
 
+import { attempt } from '@/global/attempt'
 import { EXERCISE_DATA, getWorkoutStoreKey, SESSIONS, TEMPLATES, USERS } from '@/store/keys'
 import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
@@ -28,13 +29,8 @@ export const useHydrated = () => {
   const username = useUsersStore(getActiveUsername)
 
   const retry = useCallback(() => {
-    let usersError: string | undefined
-    try {
-      useUsersStore.getState().load()
-    } catch (error) {
-      usersError = error instanceof Error ? error.message : String(error)
-    }
-
+    const users = attempt(() => useUsersStore.getState().load())
+    const usersError = users.ok ? undefined : users.error instanceof Error ? users.error.message : String(users.error)
     const active = getActiveUsername(useUsersStore.getState())
     // The user index and selected workout stores resolve their own files as part of loading.
     const excluded = usersError ? [USERS] : [USERS, ...workoutStores.map(([collection]) => getWorkoutStoreKey(collection, active))]
@@ -52,10 +48,11 @@ export const useHydrated = () => {
     reportedStartup.current = startup
     for (const [collection, store] of workoutStores) {
       const key = getWorkoutStoreKey(collection, username)
-      try {
-        store.load(username)
+      const result = attempt(() => store.load(username))
+      if (result.ok) {
         errors.delete(key)
-      } catch (error) {
+      } else {
+        const { error } = result
         errors.set(key, error instanceof Error ? error.message : String(error))
       }
     }

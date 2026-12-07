@@ -6,6 +6,7 @@ import { FlagRU } from './flags/ru'
 import { FlagUS } from './flags/us'
 import { SettingsOption } from './settings-option'
 
+import { attemptAsync } from '@/global/attempt'
 import { changeAppLanguage } from '@/global/i18n/i18n'
 
 const languages = [
@@ -21,10 +22,10 @@ export const LanguageSettings = () => {
     if (saving || locale === i18n.resolvedLanguage) return
 
     setSaving(true)
+    // eslint-disable-next-line dyelry/prefer-attempt -- Clear saving even if showing the failure alert throws.
     try {
-      await changeAppLanguage(locale)
-    } catch {
-      Alert.alert(t('alert.languageSaveFailed'))
+      const saved = await attemptAsync(() => changeAppLanguage(locale))
+      if (!saved.ok) Alert.alert(t('alert.languageSaveFailed'))
     } finally {
       setSaving(false)
     }

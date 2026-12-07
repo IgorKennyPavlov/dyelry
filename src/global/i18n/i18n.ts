@@ -6,6 +6,8 @@ import { initReactI18next } from 'react-i18next'
 import translationEn from './en-US.json'
 import translationRu from './ru-RU.json'
 
+import { attemptAsync } from '@/global/attempt'
+
 const resources = {
   'en-US': { translation: translationEn },
   'ru-RU': { translation: translationRu },
@@ -17,16 +19,18 @@ const fallbackLanguage = 'en-US'
 const getInitialLanguage = async () => {
   let language = fallbackLanguage
 
-  try {
+  const loaded = await attemptAsync(async () => {
     const savedLanguage = await AsyncStorage.getItem(languageKey)
     if (savedLanguage) return savedLanguage
 
     const deviceLanguage = getLocales()[0]?.languageTag
     if (deviceLanguage && Object.hasOwn(resources, deviceLanguage)) language = deviceLanguage
     await AsyncStorage.setItem(languageKey, language)
-  } catch (error) {
-    console.warn('Could not load or save the startup language', error)
-  }
+    return language
+  })
+  if (loaded.ok) return loaded.value
+
+  console.warn('Could not load or save the startup language', loaded.error)
 
   return language
 }

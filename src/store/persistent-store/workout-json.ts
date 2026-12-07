@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { EXERCISE_DATA, SESSIONS } from '../keys'
 import type { TWorkoutStore } from '../keys'
 
+import { attempt } from '@/global/attempt'
 import { Feels, Muscles, Sides } from '@/global/constants'
 
 export const WORKOUT_VERSION = 1
@@ -149,7 +150,7 @@ const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown, ve
 }
 
 export const decodeWorkout = (text: string, collection: TWorkoutStore, context: string, allowLocalPlaceholder = false) => {
-  try {
+  const decoded = attempt(() => {
     const raw: unknown = JSON.parse(text)
     if (raw && typeof raw === 'object' && 'version' in raw && raw.version !== 0 && raw.version !== WORKOUT_VERSION) {
       throw new Error(`Unsupported version ${JSON.stringify(raw.version)}`)
@@ -165,10 +166,12 @@ export const decodeWorkout = (text: string, collection: TWorkoutStore, context: 
     validateWorkoutCollection(collection, state[collection], version)
     const envelope: IWorkoutEnvelope = { ...fields, state, version: WORKOUT_VERSION }
     return { envelope, migrated: version === 0 }
-  } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error)
-    throw new Error(`${context}: ${detail}`)
-  }
+  })
+  if (decoded.ok) return decoded.value
+
+  const { error } = decoded
+  const detail = error instanceof Error ? error.message : String(error)
+  throw new Error(`${context}: ${detail}`)
 }
 
 export const reviveWorkoutCollection = (collection: TWorkoutStore, envelope: IWorkoutEnvelope): unknown => {

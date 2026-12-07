@@ -4,6 +4,7 @@ const universeNative = require('eslint-config-universe/flat/native')
 
 const noChainedParentImports = require('./eslint-rules/no-chained-parent-imports.ts').default
 const noReExports = require('./eslint-rules/no-re-exports.ts').default
+const preferAttempt = require('./eslint-rules/prefer-attempt.ts').default
 
 // Keep the two Hooks rules that DYELry used before Universe added the React Compiler preset.
 const nativeConfig = universeNative.map((config) => {
@@ -32,7 +33,7 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['metro.config.js'],
+    files: ['eslint.config.js', 'metro.config.js'],
     languageOptions: {
       globals: { __dirname: 'readonly' },
     },
@@ -75,6 +76,7 @@ module.exports = defineConfig([
         rules: {
           'no-chained-parent-imports': noChainedParentImports,
           'no-re-exports': noReExports,
+          'prefer-attempt': preferAttempt,
         },
       },
     },
@@ -84,8 +86,16 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['src/**/*.ts', 'src/**/*.tsx'],
+    files: ['src/**/*.{ts,tsx}'],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: __dirname,
+        jsDocParsingMode: 'none',
+      },
+    },
     rules: {
+      'dyelry/prefer-attempt': 'error',
       'max-lines': ['error', { max: 300, skipBlankLines: false, skipComments: false }],
     },
   },
