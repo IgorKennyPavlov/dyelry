@@ -4,7 +4,7 @@ DYELry pins Prettier `3.10.1` as a development dependency. The root configuratio
 
 ## Release selection
 
-Prettier `3.10.1` was published on November 12, 2026 and was the newest stable 3.x release that met DYELry’s 14-day minimum on December 7. Prettier `3.10.2` was published on December 3 and reaches the minimum on December 17 at 13:35:33 Tashkent time. [Release-age policy](../../../bunfig.toml) [npm registry metadata](https://registry.npmjs.org/prettier) [Prettier 3.10.1 release](https://github.com/prettier/prettier/releases/tag/3.10.1)
+Prettier `3.10.1` was published on November 12, 2026 and was the newest stable 3.x release that met DYELry’s 14-day minimum on December 7. Prettier `3.10.2` was published on December 3 and would have reached the 14-day cutoff on December 17 at 13:35:33 Tashkent time. [Release-age policy](../../../bunfig.toml) [npm registry metadata](https://registry.npmjs.org/prettier) [Prettier 3.10.1 release](https://github.com/prettier/prettier/releases/tag/3.10.1)
 
 ## Verification
 
