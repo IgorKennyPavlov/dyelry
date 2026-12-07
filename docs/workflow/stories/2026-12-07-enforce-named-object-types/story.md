@@ -8,7 +8,7 @@ Contributors can read component and function signatures by name and find each ob
 
 ## Context
 
-DYELry already uses `I` for interfaces and `T` for type aliases. An ESLint dry run with the proposed selector found 15 inline object types across 14 app files, including component props, route parameters, and storage state. [Contributor conventions](../../../../AGENTS.md) · [Example props](../../../../src/components/i18n/lang-selector.tsx) · [Example route parameters](../../../../src/features/workouts/sets/set-editor.tsx)
+DYELry already uses `I` for interfaces and `T` for type aliases. An ESLint dry run with the proposed selector found 15 inline object types across 14 app files, including component props, route parameters, and storage state. [Contributor conventions](../../../../AGENTS.md) · [Example storage state](../../../../src/store/persistent-store/create-workout-store.ts) · [Example route parameters](../../../../src/features/workouts/sets/set-editor.tsx)
 
 ## Scope
 

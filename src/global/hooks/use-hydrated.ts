@@ -21,7 +21,7 @@ interface IStartup {
 }
 
 export const useHydrated = () => {
-  const { t } = useTranslation()
+  const { i18n } = useTranslation()
   const [startup, setStartup] = useState<IStartup>()
   const [loaded, setLoaded] = useState<{ username?: string; startup: IStartup }>()
   const reportedStartup = useRef<IStartup>(undefined)
@@ -62,12 +62,13 @@ export const useHydrated = () => {
     setLoaded({ username, startup })
 
     if (errors.size) {
+      const t = i18n.t
       Alert.alert(t('alert.workoutLoadFailed'), [...errors.values()].join('\n\n'), [
         { text: t('action.cancel'), style: 'cancel' },
         { text: t('action.retry'), onPress: retry },
       ])
     }
-  }, [startup, username, retry, t])
+  }, [startup, username, retry, i18n])
 
   return { hydrated: !!loaded && loaded.startup === startup && loaded.username === username, usersError: startup?.usersError, retry }
 }

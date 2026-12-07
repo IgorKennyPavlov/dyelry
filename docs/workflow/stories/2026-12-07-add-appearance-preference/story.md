@@ -8,7 +8,7 @@ Users can choose a light or dark appearance, or let DYELry follow their device. 
 
 ## Context
 
-DYELry currently forces a light appearance. NativeWind supports three appearance preferences, and the Settings route and shared palette provide the entry point and colors for this change. [Expo app configuration](../../../../app.json) · [NativeWind color scheme API](https://www.nativewind.dev/docs/api/use-color-scheme)
+DYELry currently forces a light appearance. NativeWind supports three appearance preferences, and the Settings route and shared palette provide the entry point and colors for this change. [Settings spec](../../specs/2026-12-07-add-profile-menu-and-settings.md) · [Shared palette spec](../../specs/2026-12-07-centralize-ui-colors.md) · [Expo app configuration](../../../../app.json) · [NativeWind color scheme API](https://www.nativewind.dev/docs/api/use-color-scheme)
 
 ## Scope
 

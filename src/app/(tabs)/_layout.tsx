@@ -1,10 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import { Tabs, useSegments } from 'expo-router'
+import { Tabs, useFocusEffect, useRouter, useSegments } from 'expo-router'
+import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { HeaderMenu } from '@/components/header-menu'
+import { ProfileMenu } from '@/features/profiles/profile-menu'
 import { lightColors } from '@/global/styles/light-colors'
+import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
 
 export const unstable_settings = { anchor: 'session' }
 
@@ -12,8 +14,19 @@ const tabIconColor = (focused: boolean) => (focused ? lightColors.tab.active : l
 
 const AppTabs = () => {
   const { t } = useTranslation()
+  const router = useRouter()
   const segments = useSegments()
+  const activeUser = useUsersStore(getActiveUsername)
   const isSessionTimer = segments.join('/') === '(tabs)/session/[sessionID]/exercise/[exerciseID]/set/timer'
+
+  useFocusEffect(
+    useCallback(() => {
+      // A warm link can enter this layout over a picker with an in-progress draft.
+      if (!activeUser) router.dismissTo('/')
+    }, [activeUser, router]),
+  )
+
+  if (!activeUser) return null
 
   return (
     <Tabs
@@ -23,7 +36,7 @@ const AppTabs = () => {
         headerTintColor: lightColors.header.foreground,
         tabBarHideOnKeyboard: true,
         tabBarStyle: { display: isSessionTimer ? 'none' : 'flex' },
-        headerRight: () => <HeaderMenu />,
+        headerRight: () => <ProfileMenu />,
         headerRightContainerStyle: { paddingHorizontal: 12 },
       }}
     >

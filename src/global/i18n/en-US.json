@@ -20,10 +20,12 @@
     "createExercise": "Create exercise",
     "editSet": "Edit set",
     "inputSetParams": "Input set params",
-    "userSelect": "Select or create a user"
+    "userSelect": "Select or create a user",
+    "settings": "Settings"
   },
   "label": {
     "newUser": "new user",
+    "language": "Language",
     "unilateral": "unilateral",
     "bodyWeightRate": "used body weight rate (%, for bodyweight exercises)",
     "muscleGroup": "muscle group",
@@ -93,6 +95,8 @@
     "save": "save",
     "cancel": "cancel",
     "back": "Back",
+    "openProfileMenu": "Opens the profile menu",
+    "signOut": "Sign out",
     "discard": "discard",
     "confirm": "confirm",
     "retry": "retry",
@@ -129,6 +133,7 @@
     "100PercentOverflow": "Percent value can't be more than 100",
     "removeDuplicates": "Remove duplicates!",
     "usersLoadFailed": "Could not load profiles",
+    "languageSaveFailed": "Could not save the language preference",
     "usersSaveFailed": "Could not save profiles",
     "deleteUserFailed": "Could not delete profile {{username}}",
     "workoutLoadFailed": "Could not load workout data",

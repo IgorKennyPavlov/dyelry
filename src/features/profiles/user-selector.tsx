@@ -1,18 +1,21 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { useForm } from '@tanstack/react-form'
+import { Stack, useRouter } from 'expo-router'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View, Button, FlatList, type ListRenderItemInfo, Text } from 'react-native'
+import { View, Button, FlatList, type ListRenderItemInfo, Pressable } from 'react-native'
 
 import { UserListItem } from './user-list-item'
 
 import { Input } from '@/components/forms/input'
-import { LangSelector } from '@/components/i18n/lang-selector'
 import { userFormSchema } from '@/global/schemas'
+import { lightColors } from '@/global/styles/light-colors'
 import { USERS } from '@/store/keys'
 import { useUsersStore } from '@/store/persistent-store/users-store'
 
 export const UserSelector = () => {
   const { t } = useTranslation()
+  const router = useRouter()
   const { [USERS]: users, addUser } = useUsersStore()
 
   const form = useForm({
@@ -47,10 +50,22 @@ export const UserSelector = () => {
 
   return (
     <>
-      <View className="flex-row justify-between items-center h-16 bg-header-surface px-3">
-        <Text className="text-header-foreground text-base">{t('header.userSelect')}</Text>
-        <LangSelector />
-      </View>
+      <Stack.Screen
+        options={{
+          title: t('header.userSelect'),
+          headerTitleStyle: { fontSize: 16 },
+          headerRight: () => (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('header.settings')}
+              className="h-11 w-11 items-center justify-center"
+              onPress={() => router.push('/settings')}
+            >
+              <Ionicons name="settings-outline" color={lightColors.header.foreground} size={24} />
+            </Pressable>
+          ),
+        }}
+      />
 
       <Input form={form} name="newUser" className="mt-5" label={t('label.newUser')} inputMode="text" required />
       <View className="mt-3">
