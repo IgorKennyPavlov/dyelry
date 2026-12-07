@@ -9,6 +9,7 @@ import { EXERCISE_DETAIL_ROUTE } from '../workout-routes'
 
 import { getIntervalSeconds } from '@/global/helpers'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
+import { lightColors } from '@/global/styles/light-colors'
 import { SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 
@@ -97,13 +98,13 @@ export const Timer = () => {
       <Stack.Screen options={{ title, headerLeft }} />
 
       <View className="flex-1">
-        <Text className="text-[44px] text-orange-500">{String(timer)}</Text>
+        <Text className="text-[44px] text-timer-elapsed">{String(timer)}</Text>
       </View>
 
       <SafeAreaView edges={['bottom']}>
         <Button
           title={start ? t('action.stop') : t('action.start')}
-          color={start ? 'orange' : 'green'}
+          color={start ? lightColors.timer.stop : lightColors.action.positive}
           onPress={start ? finishExerciseSet : startExerciseSet}
         />
       </SafeAreaView>

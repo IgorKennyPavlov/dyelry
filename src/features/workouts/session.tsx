@@ -7,6 +7,7 @@ import { ExerciseListItem } from './exercises/exercise-list-item'
 
 import { getSessionTitle } from '@/global/helpers'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
+import { lightColors } from '@/global/styles/light-colors'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps, IExerciseProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
@@ -67,7 +68,7 @@ export const Session = ({ isTemplate }: ISessionViewProps) => {
       )}
 
       <View className="absolute bottom-0 w-full">
-        <Button title={t('action.addExercise')} color="green" onPress={addExercise} />
+        <Button title={t('action.addExercise')} color={lightColors.action.positive} onPress={addExercise} />
       </View>
     </>
   )

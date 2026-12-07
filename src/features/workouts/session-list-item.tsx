@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable, type GestureResponderEvent } from 'react-native'
 
 import { getIntervalSeconds, getSessionInterval } from '@/global/helpers'
+import { lightColors } from '@/global/styles/light-colors'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps } from '@/global/types'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
@@ -76,12 +77,12 @@ export const SessionListItem = (props: TSessionListItemProps) => {
 
       {isTemplate && (
         <Pressable className="w-[15%]" onPress={createSession}>
-          <MCI name="plus" size={32} color="#444" />
+          <MCI name="plus" size={32} color={lightColors.icon.affordance} />
         </Pressable>
       )}
 
       <Pressable className="w-[10%]" onPress={editSession}>
-        <MCI name="pencil-circle-outline" size={32} color="#444" />
+        <MCI name="pencil-circle-outline" size={32} color={lightColors.icon.affordance} />
       </Pressable>
     </Pressable>
   )

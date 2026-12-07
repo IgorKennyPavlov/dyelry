@@ -32,7 +32,7 @@ export const DatePicker = (props: IDatePickerProps) => {
         {label || name}
       </Text>
 
-      <Pressable className="h-11 border border-black justify-center px-2" onPress={() => setShowDatePicker(true)}>
+      <Pressable className="h-11 border border-outline-field justify-center px-2" onPress={() => setShowDatePicker(true)}>
         <Text className="text-xl">{value?.toLocaleDateString('ru-RU')}</Text>
       </Pressable>
 

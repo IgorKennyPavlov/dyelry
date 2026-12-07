@@ -49,7 +49,7 @@ export const Input = (props: IFormInputProps) => {
                   minWidth: Dimensions.get('window').width,
                 }}
               />
-              <ScrollView className="absolute top-full z-[9] w-full max-h-[200px] border border-t-0 bg-white border-black rounded-b-lg">
+              <ScrollView className="absolute top-full z-[9] w-full max-h-[200px] border border-t-0 bg-surface-autocomplete border-outline-field rounded-b-lg">
                 {filtered.map((option, idx) => (
                   <Pressable
                     key={idx}
@@ -77,7 +77,7 @@ export const Input = (props: IFormInputProps) => {
             <TextInput
               inputMode={inputMode}
               multiline={multiline}
-              className="text-xl border border-black justify-center"
+              className="text-xl border border-outline-field justify-center"
               style={{ height: multiline ? commentHeight : 44 }}
               value={field.state.value}
               onChangeText={(val: string) => {

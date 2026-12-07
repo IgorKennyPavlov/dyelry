@@ -13,6 +13,7 @@ import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { exerciseDataFormSchema } from '@/global/schemas'
+import { lightColors } from '@/global/styles/light-colors'
 import type { IExerciseDataProps } from '@/global/types'
 import { EXERCISE_DATA } from '@/store/keys'
 import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
@@ -158,7 +159,7 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
 
       {!isKeyboardVisible && (
         <View>
-          {targetExerciseData && <Button title={t('action.delete')} onPress={removeExerciseData} color="red" />}
+          {targetExerciseData && <Button title={t('action.delete')} onPress={removeExerciseData} color={lightColors.action.destructive} />}
           <Button title={t('action.save')} onPress={saveExerciseData} />
         </View>
       )}

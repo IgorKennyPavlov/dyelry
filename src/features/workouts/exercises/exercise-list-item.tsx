@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable, type GestureResponderEvent } from 'react-native'
 
 import { getIntervalSeconds, getExerciseInterval } from '@/global/helpers'
+import { lightColors } from '@/global/styles/light-colors'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { IExerciseProps } from '@/global/types'
 
@@ -66,7 +67,7 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
       <Text className="w-[20%]">{kgPerMin}</Text>
 
       <Pressable className="w-[10%]" onPress={editExercise}>
-        <MCI name="pencil-circle-outline" size={32} color="#444" />
+        <MCI name="pencil-circle-outline" size={32} color={lightColors.icon.affordance} />
       </Pressable>
     </Pressable>
   )

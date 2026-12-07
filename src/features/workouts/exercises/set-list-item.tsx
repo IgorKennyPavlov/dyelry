@@ -6,6 +6,7 @@ import { Text, type ListRenderItemInfo, Pressable } from 'react-native'
 
 import { FeelsReadable, FeelsColors } from '@/global/constants'
 import { getIntervalSeconds, reduceSeconds, getExerciseInterval } from '@/global/helpers'
+import { lightColors } from '@/global/styles/light-colors'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps, IExerciseProps, ISetProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
@@ -108,7 +109,7 @@ export const SetListItem = (props: TSetListItemProps) => {
   return (
     <Pressable
       className={listItemClasses.plaque}
-      style={{ borderColor: targetSet.end ? 'gray' : 'orange' }}
+      style={{ borderColor: targetSet.end ? lightColors.set.complete : lightColors.set.active }}
       onPress={targetSet.end || isTemplate ? openExerciseSet : openTimer}
     >
       <Text className="w-[15%]">{targetSet.weight}</Text>
@@ -119,7 +120,7 @@ export const SetListItem = (props: TSetListItemProps) => {
         {feel === undefined ? '' : t(FeelsReadable.get(feel) ?? '')}
       </Text>
 
-      <Text className={`w-[20%] ${isTimerRunning ? 'text-green-600' : ''}`}>{rest}</Text>
+      <Text className={`w-[20%] ${isTimerRunning ? 'text-timer-rest' : ''}`}>{rest}</Text>
     </Pressable>
   )
 }

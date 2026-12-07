@@ -11,6 +11,7 @@ import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { sessionFormSchema } from '@/global/schemas'
+import { lightColors } from '@/global/styles/light-colors'
 import type { ISessionProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
@@ -127,14 +128,14 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
 
       {!isKeyboardVisible && (
         <View>
-          {sessionID && <Button title={t('action.deleteSession')} color="red" onPress={confirmDelete} />}
+          {sessionID && <Button title={t('action.deleteSession')} color={lightColors.action.destructive} onPress={confirmDelete} />}
 
           <View className="flex-row">
             <View className="flex-1">
               <Button title={targetSession ? t('action.updateSession') : t('action.addSession')} onPress={saveSession} />
             </View>
             <View className="flex-1">
-              <Button title={t('action.toTemplates')} color="orange" disabled={!targetSession} onPress={copySession} />
+              <Button title={t('action.toTemplates')} color={lightColors.action.secondary} disabled={!targetSession} onPress={copySession} />
             </View>
           </View>
         </View>

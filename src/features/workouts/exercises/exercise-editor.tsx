@@ -13,6 +13,7 @@ import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { exerciseFormSchema } from '@/global/schemas'
+import { lightColors } from '@/global/styles/light-colors'
 import type { IExerciseProps, ISessionProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
@@ -129,7 +130,7 @@ export const ExerciseEditor = ({ sessionID, exerciseID, isTemplate }: IExerciseE
 
       {!isKeyboardVisible && (
         <View>
-          {targetExercise && <Button title={t('action.deleteExercise')} color="red" onPress={confirmDelete} />}
+          {targetExercise && <Button title={t('action.deleteExercise')} color={lightColors.action.destructive} onPress={confirmDelete} />}
 
           <Button title={targetExercise ? t('action.updateExercise') : t('action.addExercise')} onPress={saveExercise} />
         </View>

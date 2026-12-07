@@ -43,7 +43,7 @@ All nine migration work items are recorded as specs. The table records their ori
 ## Settings and appearance
 
 - [Add a profile menu and Settings screen](stories/2026-12-07-add-profile-menu-and-settings/story.md) adds the header profile control and opens the same Settings screen from the profile picker.
-- [Centralize theme-sensitive UI colors](stories/2026-12-07-centralize-ui-colors/story.md) gives the app a shared light palette.
+- [Centralize theme-sensitive UI colors](specs/2026-12-07-centralize-ui-colors.md) defines the shared light palette and records Android pixel parity.
 - [Add Light, Dark, and System appearance settings](stories/2026-12-07-add-appearance-preference/story.md) follows the Settings screen and shared palette work.
 
 ## Source linting

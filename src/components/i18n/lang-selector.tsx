@@ -29,14 +29,14 @@ export const LangSelector = (props: { className?: string }) => {
   }
 
   return (
-    <View className={`h-8 overflow-hidden ${open ? 'overflow-visible bg-[#eee]' : ''} ${props.className || ''}`}>
+    <View className={`h-8 overflow-hidden ${open ? 'overflow-visible bg-surface-menu' : ''} ${props.className || ''}`}>
       {supportedLangs
         .sort((l) => (selectedLang !== l.locale ? 1 : -1))
         .map(({ locale, flag: Flag }) => (
           <TouchableOpacity
             key={locale}
             onPress={() => (open ? selectLanguage(locale) : setOpen(true))}
-            className={selectedLang !== locale ? 'bg-[#eee]' : ''}
+            className={selectedLang !== locale ? 'bg-surface-menu' : ''}
           >
             <Flag />
           </TouchableOpacity>

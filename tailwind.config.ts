@@ -1,20 +1,12 @@
+const { lightColors } = require('./src/global/styles/light-colors.ts')
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./src/**/*.{ts,tsx}'],
+  content: ['./src/**/*.{ts,tsx}', '!./src/global/styles/light-colors.ts'],
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
-      colors: {
-        primary: '#1c357f',
-        accent: '#2196F3',
-        feels: {
-          nothing: 'gray',
-          easy: 'lightgreen',
-          ok: 'green',
-          hard: 'orange',
-          failed: 'red',
-        },
-      },
+      colors: lightColors,
     },
   },
 }

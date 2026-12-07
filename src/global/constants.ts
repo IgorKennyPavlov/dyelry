@@ -1,3 +1,5 @@
+import { lightColors } from './styles/light-colors'
+
 export const Feels = {
   LikeNothing: 'LikeNothing',
   Easy: 'Easy',
@@ -17,11 +19,11 @@ export const FeelsReadable = new Map<TFeel, string>([
 ])
 
 export const FeelsColors = new Map<TFeel, string>([
-  [Feels.LikeNothing, 'gray'],
-  [Feels.Easy, 'lightgreen'],
-  [Feels.Ok, 'green'],
-  [Feels.Hard, 'orange'],
-  [Feels.Failed, 'red'],
+  [Feels.LikeNothing, lightColors.effort.nothing],
+  [Feels.Easy, lightColors.effort.easy],
+  [Feels.Ok, lightColors.effort.ok],
+  [Feels.Hard, lightColors.effort.hard],
+  [Feels.Failed, lightColors.effort.failed],
 ])
 
 export const Muscles = {

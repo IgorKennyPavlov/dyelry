@@ -47,8 +47,8 @@ export const UserSelector = () => {
 
   return (
     <>
-      <View className="flex-row justify-between items-center h-16 bg-primary px-3">
-        <Text className="text-white text-base">{t('header.userSelect')}</Text>
+      <View className="flex-row justify-between items-center h-16 bg-header-surface px-3">
+        <Text className="text-header-foreground text-base">{t('header.userSelect')}</Text>
         <LangSelector />
       </View>
 

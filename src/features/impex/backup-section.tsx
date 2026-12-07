@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Alert, Button, View } from 'react-native'
 
+import { lightColors } from '@/global/styles/light-colors'
 import type { TConfirmBackupImport } from '@/store/persistent-store/file-system'
 import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
 
@@ -71,13 +72,13 @@ export const BackupSection = ({
   return (
     <>
       <View className={withTopSpacing ? 'w-full h-10 mt-10' : 'w-full h-10'}>
-        <Button title={clearLabel} color="red" onPress={confirmClear} />
+        <Button title={clearLabel} color={lightColors.action.destructive} onPress={confirmClear} />
       </View>
       <View className="w-full h-10">
-        <Button title={exportLabel} color="orange" onPress={onExport} />
+        <Button title={exportLabel} color={lightColors.action.secondary} onPress={onExport} />
       </View>
       <View className="w-full h-10">
-        <Button title={importLabel} color="green" onPress={importBackup} />
+        <Button title={importLabel} color={lightColors.action.positive} onPress={importBackup} />
       </View>
     </>
   )

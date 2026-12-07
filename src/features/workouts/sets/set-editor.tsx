@@ -13,6 +13,7 @@ import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { setFormSchema } from '@/global/schemas'
+import { lightColors } from '@/global/styles/light-colors'
 import type { ISessionProps, IExerciseProps } from '@/global/types'
 import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '@/store/keys'
 import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
@@ -194,14 +195,14 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
         {!isEditing && (
           <View className="mt-5">
             <Text>{t('label.restTimer').toUpperCase()}:</Text>
-            <Text className="text-[44px] text-green-600">{String(timer)}</Text>
+            <Text className="text-[44px] text-timer-rest">{String(timer)}</Text>
           </View>
         )}
       </ScrollView>
 
       {!isKeyboardVisible && (
         <View>
-          <Button title={t('action.deleteSet')} color="red" onPress={confirmDelete} />
+          <Button title={t('action.deleteSet')} color={lightColors.action.destructive} onPress={confirmDelete} />
           <Button title={t('action.saveSet')} onPress={editSetParams} />
         </View>
       )}
