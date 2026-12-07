@@ -1,10 +1,11 @@
 import { router } from 'expo-router'
 import { useMemo, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View, Text, FlatList, type ListRenderItemInfo, Animated, Button, Dimensions } from 'react-native'
+import { View, Text, FlatList, type ListRenderItemInfo, Animated, Dimensions } from 'react-native'
 
 import { SessionListItem } from '../session-list-item'
 
+import { ActionButton } from '@/components/action-button'
 import { useHorizontalSwipeAnimation, useSwipe } from '@/global/hooks/use-swipe'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps } from '@/global/types'
@@ -43,20 +44,20 @@ export const TemplateList = () => {
         {page?.length ? (
           <View className="pb-[116px]">
             <View className={listItemClasses.header}>
-              <Text className="w-[75%]">{t('list.template.tag').toUpperCase()}</Text>
+              <Text className="text-content-primary w-[75%]">{t('list.template.tag').toUpperCase()}</Text>
             </View>
 
             <FlatList data={page} renderItem={(props: ListRenderItemInfo<ISessionProps>) => <SessionListItem isTemplate {...props} />} />
           </View>
         ) : (
           <View className="h-[200px] justify-center items-center">
-            <Text>{t('list.template.empty.title')}</Text>
+            <Text className="text-content-primary">{t('list.template.empty.title')}</Text>
           </View>
         )}
       </Animated.View>
 
       <View className="absolute bottom-0 w-full">
-        <Button title={t('action.addTemplate')} onPress={addTemplate} />
+        <ActionButton title={t('action.addTemplate')} onPress={addTemplate} />
       </View>
     </>
   )

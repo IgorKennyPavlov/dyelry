@@ -23,7 +23,13 @@
     "userSelect": "Select or create a user",
     "settings": "Settings"
   },
+  "appearance": {
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
   "label": {
+    "appearance": "Appearance",
     "newUser": "new user",
     "language": "Language",
     "unilateral": "unilateral",
@@ -133,6 +139,7 @@
     "100PercentOverflow": "Percent value can't be more than 100",
     "removeDuplicates": "Remove duplicates!",
     "usersLoadFailed": "Could not load profiles",
+    "appearanceSaveFailed": "Could not save the appearance preference",
     "languageSaveFailed": "Could not save the language preference",
     "usersSaveFailed": "Could not save profiles",
     "deleteUserFailed": "Could not delete profile {{username}}",

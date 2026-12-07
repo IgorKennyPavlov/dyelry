@@ -1,19 +1,20 @@
 import { Stack, useFocusEffect, router } from 'expo-router'
 import { useCallback, useState, useRef, type RefObject, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, Button, View, ScrollView, Alert } from 'react-native'
+import { Text, View, ScrollView, Alert } from 'react-native'
 
 import { EXERCISE_DETAIL_ROUTE } from '../workout-routes'
 
+import { ActionButton } from '@/components/action-button'
 import { Input } from '@/components/forms/input'
 import { Select } from '@/components/forms/select'
-import { Feels, FeelsReadable, FeelsColors, SidesReadable } from '@/global/constants'
+import { useAppAppearance } from '@/global/appearance/appearance-provider'
+import { Feels, FeelsReadable, FeelColorRoles, SidesReadable } from '@/global/constants'
 import { getIntervalSeconds } from '@/global/helpers'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { setFormSchema } from '@/global/schemas'
-import { lightColors } from '@/global/styles/light-colors'
 import type { ISessionProps, IExerciseProps } from '@/global/types'
 import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '@/store/keys'
 import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
@@ -28,6 +29,7 @@ interface ISetEditorProps {
 }
 
 export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEditorProps) => {
+  const { colors } = useAppAppearance()
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
 
@@ -157,10 +159,10 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
         return {
           label: t(translationKey),
           value,
-          style: { color: FeelsColors.get(value) },
+          color: colors.effort[FeelColorRoles[value]],
         }
       }),
-    [t],
+    [colors.effort, t],
   )
 
   const sideOptions = useMemo(
@@ -194,7 +196,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
 
         {!isEditing && (
           <View className="mt-5">
-            <Text>{t('label.restTimer').toUpperCase()}:</Text>
+            <Text className="text-content-primary">{t('label.restTimer').toUpperCase()}:</Text>
             <Text className="text-[44px] text-timer-rest">{String(timer)}</Text>
           </View>
         )}
@@ -202,8 +204,8 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
 
       {!isKeyboardVisible && (
         <View>
-          <Button title={t('action.deleteSet')} color={lightColors.action.destructive} onPress={confirmDelete} />
-          <Button title={t('action.saveSet')} onPress={editSetParams} />
+          <ActionButton title={t('action.deleteSet')} tone="destructive" onPress={confirmDelete} />
+          <ActionButton title={t('action.saveSet')} onPress={editSetParams} />
         </View>
       )}
     </>

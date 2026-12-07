@@ -17,9 +17,9 @@ export const StatsListItem = (props: ListRenderItemInfo<IDataByMuscleProps>) => 
 
   return (
     <View className={listItemClasses.plaque}>
-      <Text className="w-[50%]">{title}</Text>
-      <Text className="w-[25%]">{sets}</Text>
-      <Text className="w-[25%]">{left === right ? left : `${left} | ${right}`}</Text>
+      <Text className="text-content-primary w-[50%]">{title}</Text>
+      <Text className="text-content-primary w-[25%]">{sets}</Text>
+      <Text className="text-content-primary w-[25%]">{left === right ? left : `${left} | ${right}`}</Text>
     </View>
   )
 }

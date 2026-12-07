@@ -2,14 +2,14 @@ import { uuid } from 'expo-modules-core'
 import { useFocusEffect, useLocalSearchParams, router, Stack } from 'expo-router'
 import { useCallback, useState, useRef, type RefObject, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, Button, View, Alert } from 'react-native'
+import { Text, View, Alert } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { EXERCISE_DETAIL_ROUTE } from '../workout-routes'
 
+import { ActionButton } from '@/components/action-button'
 import { getIntervalSeconds } from '@/global/helpers'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
-import { lightColors } from '@/global/styles/light-colors'
 import { SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 
@@ -102,9 +102,9 @@ export const Timer = () => {
       </View>
 
       <SafeAreaView edges={['bottom']}>
-        <Button
+        <ActionButton
           title={start ? t('action.stop') : t('action.start')}
-          color={start ? lightColors.timer.stop : lightColors.action.positive}
+          tone={start ? 'stop' : 'positive'}
           onPress={start ? finishExerciseSet : startExerciseSet}
         />
       </SafeAreaView>

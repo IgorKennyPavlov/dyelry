@@ -2,11 +2,11 @@
 
 ## Light palette
 
-`lightColors` is the source for authored theme-sensitive UI colors. Tailwind extends its colors with these roles so NativeWind utilities and JavaScript styles and props resolve the same values. The palette module stays outside Tailwind’s class scan so role keys do not generate utilities on their own. [Light palette](../../../src/global/styles/light-colors.ts) · [Tailwind configuration](../../../tailwind.config.ts)
+The palette migration brought authored theme-sensitive colors into `lightColors`. NativeWind utilities and JavaScript styles and props use the same palette roles. Tailwind’s class scan excludes the palette modules so role keys do not generate utilities on their own. [Light palette](../../../src/global/styles/light-colors.ts) · [Tailwind configuration](../../../tailwind.config.ts)
 
 The profile picker and tab headers share their surface and foreground roles. The palette also defines tab icon states, form outlines and dropdowns, required and checked states, list and statistics outlines, action colors, workout effort, set outlines, and timer states. [Profile picker](../../../src/features/profiles/user-selector.tsx) · [Tabs layout](../../../src/app/%28tabs%29/_layout.tsx) · [Shared form styles](../../../src/global/styles/form-common-styles.ts) · [Shared list styles](../../../src/global/styles/list-item-common-styles.ts) · [Workout effort mapping](../../../src/global/constants.ts)
 
-React Navigation and native controls supply the existing defaults for the navigation background and nested header, tab labels, default text and buttons, unchecked and disabled states, and native pickers. Flag artwork keeps its colors in the flag components. DYELry uses its configured light appearance. Appearance preferences and dark mode are tracked in the workflow index. [Nested header](../../../src/components/nested-stack-header.tsx) · [Flag artwork](../../../src/features/settings/flags/) · [Expo configuration](../../../app.json) · [Settings and appearance](../README.md#settings-and-appearance)
+During the palette migration, DYELry used its configured light appearance and kept React Navigation and native control defaults. Flag artwork keeps its colors in the flag components. The appearance preference spec defines the current light and dark behavior and records the later contrast adjustments. [Nested header](../../../src/components/nested-stack-header.tsx) · [Flag artwork](../../../src/features/settings/flags/) · [Appearance preference](2026-12-07-add-appearance-preference.md)
 
 ## Verification
 

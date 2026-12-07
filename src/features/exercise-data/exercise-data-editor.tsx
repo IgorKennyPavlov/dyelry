@@ -2,18 +2,19 @@ import AntDesign from '@expo/vector-icons/AntDesign'
 import { Stack, router } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, View, Pressable, ScrollView, Text } from 'react-native'
+import { View, Pressable, ScrollView, Text } from 'react-native'
 
+import { ActionButton } from '@/components/action-button'
 import { Checkbox } from '@/components/forms/checkbox'
 import { Input } from '@/components/forms/input'
 import { Select } from '@/components/forms/select'
+import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { Muscles, MusclesReadable } from '@/global/constants'
 import type { TMuscle } from '@/global/constants'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { exerciseDataFormSchema } from '@/global/schemas'
-import { lightColors } from '@/global/styles/light-colors'
 import type { IExerciseDataProps } from '@/global/types'
 import { EXERCISE_DATA } from '@/store/keys'
 import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
@@ -30,6 +31,7 @@ interface IExerciseDataEditorProps {
 const closeToExerciseData = () => router.dismissTo('/exercise-data')
 
 export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) => {
+  const { colors } = useAppAppearance()
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
   const { [EXERCISE_DATA]: exercises, addExerciseData, editExerciseData, deleteExerciseData } = useExerciseDataStore()
@@ -121,8 +123,8 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
             <>
               {!!field.state.value.length && (
                 <View className="mt-5 mb-3 flex-row">
-                  <Text className="w-[40%]">{t('label.muscleGroup').toUpperCase()}</Text>
-                  <Text className="w-[35%]">{`${t('label.loadFraction').toUpperCase()} (%)`}</Text>
+                  <Text className="text-content-primary w-[40%]">{t('label.muscleGroup').toUpperCase()}</Text>
+                  <Text className="text-content-primary w-[35%]">{`${t('label.loadFraction').toUpperCase()} (%)`}</Text>
                 </View>
               )}
 
@@ -136,13 +138,13 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
                     className="w-[10%] h-10 items-center justify-center mt-5 ml-[10%]"
                     onPress={() => form.removeFieldValue('loadingDistribution', index)}
                   >
-                    <AntDesign name="close-circle" size={32} />
+                    <AntDesign name="close-circle" size={32} color={colors.icon.indicator} />
                   </Pressable>
                 </View>
               ))}
 
               <View className="mt-3">
-                <Button
+                <ActionButton
                   title={`${t('action.addMuscleGroup')}`}
                   onPress={() =>
                     form.pushFieldValue('loadingDistribution', {
@@ -159,8 +161,8 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
 
       {!isKeyboardVisible && (
         <View>
-          {targetExerciseData && <Button title={t('action.delete')} onPress={removeExerciseData} color={lightColors.action.destructive} />}
-          <Button title={t('action.save')} onPress={saveExerciseData} />
+          {targetExerciseData && <ActionButton title={t('action.delete')} onPress={removeExerciseData} tone="destructive" />}
+          <ActionButton title={t('action.save')} onPress={saveExerciseData} />
         </View>
       )}
     </>

@@ -3,8 +3,8 @@ import { View, Text } from 'react-native'
 
 import type { TFormWithField } from './form-types'
 
+import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { formClasses } from '@/global/styles/form-common-styles'
-import { lightColors } from '@/global/styles/light-colors'
 
 interface ICheckboxProps {
   form: TFormWithField
@@ -15,6 +15,7 @@ interface ICheckboxProps {
 }
 
 export const Checkbox = (props: ICheckboxProps) => {
+  const { colors } = useAppAppearance()
   const { form, name, label, className, required } = props
 
   return (
@@ -22,9 +23,10 @@ export const Checkbox = (props: ICheckboxProps) => {
       {(field) => (
         <View className={`flex-row gap-3 items-center h-11 ${className || ''}`}>
           <ExpoCheckbox
+            accessibilityLabel={label || name}
             value={field.state.value}
             onValueChange={field.handleChange}
-            color={field.state.value ? lightColors.field.checked : undefined}
+            color={field.state.value ? colors.field.checked : colors.field.unchecked}
           />
 
           <Text className={formClasses.label}>

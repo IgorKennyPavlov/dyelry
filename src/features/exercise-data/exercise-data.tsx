@@ -30,8 +30,8 @@ export const ExerciseData = () => {
       {uniqueExerciseTitles?.length ? (
         <View className="pb-10">
           <View className={listItemClasses.header}>
-            <Text className="w-[75%]">{t('list.exerciseData.title').toUpperCase()}</Text>
-            <Text className="w-[25%] text-right">{t('list.exerciseData.description').toUpperCase()}</Text>
+            <Text className="text-content-primary w-[75%]">{t('list.exerciseData.title').toUpperCase()}</Text>
+            <Text className="text-content-primary w-[25%] text-right">{t('list.exerciseData.description').toUpperCase()}</Text>
           </View>
 
           <FlatList
@@ -41,7 +41,7 @@ export const ExerciseData = () => {
         </View>
       ) : (
         <View className="h-[200px] justify-center items-center">
-          <Text>No sessions recorded</Text>
+          <Text className="text-content-primary">No sessions recorded</Text>
         </View>
       )}
     </View>

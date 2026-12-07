@@ -5,15 +5,15 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ProfileMenu } from '@/features/profiles/profile-menu'
-import { lightColors } from '@/global/styles/light-colors'
+import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
 
 export const unstable_settings = { anchor: 'session' }
 
-const tabIconColor = (focused: boolean) => (focused ? lightColors.tab.active : lightColors.tab.inactive)
-
 const AppTabs = () => {
+  const { colors } = useAppAppearance()
   const { t } = useTranslation()
+  const tabIconColor = (focused: boolean) => (focused ? colors.tab.active : colors.tab.inactive)
   const router = useRouter()
   const segments = useSegments()
   const activeUser = useUsersStore(getActiveUsername)
@@ -32,8 +32,10 @@ const AppTabs = () => {
     <Tabs
       backBehavior="initialRoute"
       screenOptions={{
-        headerStyle: { backgroundColor: lightColors.header.surface },
-        headerTintColor: lightColors.header.foreground,
+        headerStyle: { backgroundColor: colors.header.surface },
+        headerTintColor: colors.header.foreground,
+        tabBarActiveTintColor: colors.tab.active,
+        tabBarInactiveTintColor: colors.tab.inactive,
         tabBarHideOnKeyboard: true,
         tabBarStyle: { display: isSessionTimer ? 'none' : 'flex' },
         headerRight: () => <ProfileMenu />,

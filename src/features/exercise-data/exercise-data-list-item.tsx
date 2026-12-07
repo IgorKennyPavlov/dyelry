@@ -3,6 +3,7 @@ import { router } from 'expo-router'
 import { useCallback } from 'react'
 import { Text, type ListRenderItemInfo, Pressable, View } from 'react-native'
 
+import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 
 export interface IExerciseDataListItemProps {
@@ -11,6 +12,7 @@ export interface IExerciseDataListItemProps {
 }
 
 export const ExerciseDataListItem = (props: ListRenderItemInfo<IExerciseDataListItemProps>) => {
+  const { colors } = useAppAppearance()
   const { title, isDescribed } = props.item
 
   const editExerciseData = useCallback(() => {
@@ -22,11 +24,11 @@ export const ExerciseDataListItem = (props: ListRenderItemInfo<IExerciseDataList
 
   return (
     <Pressable className={listItemClasses.plaque} onPress={editExerciseData}>
-      <Text className="w-[75%]" numberOfLines={2}>
+      <Text className="text-content-primary w-[75%]" numberOfLines={2}>
         {title}
       </Text>
       <View className="w-[25%] items-end">
-        {isDescribed ? <AntDesign name="check-square" size={24} /> : <AntDesign name="close-square" size={24} />}
+        <AntDesign name={isDescribed ? 'check-square' : 'close-square'} size={24} color={colors.icon.indicator} />
       </View>
     </Pressable>
   )

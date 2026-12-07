@@ -6,8 +6,8 @@ import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable, type GestureResponderEvent } from 'react-native'
 
+import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { getIntervalSeconds, getSessionInterval } from '@/global/helpers'
-import { lightColors } from '@/global/styles/light-colors'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps } from '@/global/types'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
@@ -19,6 +19,7 @@ type TSessionListItemProps = ListRenderItemInfo<ISessionProps> & {
 const REPLACER = ['id', 'title', 'exercises', 'sets', 'weight', 'reps', 'side']
 
 export const SessionListItem = (props: TSessionListItemProps) => {
+  const { colors } = useAppAppearance()
   const { item: targetSession, isTemplate } = props
   const basePart = isTemplate ? 'template' : 'session'
   const { t } = useTranslation()
@@ -67,22 +68,22 @@ export const SessionListItem = (props: TSessionListItemProps) => {
 
   return (
     <Pressable className={listItemClasses.plaque} onPress={openSession}>
-      {!isTemplate && <Text className="w-[25%]">{targetSessionInterval[0]?.toLocaleDateString('ru-RU') || '--'}</Text>}
+      {!isTemplate && <Text className="text-content-primary w-[25%]">{targetSessionInterval[0]?.toLocaleDateString('ru-RU') || '--'}</Text>}
 
-      <Text className={isTemplate ? 'w-[75%]' : 'w-[45%]'} numberOfLines={2}>
+      <Text className={`text-content-primary ${isTemplate ? 'w-[75%]' : 'w-[45%]'}`} numberOfLines={2}>
         {targetSession?.title}
       </Text>
 
-      {!isTemplate && <Text className="w-[20%]">{targetSessionInterval[1] ? `~${duration} ${t('min')}` : '--'}</Text>}
+      {!isTemplate && <Text className="text-content-primary w-[20%]">{targetSessionInterval[1] ? `~${duration} ${t('min')}` : '--'}</Text>}
 
       {isTemplate && (
         <Pressable className="w-[15%]" onPress={createSession}>
-          <MCI name="plus" size={32} color={lightColors.icon.affordance} />
+          <MCI name="plus" size={32} color={colors.icon.affordance} />
         </Pressable>
       )}
 
       <Pressable className="w-[10%]" onPress={editSession}>
-        <MCI name="pencil-circle-outline" size={32} color={lightColors.icon.affordance} />
+        <MCI name="pencil-circle-outline" size={32} color={colors.icon.affordance} />
       </Pressable>
     </Pressable>
   )

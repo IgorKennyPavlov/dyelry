@@ -2,14 +2,14 @@ import { uuid } from 'expo-modules-core'
 import { Stack, useLocalSearchParams, router } from 'expo-router'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, FlatList, View, Button, type ListRenderItemInfo } from 'react-native'
+import { Text, FlatList, View, type ListRenderItemInfo } from 'react-native'
 
 import { WORKOUT_DETAIL_ROUTE } from '../workout-routes'
 import { SetListItem } from './set-list-item'
 
+import { ActionButton } from '@/components/action-button'
 import { getExerciseInterval } from '@/global/helpers'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
-import { lightColors } from '@/global/styles/light-colors'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps, IExerciseProps, ISetProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
@@ -81,11 +81,11 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
       {targetExercise?.sets?.length ? (
         <View style={{ paddingBottom: listOffset }}>
           <View className={listItemClasses.header}>
-            <Text className="w-[15%]">{t('list.set.weight').toUpperCase()}</Text>
-            <Text className="w-[15%]">{t('list.set.reps').toUpperCase()}</Text>
-            <Text className="w-[20%]">{t('list.set.duration').toUpperCase()}</Text>
-            <Text className="w-[30%]">{t('list.set.feels').toUpperCase()}</Text>
-            <Text className="w-[20%]">{t('list.set.rest').toUpperCase()}</Text>
+            <Text className="text-content-primary w-[15%]">{t('list.set.weight').toUpperCase()}</Text>
+            <Text className="text-content-primary w-[15%]">{t('list.set.reps').toUpperCase()}</Text>
+            <Text className="text-content-primary w-[20%]">{t('list.set.duration').toUpperCase()}</Text>
+            <Text className="text-content-primary w-[30%]">{t('list.set.feels').toUpperCase()}</Text>
+            <Text className="text-content-primary w-[20%]">{t('list.set.rest').toUpperCase()}</Text>
           </View>
 
           <FlatList
@@ -97,13 +97,13 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
         </View>
       ) : (
         <View className="h-[200px] justify-center items-center">
-          <Text>{t('list.set.empty.title')}</Text>
+          <Text className="text-content-primary">{t('list.set.empty.title')}</Text>
         </View>
       )}
 
       {showAddBtn && (
         <View className="absolute bottom-0 w-full">
-          <Button title={t('action.addSet')} color={lightColors.action.positive} onPress={createSet} />
+          <ActionButton title={t('action.addSet')} tone="positive" onPress={createSet} />
         </View>
       )}
     </>

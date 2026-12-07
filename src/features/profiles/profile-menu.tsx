@@ -8,10 +8,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { formatProfileName } from './profile-name'
 
-import { lightColors } from '@/global/styles/light-colors'
+import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
 
 export const ProfileMenu = () => {
+  const { colors } = useAppAppearance()
   const { t } = useTranslation()
   const router = useRouter()
   const dimensions = useWindowDimensions()
@@ -47,7 +48,7 @@ export const ProfileMenu = () => {
         <Text className="shrink text-sm font-medium text-header-foreground" numberOfLines={1}>
           {label}
         </Text>
-        <Ionicons name="chevron-down" size={14} color={lightColors.header.foreground} />
+        <Ionicons name="chevron-down" size={14} color={colors.header.foreground} />
       </Pressable>
 
       <Modal transparent statusBarTranslucent visible={open} onRequestClose={close}>
@@ -67,8 +68,8 @@ export const ProfileMenu = () => {
                 router.push('/settings')
               }}
             >
-              <Ionicons name="settings-outline" size={20} color={lightColors.icon.affordance} />
-              <Text className="shrink text-base">{t('header.settings')}</Text>
+              <Ionicons name="settings-outline" size={20} color={colors.icon.affordance} />
+              <Text className="text-content-primary shrink text-base">{t('header.settings')}</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -79,8 +80,8 @@ export const ProfileMenu = () => {
                 signOut()
               }}
             >
-              <Ionicons name="exit-outline" size={20} color={lightColors.icon.affordance} />
-              <Text className="shrink text-base">{t('action.signOut')}</Text>
+              <Ionicons name="exit-outline" size={20} color={colors.icon.affordance} />
+              <Text className="text-content-primary shrink text-base">{t('action.signOut')}</Text>
             </Pressable>
           </View>
         </View>

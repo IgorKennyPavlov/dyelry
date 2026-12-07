@@ -1,6 +1,6 @@
 # Upgrade Expo and its native dependency set
 
-DYELry uses Expo `58.0.26`, React Native `0.88.1`, and React and React types `19.3.0`. The Android release uses the New Architecture, compiles against API 37, and targets API 36. Generated iOS projects target 16.4. The SDK upgrade preserves the document-backed workout stores, existing backup formats, and configured light appearance. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Expo SDK 58](https://expo.dev/changelog/sdk-58)
+DYELry uses Expo `58.0.26`, React Native `0.88.1`, and React and React types `19.3.0`. The Android release uses the New Architecture, compiles against API 37, and targets API 36. Generated iOS projects target 16.4. The SDK upgrade preserved the document-backed workout stores, existing backup formats, and the light appearance configured at the time. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Expo SDK 58](https://expo.dev/changelog/sdk-58)
 
 ## Staged native dependencies
 
@@ -59,7 +59,7 @@ The Android nested header uses Expo Router’s `Header` and `getHeaderTitle` in 
 
 Independent SDK 54 and 58 route generation matched all 21 `hrefInputParams` and all 21 `hrefOutputParams` object members, including their paths and parameters. The SDK 58 `href` string union changed representation and member count. With generated SDK 58 types, the compiler accepted the existing app and valid route probes and rejected invalid paths and parameters.
 
-Expo SystemUI applies the configured light appearance on Android. The status bar stays readable against the blue tabs header, and Android retains control of its system navigation colors and area. The Settings, palette, and appearance follow-ups are tracked in the workflow index. [App configuration](../../../app.json) [Expo SystemUI](https://docs.expo.dev/versions/v58.0.0/sdk/system-ui/) [Settings and appearance](../README.md#settings-and-appearance)
+At the SDK 58 upgrade, Expo SystemUI applied the configured light appearance on Android, and the status bar stayed readable against the blue tabs header. The appearance preference spec defines the current automatic launch configuration, app overrides, and Android system bar behavior. [Expo SystemUI](https://docs.expo.dev/versions/v58.0.0/sdk/system-ui/) [Appearance preference](2026-12-07-add-appearance-preference.md)
 
 The storage adapter uses `copySync` and `moveSync` beginning with SDK 56 and `writeSync` with SDK 58. It verifies staged bytes before publishing. A replacement stages the document, preserves the current file as `.previous`, and publishes the staged file. If publication fails after preserving the previous file, the adapter restores it immediately when possible or recovers it on the next load. Separate file handles keep the fixed paths intact when `moveSync` updates its receiver URI. The existing document paths, profile-deletion ordering, and version 0 and version 1 decoding still apply. [Storage adapter](../../../src/store/persistent-store/store-files.ts) [Document storage contract](2026-12-06-move-workout-data-to-documents.md) [Workout format](2026-12-06-migrate-persisted-enums.md)
 

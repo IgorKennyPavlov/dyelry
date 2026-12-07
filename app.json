@@ -6,11 +6,12 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "dyelry-app-scheme",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#1c357f",
     "splash": {
       "image": "./assets/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#1c357f"
     },
     "assetBundlePatterns": [
       "**/*"
@@ -35,7 +36,8 @@
     "plugins": [
       "expo-router",
       "expo-localization",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      "./src/global/appearance/with-android-appearance.cjs"
     ],
     "experiments": {
       "typedRoutes": true

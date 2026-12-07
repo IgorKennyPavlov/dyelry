@@ -2,6 +2,7 @@ import RNDateTimePicker, { type DateTimePickerEvent } from '@react-native-commun
 import { useState, useCallback } from 'react'
 import { View, Text, Pressable } from 'react-native'
 
+import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { formClasses } from '@/global/styles/form-common-styles'
 
 interface IDatePickerProps {
@@ -16,6 +17,7 @@ interface IDatePickerProps {
 export const DatePicker = (props: IDatePickerProps) => {
   const { name, label, className, value, required, onChange } = props
 
+  const { appearance } = useAppAppearance()
   const [showDatePicker, setShowDatePicker] = useState(false)
   const dateChangeHandler = useCallback(
     (event: DateTimePickerEvent, date?: Date) => {
@@ -33,10 +35,10 @@ export const DatePicker = (props: IDatePickerProps) => {
       </Text>
 
       <Pressable className="h-11 border border-outline-field justify-center px-2" onPress={() => setShowDatePicker(true)}>
-        <Text className="text-xl">{value?.toLocaleDateString('ru-RU')}</Text>
+        <Text className="text-content-primary text-xl">{value?.toLocaleDateString('ru-RU')}</Text>
       </Pressable>
 
-      {showDatePicker && <RNDateTimePicker value={value} locale="ru-RU" onChange={dateChangeHandler} />}
+      {showDatePicker && <RNDateTimePicker value={value} locale="ru-RU" themeVariant={appearance} onChange={dateChangeHandler} />}
     </View>
   )
 }

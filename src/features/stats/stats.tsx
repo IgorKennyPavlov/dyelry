@@ -32,16 +32,16 @@ export const Stats = () => {
         {stats ? (
           <View>
             <View className={listItemClasses.header}>
-              <Text className="w-[50%]">{t('list.stats.muscle').toUpperCase()}</Text>
-              <Text className="w-[25%]">{t('list.stats.sets').toUpperCase()}</Text>
-              <Text className="w-[25%]">{t('list.stats.kg').toUpperCase()}</Text>
+              <Text className="text-content-primary w-[50%]">{t('list.stats.muscle').toUpperCase()}</Text>
+              <Text className="text-content-primary w-[25%]">{t('list.stats.sets').toUpperCase()}</Text>
+              <Text className="text-content-primary w-[25%]">{t('list.stats.kg').toUpperCase()}</Text>
             </View>
             <FlatList data={stats} renderItem={(props) => <StatsListItem {...props} />} />
           </View>
         ) : (
           <View className="h-[200px] justify-center items-center gap-3">
-            <Text>{t('list.stats.empty.title')}</Text>
-            <Text>{t('list.stats.empty.text')}</Text>
+            <Text className="text-content-primary">{t('list.stats.empty.title')}</Text>
+            <Text className="text-content-primary">{t('list.stats.empty.text')}</Text>
           </View>
         )}
       </View>

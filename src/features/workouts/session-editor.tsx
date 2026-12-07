@@ -3,15 +3,15 @@ import { Stack, useNavigation, router } from 'expo-router'
 import { TabActions } from 'expo-router/react-navigation'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, View, Alert } from 'react-native'
+import { View, Alert } from 'react-native'
 
+import { ActionButton } from '@/components/action-button'
 import { Input } from '@/components/forms/input'
 import { getSessionTitle } from '@/global/helpers'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { sessionFormSchema } from '@/global/schemas'
-import { lightColors } from '@/global/styles/light-colors'
 import type { ISessionProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
@@ -128,14 +128,14 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
 
       {!isKeyboardVisible && (
         <View>
-          {sessionID && <Button title={t('action.deleteSession')} color={lightColors.action.destructive} onPress={confirmDelete} />}
+          {sessionID && <ActionButton title={t('action.deleteSession')} tone="destructive" onPress={confirmDelete} />}
 
           <View className="flex-row">
             <View className="flex-1">
-              <Button title={targetSession ? t('action.updateSession') : t('action.addSession')} onPress={saveSession} />
+              <ActionButton title={targetSession ? t('action.updateSession') : t('action.addSession')} onPress={saveSession} />
             </View>
             <View className="flex-1">
-              <Button title={t('action.toTemplates')} color={lightColors.action.secondary} disabled={!targetSession} onPress={copySession} />
+              <ActionButton title={t('action.toTemplates')} tone="secondary" disabled={!targetSession} onPress={copySession} />
             </View>
           </View>
         </View>

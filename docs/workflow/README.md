@@ -44,7 +44,7 @@ All nine migration work items are recorded as specs. The table records their ori
 
 - [Add a profile menu and Settings screen](specs/2026-12-07-add-profile-menu-and-settings.md) defines the profile controls, shared Settings, and signed-out navigation.
 - [Centralize theme-sensitive UI colors](specs/2026-12-07-centralize-ui-colors.md) defines the shared light palette and records Android pixel parity.
-- [Add Light, Dark, and System appearance settings](stories/2026-12-07-add-appearance-preference/story.md) follows the Settings screen and shared palette work.
+- [Add Light, Dark, and System appearance settings](specs/2026-12-07-add-appearance-preference.md) defines the app-wide preference, theme palettes, and native appearance behavior.
 
 ## Source linting
 

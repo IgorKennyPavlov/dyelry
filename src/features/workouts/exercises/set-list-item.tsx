@@ -4,9 +4,9 @@ import { useRef, useState, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable } from 'react-native'
 
-import { FeelsReadable, FeelsColors } from '@/global/constants'
+import { useAppAppearance } from '@/global/appearance/appearance-provider'
+import { FeelsReadable, FeelColorRoles } from '@/global/constants'
 import { getIntervalSeconds, reduceSeconds, getExerciseInterval } from '@/global/helpers'
-import { lightColors } from '@/global/styles/light-colors'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps, IExerciseProps, ISetProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
@@ -20,6 +20,7 @@ type TSetListItemProps = ListRenderItemInfo<ISetProps> & {
 }
 
 export const SetListItem = (props: TSetListItemProps) => {
+  const { colors } = useAppAppearance()
   const { item: targetSet, sessionID, exerciseID, isTemplate } = props
   const { t } = useTranslation()
 
@@ -109,18 +110,18 @@ export const SetListItem = (props: TSetListItemProps) => {
   return (
     <Pressable
       className={listItemClasses.plaque}
-      style={{ borderColor: targetSet.end ? lightColors.set.complete : lightColors.set.active }}
+      style={{ borderColor: targetSet.end ? colors.set.complete : colors.set.active }}
       onPress={targetSet.end || isTemplate ? openExerciseSet : openTimer}
     >
-      <Text className="w-[15%]">{targetSet.weight}</Text>
-      <Text className="w-[15%]">{targetSet.reps}</Text>
-      <Text className="w-[20%]">{targetSet?.end ? `${duration}s` : '--'}</Text>
+      <Text className="text-content-primary w-[15%]">{targetSet.weight}</Text>
+      <Text className="text-content-primary w-[15%]">{targetSet.reps}</Text>
+      <Text className="text-content-primary w-[20%]">{targetSet?.end ? `${duration}s` : '--'}</Text>
 
-      <Text className="w-[30%]" style={{ color: feel === undefined ? undefined : FeelsColors.get(feel) }}>
+      <Text className="w-[30%]" style={{ color: feel === undefined ? colors.content.primary : colors.effort[FeelColorRoles[feel]] }}>
         {feel === undefined ? '' : t(FeelsReadable.get(feel) ?? '')}
       </Text>
 
-      <Text className={`w-[20%] ${isTimerRunning ? 'text-timer-rest' : ''}`}>{rest}</Text>
+      <Text className={`w-[20%] ${isTimerRunning ? 'text-timer-rest' : 'text-content-primary'}`}>{rest}</Text>
     </Pressable>
   )
 }

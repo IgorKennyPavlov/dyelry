@@ -3,6 +3,7 @@ import { View, Text, TextInput, type TextInputContentSizeChangeEvent, Pressable,
 
 import type { TFormWithField } from './form-types'
 
+import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { formClasses } from '@/global/styles/form-common-styles'
 
 interface IFormInputProps {
@@ -19,6 +20,7 @@ interface IFormInputProps {
 export const Input = (props: IFormInputProps) => {
   const { form, name, label, className, inputMode, multiline, required, autocomplete } = props
 
+  const { appearance } = useAppAppearance()
   const [commentHeight, setCommentHeight] = useState(0)
   const [valueChanged, setValueChanged] = useState(false)
 
@@ -59,7 +61,7 @@ export const Input = (props: IFormInputProps) => {
                       field.handleChange(option)
                     }}
                   >
-                    <Text className="text-xl">{option}</Text>
+                    <Text className="text-content-primary text-xl">{option}</Text>
                   </Pressable>
                 ))}
               </ScrollView>
@@ -75,9 +77,10 @@ export const Input = (props: IFormInputProps) => {
             </Text>
 
             <TextInput
+              keyboardAppearance={appearance}
               inputMode={inputMode}
               multiline={multiline}
-              className="text-xl border border-outline-field justify-center"
+              className="text-xl text-content-primary border border-outline-field justify-center"
               style={{ height: multiline ? commentHeight : 44 }}
               value={field.state.value}
               onChangeText={(val: string) => {

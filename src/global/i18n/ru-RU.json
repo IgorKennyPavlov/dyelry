@@ -23,7 +23,13 @@
     "userSelect": "Выберите или создайте пользователя",
     "settings": "Настройки"
   },
+  "appearance": {
+    "light": "Светлое",
+    "dark": "Тёмное",
+    "system": "Системное"
+  },
   "label": {
+    "appearance": "Оформление",
     "newUser": "новый пользователь",
     "language": "Язык",
     "unilateral": "одностороннее",
@@ -132,6 +138,7 @@
     "100PercentOverflow": "Количество процентов не должно превышать 100",
     "removeDuplicates": "Удалите дублирующиеся данные!",
     "usersLoadFailed": "Не удалось загрузить профили",
+    "appearanceSaveFailed": "Не удалось сохранить выбранное оформление",
     "languageSaveFailed": "Не удалось сохранить выбранный язык",
     "usersSaveFailed": "Не удалось сохранить профили",
     "deleteUserFailed": "Не удалось удалить профиль {{username}}",

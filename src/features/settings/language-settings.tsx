@@ -1,13 +1,12 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Pressable, ScrollView, Text } from 'react-native'
+import { Alert, Text, View } from 'react-native'
 
 import { FlagRU } from './flags/ru'
 import { FlagUS } from './flags/us'
+import { SettingsOption } from './settings-option'
 
 import { changeAppLanguage } from '@/global/i18n/i18n'
-import { lightColors } from '@/global/styles/light-colors'
 
 const languages = [
   { locale: 'en-US', name: 'English', Flag: FlagUS },
@@ -32,28 +31,15 @@ export const LanguageSettings = () => {
   }
 
   return (
-    <ScrollView contentContainerClassName="gap-2 p-4">
-      <Text accessibilityRole="header" className="mb-1 text-lg font-semibold">
+    <View accessibilityRole="radiogroup" className="gap-2">
+      <Text accessibilityRole="header" className="mb-1 text-lg font-semibold text-content-primary">
         {t('label.language')}
       </Text>
-      {languages.map(({ locale, name, Flag }) => {
-        const checked = locale === i18n.resolvedLanguage
-        return (
-          <Pressable
-            key={locale}
-            accessibilityRole="radio"
-            accessibilityLabel={name}
-            accessibilityState={{ checked, disabled: saving }}
-            disabled={saving}
-            className="min-h-12 flex-row items-center gap-3 rounded-lg border border-outline-separator bg-surface-autocomplete px-3"
-            onPress={() => selectLanguage(locale)}
-          >
-            <Flag />
-            <Text className="flex-1 text-base">{name}</Text>
-            {checked && <Ionicons name="checkmark-circle" color={lightColors.field.checked} size={22} />}
-          </Pressable>
-        )
-      })}
-    </ScrollView>
+      {languages.map(({ locale, name, Flag }) => (
+        <SettingsOption key={locale} label={name} checked={locale === i18n.resolvedLanguage} disabled={saving} onPress={() => selectLanguage(locale)}>
+          <Flag />
+        </SettingsOption>
+      ))}
+    </View>
   )
 }

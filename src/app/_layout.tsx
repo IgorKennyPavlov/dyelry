@@ -1,16 +1,18 @@
 import { Stack } from 'expo-router'
 import { use } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button, Text, View } from 'react-native'
+import { StatusBar, Text, View } from 'react-native'
 
+import { ActionButton } from '@/components/action-button'
+import { AppearanceProvider, useAppAppearance } from '@/global/appearance/appearance-provider'
 import { useHydrated } from '@/global/hooks/use-hydrated'
 import { i18nReady } from '@/global/i18n/i18n'
-import { lightColors } from '@/global/styles/light-colors'
 import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
 
 import '@/global/global.css'
 
-const AppLayout = () => {
+const AppStack = () => {
+  const { appearance, colors } = useAppAppearance()
   use(i18nReady)
   const { t } = useTranslation()
   const { hydrated, usersError, retry } = useHydrated()
@@ -20,9 +22,10 @@ const AppLayout = () => {
   if (usersError) {
     return (
       <View className="flex-1 justify-center items-center px-4">
-        <Text>{t('alert.usersLoadFailed')}</Text>
-        <Text>{usersError}</Text>
-        <Button title={t('action.retry')} onPress={retry} />
+        <StatusBar barStyle={appearance === 'dark' ? 'light-content' : 'dark-content'} />
+        <Text className="text-content-primary">{t('alert.usersLoadFailed')}</Text>
+        <Text className="text-content-primary">{usersError}</Text>
+        <ActionButton title={t('action.retry')} onPress={retry} />
       </View>
     )
   }
@@ -30,18 +33,32 @@ const AppLayout = () => {
   if (!hydrated) {
     return (
       <View className="flex-1 justify-center items-center">
-        <Text>{t('loading').toUpperCase()}...</Text>
+        <StatusBar barStyle={appearance === 'dark' ? 'light-content' : 'dark-content'} />
+        <Text className="text-content-primary">{t('loading').toUpperCase()}...</Text>
       </View>
     )
   }
 
   return (
-    <Stack screenOptions={{ headerStyle: { backgroundColor: lightColors.header.surface }, headerTintColor: lightColors.header.foreground }}>
+    <Stack
+      screenOptions={{
+        headerStyle: { backgroundColor: colors.header.surface },
+        headerTintColor: colors.header.foreground,
+        contentStyle: { backgroundColor: colors.surface.app },
+        statusBarStyle: 'light',
+      }}
+    >
       <Stack.Screen name="index" options={{ headerShown: !activeUser }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: activeUser ? 'default' : 'none' }} />
       <Stack.Screen name="settings" options={{ title: t('header.settings'), headerBackButtonDisplayMode: 'minimal' }} />
     </Stack>
   )
 }
+
+const AppLayout = () => (
+  <AppearanceProvider>
+    <AppStack />
+  </AppearanceProvider>
+)
 
 export default AppLayout

@@ -1,13 +1,13 @@
 import { useLocalSearchParams, router, Stack } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, View, Button, FlatList, type ListRenderItemInfo } from 'react-native'
+import { Text, View, FlatList, type ListRenderItemInfo } from 'react-native'
 
 import { ExerciseListItem } from './exercises/exercise-list-item'
 
+import { ActionButton } from '@/components/action-button'
 import { getSessionTitle } from '@/global/helpers'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
-import { lightColors } from '@/global/styles/light-colors'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps, IExerciseProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
@@ -51,9 +51,9 @@ export const Session = ({ isTemplate }: ISessionViewProps) => {
       {targetSession?.exercises?.length ? (
         <View className="pb-[76px]">
           <View className={listItemClasses.header}>
-            <Text className="w-[40%]">{t('list.exercise.title').toUpperCase()}</Text>
-            <Text className="w-[30%]">{t('list.exercise.duration').toUpperCase()}</Text>
-            <Text className="w-[20%]">{t('list.exercise.kgPerMin').toUpperCase()}</Text>
+            <Text className="text-content-primary w-[40%]">{t('list.exercise.title').toUpperCase()}</Text>
+            <Text className="text-content-primary w-[30%]">{t('list.exercise.duration').toUpperCase()}</Text>
+            <Text className="text-content-primary w-[20%]">{t('list.exercise.kgPerMin').toUpperCase()}</Text>
           </View>
 
           <FlatList
@@ -63,12 +63,12 @@ export const Session = ({ isTemplate }: ISessionViewProps) => {
         </View>
       ) : (
         <View className="h-[200px] justify-center items-center">
-          <Text>{t('list.exercise.empty.title')}</Text>
+          <Text className="text-content-primary">{t('list.exercise.empty.title')}</Text>
         </View>
       )}
 
       <View className="absolute bottom-0 w-full">
-        <Button title={t('action.addExercise')} color={lightColors.action.positive} onPress={addExercise} />
+        <ActionButton title={t('action.addExercise')} tone="positive" onPress={addExercise} />
       </View>
     </>
   )

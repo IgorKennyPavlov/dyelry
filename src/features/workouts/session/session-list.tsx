@@ -2,11 +2,13 @@ import AntIcon from '@expo/vector-icons/AntDesign'
 import { router } from 'expo-router'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FlatList, View, Button, type ListRenderItemInfo, Text, Pressable, Animated, Dimensions } from 'react-native'
+import { FlatList, View, type ListRenderItemInfo, Text, Pressable, Animated, Dimensions } from 'react-native'
 
 import { SessionListItem } from '../session-list-item'
 
+import { ActionButton } from '@/components/action-button'
 import { DatePicker } from '@/components/forms/date-picker'
+import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { useSelectedWeek } from '@/global/hooks/use-selected-week'
 import { useHorizontalSwipeAnimation, useSwipe } from '@/global/hooks/use-swipe'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
@@ -15,6 +17,7 @@ import { SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 
 export const SessionList = () => {
+  const { colors } = useAppAppearance()
   const { t } = useTranslation()
   const { [SESSIONS]: sessions } = useSessionsStore()
   const { week, targetDate, shiftWeek, selectDate } = useSelectedWeek(sessions)
@@ -45,16 +48,16 @@ export const SessionList = () => {
         {weekSessions?.length ? (
           <View className="pb-[140px]">
             <View className={listItemClasses.header}>
-              <Text className="w-[25%]">{t('list.session.date').toUpperCase()}</Text>
-              <Text className="w-[45%]">{t('list.session.tag').toUpperCase()}</Text>
-              <Text className="w-[20%]">{t('list.session.duration').toUpperCase()}</Text>
+              <Text className="text-content-primary w-[25%]">{t('list.session.date').toUpperCase()}</Text>
+              <Text className="text-content-primary w-[45%]">{t('list.session.tag').toUpperCase()}</Text>
+              <Text className="text-content-primary w-[20%]">{t('list.session.duration').toUpperCase()}</Text>
             </View>
 
             <FlatList data={weekSessions} renderItem={(props: ListRenderItemInfo<ISessionProps>) => <SessionListItem {...props} />} />
           </View>
         ) : (
           <View className="h-[200px] justify-center items-center">
-            <Text>{t('list.session.empty.title')}</Text>
+            <Text className="text-content-primary">{t('list.session.empty.title')}</Text>
           </View>
         )}
       </Animated.View>
@@ -62,7 +65,7 @@ export const SessionList = () => {
       <View className="absolute bottom-0 w-full gap-2">
         <View className="flex-row justify-between items-end px-2">
           <Pressable className="justify-center h-11" onPress={() => shiftWeek(-1)}>
-            <AntIcon size={32} name="left-circle" />
+            <AntIcon size={32} name="left-circle" color={colors.icon.indicator} />
           </Pressable>
           <DatePicker
             className="flex-1 px-3"
@@ -72,10 +75,10 @@ export const SessionList = () => {
             onChange={selectDate}
           />
           <Pressable className="justify-center h-11" onPress={() => shiftWeek(1)}>
-            <AntIcon size={32} name="right-circle" />
+            <AntIcon size={32} name="right-circle" color={colors.icon.indicator} />
           </Pressable>
         </View>
-        <Button title={t('action.addSession')} onPress={addSession} />
+        <ActionButton title={t('action.addSession')} onPress={addSession} />
       </View>
     </>
   )
