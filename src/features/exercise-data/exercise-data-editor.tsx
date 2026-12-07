@@ -8,7 +8,6 @@ import { ActionButton } from '@/components/action-button'
 import { Checkbox } from '@/components/forms/checkbox'
 import { Input } from '@/components/forms/input'
 import { Select } from '@/components/forms/select'
-import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { Muscles, MusclesReadable } from '@/global/constants'
 import type { TMuscle } from '@/global/constants'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
@@ -31,7 +30,6 @@ interface IExerciseDataEditorProps {
 const closeToExerciseData = () => router.dismissTo('/exercise-data')
 
 export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) => {
-  const { colors } = useAppAppearance()
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
   const { [EXERCISE_DATA]: exercises, addExerciseData, editExerciseData, deleteExerciseData } = useExerciseDataStore()
@@ -136,7 +134,7 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
                     className="w-[10%] h-10 items-center justify-center mt-5 ml-[10%]"
                     onPress={() => form.removeFieldValue('loadingDistribution', index)}
                   >
-                    <AntDesign name="close-circle" size={32} color={colors.icon.indicator} />
+                    <AntDesign name="close-circle" size={32} className="!text-icon-indicator" />
                   </Pressable>
                 </View>
               ))}

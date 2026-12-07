@@ -2,8 +2,6 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import type { PropsWithChildren } from 'react'
 import { Pressable, Text } from 'react-native'
 
-import { useAppAppearance } from '@/global/appearance/appearance-provider'
-
 interface ISettingsOptionProps extends PropsWithChildren {
   label: string
   checked: boolean
@@ -12,7 +10,6 @@ interface ISettingsOptionProps extends PropsWithChildren {
 }
 
 export const SettingsOption = ({ label, checked, disabled, onPress, children }: ISettingsOptionProps) => {
-  const { colors } = useAppAppearance()
   return (
     <Pressable
       accessibilityRole="radio"
@@ -24,7 +21,7 @@ export const SettingsOption = ({ label, checked, disabled, onPress, children }: 
     >
       {children}
       <Text className="flex-1 text-base text-content-primary">{label}</Text>
-      {checked && <Ionicons name="checkmark-circle" color={colors.field.checked} size={22} />}
+      {checked && <Ionicons name="checkmark-circle" className="!text-field-checked" size={22} />}
     </Pressable>
   )
 }

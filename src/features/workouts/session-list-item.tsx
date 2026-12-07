@@ -6,7 +6,6 @@ import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable, type GestureResponderEvent } from 'react-native'
 
-import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { getIntervalSeconds, getSessionInterval } from '@/global/helpers'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps } from '@/global/types'
@@ -18,7 +17,6 @@ type TSessionListItemProps = ListRenderItemInfo<ISessionProps> & TSessionListIte
 const REPLACER = ['id', 'title', 'exercises', 'sets', 'weight', 'reps', 'side']
 
 export const SessionListItem = (props: TSessionListItemProps) => {
-  const { colors } = useAppAppearance()
   const { item: targetSession, isTemplate } = props
   const basePart = isTemplate ? 'template' : 'session'
   const { t } = useTranslation()
@@ -77,12 +75,12 @@ export const SessionListItem = (props: TSessionListItemProps) => {
 
       {isTemplate && (
         <Pressable className="w-[15%]" onPress={createSession}>
-          <MCI name="plus" size={32} color={colors.icon.affordance} />
+          <MCI name="plus" size={32} className="!text-icon-affordance" />
         </Pressable>
       )}
 
       <Pressable className="w-[10%]" onPress={editSession}>
-        <MCI name="pencil-circle-outline" size={32} color={colors.icon.affordance} />
+        <MCI name="pencil-circle-outline" size={32} className="!text-icon-affordance" />
       </Pressable>
     </Pressable>
   )

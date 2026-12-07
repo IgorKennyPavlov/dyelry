@@ -13,7 +13,7 @@ export const unstable_settings = { anchor: 'session' }
 const AppTabs = () => {
   const { colors } = useAppAppearance()
   const { t } = useTranslation()
-  const tabIconColor = (focused: boolean) => (focused ? colors.tab.active : colors.tab.inactive)
+  const getTabIconClassName = (focused: boolean) => (focused ? '!text-tab-active' : '!text-tab-inactive')
   const router = useRouter()
   const segments = useSegments()
   const activeUser = useUsersStore(getActiveUsername)
@@ -45,7 +45,7 @@ const AppTabs = () => {
         name="session"
         options={{
           title: t('header.sessionList'),
-          tabBarIcon: ({ focused }) => <Ionicons name="list-outline" size={32} color={tabIconColor(focused)} />,
+          tabBarIcon: ({ focused }) => <Ionicons name="list-outline" size={32} className={getTabIconClassName(focused)} />,
         }}
       />
 
@@ -53,7 +53,7 @@ const AppTabs = () => {
         name="template"
         options={{
           title: t('header.templates'),
-          tabBarIcon: ({ focused }) => <MaterialIcons name="schema" size={32} color={tabIconColor(focused)} />,
+          tabBarIcon: ({ focused }) => <MaterialIcons name="schema" size={32} className={getTabIconClassName(focused)} />,
         }}
       />
 
@@ -61,7 +61,7 @@ const AppTabs = () => {
         name="exercise-data"
         options={{
           title: t('header.exerciseData'),
-          tabBarIcon: ({ focused }) => <MaterialIcons name="construction" size={32} color={tabIconColor(focused)} />,
+          tabBarIcon: ({ focused }) => <MaterialIcons name="construction" size={32} className={getTabIconClassName(focused)} />,
         }}
       />
 
@@ -69,7 +69,7 @@ const AppTabs = () => {
         name="stats"
         options={{
           title: t('header.stats'),
-          tabBarIcon: ({ focused }) => <Ionicons name="stats-chart" size={32} color={tabIconColor(focused)} />,
+          tabBarIcon: ({ focused }) => <Ionicons name="stats-chart" size={32} className={getTabIconClassName(focused)} />,
         }}
       />
 
@@ -77,7 +77,7 @@ const AppTabs = () => {
         name="impex"
         options={{
           title: t('header.impex'),
-          tabBarIcon: ({ focused }) => <MaterialIcons name="import-export" size={32} color={tabIconColor(focused)} />,
+          tabBarIcon: ({ focused }) => <MaterialIcons name="import-export" size={32} className={getTabIconClassName(focused)} />,
         }}
       />
     </Tabs>

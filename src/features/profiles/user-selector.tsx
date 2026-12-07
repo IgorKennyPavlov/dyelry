@@ -9,13 +9,11 @@ import { UserListItem } from './user-list-item'
 
 import { ActionButton } from '@/components/action-button'
 import { Input } from '@/components/forms/input'
-import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { userFormSchema } from '@/global/schemas'
 import { USERS } from '@/store/keys'
 import { useUsersStore } from '@/store/persistent-store/users-store'
 
 export const UserSelector = () => {
-  const { colors } = useAppAppearance()
   const { t } = useTranslation()
   const router = useRouter()
   const { [USERS]: users, addUser } = useUsersStore()
@@ -63,7 +61,7 @@ export const UserSelector = () => {
               className="h-11 w-11 items-center justify-center"
               onPress={() => router.push('/settings')}
             >
-              <Ionicons name="settings-outline" color={colors.header.foreground} size={24} />
+              <Ionicons name="settings-outline" className="!text-header-foreground" size={24} />
             </Pressable>
           ),
         }}

@@ -4,7 +4,6 @@ import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable, type GestureResponderEvent } from 'react-native'
 
-import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { getIntervalSeconds, getExerciseInterval } from '@/global/helpers'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { IExerciseProps } from '@/global/types'
@@ -17,7 +16,6 @@ type TExerciseListItemContext = {
 type TExerciseListItemProps = ListRenderItemInfo<IExerciseProps> & TExerciseListItemContext
 
 export const ExerciseListItem = (props: TExerciseListItemProps) => {
-  const { colors } = useAppAppearance()
   const { item: targetExercise, sessionID, isTemplate } = props
   const { t } = useTranslation()
 
@@ -70,7 +68,7 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
       <Text className="text-content-primary w-[20%]">{kgPerMin}</Text>
 
       <Pressable className="w-[10%]" onPress={editExercise}>
-        <MCI name="pencil-circle-outline" size={32} color={colors.icon.affordance} />
+        <MCI name="pencil-circle-outline" size={32} className="!text-icon-affordance" />
       </Pressable>
     </Pressable>
   )

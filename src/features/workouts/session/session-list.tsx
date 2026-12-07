@@ -8,7 +8,6 @@ import { SessionListItem } from '../session-list-item'
 
 import { ActionButton } from '@/components/action-button'
 import { DatePicker } from '@/components/forms/date-picker'
-import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { useSelectedWeek } from '@/global/hooks/use-selected-week'
 import { useHorizontalSwipeAnimation, useSwipe } from '@/global/hooks/use-swipe'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
@@ -17,7 +16,6 @@ import { SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 
 export const SessionList = () => {
-  const { colors } = useAppAppearance()
   const { t } = useTranslation()
   const { [SESSIONS]: sessions } = useSessionsStore()
   const { week, targetDate, shiftWeek, selectDate } = useSelectedWeek(sessions)
@@ -65,7 +63,7 @@ export const SessionList = () => {
       <View className="absolute bottom-0 w-full gap-2">
         <View className="flex-row justify-between items-end px-2">
           <Pressable className="justify-center h-11" onPress={() => shiftWeek(-1)}>
-            <AntIcon size={32} name="left-circle" color={colors.icon.indicator} />
+            <AntIcon size={32} name="left-circle" className="!text-icon-indicator" />
           </Pressable>
           <DatePicker
             className="flex-1 px-3"
@@ -75,7 +73,7 @@ export const SessionList = () => {
             onChange={selectDate}
           />
           <Pressable className="justify-center h-11" onPress={() => shiftWeek(1)}>
-            <AntIcon size={32} name="right-circle" color={colors.icon.indicator} />
+            <AntIcon size={32} name="right-circle" className="!text-icon-indicator" />
           </Pressable>
         </View>
         <ActionButton title={t('action.addSession')} onPress={addSession} />
