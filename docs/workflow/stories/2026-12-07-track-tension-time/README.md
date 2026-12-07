@@ -8,6 +8,8 @@ Hangs need a duration in place of a rep count. Rep-based exercises also benefit 
 - Add an exercise-level **Tension time (%)** estimate. Continuous timed work defaults to 100%. Use 60% as a starting squat estimate, with 50–70% as a range to try. The percentage estimates the effective portion of the set and can account for pauses and positions where the target muscles unload.
 - Show sets, estimated tension time, and estimated load exposure in Last week stats. Use the same time and load formulas for rep-based and timed exercises. Keep reporting rep-based lifting volume in kg·reps.
 
+In the exercise dataset cleanup, defer the assignment for `Вис на перекладине` until Time mode is available. Use its logged holds to verify the timed forearm assignment.
+
 ## Acceptance direction
 
 - A relaxed dead hang can be logged and reopened as a timed, bilateral set with 100% forearm credit and the full logged body weight. Existing hang timestamps supply an estimate for past holds, including records that used one placeholder rep.
