@@ -4,7 +4,7 @@ Use collection methods that express the operation. Use `map` to transform, `filt
 
 ## ESLint enforcement
 
-`no-restricted-syntax` rejects `for`, `for...in`, `for...of`, and `for await...of` throughout authored `src/`. It covers `.js`, `.jsx`, `.cjs`, `.mjs`, `.ts`, `.tsx`, `.cts`, and `.mts`, including the CommonJS Android appearance plugin. Tests and tooling may use loops. The enum, re-export, `attempt`, and chained parent import checks retain their existing coverage. [ESLint configuration](../../../eslint.config.js) · [Android appearance plugin](../../../src/global/appearance/with-android-appearance.cjs)
+`no-restricted-syntax` rejects `for`, `for...in`, `for...of`, and `for await...of` throughout authored `src/`. It covers `.js`, `.jsx`, `.cjs`, `.mjs`, `.ts`, `.tsx`, `.cts`, and `.mts`, including the TypeScript Android appearance plugin. Tests and tooling may use loops. The enum, re-export, `attempt`, and chained parent import checks retain their existing coverage. [ESLint configuration](../../../eslint.config.js) · [Android appearance plugin](../../../src/global/appearance/with-android-appearance.ts)
 
 ## Traversal behavior
 

@@ -37,7 +37,7 @@
       "expo-router",
       "expo-localization",
       "@react-native-community/datetimepicker",
-      "./src/global/appearance/with-android-appearance.cjs"
+      "./src/global/appearance/with-android-appearance.ts"
     ],
     "experiments": {
       "typedRoutes": true
