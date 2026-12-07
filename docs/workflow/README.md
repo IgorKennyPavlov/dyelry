@@ -13,6 +13,11 @@ Check for an existing item before adding one. Resolve or explicitly discard mate
 
 Use Bun for dependency management and project commands where supported. For tooling that requires Node, choose the newest Node LTS release supported by the framework and build environment.
 
+## Active stories
+
+- [Track tension time](stories/2026-12-07-track-tension-time/README.md) covers timed sets, weekly tension time, and estimated load exposure.
+- [Control the set timer by voice](stories/2026-12-07-control-set-timer-by-voice/README.md) covers hands-free GO and STOP, stop timing, and gym testing.
+
 ## Code-style migration
 
 All nine migration work items are recorded as specs. The table records their original implementation order and commit scope.
