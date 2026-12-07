@@ -52,7 +52,7 @@ All nine migration work items are recorded as specs. The table records their ori
 - [Convert local rules and tests to TypeScript](specs/2026-12-06-convert-rules-and-tests-to-typescript.md) brings local rules and tests into type checking through a separate tooling project.
 - [Enforce Expo-aware source filenames](stories/2026-12-06-enforce-expo-aware-filenames/story.md) checks kebab-case filenames and recognizes Expo Router’s route naming conventions.
 - [Use `attempt` helpers for app errors](specs/2026-12-06-use-attempt-for-app-errors.md) defines typed error results, `prefer-attempt` enforcement, and the cleanup exceptions.
-- [Prefer functional iteration](stories/2026-12-06-prefer-functional-iteration/story.md) replaces all forms of `for` in authored app source and enforces the rule with ESLint.
+- [Prefer functional iteration](specs/2026-12-06-prefer-functional-iteration.md) defines the ESLint ban on all forms of `for` in authored app source and the traversal behavior it preserves.
 - [Enforce named object types](stories/2026-12-07-enforce-named-object-types/story.md) replaces inline object types with named declarations and adds ESLint enforcement.
 
 ## Persistent storage

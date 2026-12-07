@@ -41,12 +41,10 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
   }, [exercises, exerciseTitle])
 
   const storedLoadingDistribution = useMemo(() => {
-    const items: ILoadingDistributionItem[] = []
-    for (const key of MusclesReadable.keys()) {
+    return Array.from(MusclesReadable.keys()).flatMap<ILoadingDistributionItem>((key) => {
       const value = targetExerciseData?.loadingDistribution[key]
-      if (value !== undefined) items.push({ key, value: String(value ?? '') })
-    }
-    return items
+      return value === undefined ? [] : [{ key, value: String(value ?? '') }]
+    })
   }, [targetExerciseData])
   const [isEditing] = useState(() => !!targetExerciseData)
   const headerLeft = useOwnerBack(closeToExerciseData)
@@ -75,10 +73,10 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
 
     const { unilateral, bodyWeightRate, loadingDistribution } = result.data
     const distribution: IExerciseDataProps['loadingDistribution'] = {}
-    for (const { key, value } of loadingDistribution) {
+    loadingDistribution.forEach(({ key, value }) => {
       if (value.trim()) distribution[key] = Number(value)
       else if (targetExerciseData?.loadingDistribution[key] === null) distribution[key] = null
-    }
+    })
 
     const rate = bodyWeightRate.trim() ? Number(bodyWeightRate) : targetExerciseData?.bodyWeightRate === null ? null : undefined
     const changes = {

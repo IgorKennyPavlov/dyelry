@@ -10,6 +10,7 @@ Keep project contexts separate. Describe DYELry’s decisions and conventions on
 - Use kebab-case for regular source filenames. Follow Expo Router’s naming under `src/app/`, including `_layout.tsx`, route groups such as `(tabs)`, and dynamic segments such as `[sessionID]`.
 - Name project interfaces with `I` followed by PascalCase, such as `ISessionProps`, and type aliases with `T` followed by PascalCase, such as `TInterval`. If a specific declaration name is required, name the library and explain its requirement at that declaration. Scope any necessary ESLint suppression to the declaration.
 - Import values and types from their defining modules. Use `@/` across owners and for paths that would start with `../../`. Keep short relative imports within an owner. Keep initialization imports explicit and export only locally defined values and types.
+- Use functional iteration in authored JavaScript and TypeScript under `src/`. ESLint rejects `for`, `for...in`, `for...of`, and `for await...of`.
 
 Follow the [development workflow](docs/workflow/README.md). Run `bun run check` for types, lint, and formatting. See the [local check commands](README.md#development-workflow).
 

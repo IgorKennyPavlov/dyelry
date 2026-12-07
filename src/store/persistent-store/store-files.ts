@@ -100,28 +100,28 @@ export const relocateLegacyStores = (excluded: readonly string[] = []) => {
   const scan = attempt(() => {
     const cache = Paths.cache
     if (cache.exists) {
-      for (const entry of cache.list()) {
-        if (!(entry instanceof Directory)) continue
+      cache.list().forEach((entry) => {
+        if (!(entry instanceof Directory)) return
         const key = entry.name
-        if (!isStoreKey(key) || keys.has(key) || excluded.includes(key)) continue
+        if (!isStoreKey(key) || keys.has(key) || excluded.includes(key)) return
         const hasStore = attempt(() =>
           entry.list().some((file) => file instanceof File && (file.name === `${key}.json` || file.name === `${key}.previous`)),
         )
         if (!hasStore.ok) failures.set(key, `${key}: ${String(hasStore.error)}`)
         else if (hasStore.value) keys.add(key)
-      }
+      })
     }
   })
   if (!scan.ok) failures.set('', String(scan.error))
 
-  for (const key of keys) {
-    if (excluded.includes(key)) continue
+  keys.forEach((key) => {
+    if (excluded.includes(key)) return
     const relocated = attempt(() => resolveStoreFile(key))
     if (!relocated.ok) {
       const { error } = relocated
       failures.set(key, `${key}: ${error instanceof Error ? error.message : String(error)}`)
     }
-  }
+  })
   return failures
 }
 
@@ -161,38 +161,50 @@ const ownsProfileFiles = (users: TUsers, username: string) => {
   return Object.keys(users).some((name) => getWorkoutStoreKey(SESSIONS, name) === key)
 }
 
-function* profileFiles(deletion: Directory, keys: string[]) {
-  for (const [root, area] of [
+interface IProfileFile {
+  directory: Directory
+  original: File
+  savedDirectory: Directory
+  saved: File
+}
+
+const visitProfileFiles = (deletion: Directory, keys: string[], visit: (file: IProfileFile) => void) => {
+  const areas = [
     [Paths.cache, 'cache'],
     [documentDirectory(), 'documents'],
-  ] as const) {
+  ] as const
+  const fileGetters = [getStaged, getPrevious, getCurrent]
+  areas.forEach(([root, area]) => {
     const savedDirectory = new Directory(deletion, area)
-    for (const key of keys) {
+    keys.forEach((key) => {
       const directory = getDirectory(root, key)
-      for (const getFile of [getStaged, getPrevious, getCurrent]) {
+      fileGetters.forEach((getFile) => {
         const original = getFile(directory, key)
-        yield { directory, original, savedDirectory, saved: new File(savedDirectory, original.name) }
-      }
-    }
-  }
+        visit({ directory, original, savedDirectory, saved: new File(savedDirectory, original.name) })
+      })
+    })
+  })
 }
 
 const stageProfileDeletion = (username: string) => {
   const deletion = deletionDirectory()
-  const files = [...profileFiles(deletion, profileKeys(username))].filter(({ original }) => original.exists)
+  // Resolve all paths before checking the originals. Recovery uses the same traversal one file at a time.
+  const candidates: IProfileFile[] = []
+  visitProfileFiles(deletion, profileKeys(username), (file) => candidates.push(file))
+  const files = candidates.filter(({ original }) => original.exists)
   if (!files.length) return
 
-  for (const { original, savedDirectory, saved } of files) {
+  files.forEach(({ original, savedDirectory, saved }) => {
     ensureDirectory(savedDirectory)
     verifyCopy(original, saved)
-  }
+  })
 
   // Publish the recovery marker only after every backup is verified. Until then, all originals are untouched.
   const text = JSON.stringify(username)
   const marker = getCurrent(deletion, 'profile')
   writeStagedText(deletion, 'profile', text).moveSync(marker)
   if (marker.textSync() !== text) throw new Error('Could not verify the profile deletion marker')
-  for (const { original } of files) removeFile(original)
+  files.forEach(({ original }) => removeFile(original))
 }
 
 export const recoverProfileDeletion = (key?: string) => {
@@ -213,12 +225,12 @@ export const recoverProfileDeletion = (key?: string) => {
   const index = resolveStoreFile(USERS)
   if (!index.exists) throw new Error('The profile index is missing during deletion recovery')
   if (ownsProfileFiles(decodeUsers(index.textSync()), username)) {
-    for (const { directory, original, saved } of profileFiles(deletion, keys)) {
-      if (!saved.exists || (original.exists && sameBytes(saved.bytesSync(), original.bytesSync()))) continue
+    visitProfileFiles(deletion, keys, ({ directory, original, saved }) => {
+      if (!saved.exists || (original.exists && sameBytes(saved.bytesSync(), original.bytesSync()))) return
       ensureDirectory(directory)
       removeFile(original)
       verifyCopy(saved, original)
-    }
+    })
   }
   deletion.delete()
 }

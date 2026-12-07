@@ -22,6 +22,7 @@ const nativeConfig = universeNative.map((config) => {
 
 // ESLint checks the name after removing the prefix. PascalCase alone accepts an empty name.
 const startsWithLetter = { regex: '^\\p{L}', match: true }
+const noEnum = { selector: 'TSEnumDeclaration', message: 'Use an as const catalog and a derived union.' }
 
 module.exports = defineConfig([
   // Universe’s React plugin still calls the rule context API removed in ESLint 10.
@@ -58,7 +59,7 @@ module.exports = defineConfig([
   {
     files: ['**/*.ts', '**/*.tsx'],
     rules: {
-      'no-restricted-syntax': ['error', { selector: 'TSEnumDeclaration', message: 'Use an as const catalog and a derived union.' }],
+      'no-restricted-syntax': ['error', noEnum],
       '@typescript-eslint/array-type': ['error', { default: 'array' }],
       '@typescript-eslint/consistent-type-imports': 'error',
       '@typescript-eslint/naming-convention': [
@@ -67,6 +68,25 @@ module.exports = defineConfig([
         { selector: 'typeAlias', format: ['PascalCase'], prefix: ['T'], custom: startsWithLetter },
       ],
       '@typescript-eslint/no-unused-vars': 'error',
+    },
+  },
+  {
+    files: ['src/**/*.{cts,mts}'],
+    languageOptions: {
+      // Use the same TypeScript parser as the native preset for these additional source extensions.
+      parser: nativeConfig.find((config) => config.files?.includes('**/*.ts') && config.languageOptions?.parser).languageOptions.parser,
+    },
+  },
+  {
+    files: ['src/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        noEnum,
+        { selector: 'ForStatement', message: 'Use functional iteration instead of for.' },
+        { selector: 'ForInStatement', message: 'Use functional iteration instead of for...in.' },
+        { selector: 'ForOfStatement', message: 'Use functional iteration instead of for...of or for await...of.' },
+      ],
     },
   },
   {

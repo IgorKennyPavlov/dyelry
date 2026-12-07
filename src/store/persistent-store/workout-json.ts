@@ -115,19 +115,19 @@ const feelValues = Object.values(Feels)
 const sideValues = Object.values(Sides)
 const muscleValues = new Set<string>(Object.values(Muscles))
 
-function* workoutSets(collection: unknown) {
+const visitWorkoutSets = (collection: unknown, visit: (set: Record<string, unknown>) => void) => {
   const sessions = collection as { exercises?: { sets?: Record<string, unknown>[] }[] }[]
-  for (const session of sessions) {
-    for (const exercise of session.exercises ?? []) {
-      yield* exercise.sets ?? []
-    }
-  }
+  sessions.forEach((session) => {
+    session.exercises?.forEach((exercise) => {
+      exercise.sets?.forEach(visit)
+    })
+  })
 }
 
 const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown, version: number) => {
   if (collection === EXERCISE_DATA) {
     const exercises = record.parse(value)
-    for (const [title, entry] of Object.entries(exercises)) {
+    Object.entries(exercises).forEach(([title, entry]) => {
       const result = exerciseDataSchema.safeParse(entry)
       if (!result.success) throw new Error(`Invalid exercise data for ${JSON.stringify(title)}: ${result.error.message}`)
       const distribution = Object.entries(result.data.loadingDistribution).map(([key, percentage]) => {
@@ -139,13 +139,13 @@ const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown, ve
         return [muscle, percentage] as const
       })
       if (version === 0) (entry as Record<string, unknown>).loadingDistribution = Object.fromEntries(distribution)
-    }
+    })
   } else {
     sessionsSchema.parse(value)
-    for (const set of workoutSets(value)) {
+    visitWorkoutSets(value, (set) => {
       migrateSetValue(set, 'feels', version, legacyFeels, feelValues)
       migrateSetValue(set, 'side', version, legacySides, sideValues)
-    }
+    })
   }
 }
 
@@ -178,8 +178,9 @@ export const reviveWorkoutCollection = (collection: TWorkoutStore, envelope: IWo
   const value = envelope.state[collection]
   if (collection !== SESSIONS) return value
   const sessions: unknown = JSON.parse(JSON.stringify(value))
-  for (const set of workoutSets(sessions)) {
-    for (const field of ['start', 'end'] as const) {
+  const dateFields = ['start', 'end'] as const
+  visitWorkoutSets(sessions, (set) => {
+    dateFields.forEach((field) => {
       const date = set[field]
       if (typeof date === 'string') {
         set[field] = new Date(date)
@@ -187,8 +188,8 @@ export const reviveWorkoutCollection = (collection: TWorkoutStore, envelope: IWo
         if ('value' in date) set[field] = new Date(date.value as string)
         else delete set[field]
       }
-    }
-  }
+    })
+  })
   return sessions
 }
 

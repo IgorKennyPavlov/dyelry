@@ -55,7 +55,9 @@ export const useUsersStore = create<IUsersStore>()((set, get) => {
       }),
     selectUser: (name) => {
       save((users) => {
-        for (const user of Object.keys(users)) users[user] = false
+        Object.keys(users).forEach((user) => {
+          users[user] = false
+        })
         users[name] = true
       })
     },
@@ -66,7 +68,9 @@ export const useUsersStore = create<IUsersStore>()((set, get) => {
     },
     signOut: () => {
       save((users) => {
-        for (const user of Object.keys(users)) users[user] = false
+        Object.keys(users).forEach((user) => {
+          users[user] = false
+        })
       })
     },
   }

@@ -46,7 +46,7 @@ export const useHydrated = () => {
 
     const errors = new Map(startup === reportedStartup.current ? undefined : startup.relocationErrors)
     reportedStartup.current = startup
-    for (const [collection, store] of workoutStores) {
+    workoutStores.forEach(([collection, store]) => {
       const key = getWorkoutStoreKey(collection, username)
       const result = attempt(() => store.load(username))
       if (result.ok) {
@@ -55,7 +55,7 @@ export const useHydrated = () => {
         const { error } = result
         errors.set(key, error instanceof Error ? error.message : String(error))
       }
-    }
+    })
     setLoaded({ username, startup })
 
     if (errors.size) {
