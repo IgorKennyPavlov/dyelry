@@ -58,7 +58,7 @@ test('allows the helpers and leaves tooling, tests, JavaScript and generated Exp
   const [{ messages }] = await eslint.lintFiles(['src/global/attempt.ts'])
   assert.deepEqual(messages, [])
 
-  const outside = ['eslint.config.js', 'eslint-rules/prefer-attempt.ts', 'tests/attempt.test.ts', 'src/example.js', '.expo/types/router.d.ts']
+  const outside = ['eslint.config.ts', 'eslint-rules/prefer-attempt.ts', 'tests/attempt.test.ts', 'src/example.js', '.expo/types/router.d.ts']
   for (const filePath of outside) {
     const config = await eslint.calculateConfigForFile(filePath)
     assert.equal(config?.rules?.[ruleId], undefined, filePath)

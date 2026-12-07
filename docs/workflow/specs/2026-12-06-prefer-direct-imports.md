@@ -2,7 +2,7 @@
 
 Source code under `src/` imports values and types directly from their defining modules. The migration removed 16 pass-through modules and preserved explicit type-only imports. [Contributor guidance](../../../AGENTS.md)
 
-ESLint rejects star, namespace, named, default, and type re-exports in JavaScript and TypeScript source. It catches imported bindings exported in a separate statement and member access rooted in imports, including nested access, bracket notation, and optional chaining. Local declarations, members of local objects, and values computed by calls can be exported. [ESLint configuration](../../../eslint.config.js) [Rule implementation](../../../eslint-rules/no-re-exports.ts)
+ESLint rejects star, namespace, named, default, and type re-exports in JavaScript and TypeScript source. It catches imported bindings exported in a separate statement and member access rooted in imports, including nested access, bracket notation, and optional chaining. Local declarations, members of local objects, and values computed by calls can be exported. [ESLint configuration](../../../eslint.config.ts) [Rule implementation](../../../eslint-rules/no-re-exports.ts)
 
 The root layout loads the stylesheet and initializes i18n through bare imports. The hydration hook imports the user, session, template, and exercise-data stores from their defining modules. Expo Router route paths are preserved. [App layout](../../../src/app/_layout.tsx) [Hydration hook](../../../src/global/hooks/use-hydrated.ts)
 

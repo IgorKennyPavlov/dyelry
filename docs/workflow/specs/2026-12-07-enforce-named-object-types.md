@@ -4,7 +4,7 @@ Give object shapes names beside the component, route, or module that owns the co
 
 ## ESLint enforcement
 
-`bun run lint` rejects `TSTypeLiteral:not(TSTypeAliasDeclaration > TSTypeLiteral)` in authored `.ts`, `.tsx`, `.cts`, and `.mts` files under `src/`. Named interfaces and direct object type aliases pass. Inline parameter and return annotations, generic arguments, and nested anonymous object shapes produce errors. The existing enum, functional iteration, `attempt`, filename, and import rules retain their coverage. [ESLint configuration](../../../eslint.config.js)
+`bun run lint` rejects `TSTypeLiteral:not(TSTypeAliasDeclaration > TSTypeLiteral)` in authored `.ts`, `.tsx`, `.cts`, and `.mts` files under `src/`. Named interfaces and direct object type aliases pass. Inline parameter and return annotations, generic arguments, and nested anonymous object shapes produce errors. The existing enum, functional iteration, `attempt`, filename, and import rules retain their coverage. [ESLint configuration](../../../eslint.config.ts)
 
 ## Type contracts
 

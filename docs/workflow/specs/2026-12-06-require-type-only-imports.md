@@ -1,6 +1,6 @@
 # Require explicit type-only imports
 
-ESLint reports implicit type-only imports as errors in `.ts` and `.tsx` files through `@typescript-eslint/consistent-type-imports`. The rule accepts both declaration-level `import type` and inline `type` on individual specifiers. [ESLint configuration](../../../eslint.config.js)
+ESLint reports implicit type-only imports as errors in `.ts` and `.tsx` files through `@typescript-eslint/consistent-type-imports`. The rule accepts both declaration-level `import type` and inline `type` on individual specifiers. [ESLint configuration](../../../eslint.config.ts)
 
 The migration fixed 34 findings across 26 files. It used `import type` for wholly type-only declarations and inline `type` for type specifiers in mixed imports. These changes preserved module paths, import order, and runtime bindings. The app layout loads the global stylesheet and initializes i18n through bare imports. [App layout](../../../src/app/_layout.tsx)
 

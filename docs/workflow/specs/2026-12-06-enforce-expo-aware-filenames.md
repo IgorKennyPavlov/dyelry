@@ -1,6 +1,6 @@
 # Enforce Expo-aware source filenames
 
-`bun run lint` reports a non-fixable `dyelry/filename-kebab-case` error for an invalid authored filename under `src/`. It covers `.js`, `.jsx`, `.cjs`, `.mjs`, `.ts`, `.tsx`, `.cts`, and `.mts`. An ordinary basename uses lowercase letters and digits with single hyphens between segments. The rule checks the name before the language extension, an optional `.android`, `.ios`, `.native`, or `.web` platform suffix, and a TypeScript declaration suffix where applicable. [Contributor conventions](../../../AGENTS.md) · [ESLint configuration](../../../eslint.config.js) · [Filename rule](../../../eslint-rules/filename-kebab-case.ts)
+`bun run lint` reports a non-fixable `dyelry/filename-kebab-case` error for an invalid authored filename under `src/`. It covers `.js`, `.jsx`, `.cjs`, `.mjs`, `.ts`, `.tsx`, `.cts`, and `.mts`. An ordinary basename uses lowercase letters and digits with single hyphens between segments. The rule checks the name before the language extension, an optional `.android`, `.ios`, `.native`, or `.web` platform suffix, and a TypeScript declaration suffix where applicable. [Contributor conventions](../../../AGENTS.md) · [ESLint configuration](../../../eslint.config.ts) · [Filename rule](../../../eslint-rules/filename-kebab-case.ts)
 
 ## Expo Router filenames
 

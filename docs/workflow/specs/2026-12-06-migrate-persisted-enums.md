@@ -6,7 +6,7 @@ Sessions, templates, and Exercise Data load version 0 and version 1 files. Loadi
 
 A file contains `version: 1` and a `state` object. The expected collection is `state.sessions` or `state.templates` for an array, or `state.exerciseData` for an object keyed by exercise title. An empty version 0 local placeholder with `state: {}` becomes the corresponding empty collection. A backup must contain the expected collection.
 
-Set values and distribution keys use the following exact, locale-independent strings. Ordered TypeScript catalogs drive the pickers, and translations provide the display labels. ESLint rejects `enum` and `const enum` declarations. [Catalogs](../../../src/global/constants.ts) [ESLint configuration](../../../eslint.config.js)
+Set values and distribution keys use the following exact, locale-independent strings. Ordered TypeScript catalogs drive the pickers, and translations provide the display labels. ESLint rejects `enum` and `const enum` declarations. [Catalogs](../../../src/global/constants.ts) [ESLint configuration](../../../eslint.config.ts)
 
 | Persisted field | Version 0 to version 1 mapping |
 | --- | --- |

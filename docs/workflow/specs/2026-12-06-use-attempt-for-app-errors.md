@@ -8,7 +8,7 @@ Workout backup import validates the selected file before asking for confirmation
 
 ## ESLint enforcement
 
-`dyelry/prefer-attempt` is an error in authored `src/**/*.{ts,tsx}`. It reports native `try` statements and calls to a statically identifiable `.catch()` property on a receiver TypeScript recognizes as a Promise. Zod and other unrelated `.catch()` methods remain valid. The TypeScript project service is enabled for that app source scope. [ESLint configuration](../../../eslint.config.js) · [Rule](../../../eslint-rules/prefer-attempt.ts)
+`dyelry/prefer-attempt` is an error in authored `src/**/*.{ts,tsx}`. It reports native `try` statements and calls to a statically identifiable `.catch()` property on a receiver TypeScript recognizes as a Promise. Zod and other unrelated `.catch()` methods remain valid. The TypeScript project service is enabled for that app source scope. [ESLint configuration](../../../eslint.config.ts) · [Rule](../../../eslint-rules/prefer-attempt.ts)
 
 Only the two native error boundaries inside the helpers have local exemptions. Callers use the result to run cleanup before surfacing a failure.
 

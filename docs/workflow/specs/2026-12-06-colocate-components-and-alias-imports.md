@@ -12,7 +12,7 @@ Reusable UI lives in `src/components/`. The Session and Template Set editors use
 
 TypeScript maps `@/*` to `./src/*`, and Expo Metro uses that mapping. Use the alias between owners and whenever a path would begin with `../../`. Keep short relative paths within an owner and import values and types from their defining modules. The root layout explicitly imports the stylesheet and i18n initialization. [Contributor guidance](../../../AGENTS.md) · [TypeScript config](../../../tsconfig.json) · [Root layout](../../../src/app/_layout.tsx)
 
-ESLint reports paths starting with `../../` as errors in `.js`, `.jsx`, `.ts`, and `.tsx` under `src/`. The rule covers static imports, including type and side-effect imports, literal `import()` and `require()`, and TypeScript import types and external import aliases. The enum and re-export bans also apply. [ESLint config](../../../eslint.config.js) · [Rule implementation](../../../eslint-rules/no-chained-parent-imports.ts) · [Direct import spec](2026-12-06-prefer-direct-imports.md)
+ESLint reports paths starting with `../../` as errors in `.js`, `.jsx`, `.ts`, and `.tsx` under `src/`. The rule covers static imports, including type and side-effect imports, literal `import()` and `require()`, and TypeScript import types and external import aliases. The enum and re-export bans also apply. [ESLint config](../../../eslint.config.ts) · [Rule implementation](../../../eslint-rules/no-chained-parent-imports.ts) · [Direct import spec](2026-12-06-prefer-direct-imports.md)
 
 ## Verification
 

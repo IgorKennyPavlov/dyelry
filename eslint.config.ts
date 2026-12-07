@@ -1,11 +1,15 @@
-const { fixupConfigRules } = require('@eslint/compat')
-const { defineConfig } = require('eslint/config')
-const universeNative = require('eslint-config-universe/flat/native')
+import { fixupConfigRules } from '@eslint/compat'
+import type { ESLint, Linter } from 'eslint'
+import { defineConfig } from 'eslint/config'
+import { createRequire } from 'node:module'
 
-const filenameKebabCase = require('./eslint-rules/filename-kebab-case.ts').default
-const noChainedParentImports = require('./eslint-rules/no-chained-parent-imports.ts').default
-const noReExports = require('./eslint-rules/no-re-exports.ts').default
-const preferAttempt = require('./eslint-rules/prefer-attempt.ts').default
+import filenameKebabCase from './eslint-rules/filename-kebab-case.ts'
+import noChainedParentImports from './eslint-rules/no-chained-parent-imports.ts'
+import noReExports from './eslint-rules/no-re-exports.ts'
+import preferAttempt from './eslint-rules/prefer-attempt.ts'
+
+const require = createRequire(import.meta.url)
+const universeNative: Linter.Config[] = require('eslint-config-universe/flat/native')
 
 // Keep the two Hooks rules that DYELry used before Universe added the React Compiler preset.
 const nativeConfig = universeNative.map((config) => {
@@ -30,21 +34,15 @@ const sourceSyntaxRestrictions = [
   { selector: 'ForStatement', message: 'Use functional iteration instead of for.' },
   { selector: 'ForInStatement', message: 'Use functional iteration instead of for...in.' },
   { selector: 'ForOfStatement', message: 'Use functional iteration instead of for...of or for await...of.' },
-]
+] satisfies Linter.RuleEntry
 
-module.exports = defineConfig([
+export default defineConfig([
   // Universe’s React plugin still calls the rule context API removed in ESLint 10.
   ...fixupConfigRules(nativeConfig),
   {
-    files: ['eslint.config.js', 'babel.config.js', 'metro.config.js', 'tailwind.config.ts', 'eslint-rules/**/*.js'],
+    files: ['tailwind.config.ts', 'eslint-rules/**/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
-    },
-  },
-  {
-    files: ['eslint.config.js', 'metro.config.js'],
-    languageOptions: {
-      globals: { __dirname: 'readonly' },
     },
   },
   {
@@ -82,12 +80,13 @@ module.exports = defineConfig([
     files: ['src/**/*.{cts,mts}'],
     languageOptions: {
       // Use the same TypeScript parser as the native preset for these additional source extensions.
-      parser: nativeConfig.find((config) => config.files?.includes('**/*.ts') && config.languageOptions?.parser).languageOptions.parser,
+      parser: nativeConfig.find((config) => config.files?.includes('**/*.ts') && config.languageOptions?.parser)?.languageOptions?.parser,
     },
   },
   {
     files: ['src/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}'],
     plugins: {
+      // The rule utilities still use ESLint 8 context types.
       dyelry: {
         rules: {
           'filename-kebab-case': filenameKebabCase,
@@ -95,7 +94,7 @@ module.exports = defineConfig([
           'no-re-exports': noReExports,
           'prefer-attempt': preferAttempt,
         },
-      },
+      } as unknown as ESLint.Plugin,
     },
     rules: {
       'dyelry/filename-kebab-case': 'error',
@@ -126,7 +125,7 @@ module.exports = defineConfig([
     languageOptions: {
       parserOptions: {
         projectService: true,
-        tsconfigRootDir: __dirname,
+        tsconfigRootDir: import.meta.dirname,
         jsDocParsingMode: 'none',
       },
     },

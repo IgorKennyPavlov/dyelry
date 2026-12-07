@@ -4,7 +4,7 @@ DYELry pins ESLint `10.15.0`, Universe `16.1.2`, React Hooks `7.1.1`, and `@esli
 
 ## Effective lint scope
 
-`bun run lint` and `bun run fix` cover `src/`, the root tooling files, local rules, and tests. The root flat config applies environment settings to the relevant tooling and test files. [Local check scope](2026-12-06-unify-local-checks.md) [ESLint configuration](../../../eslint.config.js)
+`bun run lint` and `bun run fix` cover `src/`, the root tooling files, local rules, and tests. The root flat config applies environment settings to the relevant tooling and test files. [Local check scope](2026-12-06-unify-local-checks.md) [ESLint configuration](../../../eslint.config.ts)
 
 | Rules | Scope and severity |
 | --- | --- |

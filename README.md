@@ -27,12 +27,12 @@ The command stops at the first failing check.
 
 | Command | Purpose |
 | --- | --- |
-| `bun run type-check` | Check the app and the local rules and tests in separate TypeScript projects. |
+| `bun run type-check` | Check the app and the tooling and tests in separate TypeScript projects. |
 | `bun run lint` | Run ESLint on `src/` and the tooling and test files below. |
 | `bun run format:check` | Check formatting of `.ts` and `.tsx` files under `src/` and the tooling and test files below. |
 | `bun run fix` | Apply ESLint fixes to the same files as `lint`. |
 | `bun run format` | Apply Prettier formatting to the same files as `format:check`. |
 
-The tooling and test scope includes `eslint.config.js`, `babel.config.js`, `metro.config.js`, `tailwind.config.ts`, `nativewind-env.d.ts`, and `.js` and `.ts` files under `eslint-rules/` and `tests/`.
+The tooling and test scope includes `eslint.config.ts`, `babel.config.ts`, `metro.config.ts`, `tailwind.config.ts`, `nativewind-env.d.ts`, and `.js` and `.ts` files under `eslint-rules/` and `tests/`.
 
 [Workflow and current stories](docs/workflow/README.md)

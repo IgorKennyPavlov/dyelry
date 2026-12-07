@@ -1,6 +1,6 @@
 # Refresh NativeWind 4 and Tailwind 3
 
-DYELry pins NativeWind `4.2.7` and Tailwind CSS `3.4.19`. These were the newest stable releases on their respective major versions that met DYELry's release-age policy on December 7, 2026. The Expo SDK 54 integration loads the global CSS through `withNativeWind`, the NativeWind Babel preset, and the Tailwind 3 configuration. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Release-age policy](../../../bunfig.toml) [Metro](../../../metro.config.js) [Babel](../../../babel.config.js) [Tailwind](../../../tailwind.config.ts) [NativeWind 4 installation](https://www.nativewind.dev/docs/getting-started/installation)
+DYELry pins NativeWind `4.2.7` and Tailwind CSS `3.4.19`. These were the newest stable releases on their respective major versions that met DYELry's release-age policy on December 7, 2026. The Expo SDK 54 integration loads the global CSS through `withNativeWind`, the NativeWind Babel preset, and the Tailwind 3 configuration. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Release-age policy](../../../bunfig.toml) [Metro](../../../metro.config.ts) [Babel](../../../babel.config.ts) [Tailwind](../../../tailwind.config.ts) [NativeWind 4 installation](https://www.nativewind.dev/docs/getting-started/installation)
 
 ## Dependency resolution
 

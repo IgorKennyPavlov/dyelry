@@ -18,8 +18,9 @@
   ],
   "exclude": [
     "node_modules",
-    "babel.config.js",
-    "metro.config.js",
+    "babel.config.ts",
+    "metro.config.ts",
+    "eslint.config.ts",
     "jest.config.js",
     "android",
     "ios",

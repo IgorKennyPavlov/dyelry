@@ -2,7 +2,7 @@
 
 The standard checks cover the app, designated root configs and declaration file, and `.js` and `.ts` files under `eslint-rules/` and `tests/`. Each check and fix pair uses the same input paths. The extension globs cover rule and test files in nested folders and keep them in scope when they move from JavaScript to TypeScript. Prettier uses the shared root settings for all checked files. [Local check scope](2026-12-06-unify-local-checks.md) [Package scripts](../../../package.json) [Prettier configuration](../../../.prettierrc.json)
 
-ESLint uses CommonJS parsing for the CommonJS root configs and JavaScript under `eslint-rules/`. It declares `__dirname` as read-only for the Metro config. The rule and workout migration tests use TypeScript module syntax. The app retains its existing rule settings and source scopes. [ESLint configuration](../../../eslint.config.js)
+Babel and Expo Metro load their root TypeScript configs on the pinned Node version. ESLint loads its TypeScript config on Node through the pinned `jiti` dependency, so the CLI and editor integrations can use the default config lookup. ESLint checks the root TypeScript configs, rules, and tests. The Tailwind config and JavaScript under `eslint-rules/` use CommonJS parsing. The app retains its existing rule settings and source scopes. [ESLint configuration](../../../eslint.config.ts)
 
 `bun run check` runs type checking, lint, and formatting in order without writing files. It stops at the first failing stage and exits with a nonzero status. [Local command reference](../../../README.md#development-workflow)
 

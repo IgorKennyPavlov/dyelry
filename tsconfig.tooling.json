@@ -1,8 +1,9 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    "allowImportingTsExtensions": true,
     "types": ["expo/types", "bun-types"]
   },
-  "include": ["eslint-rules/**/*.ts", "tests/**/*.ts"],
+  "include": ["babel.config.ts", "metro.config.ts", "eslint.config.ts", "eslint-rules/**/*.ts", "tests/**/*.ts"],
   "exclude": ["node_modules"]
 }

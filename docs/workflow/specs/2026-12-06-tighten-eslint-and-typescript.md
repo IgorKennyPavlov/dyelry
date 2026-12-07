@@ -1,6 +1,6 @@
 # Tighten ESLint and TypeScript checks
 
-DYELry extends the Universe native ESLint preset and reports these rules as errors. [ESLint configuration](../../../eslint.config.js)
+DYELry extends the Universe native ESLint preset and reports these rules as errors. [ESLint configuration](../../../eslint.config.ts)
 
 | Rule | Scope | Requirement |
 | --- | --- | --- |

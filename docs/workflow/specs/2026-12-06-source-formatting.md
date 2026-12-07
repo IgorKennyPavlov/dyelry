@@ -11,7 +11,7 @@ The Prettier CLI and editors configured to use Prettier share DYELry’s root co
 | `trailingComma` | `'all'` | Add trailing commas to multiline constructs where the syntax allows them. |
 | `printWidth` | `150` | Use 150 characters as the target line width. |
 
-Run `bun x prettier --write 'src/**/*.{ts,tsx}'` to apply the formatting. `bun run lint` uses the Universe native ESLint preset, which reads the same Prettier configuration and reports formatting differences as `prettier/prettier` warnings. [ESLint configuration](../../../eslint.config.js)
+Run `bun x prettier --write 'src/**/*.{ts,tsx}'` to apply the formatting. `bun run lint` uses the Universe native ESLint preset, which reads the same Prettier configuration and reports formatting differences as `prettier/prettier` warnings. [ESLint configuration](../../../eslint.config.ts)
 
 ## Verification
 
