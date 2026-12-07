@@ -27,9 +27,9 @@ export const ActionButton = ({ title, onPress, tone = 'primary', disabled }: IAc
         accessibilityRole="button"
         accessibilityState={{ disabled: true }}
         disabled
-        style={ios ? undefined : { backgroundColor: colors.action.disabled, borderRadius: 2 }}
+        className={ios ? undefined : 'rounded-[2px] bg-action-disabled'}
       >
-        <Text style={{ color: colors.action.unavailable, textAlign: 'center', margin: 8, ...(ios ? { fontSize: 18 } : { fontWeight: '500' }) }}>
+        <Text className={`m-[8px] text-center text-action-unavailable ${ios ? 'text-[18px]' : 'font-medium'}`}>
           {ios ? title : title.toUpperCase()}
         </Text>
       </Pressable>

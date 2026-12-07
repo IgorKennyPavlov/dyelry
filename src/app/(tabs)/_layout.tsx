@@ -39,7 +39,6 @@ const AppTabs = () => {
         tabBarHideOnKeyboard: true,
         tabBarStyle: { display: isSetTimer ? 'none' : 'flex' },
         headerRight: () => <ProfileMenu />,
-        headerRightContainerStyle: { paddingHorizontal: 12 },
       }}
     >
       <Tabs.Screen

@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import { View, Text, TextInput, type TextInputContentSizeChangeEvent, Pressable, ScrollView, Dimensions, type InputModeOptions } from 'react-native'
+import { View, Text, TextInput, type TextInputContentSizeChangeEvent, Pressable, ScrollView, type InputModeOptions } from 'react-native'
 
 import type { TFormWithField } from './form-types'
 
@@ -43,14 +43,7 @@ export const Input = (props: IFormInputProps) => {
 
           return (
             <>
-              <Pressable
-                onPress={() => setValueChanged(false)}
-                style={{
-                  position: 'absolute',
-                  minHeight: Dimensions.get('window').height,
-                  minWidth: Dimensions.get('window').width,
-                }}
-              />
+              <Pressable className="absolute min-h-screen min-w-[100vw]" onPress={() => setValueChanged(false)} />
               <ScrollView className="absolute top-full z-[9] w-full max-h-[200px] border border-t-0 bg-surface-autocomplete border-outline-field rounded-b-lg">
                 {filtered.map((option, idx) => (
                   <Pressable
@@ -80,8 +73,8 @@ export const Input = (props: IFormInputProps) => {
               keyboardAppearance={appearance}
               inputMode={inputMode}
               multiline={multiline}
-              className="text-xl text-content-primary border border-outline-field justify-center"
-              style={{ height: multiline ? commentHeight : 44 }}
+              className={`text-xl text-content-primary border border-outline-field justify-center ${multiline ? '' : 'h-[44px]'}`}
+              style={multiline ? { height: commentHeight } : undefined}
               value={field.state.value}
               onChangeText={(val: string) => {
                 setValueChanged(true)

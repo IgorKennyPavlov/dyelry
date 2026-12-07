@@ -69,8 +69,6 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
     [targetExercise, isTemplate],
   )
 
-  const listOffset = useMemo(() => (showAddBtn ? 76 : 40), [showAddBtn])
-
   return (
     <>
       <Stack.Screen
@@ -81,7 +79,7 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
       />
 
       {targetExercise?.sets?.length ? (
-        <View style={{ paddingBottom: listOffset }}>
+        <View className={showAddBtn ? 'pb-[76px]' : 'pb-[40px]'}>
           <View className={listItemClasses.header}>
             <Text className="text-content-primary w-[15%]">{t('list.set.weight').toUpperCase()}</Text>
             <Text className="text-content-primary w-[15%]">{t('list.set.reps').toUpperCase()}</Text>

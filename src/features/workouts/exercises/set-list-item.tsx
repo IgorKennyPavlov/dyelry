@@ -4,7 +4,6 @@ import { useRef, useState, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable } from 'react-native'
 
-import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { FeelsReadable, FeelColorRoles } from '@/global/constants'
 import { getIntervalSeconds, reduceSeconds, getExerciseInterval } from '@/global/helpers'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
@@ -21,8 +20,15 @@ type TSetListItemContext = {
 
 type TSetListItemProps = ListRenderItemInfo<ISetProps> & TSetListItemContext
 
+const effortTextClasses = {
+  nothing: 'text-effort-nothing',
+  easy: 'text-effort-easy',
+  ok: 'text-effort-ok',
+  hard: 'text-effort-hard',
+  failed: 'text-effort-failed',
+}
+
 export const SetListItem = (props: TSetListItemProps) => {
-  const { colors } = useAppAppearance()
   const { item: targetSet, sessionID, exerciseID, isTemplate } = props
   const { t } = useTranslation()
 
@@ -111,15 +117,14 @@ export const SetListItem = (props: TSetListItemProps) => {
 
   return (
     <Pressable
-      className={listItemClasses.plaque}
-      style={{ borderColor: targetSet.end ? colors.set.complete : colors.set.active }}
+      className={`${listItemClasses.plaqueLayout} ${targetSet.end ? 'border-set-complete' : 'border-set-active'}`}
       onPress={targetSet.end || isTemplate ? openExerciseSet : openTimer}
     >
       <Text className="text-content-primary w-[15%]">{targetSet.weight}</Text>
       <Text className="text-content-primary w-[15%]">{targetSet.reps}</Text>
       <Text className="text-content-primary w-[20%]">{targetSet?.end ? `${duration}s` : '--'}</Text>
 
-      <Text className="w-[30%]" style={{ color: feel === undefined ? colors.content.primary : colors.effort[FeelColorRoles[feel]] }}>
+      <Text className={`w-[30%] ${feel === undefined ? 'text-content-primary' : effortTextClasses[FeelColorRoles[feel]]}`}>
         {feel === undefined ? '' : t(FeelsReadable.get(feel) ?? '')}
       </Text>
 

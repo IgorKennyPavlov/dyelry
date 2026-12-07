@@ -36,7 +36,7 @@ export const ProfileMenu = () => {
         accessibilityLabel={username}
         accessibilityHint={t('action.openProfileMenu')}
         accessibilityState={{ expanded: open }}
-        className="min-h-11 flex-row items-center gap-2"
+        className="mx-[12px] min-h-11 flex-row items-center gap-2"
         style={{ maxWidth: Math.min(dimensions.width * 0.46, 216) }}
         onPress={() => setOpen(true)}
       >

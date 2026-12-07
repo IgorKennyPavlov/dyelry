@@ -96,7 +96,7 @@ export const AppearanceProvider = ({ children }: PropsWithChildren) => {
   return (
     <AppearanceContext value={{ ...selection, appearance, colors: palette, changeAppearance }}>
       <ThemeProvider value={navigation}>
-        <View className="flex-1" style={[variables, { backgroundColor: palette.surface.app }]}>
+        <View className="flex-1 bg-surface-app" style={variables}>
           {children}
         </View>
       </ThemeProvider>
