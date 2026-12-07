@@ -1,10 +1,10 @@
 # Replace workout enums and migrate saved data
 
-Sessions, templates, and Exercise Data load version 0 and version 1 files. Loading a version 0 store upgrades it in place. ImpEx accepts either version and exports version 1, including when a store has never been edited. [Workout decoder](../../../src/store/persistent-store/workout-json.ts) [Import and export](../../../src/store/persistent-store/file-system.ts)
+The enum migration introduced stable string values in version 1 for Sessions, Templates, and Exercise Data. Version 2 retains those values and applies the same numeric mappings when loading or importing version 0 data. The current file, import, and export rules live in the version 2 contract. [Workout file version 2](2026-12-07-track-tension-time.md#workout-file-version-2) [Workout decoder](../../../src/store/persistent-store/workout-json.ts)
 
 ## Version 1 contract
 
-A file contains `version: 1` and a `state` object. The expected collection is `state.sessions` or `state.templates` for an array, or `state.exerciseData` for an object keyed by exercise title. An empty version 0 local placeholder with `state: {}` becomes the corresponding empty collection. A backup must contain the expected collection.
+Version 1 input contains `version: 1` and a `state` object. The expected collection is `state.sessions` or `state.templates` for an array, or `state.exerciseData` for an object keyed by exercise title. An empty version 0 local placeholder with `state: {}` becomes the corresponding empty collection. A backup must contain the expected collection.
 
 Set values and distribution keys use the following exact, locale-independent strings. Ordered TypeScript catalogs drive the pickers, and translations provide the display labels. ESLint rejects `enum` and `const enum` declarations. [Catalogs](../../../src/global/constants.ts) [ESLint configuration](../../../eslint.config.ts)
 
@@ -16,7 +16,7 @@ Set values and distribution keys use the following exact, locale-independent str
 
 Migration preserves omitted side and feel fields, sparse percentages, IDs, timestamps, and unrelated data. Session `start` and `end` fields retain the existing `{"revivingType":"data","value":"<timestamp>"}` encoding. Wrapped and bare timestamps in session backups revive as dates. Version 1 preserves the legacy writer’s JSON `null` for unavailable weights, reps, muscle percentages, and body-weight rates. Editors show those values as blank and preserve them through unrelated saves. [Workout types](../../../src/global/types.ts) [Set editor](../../../src/features/workouts/sets/set-editor.tsx) [Exercise Data editor](../../../src/features/exercise-data/exercise-data-editor.tsx)
 
-Weekly stats assign left and right set load to their respective sides and apply unsided set load to both sides. An unavailable weight, rep count, or muscle percentage contributes zero load. An absent or unavailable body-weight rate defaults to 100%. An explicit 0% produces zero load. [Weekly totals](../../../src/features/stats/weekly-stats.ts)
+The current stats spec defines side credit and how unavailable metrics affect rep volume, tension time, and load exposure. [Last week stats](2026-12-07-track-tension-time.md#last-week-stats)
 
 ## Validation and recovery
 

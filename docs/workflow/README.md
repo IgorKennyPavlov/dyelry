@@ -15,7 +15,6 @@ Use Bun for dependency management and project commands where supported. For tool
 
 ## Active stories
 
-- [Track tension time](stories/2026-12-07-track-tension-time/README.md) covers timed sets, weekly tension time, and estimated load exposure.
 - [Control the set timer by voice](stories/2026-12-07-control-set-timer-by-voice/README.md) covers hands-free GO and STOP, stop timing, and gym testing.
 
 ## Code-style migration
@@ -66,6 +65,7 @@ All nine migration work items are recorded as specs. The table records their ori
 
 ## Workout stores and backups
 
+- [Track tension time](specs/2026-12-07-track-tension-time.md) defines timed sets, weekly tension time, estimated load exposure, and the version 2 workout format.
 - [Share session and template store actions](specs/2026-12-06-share-session-and-template-store-actions.md) gives both workout editors one implementation for their store mutations.
 - [Share ImpEx backup controls](specs/2026-12-06-share-impex-backup-controls.md) defines the common layout and backup actions for the three collections.
 - [Confirm the selected backup before replacing data](specs/2026-12-06-confirm-selected-backup.md) defines the post-selection confirmation and destination handling.

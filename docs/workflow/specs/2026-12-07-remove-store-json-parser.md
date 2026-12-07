@@ -4,7 +4,7 @@ Workout stores, workout backups, and the profile index use `JSON.parse` before v
 
 ## Storage contracts
 
-Workout files and backups accept versions 0 and 1. Version 0 data migrates to version 1. Invalid collection shapes, unsupported versions, and unknown feel, side, or muscle values are rejected before writing. Workout errors identify the affected store or import. [Workout migration and validation](2026-12-06-migrate-persisted-enums.md#validation-and-recovery)
+Workout files and backups use the current version 2 contract. Invalid collection shapes, unsupported versions, and unknown feel, side, or muscle values are rejected before writing. Workout errors identify the affected store or import. [Workout file version 2](2026-12-07-track-tension-time.md#workout-file-version-2) [Workout validation and recovery](2026-12-06-migrate-persisted-enums.md#validation-and-recovery)
 
 The profile index stores version 0 and a `state.users` object that maps profile names to booleans. The version 0 placeholder with an empty `state` still loads as an empty profile list. An invalid final value causes profile validation to fail. [Profile decoder](../../../src/store/persistent-store/users-json.ts)
 

@@ -17,6 +17,6 @@ A lifter with both hands occupied needs to mark the start and stop of a set from
 - Production prefers live recognition with audio held in memory. If recognition needs a temporary recording, delete it as soon as its listening phase ends. Keep the diagnostic recording controls and storage code outside the Git history reachable from `main`.
 - Measure recognition delay, missed commands, and false triggers in the gym. The experiment uses those results to compare and improve recognition without preset pass thresholds.
 
-The timer works with existing sessions independently of [tension-time tracking and stats](../2026-12-07-track-tension-time/README.md).
+The timer works with existing sessions independently of [tension-time tracking and stats](../../specs/2026-12-07-track-tension-time.md).
 
 [Implementation plan](plan/implementation.md)

@@ -5,7 +5,7 @@ The session and template hooks use one typed initializer for their ten workout, 
 ## Mutation and persistence contracts
 
 - Adding the first exercise or set initializes its parent’s optional array. Partial edits preserve fields outside the edit. Mutations with missing targets or parents return failure and preserve the live state and file. Clearing a collection replaces its array even when it is already empty. [Workout write outcomes](2026-12-07-navigate-after-successful-workout-writes.md) [Shared initializer](../../../src/store/persistent-store/create-session-store.ts)
-- The persistence wrapper loads and writes each collection under its existing key for the active profile. It publishes the file before updating live state, and a failed write preserves the previous data. Loading, recovery, and versioned backups follow the existing storage contracts. Exercise Data uses its own actions. [Persistence wrapper](../../../src/store/persistent-store/create-workout-store.ts) [Persistent storage](2026-12-06-move-workout-data-to-documents.md) [Workout format](2026-12-06-migrate-persisted-enums.md)
+- The persistence wrapper loads and writes each collection under its existing key for the active profile. It publishes the file before updating live state, and a failed write preserves the previous data. Loading, recovery, and versioned backups follow the existing storage contracts. Exercise Data uses its own actions. [Persistence wrapper](../../../src/store/persistent-store/create-workout-store.ts) [Persistent storage](2026-12-06-move-workout-data-to-documents.md) [Workout format](2026-12-07-track-tension-time.md#workout-file-version-2)
 
 ## Verification
 
