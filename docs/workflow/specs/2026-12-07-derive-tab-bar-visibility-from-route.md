@@ -1,0 +1,11 @@
+# Derive tab-bar visibility from the active route
+
+The tabs layout uses Expo Router’s `useSegments()` to hide the bottom tabs on `(tabs)/session/[sessionID]/exercise/[exerciseID]/set/timer`. Adding a set and resuming an existing set open this same route. The optional `setID` query parameter identifies the existing set. A user-provided title such as `timer` in Exercise Data leaves the tabs visible. The layout derives visibility directly from the active route and uses `tabBarHideOnKeyboard` while the keyboard is open. [Tabs layout](../../../src/app/%28tabs%29/_layout.tsx) · [Add a set](../../../src/features/workouts/exercises/exercise.tsx) · [Resume a set](../../../src/features/workouts/exercises/set-list-item.tsx)
+
+The timer displays its header and renders Start and Stop in a bottom safe area above Android’s system navigation controls. Header Back and Android Back restore the tabs on the previous screen or, when the timer has no local history, on the owning exercise. Confirming Stop opens the Session set editor with the tabs visible. [Timer](../../../src/features/workouts/session/timer.tsx) · [Back navigation](2026-12-07-make-back-navigation-predictable.md)
+
+## Verification
+
+- The frozen Bun install, `bun run check`, all 100 tests in `bun test`, and `git diff --check` passed. Generated Expo Router declarations matched the base byte for byte. Independent review checked the route match, removal of the visibility store and its focus hook, and native evidence.
+- A signed standalone Expo SDK 58 APK built from the reviewed source passed on a disposable Android API 36 Fold7 with synthetic data. On the inner display, entry from new and existing sets and cold and warm direct links hid the tabs. Header Back, Android Back, and confirmed Stop restored them. The Session and Template set editors showed the tabs. The Exercise Data editor titled `timer` showed the tabs with the keyboard closed, hid them when the keyboard opened, and restored them when it closed.
+- On the cover display, direct links and in-app entry hid the tabs. Android Back and confirmed Stop restored them. Start and Stop ended at the top of the three-button system navigation area on both displays, at y = 2037 on the inner display and y = 2394 on the cover display.

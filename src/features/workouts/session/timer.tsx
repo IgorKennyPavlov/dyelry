@@ -9,11 +9,9 @@ import { getIntervalSeconds } from '@/global/helpers'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
-import { useHideTabBar } from '@/store/tab-bar-store/use-hide-tab-bar'
 
 export const Timer = () => {
   const { t } = useTranslation()
-  useHideTabBar()
 
   const params = useLocalSearchParams<{
     sessionID: string

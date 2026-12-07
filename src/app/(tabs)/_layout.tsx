@@ -1,16 +1,16 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import { Tabs } from 'expo-router'
+import { Tabs, useSegments } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 
 import { HeaderMenu } from '@/components/header-menu'
-import { useTabBarStore } from '@/store/tab-bar-store/tab-bar-store'
 
 export const unstable_settings = { anchor: 'session' }
 
 const AppTabs = () => {
   const { t } = useTranslation()
-  const { isTabBarVisible } = useTabBarStore()
+  const segments = useSegments()
+  const isSessionTimer = segments.join('/') === '(tabs)/session/[sessionID]/exercise/[exerciseID]/set/timer'
 
   return (
     <Tabs
@@ -19,7 +19,7 @@ const AppTabs = () => {
         headerStyle: { backgroundColor: '#1c357f' },
         headerTintColor: '#fff',
         tabBarHideOnKeyboard: true,
-        tabBarStyle: { display: isTabBarVisible ? 'flex' : 'none' },
+        tabBarStyle: { display: isSessionTimer ? 'none' : 'flex' },
         headerRight: () => <HeaderMenu />,
         headerRightContainerStyle: { paddingHorizontal: 12 },
       }}

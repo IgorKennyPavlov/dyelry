@@ -3,7 +3,7 @@
 ## Implementation
 
 - Use the verified Back and Save behavior as the baseline. Capture the route matches and options before removing the `[sessionID]` and `exercise/[exerciseID]` stack layouts under `session/` and `template/`. Keep the existing leaf route files and test their links with dynamic IDs. [Back navigation](../../../specs/2026-12-07-make-back-navigation-predictable.md) · [Workout write outcomes](../../../specs/2026-12-07-navigate-after-successful-workout-writes.md) · [Route tree](../../../../../src/app)
-- Configure each leaf’s static or dynamic header options on its remaining workout stack. Keep the shared nested header where needed, the timer’s tab visibility, and its bottom safe area. [Shared header](../../../../../src/components/nested-stack-header.tsx) · [Session timer](../../../../../src/features/workouts/session/timer.tsx)
+- Configure each leaf’s static or dynamic header options on its remaining workout stack. Keep the shared nested header where needed, the timer’s tab visibility, and its bottom safe area. [Shared header](../../../../../src/components/nested-stack-header.tsx) · [Timer tab visibility and insets](../../../specs/2026-12-07-derive-tab-bar-visibility-from-route.md)
 
 ## Verification
 
