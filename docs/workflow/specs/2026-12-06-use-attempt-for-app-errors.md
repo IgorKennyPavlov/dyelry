@@ -10,11 +10,11 @@ Workout backup import validates the selected file before asking for confirmation
 
 `dyelry/prefer-attempt` is an error in authored `src/**/*.{ts,tsx}`. It reports native `try` statements and calls to a statically identifiable `.catch()` property on a receiver TypeScript recognizes as a Promise. Zod and other unrelated `.catch()` methods remain valid. The TypeScript project service is enabled for that app source scope. [ESLint configuration](../../../eslint.config.js) · [Rule](../../../eslint-rules/prefer-attempt.ts)
 
-The helpers have local exemptions for their own error boundaries. Three caller exemptions each keep a `finally` block around required cleanup.
+Only the two native error boundaries inside the helpers have local exemptions. Callers use the result to run cleanup before surfacing a failure.
 
-- Profile deletion runs recovery after an index publication attempt, even when publication throws. [Profile deletion](../../../src/store/persistent-store/store-files.ts)
-- Appearance settings clear the saving state even if restoring the previous native appearance throws. [Appearance provider](../../../src/global/appearance/appearance-provider.tsx)
-- Language settings clear the saving state even if displaying the failure alert throws. [Language settings](../../../src/features/settings/language-settings.tsx)
+- Profile deletion attempts recovery after index publication. Recovery failures are logged, and a publication failure is rethrown. [Profile deletion](../../../src/store/persistent-store/store-files.ts)
+- Appearance settings attempt to restore the previous native appearance when saving fails. The provider clears the saving state before throwing the restoration or save error. [Appearance provider](../../../src/global/appearance/appearance-provider.tsx)
+- Language settings clear the saving state before displaying the failure alert. [Language settings](../../../src/features/settings/language-settings.tsx)
 
 ## Verification
 

@@ -22,13 +22,9 @@ export const LanguageSettings = () => {
     if (saving || locale === i18n.resolvedLanguage) return
 
     setSaving(true)
-    // eslint-disable-next-line dyelry/prefer-attempt -- Clear saving even if showing the failure alert throws.
-    try {
-      const saved = await attemptAsync(() => changeAppLanguage(locale))
-      if (!saved.ok) Alert.alert(t('alert.languageSaveFailed'))
-    } finally {
-      setSaving(false)
-    }
+    const saved = await attemptAsync(() => changeAppLanguage(locale))
+    setSaving(false)
+    if (!saved.ok) Alert.alert(t('alert.languageSaveFailed'))
   }
 
   return (

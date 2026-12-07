@@ -5,7 +5,7 @@ import { useColorScheme, View } from 'react-native'
 
 import { appearanceReady, applyNativeAppearance, saveAppearance, type TAppearancePreference } from './appearance-preference'
 
-import { attemptAsync } from '@/global/attempt'
+import { attempt, attemptAsync } from '@/global/attempt'
 import { darkColors } from '@/global/styles/dark-colors'
 import { lightColors } from '@/global/styles/light-colors'
 import { paletteVariableName } from '@/global/styles/palette-variables'
@@ -76,21 +76,16 @@ export const AppearanceProvider = ({ children }: PropsWithChildren) => {
 
     current.current = { preference: next, saving: true }
     setSelection(current.current)
-    // eslint-disable-next-line dyelry/prefer-attempt -- Clear saving even when restoring the previous native appearance throws.
-    try {
-      const saved = await attemptAsync(() => {
-        applyNativeAppearance(next)
-        return saveAppearance(next)
-      })
-      if (saved.ok) return
+    const saved = await attemptAsync(() => {
+      applyNativeAppearance(next)
+      return saveAppearance(next)
+    })
+    const restored = saved.ok ? undefined : attempt(() => applyNativeAppearance(previous.preference))
 
-      current.current = previous
-      applyNativeAppearance(previous.preference)
-      throw saved.error
-    } finally {
-      current.current = { ...current.current, saving: false }
-      setSelection(current.current)
-    }
+    current.current = { preference: saved.ok ? next : previous.preference, saving: false }
+    setSelection(current.current)
+    if (restored?.ok === false) throw restored.error
+    if (!saved.ok) throw saved.error
   }
 
   return (

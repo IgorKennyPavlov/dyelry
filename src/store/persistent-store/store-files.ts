@@ -241,11 +241,8 @@ export const saveUserIndex = (users: TUsers, deleted?: string) => {
   const text = encodeUsers(users)
   if (!deleted || ownsProfileFiles(users, deleted)) return replaceStoreFile(USERS, text)
 
-  // eslint-disable-next-line dyelry/prefer-attempt -- Resolve the deletion marker even when publishing the index throws.
-  try {
-    replaceStoreFile(USERS, text, () => stageProfileDeletion(deleted))
-  } finally {
-    const recovery = attempt(() => recoverProfileDeletion())
-    if (!recovery.ok) console.warn('Profile deletion recovery will retry', recovery.error)
-  }
+  const publication = attempt(() => replaceStoreFile(USERS, text, () => stageProfileDeletion(deleted)))
+  const recovery = attempt(() => recoverProfileDeletion())
+  if (!recovery.ok) console.warn('Profile deletion recovery will retry', recovery.error)
+  if (!publication.ok) throw publication.error
 }
