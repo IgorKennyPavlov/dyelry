@@ -1,5 +1,6 @@
 import { Picker } from '@react-native-picker/picker'
-import { View, Text, type TextStyle } from 'react-native'
+import { cssInterop } from 'nativewind'
+import { View, Text } from 'react-native'
 
 import type { TFormWithField } from './form-types'
 
@@ -10,7 +11,6 @@ interface ISelectOption {
   label: string
   value?: string | number
   color?: string
-  style?: TextStyle
 }
 
 interface ISelectProps {
@@ -21,6 +21,8 @@ interface ISelectProps {
   className?: string
   required?: boolean
 }
+
+const StyledPicker = cssInterop(Picker, { className: 'style' })
 
 export const Select = (props: ISelectProps) => {
   const { form, name, label, className, options, required } = props
@@ -36,24 +38,18 @@ export const Select = (props: ISelectProps) => {
             {label || name}
           </Text>
 
-          <Picker
-            style={{ minHeight: 44, fontSize: 20, textAlign: 'left' }}
+          <StyledPicker
+            className="min-h-[44px] text-[20px] text-left"
             dropdownIconColor={colors.icon.affordance}
             itemStyle={{ color: colors.content.primary }}
             selectedValue={field.state.value}
             onValueChange={field.handleChange}
             onBlur={field.handleBlur}
           >
-            {options.map(({ value, label, color, style }) => (
-              <Picker.Item
-                key={label}
-                label={label}
-                value={value}
-                style={style}
-                color={color ?? (style?.color === undefined ? colors.content.primary : undefined)}
-              />
+            {options.map(({ value, label, color }) => (
+              <Picker.Item key={label} label={label} value={value} color={color ?? colors.content.primary} />
             ))}
-          </Picker>
+          </StyledPicker>
         </View>
       )}
     </form.Field>
