@@ -2,6 +2,7 @@ const { fixupConfigRules } = require('@eslint/compat')
 const { defineConfig } = require('eslint/config')
 const universeNative = require('eslint-config-universe/flat/native')
 
+const filenameKebabCase = require('./eslint-rules/filename-kebab-case.ts').default
 const noChainedParentImports = require('./eslint-rules/no-chained-parent-imports.ts').default
 const noReExports = require('./eslint-rules/no-re-exports.ts').default
 const preferAttempt = require('./eslint-rules/prefer-attempt.ts').default
@@ -79,7 +80,18 @@ module.exports = defineConfig([
   },
   {
     files: ['src/**/*.{js,jsx,cjs,mjs,ts,tsx,cts,mts}'],
+    plugins: {
+      dyelry: {
+        rules: {
+          'filename-kebab-case': filenameKebabCase,
+          'no-chained-parent-imports': noChainedParentImports,
+          'no-re-exports': noReExports,
+          'prefer-attempt': preferAttempt,
+        },
+      },
+    },
     rules: {
+      'dyelry/filename-kebab-case': 'error',
       'no-restricted-syntax': [
         'error',
         noEnum,
@@ -91,15 +103,6 @@ module.exports = defineConfig([
   },
   {
     files: ['src/**/*.{js,jsx,ts,tsx}'],
-    plugins: {
-      dyelry: {
-        rules: {
-          'no-chained-parent-imports': noChainedParentImports,
-          'no-re-exports': noReExports,
-          'prefer-attempt': preferAttempt,
-        },
-      },
-    },
     rules: {
       'dyelry/no-chained-parent-imports': 'error',
       'dyelry/no-re-exports': 'error',
