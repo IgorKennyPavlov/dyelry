@@ -43,7 +43,8 @@ export const getSessionInterval = (s?: ISessionProps): TInterval => {
   const [first] = s.exercises
   const [start] = getExerciseInterval(first)
   const [, end] = getExerciseInterval(s.exercises.at(-1))
-  return [start, end]
+  // A copied session can begin with any planned set.
+  return [start ?? s.exercises.flatMap(({ sets }) => sets ?? []).find((set) => set.start)?.start, end]
 }
 
 export const getSessionTitle = (targetSession?: ISessionProps, isTemplate?: boolean) => {

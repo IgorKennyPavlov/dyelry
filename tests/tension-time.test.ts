@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test'
 import { getWeeklyStats } from '@/features/stats/weekly-stats'
 import { copyTemplateToSession } from '@/features/workouts/copy-template-to-session'
 import { Sides, TrackingModes, getDefaultTensionPercentage } from '@/global/constants'
+import { getSessionInterval } from '@/global/helpers'
 import { exerciseDataFormSchema, timedSetFormSchema } from '@/global/schemas'
 import type { IExerciseDataProps, ISessionProps } from '@/global/types'
 
@@ -148,9 +149,41 @@ test('copies planned loads with fresh IDs and reports only started sets', () => 
   expect(getWeeklyStats([session], exerciseData, now)).toBeUndefined()
 
   Object.assign(firstHold!, { planned: undefined, start, end: end(30) })
+  expect(getSessionInterval(session)).toEqual([start, undefined])
   expect(getWeeklyStats([session], exerciseData, now)).toEqual([
     { muscle: 'Forearms', sets: 1, volume: [null, null], tension: [30, 30], exposure: [2910, 2910] },
   ])
+})
+
+test('dates a copied Session when its second planned set is performed first', () => {
+  const template = {
+    id: 'template',
+    exercises: [
+      {
+        id: 'hang',
+        title: 'Hang',
+        sets: [
+          { id: 'first', weight: 90 },
+          { id: 'second', weight: 97 },
+        ],
+      },
+    ],
+  }
+  let nextID = 0
+  const session = copyTemplateToSession(template, () => String(++nextID))
+  const secondHold = session.exercises?.[0].sets?.[1]
+  expect(secondHold).toBeDefined()
+  expect(getSessionInterval(session)).toEqual([undefined, undefined])
+
+  Object.assign(secondHold!, { planned: undefined, start })
+  expect(getSessionInterval(session)).toEqual([start, undefined])
+
+  Object.assign(secondHold!, { end: end(30) })
+  expect(getSessionInterval(session)).toEqual([start, end(30)])
+  expect(getWeeklyStats([session], exerciseData, now)).toEqual([
+    { muscle: 'Forearms', sets: 1, volume: [null, null], tension: [30, 30], exposure: [2910, 2910] },
+  ])
+  expect(getWeeklyStats([session], exerciseData, end(8 * 86400))).toBeUndefined()
 })
 
 test('requires a finite tension percentage from 0 to 100 at Save', () => {

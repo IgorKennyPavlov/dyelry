@@ -21,13 +21,6 @@ const addSideValue = (totals: TSideTotals, side: TSide | undefined, value: numbe
   if (side !== Sides.Left) totals[1] = (totals[1] ?? 0) + value
 }
 
-const getReportingStart = (session: ISessionProps) => {
-  const [start] = getSessionInterval(session)
-  if (start) return start
-  // A copied session can start with any exercise or planned set.
-  return session.exercises?.flatMap(({ sets }) => sets ?? []).find((set) => set.start)?.start
-}
-
 export const getWeeklyStats = (sessions: ISessionProps[], exerciseData: Record<string, IExerciseDataProps>, now = new Date()) => {
   const weekAgo = new Date(now)
   weekAgo.setDate(weekAgo.getDate() - 7)
@@ -36,7 +29,7 @@ export const getWeeklyStats = (sessions: ISessionProps[], exerciseData: Record<s
   )
 
   sessions.forEach((session) => {
-    const start = getReportingStart(session)
+    const [start] = getSessionInterval(session)
     if (!start || !Number.isFinite(start.valueOf()) || start < weekAgo) return
 
     session.exercises?.forEach(({ title, sets }) => {
