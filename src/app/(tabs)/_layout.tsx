@@ -17,7 +17,7 @@ const AppTabs = () => {
   const router = useRouter()
   const segments = useSegments()
   const activeUser = useUsersStore(getActiveUsername)
-  const isSessionTimer = segments.join('/') === '(tabs)/session/[sessionID]/exercise/[exerciseID]/set/timer'
+  const isSetTimer = segments.join('/') === '(tabs)/session/[sessionID]/exercise/[exerciseID]/set/timer'
 
   useFocusEffect(
     useCallback(() => {
@@ -37,7 +37,7 @@ const AppTabs = () => {
         tabBarActiveTintColor: colors.tab.active,
         tabBarInactiveTintColor: colors.tab.inactive,
         tabBarHideOnKeyboard: true,
-        tabBarStyle: { display: isSessionTimer ? 'none' : 'flex' },
+        tabBarStyle: { display: isSetTimer ? 'none' : 'flex' },
         headerRight: () => <ProfileMenu />,
         headerRightContainerStyle: { paddingHorizontal: 12 },
       }}
