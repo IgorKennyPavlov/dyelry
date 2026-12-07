@@ -13,11 +13,13 @@ import { TEMPLATES, SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
-type TSetListItemProps = ListRenderItemInfo<ISetProps> & {
+type TSetListItemContext = {
   sessionID: string
   exerciseID: string
   isTemplate?: boolean
 }
+
+type TSetListItemProps = ListRenderItemInfo<ISetProps> & TSetListItemContext
 
 export const SetListItem = (props: TSetListItemProps) => {
   const { colors } = useAppAppearance()

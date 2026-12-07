@@ -12,9 +12,8 @@ import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps } from '@/global/types'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 
-type TSessionListItemProps = ListRenderItemInfo<ISessionProps> & {
-  isTemplate?: boolean
-}
+type TSessionListItemOptions = { isTemplate?: boolean }
+type TSessionListItemProps = ListRenderItemInfo<ISessionProps> & TSessionListItemOptions
 
 const REPLACER = ['id', 'title', 'exercises', 'sets', 'weight', 'reps', 'side']
 

@@ -1,4 +1,7 @@
-export type TResult<T> = { ok: true; value: T } | { ok: false; error: unknown }
+type TSuccessResult<T> = { ok: true; value: T }
+type TFailureResult = { ok: false; error: unknown }
+
+export type TResult<T> = TSuccessResult<T> | TFailureResult
 
 export const attempt = <T>(run: () => T): TResult<T> => {
   // eslint-disable-next-line dyelry/prefer-attempt -- This is the synchronous attempt boundary.

@@ -19,10 +19,15 @@ export type TWorkoutMutationOutcome = 'success' | 'failure'
 
 type TWorkoutMutation<T> = (recipe: (draft: T) => void | false) => TWorkoutMutationOutcome
 
+interface ILoadedWorkoutAccount {
+  username: string | undefined
+  envelope?: IWorkoutEnvelope
+}
+
 export const createWorkoutStore =
   <T>() =>
   (collection: TWorkoutStore & keyof T, initialize: (mutate: TWorkoutMutation<T>) => T) => {
-    let loaded: { username: string | undefined; envelope?: IWorkoutEnvelope } | undefined
+    let loaded: ILoadedWorkoutAccount | undefined
     let updateLive: StoreApi<T>['setState']
 
     const isActive = (username?: string) => getActiveUsername(useUsersStore.getState()) === username

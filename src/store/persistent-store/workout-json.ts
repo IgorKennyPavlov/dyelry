@@ -115,8 +115,16 @@ const feelValues = Object.values(Feels)
 const sideValues = Object.values(Sides)
 const muscleValues = new Set<string>(Object.values(Muscles))
 
+interface IStoredExerciseSets {
+  sets?: Record<string, unknown>[]
+}
+
+interface IStoredSessionExercises {
+  exercises?: IStoredExerciseSets[]
+}
+
 const visitWorkoutSets = (collection: unknown, visit: (set: Record<string, unknown>) => void) => {
-  const sessions = collection as { exercises?: { sets?: Record<string, unknown>[] }[] }[]
+  const sessions = collection as IStoredSessionExercises[]
   sessions.forEach((session) => {
     session.exercises?.forEach((exercise) => {
       exercise.sets?.forEach(visit)

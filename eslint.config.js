@@ -24,6 +24,13 @@ const nativeConfig = universeNative.map((config) => {
 // ESLint checks the name after removing the prefix. PascalCase alone accepts an empty name.
 const startsWithLetter = { regex: '^\\p{L}', match: true }
 const noEnum = { selector: 'TSEnumDeclaration', message: 'Use an as const catalog and a derived union.' }
+const sourceSyntaxRestrictions = [
+  'error',
+  noEnum,
+  { selector: 'ForStatement', message: 'Use functional iteration instead of for.' },
+  { selector: 'ForInStatement', message: 'Use functional iteration instead of for...in.' },
+  { selector: 'ForOfStatement', message: 'Use functional iteration instead of for...of or for await...of.' },
+]
 
 module.exports = defineConfig([
   // Universe’s React plugin still calls the rule context API removed in ESLint 10.
@@ -92,12 +99,18 @@ module.exports = defineConfig([
     },
     rules: {
       'dyelry/filename-kebab-case': 'error',
+      'no-restricted-syntax': sourceSyntaxRestrictions,
+    },
+  },
+  {
+    files: ['src/**/*.{ts,tsx,cts,mts}'],
+    rules: {
       'no-restricted-syntax': [
-        'error',
-        noEnum,
-        { selector: 'ForStatement', message: 'Use functional iteration instead of for.' },
-        { selector: 'ForInStatement', message: 'Use functional iteration instead of for...in.' },
-        { selector: 'ForOfStatement', message: 'Use functional iteration instead of for...of or for await...of.' },
+        ...sourceSyntaxRestrictions,
+        {
+          selector: 'TSTypeLiteral:not(TSTypeAliasDeclaration > TSTypeLiteral)',
+          message: 'Declare this object shape as a named interface or type alias.',
+        },
       ],
     },
   },

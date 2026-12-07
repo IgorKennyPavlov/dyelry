@@ -9,10 +9,12 @@ import { getIntervalSeconds, getExerciseInterval } from '@/global/helpers'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { IExerciseProps } from '@/global/types'
 
-type TExerciseListItemProps = ListRenderItemInfo<IExerciseProps> & {
+type TExerciseListItemContext = {
   sessionID: string
   isTemplate?: boolean
 }
+
+type TExerciseListItemProps = ListRenderItemInfo<IExerciseProps> & TExerciseListItemContext
 
 export const ExerciseListItem = (props: TExerciseListItemProps) => {
   const { colors } = useAppAppearance()

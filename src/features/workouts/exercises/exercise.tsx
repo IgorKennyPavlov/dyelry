@@ -20,11 +20,13 @@ interface IExerciseViewProps {
   isTemplate?: boolean
 }
 
+type TExerciseParams = {
+  sessionID: string
+  exerciseID: string
+}
+
 export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
-  const params = useLocalSearchParams<{
-    sessionID: string
-    exerciseID: string
-  }>()
+  const params = useLocalSearchParams<TExerciseParams>()
   const { sessionID, exerciseID } = params
   const { t } = useTranslation()
 

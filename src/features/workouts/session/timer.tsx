@@ -13,14 +13,16 @@ import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 
+type TTimerParams = {
+  sessionID: string
+  exerciseID: string
+  setID?: string
+}
+
 export const Timer = () => {
   const { t } = useTranslation()
 
-  const params = useLocalSearchParams<{
-    sessionID: string
-    exerciseID: string
-    setID?: string
-  }>()
+  const params = useLocalSearchParams<TTimerParams>()
   const { sessionID, exerciseID, setID } = params
   const closeToExercise = useCallback(
     () => router.dismissTo({ pathname: '/session/[sessionID]/exercise/[exerciseID]', params: { sessionID, exerciseID } }),

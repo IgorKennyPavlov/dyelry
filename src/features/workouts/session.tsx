@@ -18,6 +18,8 @@ interface ISessionViewProps {
   isTemplate?: boolean
 }
 
+type TSessionParams = { sessionID: string }
+
 export const Session = ({ isTemplate }: ISessionViewProps) => {
   const { t } = useTranslation()
   const storeKey = isTemplate ? TEMPLATES : SESSIONS
@@ -26,7 +28,7 @@ export const Session = ({ isTemplate }: ISessionViewProps) => {
   const store = useStore()
   const sessions = (store as unknown as Record<string, unknown>)[storeKey] as ISessionProps[]
 
-  const params = useLocalSearchParams<{ sessionID: string }>()
+  const params = useLocalSearchParams<TSessionParams>()
   const { sessionID } = params
 
   const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])

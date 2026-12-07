@@ -21,10 +21,15 @@ interface IStartup {
   relocationErrors: Map<string, string>
 }
 
+interface ILoadedStartup {
+  username?: string
+  startup: IStartup
+}
+
 export const useHydrated = () => {
   const { i18n } = useTranslation()
   const [startup, setStartup] = useState<IStartup>()
-  const [loaded, setLoaded] = useState<{ username?: string; startup: IStartup }>()
+  const [loaded, setLoaded] = useState<ILoadedStartup>()
   const reportedStartup = useRef<IStartup>(undefined)
   const username = useUsersStore(getActiveUsername)
 

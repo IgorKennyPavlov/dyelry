@@ -53,7 +53,7 @@ All nine migration work items are recorded as specs. The table records their ori
 - [Enforce Expo-aware source filenames](specs/2026-12-06-enforce-expo-aware-filenames.md) checks kebab-case filenames and recognizes Expo Router’s route naming conventions.
 - [Use `attempt` helpers for app errors](specs/2026-12-06-use-attempt-for-app-errors.md) defines typed error results, `prefer-attempt` enforcement, and the cleanup exceptions.
 - [Prefer functional iteration](specs/2026-12-06-prefer-functional-iteration.md) defines the ESLint ban on all forms of `for` in authored app source and the traversal behavior it preserves.
-- [Enforce named object types](stories/2026-12-07-enforce-named-object-types/story.md) replaces inline object types with named declarations and adds ESLint enforcement.
+- [Enforce named object types](specs/2026-12-07-enforce-named-object-types.md) defines where authored TypeScript requires named object types.
 
 ## Persistent storage
 
