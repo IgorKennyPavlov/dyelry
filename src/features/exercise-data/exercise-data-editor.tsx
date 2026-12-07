@@ -8,7 +8,7 @@ import { ActionButton } from '@/components/action-button'
 import { Checkbox } from '@/components/forms/checkbox'
 import { Input } from '@/components/forms/input'
 import { Select } from '@/components/forms/select'
-import { Muscles, MusclesReadable } from '@/global/constants'
+import { getDefaultTensionPercentage, Muscles, MusclesReadable, TrackingModes } from '@/global/constants'
 import type { TMuscle } from '@/global/constants'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
@@ -46,8 +46,11 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
   }, [targetExerciseData])
   const [isEditing] = useState(() => !!targetExerciseData)
   const headerLeft = useOwnerBack(closeToExerciseData)
+  const trackingMode = targetExerciseData?.trackingMode ?? TrackingModes.Reps
 
   const { form, closeAfterWrite } = useEditorDraft({
+    trackingMode,
+    tensionPercentage: String(targetExerciseData?.tensionPercentage ?? getDefaultTensionPercentage(trackingMode)),
     unilateral: targetExerciseData?.unilateral ?? false,
     bodyWeightRate: String(targetExerciseData?.bodyWeightRate ?? ''),
     loadingDistribution: storedLoadingDistribution,
@@ -58,10 +61,12 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
     const result = exerciseDataFormSchema.safeParse(formValues)
 
     if (!result.success) {
-      const errorMessage = result.error.issues[0]?.message
-      if (errorMessage === '100PercentOverflow') {
+      const issue = result.error.issues[0]
+      if (issue?.path[0] === 'tensionPercentage') {
+        alert(t('alert.invalidTensionPercentage'))
+      } else if (issue?.message === '100PercentOverflow') {
         alert(t('alert.100PercentOverflow'))
-      } else if (errorMessage === 'removeDuplicates') {
+      } else if (issue?.message === 'removeDuplicates') {
         alert(t('alert.removeDuplicates'))
       } else {
         alert(t('alert.fillRequired'))
@@ -69,7 +74,7 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
       return
     }
 
-    const { unilateral, bodyWeightRate, loadingDistribution } = result.data
+    const { trackingMode, tensionPercentage, unilateral, bodyWeightRate, loadingDistribution } = result.data
     const distribution: IExerciseDataProps['loadingDistribution'] = {}
     loadingDistribution.forEach(({ key, value }) => {
       if (value.trim()) distribution[key] = Number(value)
@@ -78,6 +83,8 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
 
     const rate = bodyWeightRate.trim() ? Number(bodyWeightRate) : targetExerciseData?.bodyWeightRate === null ? null : undefined
     const changes = {
+      trackingMode,
+      tensionPercentage,
       ...(unilateral !== (targetExerciseData?.unilateral ?? false) && { unilateral }),
       ...(rate !== targetExerciseData?.bodyWeightRate && { bodyWeightRate: rate }),
       loadingDistribution: distribution,
@@ -85,7 +92,7 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
 
     const outcome = isEditing
       ? editExerciseData(exerciseTitle, changes)
-      : addExerciseData(exerciseTitle, { unilateral, bodyWeightRate: rate, loadingDistribution: distribution })
+      : addExerciseData(exerciseTitle, { ...changes, unilateral, bodyWeightRate: rate })
     if (outcome === 'success') closeAfterWrite(closeToExerciseData)
   }, [t, addExerciseData, closeAfterWrite, editExerciseData, form, isEditing, exerciseTitle, targetExerciseData])
 
@@ -110,7 +117,26 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
       <Stack.Screen options={{ title, headerLeft }} />
 
       <ScrollView className="flex-1">
-        <Checkbox form={form} name="unilateral" label={t('label.unilateral')} />
+        <Select
+          form={form}
+          name="trackingMode"
+          className="mt-5"
+          label={t('label.trackBy')}
+          options={[
+            { value: TrackingModes.Reps, label: t('tracking.reps') },
+            { value: TrackingModes.Time, label: t('tracking.time') },
+          ]}
+          onValueChange={(mode) => {
+            if (isEditing || (mode !== TrackingModes.Reps && mode !== TrackingModes.Time)) return
+            if (form.getFieldMeta('tensionPercentage')?.isDirty) return
+            form.setFieldValue('tensionPercentage', String(getDefaultTensionPercentage(mode)), { dontUpdateMeta: true })
+          }}
+        />
+        <Input form={form} name="tensionPercentage" className="mt-5" label={t('label.tensionPercentage')} inputMode="decimal" required />
+
+        <View className="mt-5">
+          <Checkbox form={form} name="unilateral" label={t('label.unilateral')} />
+        </View>
 
         <Input form={form} name="bodyWeightRate" className="mt-5" label={t('label.bodyWeightRate')} inputMode="numeric" />
 

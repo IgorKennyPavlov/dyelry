@@ -4,6 +4,11 @@
   "yes": "yes",
   "copy": "copy",
   "min": "min",
+  "units": {
+    "seconds": "{{value}} s",
+    "repVolume": "{{value}} kg·reps",
+    "loadExposure": "{{value}} kg·s"
+  },
   "areYouSure": "Are you sure?",
   "header": {
     "sessionList": "Session List",
@@ -34,6 +39,8 @@
     "language": "Language",
     "unilateral": "unilateral",
     "bodyWeightRate": "used body weight rate (%, for bodyweight exercises)",
+    "trackBy": "Track by",
+    "tensionPercentage": "Tension time (%)",
     "muscleGroup": "muscle group",
     "loadFraction": "load fraction",
     "targetDate": "date",
@@ -43,15 +50,23 @@
     "selectSide": "Select side",
     "weight": "weight",
     "reps": "reps",
+    "duration": "Duration",
     "noFeel": "No feeling recorded",
     "feels": "feels",
     "restTimer": "Rest timer"
   },
+  "tracking": {
+    "reps": "Reps",
+    "time": "Time"
+  },
   "list": {
     "stats": {
-      "muscle": "muscles",
-      "sets": "sets",
-      "kg": "kg",
+      "setCount_one": "{{count}} set",
+      "setCount_other": "{{count}} sets",
+      "volume": "Rep volume",
+      "tension": "Estimated tension time",
+      "exposure": "Estimated load exposure",
+      "sideTotals": "L {{left}} · R {{right}}",
       "empty": {
         "title": "No stats available.",
         "text": "Record some training sessions and describe the exercises with exercise constructor."
@@ -137,6 +152,7 @@
     },
     "userExists": "User {{newUser}} already exists!",
     "100PercentOverflow": "Percent value can't be more than 100",
+    "invalidTensionPercentage": "Enter a tension time percentage from 0 to 100.",
     "removeDuplicates": "Remove duplicates!",
     "usersLoadFailed": "Could not load profiles",
     "appearanceSaveFailed": "Could not save the appearance preference",

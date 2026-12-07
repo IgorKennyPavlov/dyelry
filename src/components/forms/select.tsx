@@ -19,10 +19,11 @@ interface ISelectProps {
   label?: string
   className?: string
   required?: boolean
+  onValueChange?: (value: ISelectOption['value']) => void
 }
 
 export const Select = (props: ISelectProps) => {
-  const { form, name, label, className, options, required } = props
+  const { form, name, label, className, options, required, onValueChange } = props
 
   const { colors } = useAppAppearance()
 
@@ -40,7 +41,10 @@ export const Select = (props: ISelectProps) => {
             dropdownIconColor={colors.icon.affordance}
             itemStyle={{ color: colors.content.primary }}
             selectedValue={field.state.value}
-            onValueChange={field.handleChange}
+            onValueChange={(value) => {
+              field.handleChange(value)
+              onValueChange?.(value)
+            }}
             onBlur={field.handleBlur}
           >
             {options.map(({ value, label, color }) => (

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable } from 'react-native'
 
 import { FeelsReadable, FeelColorRoles } from '@/global/constants'
-import { getIntervalSeconds, reduceSeconds, getExerciseInterval } from '@/global/helpers'
+import { getCompletedSetSeconds, getIntervalSeconds, reduceSeconds, getExerciseInterval } from '@/global/helpers'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps, IExerciseProps, ISetProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
@@ -16,6 +16,7 @@ type TSetListItemContext = {
   sessionID: string
   exerciseID: string
   isTemplate?: boolean
+  isTimed: boolean
 }
 
 type TSetListItemProps = ListRenderItemInfo<ISetProps> & TSetListItemContext
@@ -29,7 +30,7 @@ const effortTextClasses = {
 }
 
 export const SetListItem = (props: TSetListItemProps) => {
-  const { item: targetSet, sessionID, exerciseID, isTemplate } = props
+  const { item: targetSet, sessionID, exerciseID, isTemplate, isTimed } = props
   const { t } = useTranslation()
 
   const storeKey = isTemplate ? TEMPLATES : SESSIONS
@@ -45,15 +46,8 @@ export const SetListItem = (props: TSetListItemProps) => {
   const intervalId: RefObject<number | null> = useRef(null)
   const [rest, setRest] = useState('--')
 
-  const duration = useMemo(() => {
-    if (!targetSet) return 0
-
-    const { start, end } = targetSet
-
-    if (!start) return 0
-
-    return end ? Math.round(getIntervalSeconds(end, start)) : 0
-  }, [targetSet])
+  const isTimedTemplate = isTimed && isTemplate
+  const duration = getCompletedSetSeconds(targetSet)
 
   useFocusEffect(
     useCallback(() => {
@@ -120,15 +114,21 @@ export const SetListItem = (props: TSetListItemProps) => {
       className={`${listItemClasses.plaqueLayout} ${targetSet.end ? 'border-set-complete' : 'border-set-active'}`}
       onPress={targetSet.end || isTemplate ? openExerciseSet : openTimer}
     >
-      <Text className="text-content-primary w-[15%]">{targetSet.weight}</Text>
-      <Text className="text-content-primary w-[15%]">{targetSet.reps}</Text>
-      <Text className="text-content-primary w-[20%]">{targetSet?.end ? `${duration}s` : '--'}</Text>
+      <Text className={`text-content-primary ${isTimed ? 'w-[25%]' : 'w-[15%]'}`}>{targetSet.weight}</Text>
+      {!isTimed && <Text className="text-content-primary w-[15%]">{targetSet.reps}</Text>}
+      {!isTimedTemplate && (
+        <Text className={`text-content-primary ${isTimed ? 'w-[25%]' : 'w-[20%]'}`}>
+          {duration === undefined ? '--' : t('units.seconds', { value: isTimed ? Math.round(duration) : Math.floor(duration) })}
+        </Text>
+      )}
 
-      <Text className={`w-[30%] ${feel === undefined ? 'text-content-primary' : effortTextClasses[FeelColorRoles[feel]]}`}>
+      <Text
+        className={`${isTimedTemplate ? 'w-[75%]' : 'w-[30%]'} ${feel === undefined ? 'text-content-primary' : effortTextClasses[FeelColorRoles[feel]]}`}
+      >
         {feel === undefined ? '' : t(FeelsReadable.get(feel) ?? '')}
       </Text>
 
-      <Text className={`w-[20%] ${isTimerRunning ? 'text-timer-rest' : 'text-content-primary'}`}>{rest}</Text>
+      {!isTimedTemplate && <Text className={`w-[20%] ${isTimerRunning ? 'text-timer-rest' : 'text-content-primary'}`}>{rest}</Text>}
     </Pressable>
   )
 }

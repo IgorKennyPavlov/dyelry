@@ -5,11 +5,12 @@ import assert from 'node:assert/strict'
 import { ZodError } from 'zod'
 
 import { getWeeklyStats } from '@/features/stats/weekly-stats'
+import { TrackingModes } from '@/global/constants'
 import { setFormSchema } from '@/global/schemas'
 import type { ISetProps } from '@/global/types'
 import { EXERCISE_DATA, SESSIONS, TEMPLATES, USERS, WORKOUT_STORES, getWorkoutStoreKey } from '@/store/keys'
 import type { TWorkoutStore } from '@/store/keys'
-import { decodeWorkout } from '@/store/persistent-store/workout-json'
+import { decodeWorkout, WORKOUT_VERSION } from '@/store/persistent-store/workout-json'
 
 type TCollection = TWorkoutStore | typeof USERS
 type TPathPart = string | MockDirectory | MockFile
@@ -173,6 +174,7 @@ const { relocateLegacyStores, replaceStoreFile, resolveStoreFile } = await impor
 const stores = { [SESSIONS]: useSessionsStore, [TEMPLATES]: useTemplatesStore, [EXERCISE_DATA]: useExerciseDataStore }
 const start: ISerializedDate = { revivingType: 'data', value: '2026-12-05T06:15:00.000Z' }
 const end: ISerializedDate = { revivingType: 'data', value: '2026-12-05T06:15:30.000Z' }
+const repDefaults = { trackingMode: TrackingModes.Reps, tensionPercentage: 75 }
 const envelope = (collection: TWorkoutStore, data: unknown, version = 0) => ({ version, state: { [collection]: data } })
 const raw = (collection: TWorkoutStore, data: unknown, version = 0) => JSON.stringify(envelope(collection, data, version))
 const path = (collection: TCollection, user?: string, extension = 'json', root = '/documents/dyelry') => {
@@ -240,7 +242,7 @@ describe('workout store actions', () => {
     test(`reports ${collection} mutations, unchanged edits and missing targets`, () => {
       const store = stores[collection]
       const unchanged = { id: 'other', title: 'Other workout' }
-      const uri = seedFile(collection, raw(collection, [unchanged], 1))
+      const uri = seedFile(collection, raw(collection, [unchanged], WORKOUT_VERSION))
       store.load()
       const actions = store.getState()
       const saved = () => decodeWorkout(readFile(uri), collection, uri, true).envelope.state[collection]
@@ -306,9 +308,9 @@ describe('workout store actions', () => {
       const store = stores[collection]
       const otherStore = stores[otherCollection]
       const username = 'Active Profile'
-      const original = raw(collection, workout([], 'Active'), 1)
-      const inactive = raw(collection, workout([], 'Inactive'), 1)
-      const other = raw(otherCollection, workout([], 'Other collection'), 1)
+      const original = raw(collection, workout([], 'Active'), WORKOUT_VERSION)
+      const inactive = raw(collection, workout([], 'Inactive'), WORKOUT_VERSION)
+      const other = raw(otherCollection, workout([], 'Other collection'), WORKOUT_VERSION)
       const uri = seedFile(collection, original, username)
       const inactiveUri = seedFile(collection, inactive, 'Inactive Profile')
       const otherUri = seedFile(otherCollection, other, username)
@@ -333,7 +335,7 @@ describe('workout store actions', () => {
       expect(restored[0].title).toBe('Edited')
 
       live.clearSessions()
-      expect(JSON.parse(readFile(uri))).toEqual(envelope(collection, [], 1))
+      expect(JSON.parse(readFile(uri))).toEqual(envelope(collection, [], WORKOUT_VERSION))
       expect(readFile(inactiveUri)).toBe(inactive)
       expect(readFile(otherUri)).toBe(other)
       expect(otherStore.getState()).toBe(otherLive)
@@ -342,7 +344,11 @@ describe('workout store actions', () => {
 
   test('reports Exercise Data outcomes and preserves a rejected edit for retry', () => {
     const store = useExerciseDataStore
-    const original = raw(EXERCISE_DATA, { Press: { loadingDistribution: { Pecs: 50 }, unilateral: false, bodyWeightRate: 0.5 } }, 1)
+    const original = raw(
+      EXERCISE_DATA,
+      { Press: { ...repDefaults, loadingDistribution: { Pecs: 50 }, unilateral: false, bodyWeightRate: 0.5 } },
+      WORKOUT_VERSION,
+    )
     const uri = seedFile(EXERCISE_DATA, original)
     store.load()
     const live = store.getState()
@@ -363,14 +369,68 @@ describe('workout store actions', () => {
 
     failAfterWriting = false
     expect(live.editExerciseData('Press', { loadingDistribution: { Pecs: 0 }, unilateral: true })).toBe('success')
-    expect(store.getState().exerciseData.Press).toEqual({ loadingDistribution: { Pecs: 0 }, unilateral: true, bodyWeightRate: 0.5 })
+    expect(store.getState().exerciseData.Press).toEqual({ ...repDefaults, loadingDistribution: { Pecs: 0 }, unilateral: true, bodyWeightRate: 0.5 })
     expect(live.deleteExerciseData('Press')).toBe('success')
-    expect(live.addExerciseData('Row', { loadingDistribution: {} })).toBe('success')
-    expect(JSON.parse(readFile(uri))).toEqual(envelope(EXERCISE_DATA, { Row: { loadingDistribution: {} } }, 1))
+    expect(live.addExerciseData('Row', { ...repDefaults, loadingDistribution: {} })).toBe('success')
+    expect(JSON.parse(readFile(uri))).toEqual(envelope(EXERCISE_DATA, { Row: { ...repDefaults, loadingDistribution: {} } }, WORKOUT_VERSION))
   })
 })
 
 describe('versioned workout data', () => {
+  const exerciseDataBackup = (version: 0 | 1) => ({
+    version,
+    state: {
+      exerciseData: {
+        Press: { loadingDistribution: version === 0 ? { 0: 50 } : { Pecs: 50 }, unilateral: true, bodyWeightRate: 80 },
+        Hang: { trackingMode: TrackingModes.Time, loadingDistribution: version === 0 ? { 6: 100 } : { Forearms: 100 } },
+        Pause: { trackingMode: TrackingModes.Time, tensionPercentage: 0, loadingDistribution: {}, note: 'retained' },
+        Squat: { ...repDefaults, tensionPercentage: 60, loadingDistribution: {} },
+      },
+      unrelated: { kept: true },
+    },
+    extra: ['retained'],
+  })
+
+  const migratedExerciseData = {
+    Press: { ...repDefaults, loadingDistribution: { Pecs: 50 }, unilateral: true, bodyWeightRate: 80 },
+    Hang: { trackingMode: TrackingModes.Time, tensionPercentage: 100, loadingDistribution: { Forearms: 100 } },
+    Pause: { trackingMode: TrackingModes.Time, tensionPercentage: 0, loadingDistribution: {}, note: 'retained' },
+    Squat: { ...repDefaults, tensionPercentage: 60, loadingDistribution: {} },
+  }
+
+  test('migrates a version 1 local Exercise Data file once, then reopens and exports it', async () => {
+    const original = exerciseDataBackup(1)
+    const path = seedFile(EXERCISE_DATA, JSON.stringify(original))
+    const sessions = seedFile(SESSIONS, raw(SESSIONS, workout(currentSets), 1))
+    const otherCollection = readFile(sessions)
+    useExerciseDataStore.load()
+    const migrated = { ...original, version: WORKOUT_VERSION, state: { ...original.state, exerciseData: migratedExerciseData } }
+    expect(JSON.parse(readFile(path))).toEqual(migrated)
+    const moveCount = moves.length
+
+    useExerciseDataStore.load()
+    await useExerciseDataStore.exportBackup()
+    expect(moves).toHaveLength(moveCount)
+    expect(useExerciseDataStore.getState().exerciseData).toEqual(migratedExerciseData)
+    expect(JSON.parse(sharedText(0))).toEqual(migrated)
+    expect(readFile(sessions)).toBe(otherCollection)
+  })
+
+  test.each([0, 1] as const)('imports a version %s Exercise Data backup without changing the source', async (version) => {
+    const original = exerciseDataBackup(version)
+    const source = pick(JSON.stringify(original))
+    await useExerciseDataStore.importBackup(undefined, confirmImport)
+    useExerciseDataStore.load()
+    await useExerciseDataStore.exportBackup()
+    expect(useExerciseDataStore.getState().exerciseData).toEqual(migratedExerciseData)
+    expect(JSON.parse(sharedText(0))).toEqual({
+      ...original,
+      version: WORKOUT_VERSION,
+      state: { ...original.state, exerciseData: migratedExerciseData },
+    })
+    expect(readFile(source)).toBe(JSON.stringify(original))
+  })
+
   for (const collection of [SESSIONS, TEMPLATES] as const) {
     test(`migrates all ${collection} values, optional fields, timestamps and unrelated metadata`, () => {
       const store = stores[collection]
@@ -378,7 +438,7 @@ describe('versioned workout data', () => {
       const value = { version: 0, state: { [collection]: legacy, notes: ['unchanged'] }, extra: { schema: 'retain' } }
       const uri = seedFile(collection, JSON.stringify(value))
       store.load()
-      const expected = { ...value, version: 1, state: { ...value.state, [collection]: workout(currentSets) } }
+      const expected = { ...value, version: WORKOUT_VERSION, state: { ...value.state, [collection]: workout(currentSets) } }
       expect(JSON.parse(readFile(uri))).toEqual(expected)
       const workouts = collection === SESSIONS ? stores[collection].getState().sessions : stores[collection].getState().templates
       const sets = workouts[0].exercises?.[0].sets
@@ -406,7 +466,7 @@ describe('versioned workout data', () => {
       expect(updated.state[collection][0].exercises[0].sets).toEqual(currentSets)
     })
 
-    test(`retains old null weight and reps in ${collection} through version 1 export and saves`, async () => {
+    test(`retains old null weight and reps in ${collection} through current export and saves`, async () => {
       const store = stores[collection]
       const legacy = workout([
         { id: 'weight', weight: Number('unavailable'), reps: 2, side: 0, feels: 1 },
@@ -421,7 +481,7 @@ describe('versioned workout data', () => {
       const workouts = collection === SESSIONS ? stores[collection].getState().sessions : stores[collection].getState().templates
       expect(workouts[0].exercises?.[0].sets).toEqual(current)
       await store.exportBackup()
-      expect(JSON.parse(sharedText(0))).toEqual(envelope(collection, workout(current), 1))
+      expect(JSON.parse(sharedText(0))).toEqual(envelope(collection, workout(current), WORKOUT_VERSION))
 
       pick(sharedText(0))
       await store.importBackup(undefined, confirmImport)
@@ -439,7 +499,7 @@ describe('versioned workout data', () => {
             { id: 'weight', ...editedWeight },
             { id: 'reps', ...editedReps },
           ]),
-          1,
+          WORKOUT_VERSION,
         ),
       )
       expect(shared[1].text).toBe(files.get(uri))
@@ -449,18 +509,18 @@ describe('versioned workout data', () => {
   test('retains old null muscle percentages and body-weight rates through import, export and saves', async () => {
     // The old percentage guard accepted negative infinity, and the old rate editor saved truthy numbers.
     const legacy = { Press: { loadingDistribution: { 0: Number('-Infinity'), 18: 50 }, bodyWeightRate: Number('1e309') } }
-    const current = { Press: { loadingDistribution: { Pecs: null, Calves: 50 }, bodyWeightRate: null } }
+    const current = { Press: { ...repDefaults, loadingDistribution: { Pecs: null, Calves: 50 }, bodyWeightRate: null } }
     pick(raw(EXERCISE_DATA, legacy))
     await useExerciseDataStore.importBackup(undefined, confirmImport)
     expect(useExerciseDataStore.getState().exerciseData).toEqual(current)
     await useExerciseDataStore.exportBackup()
-    expect(JSON.parse(sharedText(0))).toEqual(envelope(EXERCISE_DATA, current, 1))
+    expect(JSON.parse(sharedText(0))).toEqual(envelope(EXERCISE_DATA, current, WORKOUT_VERSION))
 
     pick(sharedText(0))
     await useExerciseDataStore.importBackup(undefined, confirmImport)
     useExerciseDataStore.getState().editExerciseData('Press', { unilateral: true })
     await useExerciseDataStore.exportBackup()
-    expect(JSON.parse(sharedText(1))).toEqual(envelope(EXERCISE_DATA, { Press: { ...current.Press, unilateral: true } }, 1))
+    expect(JSON.parse(sharedText(1))).toEqual(envelope(EXERCISE_DATA, { Press: { ...current.Press, unilateral: true } }, WORKOUT_VERSION))
   })
 
   test('migrates every muscle and preserves a sparse distribution including an explicit zero', () => {
@@ -497,9 +557,9 @@ describe('versioned workout data', () => {
       'Exercise Data',
     )
     expect(result.envelope.state.exerciseData).toEqual({
-      All: { loadingDistribution: expected, unilateral: false, bodyWeightRate: 0 },
-      Sparse: { loadingDistribution: { Pecs: 0, Calves: 80 } },
-      Empty: { loadingDistribution: {} },
+      All: { ...repDefaults, loadingDistribution: expected, unilateral: false, bodyWeightRate: 0 },
+      Sparse: { ...repDefaults, loadingDistribution: { Pecs: 0, Calves: 80 } },
+      Empty: { ...repDefaults, loadingDistribution: {} },
     })
   })
 
@@ -507,19 +567,23 @@ describe('versioned workout data', () => {
     const legacy = '{"version":0,"state":{"exerciseData":{"Press":{"loadingDistribution":{"0":"discarded","\\u0030":50}}}}}'
     const uri = seedFile(EXERCISE_DATA, legacy)
     useExerciseDataStore.load()
-    expect(JSON.parse(readFile(uri))).toEqual(envelope(EXERCISE_DATA, { Press: { loadingDistribution: { Pecs: 50 } } }, 1))
+    expect(JSON.parse(readFile(uri))).toEqual(
+      envelope(EXERCISE_DATA, { Press: { ...repDefaults, loadingDistribution: { Pecs: 50 } } }, WORKOUT_VERSION),
+    )
 
     const backup = '{"version":1,"state":{"exerciseData":{"Press":{"loadingDistribution":{"Pecs":"discarded","Pecs":20}}}}}'
     const source = pick(backup)
     await useExerciseDataStore.importBackup(undefined, confirmImport)
-    expect(useExerciseDataStore.getState().exerciseData).toEqual({ Press: { loadingDistribution: { Pecs: 20 } } })
-    expect(JSON.parse(readFile(uri))).toEqual(envelope(EXERCISE_DATA, { Press: { loadingDistribution: { Pecs: 20 } } }, 1))
+    expect(useExerciseDataStore.getState().exerciseData).toEqual({ Press: { ...repDefaults, loadingDistribution: { Pecs: 20 } } })
+    expect(JSON.parse(readFile(uri))).toEqual(
+      envelope(EXERCISE_DATA, { Press: { ...repDefaults, loadingDistribution: { Pecs: 20 } } }, WORKOUT_VERSION),
+    )
     expect(files.get(source)).toBe(backup)
     expect(alertUser).not.toHaveBeenCalled()
   })
 
   for (const collection of WORKOUT_STORES) {
-    test(`normalizes only local version 0 placeholders and exports untouched ${collection} as version 1`, async () => {
+    test(`normalizes only local version 0 placeholders and exports untouched ${collection} as version ${WORKOUT_VERSION}`, async () => {
       const placeholder = '{"state":{},"version":0}'
       const collectionValue = collection === EXERCISE_DATA ? {} : []
       expect(() => decodeWorkout(placeholder, collection, 'Import')).toThrow('Missing collection')
@@ -527,18 +591,18 @@ describe('versioned workout data', () => {
       expect(() => decodeWorkout('{"state":{"unexpected":[]},"version":0}', collection, collection, true)).toThrow('Missing collection')
       const uri = seedFile(collection, placeholder)
       await stores[collection].exportBackup()
-      expect(JSON.parse(sharedText(0))).toEqual(envelope(collection, collectionValue, 1))
+      expect(JSON.parse(sharedText(0))).toEqual(envelope(collection, collectionValue, WORKOUT_VERSION))
       expect(files.get(uri)).toBe(shared[0].text)
     })
 
     test(`round trips legacy and current ${collection} through the picker and sharing paths`, async () => {
       const store = stores[collection]
       const legacy = collection === EXERCISE_DATA ? { Press: { loadingDistribution: { 0: 50 } } } : workout(legacySets)
-      const current = collection === EXERCISE_DATA ? { Press: { loadingDistribution: { Pecs: 50 } } } : workout(currentSets)
+      const current = collection === EXERCISE_DATA ? { Press: { ...repDefaults, loadingDistribution: { Pecs: 50 } } } : workout(currentSets)
       const source = pick(raw(collection, legacy))
       await store.importBackup(undefined, confirmImport)
       await store.exportBackup()
-      expect(JSON.parse(sharedText(0))).toEqual(envelope(collection, current, 1))
+      expect(JSON.parse(sharedText(0))).toEqual(envelope(collection, current, WORKOUT_VERSION))
       expect(files.get(source)).toBe(raw(collection, legacy))
       const exported = sharedText(0)
       pick(exported)
@@ -552,7 +616,7 @@ describe('versioned workout data', () => {
 
 describe('backup import confirmation', () => {
   test('reports a synchronous picker failure and rejected confirmation without replacing the backup destination', async () => {
-    const original = raw(SESSIONS, workout(currentSets), 1)
+    const original = raw(SESSIONS, workout(currentSets), WORKOUT_VERSION)
     const uri = seedFile(SESSIONS, original)
     useSessionsStore.load()
     const live = useSessionsStore.getState()
@@ -566,7 +630,7 @@ describe('backup import confirmation', () => {
     await useSessionsStore.importBackup(undefined, confirm)
     expect(confirm).not.toHaveBeenCalled()
 
-    const backup = raw(SESSIONS, workout(currentSets, 'Restored'), 1)
+    const backup = raw(SESSIONS, workout(currentSets, 'Restored'), WORKOUT_VERSION)
     const source = pick(backup)
     await useSessionsStore.importBackup(undefined, confirm)
 
@@ -579,7 +643,7 @@ describe('backup import confirmation', () => {
   })
 
   test('does not request confirmation if the picker is canceled', async () => {
-    const original = raw(SESSIONS, workout(currentSets), 1)
+    const original = raw(SESSIONS, workout(currentSets), WORKOUT_VERSION)
     const uri = seedFile(SESSIONS, original)
     useSessionsStore.load()
     const live = useSessionsStore.getState()
@@ -595,7 +659,7 @@ describe('backup import confirmation', () => {
   })
 
   test('passes the display filename and preserves the source and destination if confirmation is declined', async () => {
-    const original = raw(SESSIONS, workout(currentSets), 1)
+    const original = raw(SESSIONS, workout(currentSets), WORKOUT_VERSION)
     const uri = seedFile(SESSIONS, original)
     useSessionsStore.load()
     const live = useSessionsStore.getState()
@@ -615,7 +679,7 @@ describe('backup import confirmation', () => {
   })
 
   test('writes the validated contents even if the picked file changes while confirmation is pending', async () => {
-    const original = raw(SESSIONS, workout(currentSets), 1)
+    const original = raw(SESSIONS, workout(currentSets), WORKOUT_VERSION)
     const uri = seedFile(SESSIONS, original)
     useSessionsStore.load()
     const live = useSessionsStore.getState()
@@ -630,12 +694,12 @@ describe('backup import confirmation', () => {
     await prompted.promise
     expect(readFile(uri)).toBe(original)
     expect(useSessionsStore.getState()).toBe(live)
-    const changed = raw(SESSIONS, workout(currentSets, 'Changed after validation'), 1)
+    const changed = raw(SESSIONS, workout(currentSets, 'Changed after validation'), WORKOUT_VERSION)
     files.set(source, changed)
     confirmation.resolve(true)
     await pending
 
-    expect(readFile(uri)).toBe(raw(SESSIONS, workout(currentSets, 'Validated'), 1))
+    expect(readFile(uri)).toBe(raw(SESSIONS, workout(currentSets, 'Validated'), WORKOUT_VERSION))
     expect(useSessionsStore.getState().sessions[0].title).toBe('Validated')
     expect(readFile(source)).toBe(changed)
   })
@@ -658,6 +722,10 @@ describe('rejections', () => {
     [TEMPLATES, '{"version":0,"state":{"templates":{}}}', /templates|array/],
     [EXERCISE_DATA, '{"version":0,"state":{"exerciseData":{"Early":{"loadingDistribution":{}},"Late":{"loadingDistribution":{"2":"bad"}}}}}', /Late/],
     [EXERCISE_DATA, raw(EXERCISE_DATA, { Press: { loadingDistribution: null, bodyWeightRate: null } }), /loadingDistribution/],
+    [EXERCISE_DATA, raw(EXERCISE_DATA, { Press: { loadingDistribution: {} } }, WORKOUT_VERSION), /tensionPercentage/],
+    [EXERCISE_DATA, raw(EXERCISE_DATA, { Press: { loadingDistribution: {}, tensionPercentage: null } }, 1), /tensionPercentage/],
+    [EXERCISE_DATA, raw(EXERCISE_DATA, { Press: { loadingDistribution: {}, trackingMode: 'Timer' } }, 1), /trackingMode/],
+    [EXERCISE_DATA, raw(EXERCISE_DATA, { Press: { loadingDistribution: {}, tensionPercentage: 101 } }, WORKOUT_VERSION), /tensionPercentage/],
     [SESSIONS, '{"version":0,"state":{"sessions":[{"id":"broken","exercises":[{"id":"e","title":"Press","sets":{}}]}]}}', /sets/],
     [SESSIONS, '{"version":0,"state":[]}', /state/],
     [TEMPLATES, '{"version":1,"state":', /templates/],
@@ -667,7 +735,11 @@ describe('rejections', () => {
     test(`rejects ${collection} matching ${reason} on load, export and import`, async () => {
       const store = stores[collection]
       const getCollection = (state: Partial<Record<TWorkoutStore, unknown>>) => state[collection]
-      const valid = raw(collection, collection === EXERCISE_DATA ? { Press: { loadingDistribution: { Pecs: 25 } } } : workout(currentSets), 1)
+      const valid = raw(
+        collection,
+        collection === EXERCISE_DATA ? { Press: { ...repDefaults, loadingDistribution: { Pecs: 25 } } } : workout(currentSets),
+        WORKOUT_VERSION,
+      )
       const key = seedFile(collection, valid)
       store.load()
       const live = store.getState()
@@ -710,7 +782,7 @@ describe('rejections', () => {
 
 describe('recoverable writes and account routing', () => {
   test('tries rollback before rethrowing the original publication failure', () => {
-    const existing = raw(SESSIONS, workout(currentSets), 1)
+    const existing = raw(SESSIONS, workout(currentSets), WORKOUT_VERSION)
     const uri = seedFile(SESSIONS, existing)
     const previous = path(SESSIONS, undefined, 'previous')
     const staged = path(SESSIONS, undefined, 'pending')
@@ -727,7 +799,7 @@ describe('recoverable writes and account routing', () => {
         order.push('warn')
       })
       assert.throws(
-        () => replaceStoreFile(SESSIONS, raw(SESSIONS, [], 1)),
+        () => replaceStoreFile(SESSIONS, raw(SESSIONS, [], WORKOUT_VERSION)),
         (error) => error === publishError,
       )
       expect(order).toEqual([`${uri} -> ${previous}`, `${staged} -> ${uri}`, `${previous} -> ${uri}`, 'warn'])
@@ -743,8 +815,8 @@ describe('recoverable writes and account routing', () => {
   })
 
   test('warns about unsuccessful cleanup after publishing the replacement', () => {
-    const existing = raw(SESSIONS, workout(currentSets), 1)
-    const replacement = raw(SESSIONS, [], 1)
+    const existing = raw(SESSIONS, workout(currentSets), WORKOUT_VERSION)
+    const replacement = raw(SESSIONS, [], WORKOUT_VERSION)
     const uri = seedFile(SESSIONS, existing)
     const previous = path(SESSIONS, undefined, 'previous')
     const cleanupError = { step: 'cleanup' }
@@ -770,7 +842,7 @@ describe('recoverable writes and account routing', () => {
     expect(moves).toHaveLength(0)
     failAfterWriting = false
     useSessionsStore.load()
-    expect(JSON.parse(readFile(uri)).version).toBe(1)
+    expect(JSON.parse(readFile(uri)).version).toBe(WORKOUT_VERSION)
     expect(files.has(path(SESSIONS, undefined, 'pending'))).toBe(false)
   })
 
@@ -795,7 +867,7 @@ describe('recoverable writes and account routing', () => {
   })
 
   test('uses the verified canonical file if interrupted after installation', () => {
-    const canonical = raw(SESSIONS, workout(currentSets), 1)
+    const canonical = raw(SESSIONS, workout(currentSets), WORKOUT_VERSION)
     const uri = seedFile(SESSIONS, canonical)
     seedFile(SESSIONS, raw(SESSIONS, workout(legacySets, 'Previous')), undefined, 'previous')
     seedFile(SESSIONS, '{"partial":', undefined, 'pending')
@@ -806,7 +878,7 @@ describe('recoverable writes and account routing', () => {
   })
 
   test('restores the live file and state if installing a validated import fails', async () => {
-    const existing = raw(EXERCISE_DATA, { Old: { loadingDistribution: { Pecs: 25 } } }, 1)
+    const existing = raw(EXERCISE_DATA, { Old: { ...repDefaults, loadingDistribution: { Pecs: 25 } } }, WORKOUT_VERSION)
     const uri = seedFile(EXERCISE_DATA, existing)
     useExerciseDataStore.load()
     const live = useExerciseDataStore.getState()
@@ -822,7 +894,7 @@ describe('recoverable writes and account routing', () => {
     expect(useExerciseDataStore.getState()).toBe(live)
     interceptMove = undefined
     await useExerciseDataStore.importBackup(undefined, confirmImport)
-    expect(useExerciseDataStore.getState().exerciseData).toEqual({ New: { loadingDistribution: { Pecs: 75 } } })
+    expect(useExerciseDataStore.getState().exerciseData).toEqual({ New: { ...repDefaults, loadingDistribution: { Pecs: 75 } } })
   })
 
   test('keeps default and per-user files separate across stale loads, writes and imports', async () => {
@@ -865,12 +937,12 @@ describe('recoverable writes and account routing', () => {
   })
 
   test('writes to the captured profile after switching profiles during confirmation', async () => {
-    const alice = seedFile(SESSIONS, raw(SESSIONS, workout(currentSets, 'Alice'), 1), 'Alice')
-    const bobOriginal = raw(SESSIONS, workout(currentSets, 'Bob'), 1)
+    const alice = seedFile(SESSIONS, raw(SESSIONS, workout(currentSets, 'Alice'), WORKOUT_VERSION), 'Alice')
+    const bobOriginal = raw(SESSIONS, workout(currentSets, 'Bob'), WORKOUT_VERSION)
     const bob = seedFile(SESSIONS, bobOriginal, 'Bob')
     useUsersStore.getState().selectUser('Alice')
     useSessionsStore.load('Alice')
-    const backup = raw(SESSIONS, workout(currentSets, 'Restored'), 1)
+    const backup = raw(SESSIONS, workout(currentSets, 'Restored'), WORKOUT_VERSION)
     const source = pick(backup)
 
     await useSessionsStore.importBackup('Alice', async () => {
@@ -945,9 +1017,9 @@ describe('moving stores out of cache', () => {
   test('starts fresh stores in documents', () => {
     for (const collection of WORKOUT_STORES) stores[collection].load()
     expect(JSON.parse(readFile(path(USERS)))).toEqual({ version: 0, state: { users: {} } })
-    expect(JSON.parse(readFile(path(SESSIONS)))).toEqual(envelope(SESSIONS, [], 1))
-    expect(JSON.parse(readFile(path(TEMPLATES)))).toEqual(envelope(TEMPLATES, [], 1))
-    expect(JSON.parse(readFile(path(EXERCISE_DATA)))).toEqual(envelope(EXERCISE_DATA, {}, 1))
+    expect(JSON.parse(readFile(path(SESSIONS)))).toEqual(envelope(SESSIONS, [], WORKOUT_VERSION))
+    expect(JSON.parse(readFile(path(TEMPLATES)))).toEqual(envelope(TEMPLATES, [], WORKOUT_VERSION))
+    expect(JSON.parse(readFile(path(EXERCISE_DATA)))).toEqual(envelope(EXERCISE_DATA, {}, WORKOUT_VERSION))
     expect([...files.keys()].every((uri) => uri.startsWith('/documents/dyelry/'))).toBe(true)
   })
 
@@ -989,16 +1061,16 @@ describe('moving stores out of cache', () => {
     expect(useExerciseDataStore.getState().exerciseData.Press.loadingDistribution).toEqual({ Pecs: 50 })
     await useTemplatesStore.exportBackup('Bob')
     expect(shared[0].uri).toBe(path(TEMPLATES, 'Bob'))
-    expect(JSON.parse(sharedText(0)).version).toBe(1)
+    expect(JSON.parse(sharedText(0)).version).toBe(WORKOUT_VERSION)
   })
 
   test('uses document current before document previous, and document previous before either cache file', () => {
-    const current = raw(SESSIONS, workout(currentSets, 'Document'), 1)
+    const current = raw(SESSIONS, workout(currentSets, 'Document'), WORKOUT_VERSION)
     const live = seedFile(SESSIONS, current)
-    const previous = raw(SESSIONS, workout(currentSets, 'Previous'), 1)
+    const previous = raw(SESSIONS, workout(currentSets, 'Previous'), WORKOUT_VERSION)
     const recovery = seedFile(SESSIONS, previous, undefined, 'previous')
-    seedCache(SESSIONS, raw(SESSIONS, workout(currentSets, 'Cache current'), 1))
-    seedCache(SESSIONS, raw(SESSIONS, workout(currentSets, 'Cache previous'), 1), undefined, 'previous')
+    seedCache(SESSIONS, raw(SESSIONS, workout(currentSets, 'Cache current'), WORKOUT_VERSION))
+    seedCache(SESSIONS, raw(SESSIONS, workout(currentSets, 'Cache previous'), WORKOUT_VERSION), undefined, 'previous')
     expect(relocateLegacyStores().size).toBe(0)
     expect(files.get(live)).toBe(current)
     expect(files.get(recovery)).toBe(previous)
@@ -1071,7 +1143,7 @@ describe('moving stores out of cache', () => {
   })
 
   test('preserves the source on a partial copy and publishes once when reads and a write retry together', async () => {
-    const original = raw(SESSIONS, workout(currentSets), 1)
+    const original = raw(SESSIONS, workout(currentSets), WORKOUT_VERSION)
     const legacy = seedCache(SESSIONS, original)
     const document = path(SESSIONS)
     interceptCopy = (uri) => files.set(uri, original.slice(0, -1) + ' ')
@@ -1107,8 +1179,8 @@ describe('moving stores out of cache', () => {
     useUsersStore.getState().addUser(user)
     const index = files.get(path(USERS))
     const older = seedCache(SESSIONS, raw(SESSIONS, workout(legacySets, 'Legacy')), user)
-    const current = seedFile(SESSIONS, raw(SESSIONS, workout(currentSets), 1), user)
-    const later = seedFile(TEMPLATES, raw(TEMPLATES, [], 1), user)
+    const current = seedFile(SESSIONS, raw(SESSIONS, workout(currentSets), WORKOUT_VERSION), user)
+    const later = seedFile(TEMPLATES, raw(TEMPLATES, [], WORKOUT_VERSION), user)
     const originals = [older, current, later].map((uri) => [uri, files.get(uri)] as const)
     interceptDelete = (uri) => {
       if (uri !== later) return
@@ -1131,7 +1203,7 @@ describe('moving stores out of cache', () => {
   test('preserves the workout files if the new profile index cannot be staged', () => {
     useUsersStore.getState().addUser('Sam')
     const legacy = seedCache(SESSIONS, raw(SESSIONS, []), 'Sam')
-    const document = seedFile(SESSIONS, raw(SESSIONS, [], 1), 'Sam')
+    const document = seedFile(SESSIONS, raw(SESSIONS, [], WORKOUT_VERSION), 'Sam')
     failAfterWriting = true
     useUsersStore.getState().deleteUser('Sam')
     expect(alertUser).toHaveBeenCalledTimes(1)
@@ -1145,7 +1217,7 @@ describe('moving stores out of cache', () => {
     useUsersStore.getState().selectUser(user)
     const index = files.get(path(USERS))
     const legacyText = raw(SESSIONS, workout(legacySets, 'Legacy copy')) + '\n'
-    const documentText = raw(SESSIONS, workout(currentSets, 'Newer document'), 1)
+    const documentText = raw(SESSIONS, workout(currentSets, 'Newer document'), WORKOUT_VERSION)
     const legacy = seedCache(SESSIONS, legacyText, user)
     const document = seedFile(SESSIONS, documentText, user)
     let attemptedPublication = false
@@ -1172,7 +1244,7 @@ describe('moving stores out of cache', () => {
     useUsersStore.getState().selectUser(user)
     const index = files.get(path(USERS))
     const legacyText = raw(TEMPLATES, workout(legacySets, 'Cache-only recovery')) + '\n'
-    const documentText = raw(SESSIONS, workout(currentSets), 1)
+    const documentText = raw(SESSIONS, workout(currentSets), WORKOUT_VERSION)
     const legacy = seedCache(TEMPLATES, legacyText, user, 'previous')
     const document = seedFile(SESSIONS, documentText, user)
     interceptMove = (source, destination) => {
@@ -1214,7 +1286,7 @@ describe('moving stores out of cache', () => {
     const user = 'Sam'
     useUsersStore.getState().selectUser(user)
     const legacy = seedCache(SESSIONS, raw(SESSIONS, []), user)
-    const document = seedFile(SESSIONS, raw(SESSIONS, workout(currentSets), 1), user)
+    const document = seedFile(SESSIONS, raw(SESSIONS, workout(currentSets), WORKOUT_VERSION), user)
     interceptDelete = (uri) => {
       if (uri.endsWith('/profile-deletion')) throw new Error('Interrupted cleanup')
     }
@@ -1241,7 +1313,7 @@ describe('moving stores out of cache', () => {
   test('keeps shared legacy keys until the last profile using them is deleted', () => {
     useUsersStore.getState().addUser('Sam Test')
     useUsersStore.getState().addUser('Sam_Test')
-    const document = seedFile(SESSIONS, raw(SESSIONS, [], 1), 'Sam Test')
+    const document = seedFile(SESSIONS, raw(SESSIONS, [], WORKOUT_VERSION), 'Sam Test')
     const legacy = seedCache(SESSIONS, raw(SESSIONS, []), 'Sam_Test')
     useUsersStore.getState().deleteUser('Sam Test')
     expect(files.has(document)).toBe(true)
@@ -1259,8 +1331,8 @@ test('weekly totals assign left and right sets separately and unsided sets to bo
   useExerciseDataStore.load()
   const stats = getWeeklyStats(useSessionsStore.getState().sessions, useExerciseDataStore.getState().exerciseData, new Date('2026-12-06'))
   expect(stats).toEqual([
-    { muscle: 'Pecs', sets: 3, weight: [25, 20] },
-    { muscle: 'Calves', sets: 3, weight: [13, 10] },
+    { muscle: 'Pecs', sets: 3, volume: [25, 20], tension: [22.5, null], exposure: [225, null] },
+    { muscle: 'Calves', sets: 3, volume: [12.5, 10], tension: [11.25, null], exposure: [112.5, null] },
   ])
 })
 
@@ -1284,10 +1356,10 @@ test('weekly totals handle unavailable metrics and distinguish a zero rate from 
     [null, 40],
     [0, 0],
   ] as const) {
-    const stats = getWeeklyStats(sessions, { Press: { bodyWeightRate, loadingDistribution: { Pecs: 100, Calves: null } } }, now)
+    const stats = getWeeklyStats(sessions, { Press: { ...repDefaults, bodyWeightRate, loadingDistribution: { Pecs: 100, Calves: null } } }, now)
     expect(stats).toEqual([
-      { muscle: 'Pecs', sets: 3, weight: [expectedLeft, 0] },
-      { muscle: 'Calves', sets: 3, weight: [0, 0] },
+      { muscle: 'Pecs', sets: 3, volume: [expectedLeft, 0], tension: [22.5, null], exposure: [bodyWeightRate === 0 ? 0 : 450, null] },
+      { muscle: 'Calves', sets: 3, volume: [0, 0], tension: [0, null], exposure: [0, null] },
     ])
   }
 })

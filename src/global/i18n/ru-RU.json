@@ -4,6 +4,11 @@
   "yes": "да",
   "copy": "копия",
   "min": "мин",
+  "units": {
+    "seconds": "{{value}} с",
+    "repVolume": "{{value}} кг·повт.",
+    "loadExposure": "{{value}} кг·с"
+  },
   "areYouSure": "Вы уверены?",
   "header": {
     "sessionList": "Список тренировок",
@@ -34,6 +39,8 @@
     "language": "Язык",
     "unilateral": "одностороннее",
     "bodyWeightRate": "доля от веса тела (%, для калистеники)",
+    "trackBy": "Учитывать",
+    "tensionPercentage": "Время под нагрузкой (%)",
     "muscleGroup": "мышечная группа",
     "loadFraction": "доля нагрузки",
     "targetDate": "дата",
@@ -43,15 +50,25 @@
     "selectSide": "Выберите сторону",
     "weight": "вес",
     "reps": "повторения",
+    "duration": "Длительность",
     "noFeel": "Ощущения не указаны",
     "feels": "ощущения",
     "restTimer": "Таймер отдыха"
   },
+  "tracking": {
+    "reps": "Повторения",
+    "time": "Время"
+  },
   "list": {
     "stats": {
-      "muscle": "Мышечная группа",
-      "sets": "подходы",
-      "kg": "кг",
+      "setCount_one": "{{count}} подход",
+      "setCount_few": "{{count}} подхода",
+      "setCount_many": "{{count}} подходов",
+      "setCount_other": "{{count}} подхода",
+      "volume": "Объём по повторениям",
+      "tension": "Оценка времени под нагрузкой",
+      "exposure": "Оценка накопленной нагрузки",
+      "sideTotals": "Л {{left}} · П {{right}}",
       "empty": {
         "title": "Статистика недоступна.",
         "text": "Запишите тренировки и опишите упражнения через конструктор упражнений, чтобы статистика сформировалась."
@@ -136,6 +153,7 @@
     },
     "userExists": "Пользователь {{newUser}} уже существует!",
     "100PercentOverflow": "Количество процентов не должно превышать 100",
+    "invalidTensionPercentage": "Введите процент времени под нагрузкой от 0 до 100.",
     "removeDuplicates": "Удалите дублирующиеся данные!",
     "usersLoadFailed": "Не удалось загрузить профили",
     "appearanceSaveFailed": "Не удалось сохранить выбранное оформление",

@@ -4,11 +4,11 @@ import { EXERCISE_DATA, SESSIONS } from '../keys'
 import type { TWorkoutStore } from '../keys'
 
 import { attempt } from '@/global/attempt'
-import { Feels, Muscles, Sides } from '@/global/constants'
+import { Feels, Muscles, Sides, TrackingModes, getDefaultTensionPercentage } from '@/global/constants'
+import { tensionPercentageSchema } from '@/global/schemas'
 
-export const WORKOUT_VERSION = 1
+export const WORKOUT_VERSION = 2
 
-// TODO: Remove version 0 support once existing workout stores and retained backups have migrated to version 1.
 // Legacy values are fixed independently of the order used in the pickers.
 const legacyFeels = new Map<unknown, string>([
   [1, Feels.LikeNothing],
@@ -47,7 +47,8 @@ const record = z.custom<Record<string, unknown>>(
   (value) => value !== null && typeof value === 'object' && !Array.isArray(value),
   'Expected an object',
 )
-const envelopeSchema = z.object({ state: record, version: z.union([z.literal(0), z.literal(WORKOUT_VERSION)]) })
+const workoutVersion = z.literal([0, 1, WORKOUT_VERSION])
+const envelopeSchema = z.object({ state: record, version: workoutVersion })
 
 const dateString = z.string().refine((value) => Number.isFinite(Date.parse(value)), 'Invalid date')
 const datePayload = z.union([dateString, z.object({ revivingType: z.literal('data'), value: dateString.optional() })]).optional()
@@ -59,6 +60,7 @@ const setSchema = z.object({
   id: z.string(),
   start: datePayload,
   end: datePayload,
+  planned: z.boolean().optional(),
   weight: storedMetric.optional(),
   reps: storedMetric.optional(),
   feels: z.unknown().optional(),
@@ -80,6 +82,8 @@ const sessionsSchema = z.array(
   }),
 )
 const exerciseDataSchema = z.object({
+  trackingMode: z.enum(TrackingModes).optional(),
+  tensionPercentage: tensionPercentageSchema,
   loadingDistribution: record,
   unilateral: z.boolean().optional(),
   bodyWeightRate: storedMetric.optional(),
@@ -105,7 +109,7 @@ const migrateSetValue = (
 ) => {
   if (!Object.hasOwn(set, field)) return
   const value = set[field]
-  if (version === WORKOUT_VERSION && typeof value === 'string' && values.includes(value)) return
+  if (version !== 0 && typeof value === 'string' && values.includes(value)) return
   const migrated = version === 0 ? entries.get(value) : undefined
   if (migrated === undefined) throw new Error(`Unknown ${field} value ${JSON.stringify(value)} in set ${JSON.stringify(set.id)}`)
   set[field] = migrated
@@ -136,7 +140,15 @@ const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown, ve
   if (collection === EXERCISE_DATA) {
     const exercises = record.parse(value)
     Object.entries(exercises).forEach(([title, entry]) => {
-      const result = exerciseDataSchema.safeParse(entry)
+      const exercise = record.parse(entry)
+      if (version < WORKOUT_VERSION) {
+        if (!Object.hasOwn(exercise, 'trackingMode')) exercise.trackingMode = TrackingModes.Reps
+        if (!Object.hasOwn(exercise, 'tensionPercentage')) {
+          const mode = exercise.trackingMode === TrackingModes.Time ? TrackingModes.Time : TrackingModes.Reps
+          exercise.tensionPercentage = getDefaultTensionPercentage(mode)
+        }
+      }
+      const result = exerciseDataSchema.safeParse(exercise)
       if (!result.success) throw new Error(`Invalid exercise data for ${JSON.stringify(title)}: ${result.error.message}`)
       const distribution = Object.entries(result.data.loadingDistribution).map(([key, percentage]) => {
         const muscle = version === 0 ? legacyMuscles.get(key) : muscleValues.has(key) ? key : undefined
@@ -146,7 +158,7 @@ const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown, ve
         }
         return [muscle, percentage] as const
       })
-      if (version === 0) (entry as Record<string, unknown>).loadingDistribution = Object.fromEntries(distribution)
+      if (version === 0) exercise.loadingDistribution = Object.fromEntries(distribution)
     })
   } else {
     sessionsSchema.parse(value)
@@ -160,7 +172,7 @@ const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown, ve
 export const decodeWorkout = (text: string, collection: TWorkoutStore, context: string, allowLocalPlaceholder = false) => {
   const decoded = attempt(() => {
     const raw: unknown = JSON.parse(text)
-    if (raw && typeof raw === 'object' && 'version' in raw && raw.version !== 0 && raw.version !== WORKOUT_VERSION) {
+    if (raw && typeof raw === 'object' && 'version' in raw && !workoutVersion.safeParse(raw.version).success) {
       throw new Error(`Unsupported version ${JSON.stringify(raw.version)}`)
     }
     const { version, state } = envelopeSchema.parse(raw)
@@ -173,7 +185,7 @@ export const decodeWorkout = (text: string, collection: TWorkoutStore, context: 
     }
     validateWorkoutCollection(collection, state[collection], version)
     const envelope: IWorkoutEnvelope = { ...fields, state, version: WORKOUT_VERSION }
-    return { envelope, migrated: version === 0 }
+    return { envelope, migrated: version !== WORKOUT_VERSION }
   })
   if (decoded.ok) return decoded.value
 

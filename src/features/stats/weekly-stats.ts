@@ -1,43 +1,76 @@
-import { MusclesReadable, Sides } from '@/global/constants'
-import { getSessionInterval } from '@/global/helpers'
-import type { IExerciseDataProps, ISetProps, ISessionProps } from '@/global/types'
+import { MusclesReadable, Sides, TrackingModes } from '@/global/constants'
+import type { TMuscle, TSide } from '@/global/constants'
+import { getCompletedSetSeconds, getSessionInterval } from '@/global/helpers'
+import type { IExerciseDataProps, ISessionProps } from '@/global/types'
 
-const getRawWeight = (sets?: ISetProps[]) => sets?.reduce((total, set) => total + (set.weight ?? 0) * (set.reps ?? 0), 0) ?? 0
+export type TSideTotals = [left: number | null, right: number | null]
+
+interface IWeeklyTotals {
+  sets: number
+  volume: TSideTotals
+  tension: TSideTotals
+  exposure: TSideTotals
+}
+
+export interface IWeeklyMuscleStats extends IWeeklyTotals {
+  muscle: TMuscle
+}
+
+const addSideValue = (totals: TSideTotals, side: TSide | undefined, value: number) => {
+  if (side !== Sides.Right) totals[0] = (totals[0] ?? 0) + value
+  if (side !== Sides.Left) totals[1] = (totals[1] ?? 0) + value
+}
+
+const getReportingStart = (session: ISessionProps) => {
+  const [start] = getSessionInterval(session)
+  if (start) return start
+  // A copied session can start with any exercise or planned set.
+  return session.exercises?.flatMap(({ sets }) => sets ?? []).find((set) => set.start)?.start
+}
 
 export const getWeeklyStats = (sessions: ISessionProps[], exerciseData: Record<string, IExerciseDataProps>, now = new Date()) => {
   const weekAgo = new Date(now)
   weekAgo.setDate(weekAgo.getDate() - 7)
-  const totals = new Map([...MusclesReadable.keys()].map((muscle) => [muscle, { sets: 0, left: 0, right: 0 }]))
+  const totals = new Map<TMuscle, IWeeklyTotals>(
+    [...MusclesReadable.keys()].map((muscle) => [muscle, { sets: 0, volume: [null, null], tension: [null, null], exposure: [null, null] }]),
+  )
 
-  let hasDescribedExercise = false
   sessions.forEach((session) => {
-    const [start] = getSessionInterval(session)
-    if (!start || start < weekAgo) return
+    const start = getReportingStart(session)
+    if (!start || !Number.isFinite(start.valueOf()) || start < weekAgo) return
 
     session.exercises?.forEach(({ title, sets }) => {
       if (!Object.hasOwn(exerciseData, title)) return
-      hasDescribedExercise = true
-      const { bodyWeightRate, loadingDistribution } = exerciseData[title]
-      const left = sets?.filter(({ side }) => side === undefined || side === Sides.Left)
-      const right = sets?.filter(({ side }) => side === undefined || side === Sides.Right)
-      const rate = bodyWeightRate ?? 100
-      const leftWeight = Math.round((getRawWeight(left) / 100) * rate)
-      const rightWeight = Math.round((getRawWeight(right) / 100) * rate)
+      const { bodyWeightRate, loadingDistribution, trackingMode, tensionPercentage } = exerciseData[title]
+      const rate = (bodyWeightRate ?? 100) / 100
+      const tensionRate = tensionPercentage / 100
 
-      totals.forEach((total, muscle) => {
-        const share = loadingDistribution[muscle]
-        if (share === undefined) return
-        total.sets += sets?.length ?? 0
-        total.left += Math.round((leftWeight / 100) * (share ?? 0))
-        total.right += Math.round((rightWeight / 100) * (share ?? 0))
+      sets?.forEach((set) => {
+        if (set.planned) return
+        const seconds = getCompletedSetSeconds(set)
+        const load = set.weight === null || set.weight === undefined ? undefined : set.weight * rate
+        const volume = (load ?? 0) * (set.reps ?? 0)
+
+        totals.forEach((total, muscle) => {
+          const share = loadingDistribution[muscle]
+          if (share === undefined) return
+
+          const muscleShare = (share ?? 0) / 100
+          total.sets += 1
+          if (trackingMode !== TrackingModes.Time) addSideValue(total.volume, set.side, volume * muscleShare)
+
+          if (seconds === undefined) return
+          const tension = seconds * tensionRate * muscleShare
+          addSideValue(total.tension, set.side, tension)
+          if (load !== undefined) addSideValue(total.exposure, set.side, tension * load)
+        })
       })
     })
   })
 
-  if (!hasDescribedExercise) return undefined
-
-  return [...totals]
+  const stats: IWeeklyMuscleStats[] = [...totals]
     .filter(([, total]) => total.sets > 0)
-    .map(([muscle, { sets, left, right }]) => ({ muscle, sets, weight: [left, right] as [number, number] }))
+    .map(([muscle, total]) => ({ muscle, ...total }))
     .sort((a, b) => a.sets - b.sets)
+  return stats.length ? stats : undefined
 }

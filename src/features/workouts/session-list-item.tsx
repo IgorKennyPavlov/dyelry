@@ -6,6 +6,8 @@ import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable, type GestureResponderEvent } from 'react-native'
 
+import { copyTemplateToSession } from './copy-template-to-session'
+
 import { getIntervalSeconds, getSessionInterval } from '@/global/helpers'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps } from '@/global/types'
@@ -13,8 +15,6 @@ import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 
 type TSessionListItemOptions = { isTemplate?: boolean }
 type TSessionListItemProps = ListRenderItemInfo<ISessionProps> & TSessionListItemOptions
-
-const REPLACER = ['id', 'title', 'exercises', 'sets', 'weight', 'reps', 'side']
 
 export const SessionListItem = (props: TSessionListItemProps) => {
   const { item: targetSession, isTemplate } = props
@@ -57,10 +57,7 @@ export const SessionListItem = (props: TSessionListItemProps) => {
   const createSession = useCallback(() => {
     if (!targetSession) return
 
-    const tplString = JSON.stringify(targetSession, REPLACER)
-    const sessionCopy: ISessionProps = JSON.parse(tplString, (key: string, value: unknown) => (key === 'id' ? uuid.v4() : value))
-
-    if (addSession(sessionCopy) === 'success') tabs.dispatch(TabActions.jumpTo('session'))
+    if (addSession(copyTemplateToSession(targetSession, uuid.v4)) === 'success') tabs.dispatch(TabActions.jumpTo('session'))
   }, [targetSession, addSession, tabs])
 
   return (

@@ -1,4 +1,4 @@
-import type { TFeel, TMuscle, TSide } from './constants'
+import type { TFeel, TMuscle, TSide, TTrackingMode } from './constants'
 
 export interface ISessionProps {
   id: string
@@ -18,6 +18,7 @@ export interface ISetProps {
   id: string
   start?: Date
   end?: Date
+  planned?: boolean
   weight?: number | null
   reps?: number | null
   feels?: TFeel
@@ -26,6 +27,8 @@ export interface ISetProps {
 }
 
 export interface IExerciseDataProps {
+  trackingMode?: TTrackingMode
+  tensionPercentage: number
   loadingDistribution: Partial<Record<TMuscle, number | null>>
   unilateral?: boolean
   bodyWeightRate?: number | null

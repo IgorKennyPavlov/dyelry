@@ -59,7 +59,7 @@ export const Timer = () => {
   const startExerciseSet = useCallback(() => {
     const start = new Date()
     const id = targetSetID ?? uuid.v4()
-    const result = targetSetID ? editSet(sessionID, exerciseID, id, { start }) : addSet(sessionID, exerciseID, { id, start })
+    const result = targetSetID ? editSet(sessionID, exerciseID, id, { start, planned: undefined }) : addSet(sessionID, exerciseID, { id, start })
     if (result !== 'success') return
 
     setStart(start)

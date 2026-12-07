@@ -9,12 +9,12 @@ import { ActionButton } from '@/components/action-button'
 import { Input } from '@/components/forms/input'
 import { Select } from '@/components/forms/select'
 import { useAppAppearance } from '@/global/appearance/appearance-provider'
-import { Feels, FeelsReadable, FeelColorRoles, SidesReadable } from '@/global/constants'
-import { getIntervalSeconds } from '@/global/helpers'
+import { Feels, FeelsReadable, FeelColorRoles, SidesReadable, TrackingModes } from '@/global/constants'
+import { getCompletedSetSeconds, getIntervalSeconds } from '@/global/helpers'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
-import { setFormSchema } from '@/global/schemas'
+import { setFormSchema, timedSetFormSchema } from '@/global/schemas'
 import type { ISessionProps, IExerciseProps } from '@/global/types'
 import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '@/store/keys'
 import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
@@ -50,7 +50,11 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
   const [timer, setTimer] = useState(0)
   const intervalId: RefObject<number | null> = useRef(null)
 
-  const isEditing = targetSet?.weight !== undefined && targetSet.reps !== undefined
+  const exerciseSettings = targetExercise && Object.hasOwn(exerciseData, targetExercise.title) ? exerciseData[targetExercise.title] : undefined
+  const trackingMode = exerciseSettings?.trackingMode ?? TrackingModes.Reps
+  const isTimed = trackingMode === TrackingModes.Time
+  const isEditing = targetSet?.weight !== undefined && (isTimed || targetSet.reps !== undefined)
+  const duration = !isTemplate && isTimed && targetSet ? getCompletedSetSeconds(targetSet) : undefined
 
   const { form, closeAfterWrite } = useEditorDraft({
     weight: String(targetSet?.weight ?? ''),
@@ -82,20 +86,17 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
     }, [isEditing, targetSet?.end]),
   )
 
-  const isUnilateral = useMemo(
-    () => (targetExercise?.title ? exerciseData[targetExercise.title]?.unilateral : undefined),
-    [exerciseData, targetExercise],
-  )
+  const isUnilateral = exerciseSettings?.unilateral
 
   const editSetParams = useCallback(() => {
     if (!sessionID || !exerciseID || !setID) return
 
-    const formValues = form.state.values
-    const { weight, reps } = formValues
-    const result = setFormSchema.safeParse({
+    const { weight, reps, ...formValues } = form.state.values
+    const setSchema = isTimed ? timedSetFormSchema : setFormSchema
+    const result = setSchema.safeParse({
       ...formValues,
       weight: targetSet?.weight === null && !weight.trim() ? null : weight,
-      reps: targetSet?.reps === null && !reps.trim() ? null : reps,
+      ...(!isTimed && { reps: targetSet?.reps === null && !reps.trim() ? null : reps }),
     })
 
     if (!result.success) {
@@ -111,7 +112,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
     const { weight: savedWeight, reps: savedReps, feels, side, comment } = result.data
     const updatedSet = {
       weight: savedWeight,
-      reps: savedReps,
+      ...(savedReps !== undefined && { reps: savedReps }),
       ...(feels !== targetSet?.feels && { feels }),
       ...(side !== targetSet?.side && { side }),
       ...(comment !== (targetSet?.comment ?? '') && { comment: comment.trim() }),
@@ -120,7 +121,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
     if (editSet(sessionID, exerciseID, setID, updatedSet) !== 'success') return
 
     closeAfterWrite(closeToExercise)
-  }, [t, form, closeAfterWrite, closeToExercise, editSet, sessionID, exerciseID, setID, targetSet, isUnilateral])
+  }, [t, form, closeAfterWrite, closeToExercise, editSet, sessionID, exerciseID, setID, targetSet, isUnilateral, isTimed])
 
   const confirmDelete = useCallback(() => {
     if (!sessionID || !exerciseID || !setID) return
@@ -190,11 +191,22 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
         )}
 
         <Input form={form} name="weight" className="mt-5" label={t('label.weight')} inputMode="numeric" required={targetSet?.weight !== null} />
-        <Input form={form} name="reps" className="mt-5" label={t('label.reps')} inputMode="numeric" required={targetSet?.reps !== null} />
+        {isTimed ? (
+          !isTemplate && (
+            <View className="mt-5">
+              <Text className="text-content-primary">{t('label.duration')}</Text>
+              <Text className="text-xl text-content-primary">
+                {duration === undefined ? '--' : t('units.seconds', { value: Math.round(duration) })}
+              </Text>
+            </View>
+          )
+        ) : (
+          <Input form={form} name="reps" className="mt-5" label={t('label.reps')} inputMode="numeric" required={targetSet?.reps !== null} />
+        )}
         <Select form={form} name="feels" className="mt-5" label={t('label.feels')} options={[{ label: t('label.noFeel') }, ...feelingOptions]} />
         <Input form={form} name="comment" className="mt-5" label={t('label.comment')} multiline />
 
-        {!isEditing && (
+        {!isEditing && (!isTemplate || !isTimed) && (
           <View className="mt-5">
             <Text className="text-content-primary">{t('label.restTimer').toUpperCase()}:</Text>
             <Text className="text-[44px] text-timer-rest">{String(timer)}</Text>

@@ -4,9 +4,12 @@ import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable, type GestureResponderEvent } from 'react-native'
 
+import { TrackingModes } from '@/global/constants'
 import { getIntervalSeconds, getExerciseInterval } from '@/global/helpers'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { IExerciseProps } from '@/global/types'
+import { EXERCISE_DATA } from '@/store/keys'
+import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
 
 type TExerciseListItemContext = {
   sessionID: string
@@ -18,6 +21,10 @@ type TExerciseListItemProps = ListRenderItemInfo<IExerciseProps> & TExerciseList
 export const ExerciseListItem = (props: TExerciseListItemProps) => {
   const { item: targetExercise, sessionID, isTemplate } = props
   const { t } = useTranslation()
+  const { title } = targetExercise
+  const isTimed = useExerciseDataStore(
+    ({ [EXERCISE_DATA]: exercises }) => Object.hasOwn(exercises, title) && exercises[title].trackingMode === TrackingModes.Time,
+  )
 
   const duration = useMemo(() => {
     if (!targetExercise) return 0
@@ -31,7 +38,7 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
   }, [targetExercise])
 
   const kgPerMin = useMemo(() => {
-    if (!targetExercise || !duration) return '--'
+    if (isTimed || !duration) return '--'
 
     const sets = targetExercise.sets || []
     const weightSum = sets.reduce((acc, cur) => acc + (cur.weight || 0) * (cur.reps || 0), 0)
@@ -39,7 +46,7 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
     if (!weightSum) return '--'
 
     return Math.round(weightSum / duration)
-  }, [duration, targetExercise])
+  }, [duration, isTimed, targetExercise])
 
   const openExercise = useCallback(() => {
     router.push({

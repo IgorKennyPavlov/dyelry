@@ -8,11 +8,13 @@ import { WORKOUT_DETAIL_ROUTE } from '../workout-routes'
 import { SetListItem } from './set-list-item'
 
 import { ActionButton } from '@/components/action-button'
+import { TrackingModes } from '@/global/constants'
 import { getExerciseInterval } from '@/global/helpers'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps, IExerciseProps, ISetProps } from '@/global/types'
-import { TEMPLATES, SESSIONS } from '@/store/keys'
+import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '@/store/keys'
+import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
@@ -40,6 +42,10 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
   const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])
 
   const targetExercise = useMemo(() => targetSession?.exercises?.find((e: IExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
+  const isTimed = useExerciseDataStore(({ [EXERCISE_DATA]: exercises }) =>
+    targetExercise && Object.hasOwn(exercises, targetExercise.title) ? exercises[targetExercise.title].trackingMode === TrackingModes.Time : false,
+  )
+  const isTimedTemplate = isTimed && isTemplate
 
   const closeToSession = useCallback(
     () => router.dismissTo({ pathname: isTemplate ? '/template/[sessionID]' : '/session/[sessionID]', params: { sessionID } }),
@@ -81,17 +87,19 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
       {targetExercise?.sets?.length ? (
         <View className={showAddBtn ? 'pb-[76px]' : 'pb-[40px]'}>
           <View className={listItemClasses.header}>
-            <Text className="text-content-primary w-[15%]">{t('list.set.weight').toUpperCase()}</Text>
-            <Text className="text-content-primary w-[15%]">{t('list.set.reps').toUpperCase()}</Text>
-            <Text className="text-content-primary w-[20%]">{t('list.set.duration').toUpperCase()}</Text>
-            <Text className="text-content-primary w-[30%]">{t('list.set.feels').toUpperCase()}</Text>
-            <Text className="text-content-primary w-[20%]">{t('list.set.rest').toUpperCase()}</Text>
+            <Text className={`text-content-primary ${isTimed ? 'w-[25%]' : 'w-[15%]'}`}>{t('list.set.weight').toUpperCase()}</Text>
+            {!isTimed && <Text className="text-content-primary w-[15%]">{t('list.set.reps').toUpperCase()}</Text>}
+            {!isTimedTemplate && (
+              <Text className={`text-content-primary ${isTimed ? 'w-[25%]' : 'w-[20%]'}`}>{t('list.set.duration').toUpperCase()}</Text>
+            )}
+            <Text className={`text-content-primary ${isTimedTemplate ? 'w-[75%]' : 'w-[30%]'}`}>{t('list.set.feels').toUpperCase()}</Text>
+            {!isTimedTemplate && <Text className="text-content-primary w-[20%]">{t('list.set.rest').toUpperCase()}</Text>}
           </View>
 
           <FlatList
             data={targetExercise.sets}
             renderItem={(props: ListRenderItemInfo<ISetProps>) => (
-              <SetListItem sessionID={sessionID} exerciseID={exerciseID} isTemplate={isTemplate} {...props} />
+              <SetListItem sessionID={sessionID} exerciseID={exerciseID} isTemplate={isTemplate} isTimed={isTimed} {...props} />
             )}
           />
         </View>

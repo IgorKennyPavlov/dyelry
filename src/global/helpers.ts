@@ -1,10 +1,16 @@
 import { t } from 'i18next'
 
-import type { ISessionProps, IExerciseProps } from './types'
+import type { ISessionProps, IExerciseProps, ISetProps } from './types'
 
 type TInterval = [Date | undefined, Date | undefined]
 
 export const getIntervalSeconds = (from: Date, to: Date) => Math.floor((from.valueOf() - to.valueOf()) / 1000)
+
+export const getCompletedSetSeconds = ({ start, end }: ISetProps) => {
+  if (!start || !end) return undefined
+  const seconds = (end.valueOf() - start.valueOf()) / 1000
+  return Number.isFinite(seconds) && seconds >= 0 ? seconds : undefined
+}
 
 export const reduceSeconds = (seconds: number): string => {
   const minutes = Math.floor(seconds / 60)

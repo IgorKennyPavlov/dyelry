@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { Feels, Muscles, Sides } from './constants'
+import { Feels, Muscles, Sides, TrackingModes } from './constants'
 
 export const sessionFormSchema = z.object({
   title: z.string(),
@@ -14,15 +14,26 @@ export const exerciseFormSchema = z.object({
 
 const setMetric = z.string().trim().min(1).transform(Number).pipe(z.number()).nullable()
 
-export const setFormSchema = z.object({
+const setDetailsSchema = z.object({
   weight: setMetric,
-  reps: setMetric,
   feels: z.enum(Feels).optional(),
   comment: z.string(),
   side: z.enum(Sides).optional(),
 })
 
+export const setFormSchema = setDetailsSchema.extend({ reps: setMetric })
+export const timedSetFormSchema = setDetailsSchema.extend({ reps: z.undefined().optional() })
+
+export const tensionPercentageSchema = z.number().min(0).max(100)
+
 export const exerciseDataFormSchema = z.object({
+  trackingMode: z.enum(TrackingModes),
+  tensionPercentage: z
+    .string()
+    .trim()
+    .min(1)
+    .transform((value) => Number(value.replace(',', '.')))
+    .pipe(tensionPercentageSchema),
   unilateral: z.boolean().optional(),
   bodyWeightRate: z.string().refine((value) => Number.isFinite(Number(value))),
   loadingDistribution: z

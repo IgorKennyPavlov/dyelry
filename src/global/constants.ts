@@ -8,6 +8,15 @@ export const Feels = {
 
 export type TFeel = (typeof Feels)[keyof typeof Feels]
 
+export const TrackingModes = {
+  Reps: 'Reps',
+  Time: 'Time',
+} as const
+
+export type TTrackingMode = (typeof TrackingModes)[keyof typeof TrackingModes]
+
+export const getDefaultTensionPercentage = (mode: TTrackingMode) => (mode === TrackingModes.Time ? 100 : 75)
+
 export const FeelsReadable = new Map<TFeel, string>([
   [Feels.LikeNothing, 'enums.feels.likeNothing'],
   [Feels.Easy, 'enums.feels.easy'],
