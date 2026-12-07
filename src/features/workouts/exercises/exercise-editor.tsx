@@ -4,6 +4,8 @@ import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, View, Button } from 'react-native'
 
+import { WORKOUT_DETAIL_ROUTE } from '../workout-routes'
+
 import { Input } from '@/components/forms/input'
 import { getUniqueExerciseTitles } from '@/global/helpers'
 import { useAllSessionData } from '@/global/hooks/use-all-session-data'
@@ -48,7 +50,7 @@ export const ExerciseEditor = ({ sessionID, exerciseID, isTemplate }: IExerciseE
     () => router.dismissTo({ pathname: `${sessionPath}/[sessionID]`, params: { sessionID } }),
     [sessionID, sessionPath],
   )
-  const headerLeft = useOwnerBack(closeToSession)
+  const headerLeft = useOwnerBack(closeToSession, { name: WORKOUT_DETAIL_ROUTE, params: { sessionID } })
 
   const saveExercise = useCallback(() => {
     if (!sessionID) return

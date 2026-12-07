@@ -6,7 +6,7 @@ Expo Router routes and layouts live in `src/app/` and own their default exports.
 
 Feature-owned components and their private companions live under their closest shared owner in `src/features/`, with one component per module. The workout feature owns the components used by both session and template routes. Each list belongs to its own flow. The session flow owns the timer, and both set routes use the shared workout set editor. [Workout feature](../../../src/features/workouts) · [Session timer](../../../src/features/workouts/session/timer.tsx) · [Set editor](../../../src/features/workouts/sets/set-editor.tsx)
 
-Reusable UI lives in `src/components/`. The session and template set editors use the shared form input, and the nested stacks use the shared header. [Form input](../../../src/components/forms/input.tsx) · [Nested header](../../../src/components/nested-stack-header.tsx)
+Reusable UI lives in `src/components/`. The Session and Template Set editors use the shared form input. The workout and Exercise Data stacks use the shared Android screen header. [Form input](../../../src/components/forms/input.tsx) · [Shared header](../../../src/components/nested-stack-header.tsx)
 
 ## Import paths
 

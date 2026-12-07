@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router'
 
 import { nestedStackScreenOptions } from '@/components/nested-stack-header'
+import { EXERCISE_DETAIL_ROUTE, getWorkoutDetailID, WORKOUT_DETAIL_ROUTE } from '@/features/workouts/workout-routes'
 
 export const unstable_settings = { anchor: 'index' }
 
@@ -8,7 +9,8 @@ const SessionListLayout = () => {
   return (
     <Stack screenOptions={nestedStackScreenOptions}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Screen name="[sessionID]" options={{ headerShown: false }} />
+      <Stack.Screen name={WORKOUT_DETAIL_ROUTE} dangerouslySingular={getWorkoutDetailID} />
+      <Stack.Screen name={EXERCISE_DETAIL_ROUTE} dangerouslySingular={getWorkoutDetailID} />
     </Stack>
   )
 }

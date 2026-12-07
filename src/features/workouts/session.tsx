@@ -1,4 +1,4 @@
-import { useLocalSearchParams, router, Tabs } from 'expo-router'
+import { useLocalSearchParams, router, Stack } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, View, Button, FlatList, type ListRenderItemInfo } from 'react-native'
@@ -6,6 +6,7 @@ import { Text, View, Button, FlatList, type ListRenderItemInfo } from 'react-nat
 import { ExerciseListItem } from './exercises/exercise-list-item'
 
 import { getSessionTitle } from '@/global/helpers'
+import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps, IExerciseProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
@@ -29,6 +30,10 @@ export const Session = ({ isTemplate }: ISessionViewProps) => {
 
   const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])
 
+  const listPath = isTemplate ? '/template' : '/session'
+  const closeToList = useCallback(() => router.dismissTo(listPath), [listPath])
+  const headerLeft = useOwnerBack(closeToList, { name: 'index' })
+
   const addExercise = useCallback(() => {
     router.push({
       pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/editor`,
@@ -40,7 +45,7 @@ export const Session = ({ isTemplate }: ISessionViewProps) => {
 
   return (
     <>
-      <Tabs.Screen options={{ title, headerShown: true }} />
+      <Stack.Screen options={{ title, headerLeft }} />
 
       {targetSession?.exercises?.length ? (
         <View className="pb-[76px]">

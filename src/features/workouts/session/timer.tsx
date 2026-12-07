@@ -5,6 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { Text, Button, View, Alert } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { EXERCISE_DETAIL_ROUTE } from '../workout-routes'
+
 import { getIntervalSeconds } from '@/global/helpers'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { SESSIONS } from '@/store/keys'
@@ -23,7 +25,7 @@ export const Timer = () => {
     () => router.dismissTo({ pathname: '/session/[sessionID]/exercise/[exerciseID]', params: { sessionID, exerciseID } }),
     [sessionID, exerciseID],
   )
-  const headerLeft = useOwnerBack(closeToExercise)
+  const headerLeft = useOwnerBack(closeToExercise, { name: EXERCISE_DETAIL_ROUTE, params: { sessionID, exerciseID } })
 
   const [targetSetID, setTargetSetID] = useState<string | null>(setID || null)
 

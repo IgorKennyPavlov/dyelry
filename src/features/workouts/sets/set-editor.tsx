@@ -3,6 +3,8 @@ import { useCallback, useState, useRef, type RefObject, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, Button, View, ScrollView, Alert } from 'react-native'
 
+import { EXERCISE_DETAIL_ROUTE } from '../workout-routes'
+
 import { Input } from '@/components/forms/input'
 import { Select } from '@/components/forms/select'
 import { Feels, FeelsReadable, FeelsColors, SidesReadable } from '@/global/constants'
@@ -63,7 +65,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
       }),
     [sessionID, exerciseID, isTemplate],
   )
-  const headerLeft = useOwnerBack(closeToExercise)
+  const headerLeft = useOwnerBack(closeToExercise, { name: EXERCISE_DETAIL_ROUTE, params: { sessionID, exerciseID } })
 
   useFocusEffect(
     useCallback(() => {

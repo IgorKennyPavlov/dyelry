@@ -2,7 +2,7 @@
 
 The tabs layout uses Expo Router’s `useSegments()` to hide the bottom tabs on `(tabs)/session/[sessionID]/exercise/[exerciseID]/set/timer`. Adding a set and resuming an existing set open this same route. The optional `setID` query parameter identifies the existing set. A user-provided title such as `timer` in Exercise Data leaves the tabs visible. The layout derives visibility directly from the active route and uses `tabBarHideOnKeyboard` while the keyboard is open. [Tabs layout](../../../src/app/%28tabs%29/_layout.tsx) · [Add a set](../../../src/features/workouts/exercises/exercise.tsx) · [Resume a set](../../../src/features/workouts/exercises/set-list-item.tsx)
 
-The timer displays its header and renders Start and Stop in a bottom safe area above Android’s system navigation controls. Header Back and Android Back restore the tabs on the previous screen or, when the timer has no local history, on the owning exercise. Confirming Stop opens the Session set editor with the tabs visible. [Timer](../../../src/features/workouts/session/timer.tsx) · [Back navigation](2026-12-07-make-back-navigation-predictable.md)
+The timer displays its header and renders Start and Stop in a bottom safe area above Android’s system navigation controls. Header Back and Android Back return to the owning exercise and restore the tabs. When the preceding route matches that exercise, both use the existing stack entry. Confirming Stop opens the Session Set editor with the tabs visible. [Timer](../../../src/features/workouts/session/timer.tsx) · [Workout stack Back behavior](2026-12-07-flatten-session-and-template-stacks.md#back-and-owner-identity)
 
 ## Verification
 

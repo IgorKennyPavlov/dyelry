@@ -48,7 +48,7 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
 
   const listPath = isTemplate ? '/template' : '/session'
   const closeToList = useCallback(() => router.dismissTo(listPath), [listPath])
-  const headerLeft = useOwnerBack(closeToList)
+  const headerLeft = useOwnerBack(closeToList, { name: 'index' })
 
   const saveSession = useCallback(() => {
     const result = sessionFormSchema.safeParse(form.state.values)

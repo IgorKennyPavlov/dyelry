@@ -1,0 +1,19 @@
+# Flatten the Session and Template stacks
+
+## Route structure
+
+Sessions and Templates each have one stack, anchored at their respective lists. The workout, Exercise, Set, and timer routes keep their public paths, parameter names, and typed inputs and outputs. Each stack owns its screen headers and shares the Android header implementation. The top-level tabs continue to own the blue header and preserve each tab’s active screen and draft. [Session stack](../../../src/app/%28tabs%29/session/_layout.tsx) · [Template stack](../../../src/app/%28tabs%29/template/_layout.tsx) · [Shared screen header](../../../src/components/nested-stack-header.tsx) · [Tabs layout](../../../src/app/%28tabs%29/_layout.tsx)
+
+## Back and owner identity
+
+Workout screens use stack Back when the preceding screen matches their owning route and dynamic IDs. A direct link can leave a list or another workout or exercise immediately below the linked screen. In that case, header Back and Android Back dismiss to the exact owner through the same draft guard used for stack Back. A workout detail or editor returns to its list, an Exercise detail or editor returns to its workout, and a Set editor or Session timer returns to its exercise. [Owner Back hook](../../../src/global/hooks/use-owner-back.tsx) · [Draft and tab history](2026-12-07-make-back-navigation-predictable.md)
+
+The stacks identify a workout detail by `sessionID` and an Exercise detail by the pair `sessionID` and `exerciseID`. Keeping the IDs separate preserves distinct imported records whose IDs contain slashes. Dismissing reuses an existing matching detail or replaces the current screen with the owner when the owner is absent from the stack. [Workout route identities](../../../src/features/workouts/workout-routes.ts)
+
+Confirmed Save and Delete, valid unchanged saves, cross-tab copies, and discard prompts retain their established destinations. The Session timer hides the tabs while active. Back preserves a running set’s start time, and confirmed Stop opens its Set editor with the tabs visible. [Workout write outcomes](2026-12-07-navigate-after-successful-workout-writes.md) · [Timer visibility and insets](2026-12-07-derive-tab-bar-visibility-from-route.md)
+
+## Verification
+
+- The installed Expo Router generator produced byte-for-byte identical declarations before and after flattening. All 18 public paths resolved to the same leaf files and parameters. Independent review checked 22 link cases, including encoded slash IDs, and confirmed that the four layouts beneath the dynamic workout and exercise directories were removed. A focused StackRouter probe verified exact owner reuse and replacement when the owner was absent. The frozen Bun install, `bun run check`, all 100 Bun tests, and `git diff --check` passed.
+- The signed standalone Expo SDK 58 baseline and candidate ran with synthetic data on the same API 36 Android Fold7 inner display with three-button navigation. Both builds passed the in-app list → workout → exercise → set flow in both tabs. The candidate passed all 16 cold and warm direct-link cases for Exercise and Set editors using header Back and Android `KEYCODE_BACK`, including warm links over a different workout or exercise. Candidate checks also covered creation, Save, Delete, failed Save and retry, Cancel and Discard, draft restoration, both cross-tab copy directions, a same-tab Template copy, and the Android backup picker.
+- Baseline and candidate editor title and Back button bounds matched. The timer retained its blue tab header and white screen header, and Start and Stop ended at y = 2037, where Android navigation began. In-app and cold and warm timer entry hid the tabs. Header and hardware Back returned to the correct exercise, and resuming and confirming Stop preserved the same set and start time.

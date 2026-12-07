@@ -1,14 +1,27 @@
-import { useFocusEffect } from 'expo-router'
+import { useFocusEffect, useRoute } from 'expo-router'
 import { HeaderBackButton, useNavigationState } from 'expo-router/react-navigation'
 import type { HeaderBackButtonProps } from 'expo-router/react-navigation'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BackHandler } from 'react-native'
 
-export const useOwnerBack = (closeToOwner: () => void) => {
+interface IOwnerRoute {
+  name: string
+  params?: Readonly<Record<string, string>>
+}
+
+type TRouteParams = Record<string, Record<string, unknown> | undefined>
+
+export const useOwnerBack = (closeToOwner: () => void, owner?: IOwnerRoute) => {
   const { t } = useTranslation()
-  // A link received while the app is open can enter a stack without its anchor.
-  const needsFallback = useNavigationState((state) => state.index === 0)
+  const { key } = useRoute()
+  const needsFallback = useNavigationState<TRouteParams, boolean>((state) => {
+    if (!owner) return state.index === 0
+
+    // A direct link can leave the list or a different record immediately below this screen.
+    const previous = state.routes[state.routes.findIndex((route) => route.key === key) - 1]
+    return previous?.name !== owner.name || Object.entries(owner.params ?? {}).some(([name, id]) => previous.params?.[name] !== id)
+  })
 
   useFocusEffect(
     useCallback(() => {

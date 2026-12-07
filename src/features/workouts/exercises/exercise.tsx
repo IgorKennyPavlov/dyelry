@@ -4,9 +4,11 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, FlatList, View, Button, type ListRenderItemInfo } from 'react-native'
 
+import { WORKOUT_DETAIL_ROUTE } from '../workout-routes'
 import { SetListItem } from './set-list-item'
 
 import { getExerciseInterval } from '@/global/helpers'
+import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps, IExerciseProps, ISetProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
@@ -36,6 +38,12 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
 
   const targetExercise = useMemo(() => targetSession?.exercises?.find((e: IExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
 
+  const closeToSession = useCallback(
+    () => router.dismissTo({ pathname: isTemplate ? '/template/[sessionID]' : '/session/[sessionID]', params: { sessionID } }),
+    [isTemplate, sessionID],
+  )
+  const headerLeft = useOwnerBack(closeToSession, { name: WORKOUT_DETAIL_ROUTE, params: { sessionID } })
+
   const createSet = useCallback(() => {
     if (!isTemplate) {
       router.push({
@@ -64,7 +72,7 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
     <>
       <Stack.Screen
         options={{
-          headerShown: true,
+          headerLeft,
           title: (isTemplate ? '*' : '') + targetExercise?.title,
         }}
       />
