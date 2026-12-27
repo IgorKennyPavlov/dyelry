@@ -64,7 +64,7 @@ Keep the [reporting period](specs/2026-12-27-choose-progress-period.md), [record
 
 Progress opens on Muscles. Exercises shares the same dates. Keep one selected subject and one chart in focus on a phone. Preserve the weekly map and target comparisons for exactly seven local dates. Follow the [redesign checks](#redesign-checks) for screen changes.
 
-The first three items can proceed independently. The exercise chart introduces the shared chart controls before the muscle chart uses them.
+Both charts use the same selection controls. The table records the implementation order and dependencies.
 
 | Order | Item | Outcome | Requires |
 | --- | --- | --- | --- |
@@ -72,7 +72,7 @@ The first three items can proceed independently. The exercise chart introduces t
 | 2 | [Calculate muscle trends](specs/2026-12-27-calculate-muscle-trends.md) | Calendar totals, partial periods and traceable Sessions | Existing muscle reports |
 | 3 | [Organize Progress navigation](specs/2026-12-27-organize-progress-navigation.md) | Muscles and Exercises share a period and retain report details | Existing overview and reports |
 | 4 | [Chart exercise progress](specs/2026-12-27-chart-exercise-progress.md) | One selectable Session trend for each exercise measure | 1 and 3 |
-| 5 | [Chart muscle progress](tasks/2026-12-27-chart-muscle-progress.md) | Inspect one muscle over time without changing the weekly map | 2, 3 and 4 |
+| 5 | [Chart muscle progress](specs/2026-12-27-chart-muscle-progress.md) | Inspect one muscle over time without changing the weekly map | 2, 3 and 4 |
 
 ## Code-style migration
 
