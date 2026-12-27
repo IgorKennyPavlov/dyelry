@@ -22,6 +22,25 @@ Use Bun for dependency management and project commands where supported. For tool
 - [Mirror app source in unit tests](stories/2026-12-27-mirror-source-in-unit-tests/README.md) organizes Bun tests by owner and covers the Library copy regression.
 - [Automate Android workout flows on the Fold7 emulator](stories/2026-12-27-automate-android-workout-flows/README.md) adds repeatable end-to-end checks with disposable data.
 - [Control the set timer by voice](stories/2026-12-07-control-set-timer-by-voice/README.md) covers hands-free GO and STOP, stop timing, and gym testing.
+- [Bodyweight training](#bodyweight-training) covers logging, plans, prefill, reports, backups and a separate history review.
+
+## Bodyweight training
+
+Keep ordinary weight entry simple. For a bodyweight set, apply the exercise percentage to body weight, then add the full resistance or subtract the full assistance. The original inputs stay available for corrections.
+
+| Order | Story | Outcome | Requires |
+| --- | --- | --- | --- |
+| 1 | [Track bodyweight loads](stories/2026-12-28-track-bodyweight-loads/README.md) [Questions](stories/2026-12-28-track-bodyweight-loads/questions.md) | Represent body weight and external load separately. Keep old files readable and restorable. | None |
+| 2 | [Configure bodyweight exercises](stories/2026-12-28-configure-bodyweight-exercises/README.md) | Show the percentage only when Bodyweight exercise is checked. | 1 |
+| 3 | [Log bodyweight sets](stories/2026-12-28-log-bodyweight-sets/README.md) [Questions](stories/2026-12-28-log-bodyweight-sets/questions.md) | Enter body weight, choose the adjustment and check the effective load. | 1, 2 |
+| 4 | [Plan bodyweight sets](stories/2026-12-28-plan-bodyweight-sets/README.md) [Questions](stories/2026-12-28-plan-bodyweight-sets/questions.md) | Preserve the intended resistance or assistance across Template copies. | 1, 3 |
+| 5 | [Prefill bodyweight sets](stories/2026-12-28-prefill-bodyweight-sets/README.md) | Reuse body weight across exercises and match adjustments by exercise and side. | 3, 4 |
+| 6 | [Report bodyweight progress](stories/2026-12-28-report-bodyweight-progress/README.md) [Questions](stories/2026-12-28-report-bodyweight-progress/questions.md) | Use effective load for new sets and explain mixed history in Progress. | 1, 3 |
+| 7 | [Reconstruct bodyweight history](stories/2026-12-28-reconstruct-bodyweight-history/README.md) [Questions](stories/2026-12-28-reconstruct-bodyweight-history/questions.md) | Review old entries against evidence, preview differences and rehearse a reversible conversion. | Start with the inventory. Rehearsal needs 1, 4 and 6. |
+
+The history inventory can begin independently. File compatibility must work without reconstructing past workouts. Before releasing the new set editor, verify that saving, copying, restoring and reporting all preserve the meaning of the same set. Resolve the linked questions before promoting each affected story. Use synthetic records for development and keep personal files outside the repository.
+
+For implementation, run `bun run check`, `bun test` and `git diff --check`. Check local Markdown links. Apply the [redesign checks](#redesign-checks) to the affected screens, including Android at Fold7 cover width and 320 dp with enlarged text. Record iOS checks when available.
 
 ## Redesign stories
 
