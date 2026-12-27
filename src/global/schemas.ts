@@ -12,7 +12,13 @@ export const exerciseFormSchema = z.object({
   comment: z.string(),
 })
 
-const setMetric = z.string().trim().min(1).transform(Number).pipe(z.number()).nullable()
+const setMetric = z
+  .string()
+  .trim()
+  .regex(/^-?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?$/)
+  .transform((value) => Number(value.replace(',', '.')))
+  .pipe(z.number())
+  .nullable()
 
 const setDetailsSchema = z.object({
   weight: setMetric,

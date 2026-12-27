@@ -13,6 +13,6 @@ When I unfold my phone I can use the extra width to keep the parent list beside 
 - Fold or unfold while viewing, entering details or timing a set. The same record, draft, list position and actual start time survive. Resizing alone never starts a set, saves a record or confirms an action.
 - Switching selection respects dirty drafts. Back returns one level. At insufficient width, the focused level takes the whole screen without clipped actions, duplicate headers or a leftover divider.
 
-Builds on [Focus the screen on the set timer](../../specs/2026-12-27-focus-set-timer.md) and [Enter and correct set details](../2026-12-27-redesign-set-entry/README.md).
+Builds on [Focus the screen on the set timer](../../specs/2026-12-27-focus-set-timer.md) and [Enter and correct set details](../../tasks/2026-12-27-redesign-set-entry.md).
 
 [Implementation plan](plan/implementation.md) | [Redesign sequence](../../README.md#redesign-stories)

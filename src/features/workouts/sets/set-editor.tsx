@@ -1,13 +1,14 @@
-import { Stack, useFocusEffect, router } from 'expo-router'
-import { useCallback, useState, useRef, type RefObject, useMemo } from 'react'
+import { Stack, useFocusEffect, useRouter } from 'expo-router'
+import { useCallback, useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, View, ScrollView, Alert } from 'react-native'
+import { Text, View, Pressable, Alert } from 'react-native'
 
+import { MetricInput } from './metric-input'
 import { EXERCISE_DETAIL_ROUTE } from '../workout-routes'
 
 import { ActionButton } from '@/components/action-button'
+import { EditorScrollView } from '@/components/forms/editor-scroll-view'
 import { Input } from '@/components/forms/input'
-import { Select } from '@/components/forms/select'
 import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { Feels, FeelsReadable, FeelColorRoles, SidesReadable, TrackingModes } from '@/global/constants'
 import { getCompletedSetSeconds, getIntervalSeconds } from '@/global/helpers'
@@ -29,6 +30,7 @@ interface ISetEditorProps {
 }
 
 export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEditorProps) => {
+  const router = useRouter()
   const { colors } = useAppAppearance()
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
@@ -48,18 +50,17 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
   const targetSet = useMemo(() => targetExercise?.sets?.find((s) => s.id === setID), [targetExercise, setID])
 
   const [timer, setTimer] = useState(0)
-  const intervalId: RefObject<number | null> = useRef(null)
 
   const exerciseSettings = targetExercise && Object.hasOwn(exerciseData, targetExercise.title) ? exerciseData[targetExercise.title] : undefined
   const trackingMode = exerciseSettings?.trackingMode ?? TrackingModes.Reps
   const isTimed = trackingMode === TrackingModes.Time
   const isEditing = targetSet?.weight !== undefined && (isTimed || targetSet.reps !== undefined)
-  const duration = !isTemplate && isTimed && targetSet ? getCompletedSetSeconds(targetSet) : undefined
+  const duration = !isTemplate && targetSet ? getCompletedSetSeconds(targetSet) : undefined
 
   const { form, closeAfterWrite } = useEditorDraft({
     weight: String(targetSet?.weight ?? ''),
     reps: String(targetSet?.reps ?? ''),
-    feels: isEditing ? targetSet.feels : (targetSet?.feels ?? Feels.Ok),
+    feels: targetSet?.feels ?? Feels.Ok,
     comment: targetSet?.comment ?? '',
     side: targetSet?.side,
   })
@@ -70,20 +71,19 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
         pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/exercise/[exerciseID]`,
         params: { sessionID, exerciseID },
       }),
-    [sessionID, exerciseID, isTemplate],
+    [router, sessionID, exerciseID, isTemplate],
   )
   const headerLeft = useOwnerBack(closeToExercise, { name: EXERCISE_DETAIL_ROUTE, params: { sessionID, exerciseID } })
 
   useFocusEffect(
     useCallback(() => {
-      if (isEditing || !targetSet?.end) return
-
-      intervalId.current = window.setInterval(() => {
-        setTimer(getIntervalSeconds(new Date(), targetSet.end as Date))
-      }, 1000)
-
-      return () => clearInterval(intervalId.current as number)
-    }, [isEditing, targetSet?.end]),
+      const end = targetSet?.end
+      if (isTemplate || isEditing || !end) return
+      const tick = () => setTimer(Math.max(0, getIntervalSeconds(new Date(), end)))
+      tick()
+      const interval = setInterval(tick, 1000)
+      return () => clearInterval(interval)
+    }, [isTemplate, isEditing, targetSet?.end]),
   )
 
   const isUnilateral = exerciseSettings?.unilateral
@@ -144,15 +144,8 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
     )
   }, [t, closeAfterWrite, closeToExercise, deleteSet, exerciseID, sessionID, setID])
 
-  const title = useMemo(() => {
-    let res = isEditing ? t('header.editSet') : t('header.inputSetParams')
-
-    if (targetExercise?.title) {
-      res += ` (${targetExercise.title})`
-    }
-
-    return res
-  }, [t, isEditing, targetExercise?.title])
+  const number = (targetExercise?.sets?.findIndex((set) => set.id === setID) ?? -1) + 1
+  const title = t('setEntry.title', { number })
 
   const feelingOptions = useMemo(
     () =>
@@ -178,41 +171,81 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
     <>
       <Stack.Screen options={{ title, headerLeft }} />
 
-      <ScrollView className="flex-1" contentContainerClassName="px-4 pb-4">
-        {isUnilateral && (
-          <Select
-            form={form}
-            name="side"
-            className="mt-5"
-            label={t('label.side')}
-            options={[{ label: t('label.selectSide'), value: undefined }, ...sideOptions]}
-            required
-          />
-        )}
-
-        <Input form={form} name="weight" className="mt-5" label={t('label.weight')} inputMode="numeric" required={targetSet?.weight !== null} />
-        {isTimed ? (
-          !isTemplate && (
-            <View className="mt-5">
-              <Text className="text-content-primary">{t('label.duration')}</Text>
-              <Text className="text-xl text-content-primary">
-                {duration === undefined ? '--' : t('units.seconds', { value: Math.round(duration) })}
+      <EditorScrollView>
+        <Text className="text-xl font-bold text-content-primary">{targetExercise?.title}</Text>
+        {!isTemplate && (
+          <View className="flex-row flex-wrap gap-x-5 mt-2">
+            <Text className="text-lg text-content-primary tabular-nums">
+              {t('label.duration')}{' '}
+              {duration === undefined ? '--' : t('units.seconds', { value: isTimed ? Math.round(duration) : Math.floor(duration) })}
+            </Text>
+            {!isEditing && !!targetSet?.end && (
+              <Text className="text-lg tabular-nums text-timer-rest">
+                {t('workout.rest')} {t('units.seconds', { value: timer })}
               </Text>
-            </View>
-          )
-        ) : (
-          <Input form={form} name="reps" className="mt-5" label={t('label.reps')} inputMode="numeric" required={targetSet?.reps !== null} />
-        )}
-        <Select form={form} name="feels" className="mt-5" label={t('label.feels')} options={[{ label: t('label.noFeel') }, ...feelingOptions]} />
-        <Input form={form} name="comment" className="mt-5" label={t('label.comment')} multiline />
-
-        {!isEditing && (!isTemplate || !isTimed) && (
-          <View className="mt-5">
-            <Text className="text-content-primary">{t('label.restTimer').toUpperCase()}:</Text>
-            <Text className="tabular-nums text-[44px] text-timer-rest">{String(timer)}</Text>
+            )}
           </View>
         )}
-      </ScrollView>
+        {isUnilateral && (
+          <form.Field name="side">
+            {(field) => (
+              <View className="mt-4">
+                <Text className="text-base font-semibold text-content-primary">* {t('label.side')}</Text>
+                <View className="flex-row flex-wrap gap-2">
+                  {sideOptions.map(({ value, label }) => {
+                    const selected = field.state.value === value
+                    return (
+                      <Pressable
+                        key={value}
+                        accessibilityRole="radio"
+                        accessibilityState={{ checked: selected }}
+                        onPress={() => field.handleChange(value)}
+                        className="min-h-[48px] grow justify-center rounded-xl bg-surface-autocomplete px-3 py-2"
+                      >
+                        <Text className="text-center text-lg text-content-primary">
+                          {selected ? '✓ ' : ''}
+                          {label}
+                        </Text>
+                      </Pressable>
+                    )
+                  })}
+                </View>
+              </View>
+            )}
+          </form.Field>
+        )}
+        <MetricInput form={form} name="weight" required={targetSet?.weight !== null} />
+        {!isTimed && <MetricInput form={form} name="reps" required={targetSet?.reps !== null} />}
+        <form.Field name="feels">
+          {(field) => (
+            <View className="mt-4">
+              <Text className="text-base font-semibold text-content-primary">{t('label.feels')}</Text>
+              <View className="flex-row flex-wrap gap-2">
+                {feelingOptions.map(({ value, label, color }) => {
+                  const selected = field.state.value === value
+                  return (
+                    <Pressable
+                      key={value}
+                      accessibilityRole="radio"
+                      accessibilityLabel={label}
+                      accessibilityState={{ checked: selected }}
+                      onPress={() => field.handleChange(value)}
+                      className="min-h-[48px] grow justify-center rounded-xl bg-surface-autocomplete px-3 py-2 border"
+                      style={{ borderColor: selected ? color : colors.surface.autocomplete }}
+                    >
+                      <Text style={{ color }} className="text-center text-base font-bold">
+                        {selected ? '✓ ' : ''}
+                        {label}
+                      </Text>
+                    </Pressable>
+                  )
+                })}
+              </View>
+            </View>
+          )}
+        </form.Field>
+        <Input form={form} name="comment" className="mt-5" label={t('label.comment')} multiline />
+      </EditorScrollView>
 
       {!isKeyboardVisible && (
         <View>

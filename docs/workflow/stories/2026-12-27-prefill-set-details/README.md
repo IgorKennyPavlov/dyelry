@@ -15,6 +15,6 @@ I usually repeat the same load and reps. I want the new set ready to correct or 
 - Switching sides refreshes only suggested values. With no matching history, clear the previous side's suggestions and source hint. Keep manual edits and explicit Template values in place.
 - Only Save persists the suggested numbers. Opening, canceling, rerendering, toggling the setting or changing accounts cannot overwrite an entry, save a suggestion or leak another profile's history.
 
-Builds on [Enter and correct set details](../2026-12-27-redesign-set-entry/README.md).
+Builds on [Enter and correct set details](../../tasks/2026-12-27-redesign-set-entry.md).
 
 [Implementation plan](plan/implementation.md) | [Redesign sequence](../../README.md#redesign-stories)

@@ -4,6 +4,12 @@
     "identity": "Set {{number}}",
     "unavailable": "Set unavailable"
   },
+  "setEntry": {
+    "title": "Set #{{number}}",
+    "weight": "Weight (kg)",
+    "increase": "Increase {{label}} by {{step}}",
+    "decrease": "Decrease {{label}} by {{step}}"
+  },
   "workout": {
     "days": "{{days}} d {{hours}} h",
     "hours": "{{hours}} h {{minutes}} min",

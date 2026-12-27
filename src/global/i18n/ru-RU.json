@@ -4,6 +4,12 @@
     "identity": "Подход {{number}}",
     "unavailable": "Подход недоступен"
   },
+  "setEntry": {
+    "title": "Подход №{{number}}",
+    "weight": "Вес (кг)",
+    "increase": "Увеличить {{label}} на {{step}}",
+    "decrease": "Уменьшить {{label}} на {{step}}"
+  },
   "workout": {
     "days": "{{days}} д {{hours}} ч",
     "hours": "{{hours}} ч {{minutes}} мин",

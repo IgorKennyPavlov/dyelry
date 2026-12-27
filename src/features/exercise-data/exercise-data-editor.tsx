@@ -4,11 +4,11 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, View, Pressable, Text } from 'react-native'
 
-import { EditorScrollView } from './editor-scroll-view'
 import { MusclePicker } from './muscle-picker'
 
 import { ActionButton } from '@/components/action-button'
 import { Checkbox } from '@/components/forms/checkbox'
+import { EditorScrollView } from '@/components/forms/editor-scroll-view'
 import { Input } from '@/components/forms/input'
 import { Select } from '@/components/forms/select'
 import { getDefaultTensionPercentage, MusclesReadable, TrackingModes } from '@/global/constants'
