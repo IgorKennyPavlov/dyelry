@@ -312,6 +312,20 @@
       "calves": "Calves"
     }
   },
+  "trend": {
+    "maxWeight": "Max weight",
+    "maxVolume": "Max set volume",
+    "totalVolume": "Total volume",
+    "maxTime": "Max time",
+    "totalTime": "Total time",
+    "latest": "Latest",
+    "high": "Period high",
+    "partial": "Partial",
+    "previous": "Previous session",
+    "next": "Next session",
+    "winner": "Best",
+    "included": "Included"
+  },
   "progress": {
     "target": "Weekly target",
     "addTarget": "Add target",

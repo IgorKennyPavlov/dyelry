@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Keyboard, Text, View, FlatList, Pressable } from 'react-native'
 
 import { Breakdown } from './breakdown'
+import { ExerciseChart } from './exercise-chart'
+import type { IRange } from './period'
 import { rank } from './report'
 import type { TSort } from './report'
 import { ReportDetail } from './report-detail'
@@ -11,7 +13,12 @@ import { ReportSort } from './report-sort'
 import { useReportKeyboard } from './use-report-keyboard'
 import type { IMovement, getReport } from './weekly-stats'
 
+import type { ISessionProps, IExerciseDataProps } from '@/global/types'
+
 interface IReportsProps {
+  sessions: ISessionProps[]
+  range?: IRange
+  exerciseData: Record<string, IExerciseDataProps>
   report: ReturnType<typeof getReport>
   header: ReactNode
   periodControl: ReactNode
@@ -19,7 +26,7 @@ interface IReportsProps {
   onDetail: (open: boolean) => void
 }
 
-export const Reports = ({ report, header, periodControl, detail, onDetail }: IReportsProps) => {
+export const Reports = ({ sessions, range, exerciseData, report, header, periodControl, detail, onDetail }: IReportsProps) => {
   const { t, i18n } = useTranslation()
   const { viewport, list, overlap, updateInset, revealField, offset } = useReportKeyboard<IMovement>(!!header && !detail)
   const [mode, setMode] = useState<'exercises' | 'missing'>('exercises')
@@ -132,6 +139,13 @@ export const Reports = ({ report, header, periodControl, detail, onDetail }: IRe
               <Text className="text-content-primary">
                 {t('progress.sessions')} · {selected.sessions.size} · {t('list.stats.setCount', { count: selected.sets })}
               </Text>
+              <ExerciseChart
+                key={selection}
+                title={selection}
+                sessions={sessions}
+                range={range}
+                mode={Object.hasOwn(exerciseData, selection) ? exerciseData[selection].trackingMode : undefined}
+              />
               <Breakdown selected={selected} movements={report.movements} query={filter} onChange={setFilter} />
             </>
           ) : (

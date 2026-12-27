@@ -96,7 +96,16 @@ const Progress = () => {
         />
       </View>
       <View className={exercises ? 'flex-1' : 'hidden'}>
-        <Reports periodControl={selector} report={report} header={exercises ? header : null} detail={exercises && detail} onDetail={setDetail} />
+        <Reports
+          sessions={sessions}
+          range={range}
+          exerciseData={describedExercises}
+          periodControl={selector}
+          report={report}
+          header={exercises ? header : null}
+          detail={exercises && detail}
+          onDetail={setDetail}
+        />
       </View>
     </>
   )
