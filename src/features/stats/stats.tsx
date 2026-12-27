@@ -9,6 +9,7 @@ import { PeriodSelector } from './period-selector'
 import { rank } from './report'
 import type { TSort } from './report'
 import { ReportSearch } from './report-search'
+import { useReportKeyboard } from './use-report-keyboard'
 import type { IMovement, IWeeklyMuscleStats } from './weekly-stats'
 import { getReport } from './weekly-stats'
 
@@ -19,6 +20,7 @@ import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 
 export const Stats = () => {
   const { t, i18n } = useTranslation()
+  const { viewport, list, overlap, updateInset, revealField, offset } = useReportKeyboard<IContributionRow>()
   const sessions = useSessionsStore(({ [SESSIONS]: sessions }) => sessions)
   const describedExercises = useExerciseDataStore(({ [EXERCISE_DATA]: exercises }) => exercises)
   const [period, setPeriod] = useState<TPeriod>(7)
@@ -41,11 +43,15 @@ export const Stats = () => {
   const [mode, setMode] = useState<'muscles' | 'exercises' | 'missing'>('muscles')
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<TSort>('most')
-  const [selection, setSelection] = useState<string | null>()
+  const [selection, setSelection] = useState<string>()
   const [detail, setDetail] = useState('')
   const missing = report.count - report.covered
   useEffect(() => {
-    if (mode === 'missing' && !missing) setMode('exercises')
+    if (mode === 'missing' && !missing) {
+      setMode('exercises')
+      setSelection(undefined)
+      setDetail('')
+    }
   }, [mode, missing])
   const active = mode === 'missing' && !missing ? 'exercises' : mode
   const rows: IContributionRow[] =
@@ -54,8 +60,8 @@ export const Stats = () => {
       : report.movements.filter((item) => active !== 'missing' || !item.shares.size).map((item) => ({ ...item, item }))
   const max = rows.reduce((value, row) => Math.max(value, row.sets), 1)
   const visible = rank(rows, query, sort, i18n.language)
-  const selected = selection === null ? undefined : (visible.find((row) => row.id === selection) ?? visible[0])
   const choose = (next: typeof mode) => {
+    if (next === mode) return
     setMode(next)
     setSelection(undefined)
     setDetail('')
@@ -72,79 +78,79 @@ export const Stats = () => {
     </Pressable>
   )
   return (
-    <FlatList<IContributionRow>
-      className="flex-1 px-3"
-      contentContainerClassName="py-3"
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
-      ListHeaderComponent={
-        <View className="gap-2 mb-3">
-          <PeriodSelector today={today} period={period} onChange={setPeriod} />
-          <View className="flex-row gap-2">{(['muscles', 'exercises'] as const).map((key) => option(key, key === active, () => choose(key)))}</View>
-          {!!report.count && (
-            <>
-              <Text className="text-lg font-bold text-content-primary">
-                {t('progress.sessions')} · {report.sessions} · {t('list.stats.setCount', { count: report.count })}
-              </Text>
-              <Text className="text-content-primary">{t('progress.coverage', { covered: report.covered, total: report.count })}</Text>
-              {!!missing &&
-                option('missing', active === 'missing', () => {
-                  choose('missing')
-                  setQuery('')
-                })}
-              <ReportSearch label={t('progress.search') + ' - ' + t('progress.' + active)} value={query} onChange={setQuery} />
-              <View className="flex-row flex-wrap gap-1">
-                {(['most', 'least', 'name'] as const).map((key) => option(key, key === sort, () => setSort(key)))}
-              </View>
-            </>
-          )}
-        </View>
-      }
-      data={visible}
-      keyExtractor={(row) => active + ':' + row.id}
-      ListEmptyComponent={
-        <Text className="py-6 text-center text-lg text-content-primary">
-          {t(!report.count ? 'progress.empty' : !rows.length ? 'progress.absent' : 'progress.none')}
-        </Text>
-      }
-      renderItem={({ item: row }) => {
-        const chosen = row === selected
-        return (
-          <View className="mb-2 rounded-[14px] border border-outline-row px-3">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: chosen }}
-              className="min-h-[60px] gap-2 py-3 active:opacity-70"
-              onPress={() => {
-                setSelection(chosen ? null : row.id)
-                setDetail('')
-              }}
-            >
-              <View className="flex-row flex-wrap gap-2 justify-between">
-                <Text className="shrink text-lg font-bold text-content-primary">{row.name}</Text>
-                <Text className="text-base text-content-primary">
-                  {t('list.stats.setCount', { count: row.sets })} {chosen ? '▴' : '▾'}
+    <View ref={viewport} collapsable={false} className="flex-1" onLayout={updateInset}>
+      <FlatList<IContributionRow>
+        ref={list}
+        style={{ marginBottom: overlap }}
+        onScroll={(event) => {
+          offset.current = event.nativeEvent.contentOffset.y
+        }}
+        scrollEventThrottle={16}
+        onFocus={revealField}
+        onLayout={revealField}
+        className="flex-1 px-3"
+        contentContainerClassName="py-3"
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        ListHeaderComponent={
+          <View className="gap-2 mb-3">
+            <PeriodSelector today={today} period={period} onChange={setPeriod} />
+            <View className="flex-row gap-2">{(['muscles', 'exercises'] as const).map((key) => option(key, key === active, () => choose(key)))}</View>
+            {!!report.count && (
+              <>
+                <Text className="text-lg font-bold text-content-primary">
+                  {t('progress.sessions')} · {report.sessions} · {t('list.stats.setCount', { count: report.count })}
                 </Text>
-              </View>
-              <View className="h-2 rounded-full bg-surface-menu">
-                <View className="h-2 rounded-full bg-action-primary" style={{ width: `${(100 * row.sets) / max}%` }} />
-              </View>
-            </Pressable>
-            {chosen && (
-              <Breakdown
-                selected={row.item}
-                movements={report.movements}
-                query={selection === row.id ? detail : ''}
-                onChange={(value) => {
-                  setSelection(row.id)
-                  setDetail(value)
-                }}
-              />
+                <Text className="text-content-primary">{t('progress.coverage', { covered: report.covered, total: report.count })}</Text>
+                {!!missing &&
+                  option('missing', active === 'missing', () => {
+                    choose('missing')
+                    setQuery('')
+                  })}
+                <ReportSearch label={t('progress.search') + ' - ' + t('progress.' + active)} value={query} onChange={setQuery} />
+                <View className="flex-row flex-wrap gap-1">
+                  {(['most', 'least', 'name'] as const).map((key) => option(key, key === sort, () => setSort(key)))}
+                </View>
+              </>
             )}
           </View>
-        )
-      }}
-    />
+        }
+        data={visible}
+        keyExtractor={(row) => active + ':' + row.id}
+        ListEmptyComponent={
+          <Text className="py-6 text-center text-lg text-content-primary">
+            {t(!report.count ? 'progress.empty' : !rows.length ? 'progress.absent' : 'progress.none')}
+          </Text>
+        }
+        renderItem={({ item: row }) => {
+          const chosen = row.id === selection && active === mode
+          return (
+            <View className="mb-2 rounded-[14px] border border-outline-row px-3">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ expanded: chosen }}
+                className="min-h-[60px] gap-2 py-3 active:opacity-70"
+                onPress={() => {
+                  setSelection(chosen ? undefined : row.id)
+                  setDetail('')
+                }}
+              >
+                <View className="flex-row flex-wrap gap-2 justify-between">
+                  <Text className="shrink text-lg font-bold text-content-primary">{row.name}</Text>
+                  <Text className="text-base text-content-primary">
+                    {t('list.stats.setCount', { count: row.sets })} {chosen ? '▴' : '▾'}
+                  </Text>
+                </View>
+                <View className="h-2 rounded-full bg-surface-menu">
+                  <View className="h-2 rounded-full bg-action-primary" style={{ width: `${(100 * row.sets) / max}%` }} />
+                </View>
+              </Pressable>
+              {chosen && <Breakdown selected={row.item} movements={report.movements} query={detail} onChange={setDetail} />}
+            </View>
+          )
+        }}
+      />
+    </View>
   )
 }
 
