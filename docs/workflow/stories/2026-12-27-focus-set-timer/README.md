@@ -13,6 +13,6 @@ A mistimed set is hard to reconstruct. I need to see the clock from a distance a
 - Start records one start. Reopening a running set shows elapsed time from that start. A rapid double tap cannot confirm Stop or create a second set.
 - Only a successful finish opens the same set's details. A failed write leaves the user able to retry. Cancel and Back never invent an end or lose a recorded start.
 
-Builds on [Navigate exercises and sets in a workout](../../tasks/2026-12-27-navigate-workout-details.md).
+Builds on [Navigate exercises and sets in a workout](../../specs/2026-12-27-navigate-workout-details.md).
 
 [Implementation plan](plan/implementation.md) | [Redesign sequence](../../README.md#redesign-stories)
