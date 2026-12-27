@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,12 +12,28 @@ interface IFrameProps {
   select: (index: number) => void
   window: ReturnType<typeof trendWindow>
   date: (index: number) => string
+  timestamp: string
   children: ReactNode
 }
 
-export const TrendFrame = ({ index, count, select, window, date, children }: IFrameProps) => {
+export const TrendFrame = ({ index, count, select, window, date, timestamp, children }: IFrameProps) => {
   const { t } = useTranslation()
   const width = useRef(320)
+  const arrow = (step: -1 | 1) => {
+    const disabled = index + step < 0 || index + step >= count
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t(step < 0 ? 'trend.previous' : 'trend.next')}
+        disabled={disabled}
+        accessibilityState={{ disabled }}
+        className={`w-[48px] min-h-[48px] items-center justify-center rounded-[14px] bg-surface-menu active:opacity-70 ${disabled ? 'opacity-40' : ''}`}
+        onPress={() => select(index + step)}
+      >
+        <Ionicons name={step < 0 ? 'chevron-back' : 'chevron-forward'} size={24} className="!text-icon-affordance" />
+      </Pressable>
+    )
+  }
   return (
     <View className="gap-1">
       <View
@@ -25,7 +42,7 @@ export const TrendFrame = ({ index, count, select, window, date, children }: IFr
         accessibilityElementsHidden
         pointerEvents="box-only"
         onStartShouldSetResponder={() => true}
-        onResponderRelease={(event) => select(window.nearest((event.nativeEvent.locationX - 10) / Math.max(1, width.current - 20)))}
+        onResponderRelease={(event) => select(window.hit(event.nativeEvent.locationX, width.current))}
         onLayout={(event) => {
           width.current = event.nativeEvent.layout.width
         }}
@@ -36,28 +53,14 @@ export const TrendFrame = ({ index, count, select, window, date, children }: IFr
         <Text className="shrink text-content-primary">{date(window.start)}</Text>
         {window.size > 1 && <Text className="shrink text-right text-content-primary">{date(window.start + window.size - 1)}</Text>}
       </View>
-      <View className="flex-row items-center gap-1">
-        {[-1, 1].map((step) => {
-          const disabled = index + step < 0 || index + step >= count
-          return (
-            <Pressable
-              key={step}
-              accessibilityRole="button"
-              accessibilityLabel={t(step < 0 ? 'trend.previous' : 'trend.next')}
-              disabled={disabled}
-              accessibilityState={{ disabled }}
-              className="min-w-[48px] min-h-[48px] rounded-xl justify-center bg-surface-menu disabled:opacity-40"
-              onPress={() => select(index + step)}
-            >
-              <Text className="text-center text-xl text-content-primary">{step < 0 ? '‹' : '›'}</Text>
-            </Pressable>
-          )
-        })}
-        <Text accessibilityLiveRegion="polite" className="flex-1 text-center font-semibold text-content-primary">
+      <View className="flex-row gap-1">
+        {arrow(-1)}
+        <Text accessibilityLiveRegion="polite" className="flex-1 self-center text-center font-semibold text-content-primary">
           {index + 1} / {count}
           {'\n'}
-          {date(index)}
+          {timestamp}
         </Text>
+        {arrow(1)}
       </View>
     </View>
   )

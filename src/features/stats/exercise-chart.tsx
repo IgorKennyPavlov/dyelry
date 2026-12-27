@@ -4,9 +4,8 @@ import { View, Text, Pressable } from 'react-native'
 import Svg, { Circle, Line, Rect, G } from 'react-native-svg'
 
 import { getExerciseTrends, type IExerciseReading } from './exercise-trends'
-import { duration } from './metric'
 import type { IRange } from './period'
-import { selectedIndex, trendScale, trendWindow } from './trend'
+import { trendDuration, trendNumber, plotWidth, plotStart, plotSpan, selectedIndex, trendScale, trendWindow } from './trend'
 import { TrendFrame } from './trend-frame'
 
 import { useAppAppearance } from '@/global/appearance/appearance-provider'
@@ -52,18 +51,11 @@ export const ExerciseChart = ({ sessions, title, range, mode = TrackingModes.Rep
   const visible = points.slice(window.start, window.start + window.size)
   const values = visible.flatMap((point) => point[measure].flatMap(({ value }) => (value === null ? [] : [value])))
   const scale = trendScale(values)
-  const x = (i: number) => 10 + 280 * window.x(i)
+  const x = (i: number) => plotStart + plotSpan * window.x(i)
   const y = (n: number) => 10 + 96 * scale.y(n)
-  const number = (n: number) => n.toLocaleString(language, { maximumSignificantDigits: 17 })
+  const number = (n: number) => trendNumber(n, language)
   const weight = (n: number | null) => (n === null ? t('progress.unavailable') : t('workout.kg', { value: number(n) }))
-  const clock = (n: number | null) =>
-    n === null
-      ? t('progress.unavailable')
-      : t('progress.duration', {
-          value:
-            duration(Math.floor(n)) +
-            (n % 1 ? n.toLocaleString(language, { useGrouping: false, maximumFractionDigits: 3 }).slice(String(Math.floor(n)).length) : ''),
-        })
+  const clock = (n: number | null) => (n === null ? t('progress.unavailable') : t('progress.duration', { value: trendDuration(n, language) }))
   const format = (n: number | null) =>
     n === null
       ? t('progress.unavailable')
@@ -109,12 +101,13 @@ export const ExerciseChart = ({ sessions, title, range, mode = TrackingModes.Rep
         count={points.length}
         window={window}
         select={(i) => setId(points[i].id)}
-        date={(i) => (i === index ? points[i].start.toLocaleString(language) : points[i].start.toLocaleDateString(language))}
+        date={(i) => points[i].start.toLocaleDateString(language)}
+        timestamp={selected.start.toLocaleString(language)}
       >
         {!!values.length && <Text className="text-content-primary">{format(scale.max)}</Text>}
-        <Svg width="100%" height={116} viewBox="0 0 300 116" preserveAspectRatio="none" pointerEvents="none">
+        <Svg width="100%" height={116} viewBox={`0 0 ${plotWidth} 116`} preserveAspectRatio="none" pointerEvents="none">
           {[10, 58, 106].map((row) => (
-            <Line key={row} x1={10} x2={290} y1={row} y2={row} stroke={colors.outline.separator} />
+            <Line key={row} x1={plotStart} x2={plotStart + plotSpan} y1={row} y2={row} stroke={colors.outline.separator} />
           ))}
           <Line x1={x(index - window.start)} x2={x(index - window.start)} y1={0} y2={116} stroke={colors.content.primary} strokeDasharray="3 3" />
           {visible.map((point, i) =>

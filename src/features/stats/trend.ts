@@ -1,3 +1,18 @@
+import { duration } from './metric'
+
+export const trendDuration = (seconds: number, language: string) => {
+  const milliseconds = Math.round(seconds * 1000)
+  const remainder = milliseconds % 1000
+  const suffix = remainder ? (remainder / 1000).toLocaleString(language, { maximumFractionDigits: 3 }).slice(1) : ''
+  return duration(Math.floor(milliseconds / 1000)) + suffix
+}
+
+export const trendNumber = (value: number, language: string) => value.toLocaleString(language, { maximumSignificantDigits: 15 })
+
+export const plotWidth = 300
+export const plotStart = 10
+export const plotSpan = plotWidth - 2 * plotStart
+
 interface ITrendItem {
   id: string
 }
@@ -11,7 +26,8 @@ export const trendWindow = (count: number, index: number, limit = 21) => {
   const start = Math.max(0, Math.min(count - size, index - Math.floor(size / 2)))
   const x = (offset: number) => (size <= 1 ? 0.5 : offset / (size - 1))
   const nearest = (fraction: number) => start + Math.round(Math.max(0, Math.min(1, fraction)) * (size - 1))
-  return { start, size, x, nearest }
+  const hit = (location: number, width: number) => nearest(((location * plotWidth) / width - plotStart) / plotSpan)
+  return { start, size, x, nearest, hit }
 }
 
 export const trendScale = (values: number[]) => {
