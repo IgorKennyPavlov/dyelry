@@ -40,7 +40,7 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
 
   const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])
 
-  const title = useMemo(() => getSessionTitle(targetSession, isTemplate), [targetSession, isTemplate])
+  const title = getSessionTitle(targetSession, isTemplate)
 
   const { form, closeAfterWrite } = useEditorDraft({
     title: targetSession?.title ?? '',

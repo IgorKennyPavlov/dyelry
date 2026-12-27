@@ -25,7 +25,7 @@
     "createExercise": "Create exercise",
     "editSet": "Edit set",
     "inputSetParams": "Input set params",
-    "userSelect": "Select or create a user",
+    "userSelect": "Profiles",
     "settings": "Settings"
   },
   "appearance": {
@@ -35,7 +35,7 @@
   },
   "label": {
     "appearance": "Appearance",
-    "newUser": "New user",
+    "newUser": "New profile",
     "language": "Language",
     "unilateral": "Unilateral",
     "bodyWeightRate": "Used body weight rate (%, for bodyweight exercises)",
@@ -110,6 +110,7 @@
     }
   },
   "action": {
+    "addProfile": "Add profile",
     "previousWeek": "Previous week",
     "nextWeek": "Next week",
     "add": "Add",

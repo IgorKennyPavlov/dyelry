@@ -78,7 +78,7 @@ export const UserSelector = () => {
           <View className="gap-3 pb-4">
             <Input form={form} name="newUser" className="mt-5" label={t('label.newUser')} inputMode="text" required />
 
-            <ActionButton rounded title={t('action.add')} onPress={addNewUser} />
+            <ActionButton rounded title={t('action.addProfile')} onPress={addNewUser} />
           </View>
         }
         keyExtractor={(username) => username}
