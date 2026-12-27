@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FlatList, Keyboard, Modal, Pressable, ScrollView, Text, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { metrics, metricValue, muscleRows } from './metric'
 import type { TMetric } from './metric'
@@ -94,7 +95,7 @@ export const MuscleOverview = ({ showMap, summaries, selector, reports, empty }:
       />
       {selection && selected && (
         <Modal transparent onRequestClose={close}>
-          <View className="flex-1 justify-center bg-black/50 p-3">
+          <SafeAreaView className="flex-1 justify-center bg-black/50 p-3">
             <ScrollView accessibilityViewIsModal className="grow-0 rounded-[14px] bg-surface-app" contentContainerClassName="gap-3 p-3">
               <View className="flex-row items-center gap-2">
                 <Text accessibilityRole="header" className="flex-1 text-xl font-bold text-content-primary">
@@ -125,7 +126,7 @@ export const MuscleOverview = ({ showMap, summaries, selector, reports, empty }:
                 </View>
               ))}
             </ScrollView>
-          </View>
+          </SafeAreaView>
         </Modal>
       )}
     </View>

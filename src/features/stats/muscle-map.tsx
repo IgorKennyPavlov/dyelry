@@ -16,7 +16,7 @@ export const MuscleMap = ({ selection, open }: IMapProps) => {
   const { surface, outline, tab, content } = colors
   return (
     <View
-      className="w-full self-center max-w-[356px] rounded-[14px] bg-surface-app"
+      className={`w-full self-center ${open ? 'max-w-[356px]' : 'max-w-[148px]'}`}
       style={{ aspectRatio: 474 / 475 }}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
@@ -32,14 +32,14 @@ export const MuscleMap = ({ selection, open }: IMapProps) => {
               stroke={surface.app}
               strokeLinejoin="round"
               strokeWidth={1.4}
-              fill={surface.menu}
+              fill={outline.separator}
             >
               <G pointerEvents="none" fill="none" stroke={outline.field}>
                 <Path strokeWidth={0.85} opacity={0.45} strokeDasharray="3 5" d="M-99 91H99 M-99 222H99 M-99 328H99 M0 0V453 M-99 447H99" />
                 <Path d="M-102 66V56H-92 M92 56H102V66 M-102 386V396H-92 M92 396H102V386" />
               </G>
               {center.map(({ d, head }) => (
-                <Path key={d} d={d} fill={head ? outline.separator : surface.menu} pointerEvents="none" />
+                <Path key={d} d={d} fill={head ? outline.field : outline.separator} pointerEvents="none" />
               ))}
               {(['left', 'right'] as const).map((side) => {
                 const mirrored = view === 'front' ? side === 'right' : side === 'left'
