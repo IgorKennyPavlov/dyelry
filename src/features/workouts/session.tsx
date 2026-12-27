@@ -1,14 +1,14 @@
 import { useLocalSearchParams, router, Stack } from 'expo-router'
-import { useMemo, useCallback } from 'react'
+import { useMemo, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, View, FlatList, type ListRenderItemInfo } from 'react-native'
+import { Text, FlatList, type ListRenderItemInfo } from 'react-native'
 
 import { ExerciseListItem } from './exercises/exercise-list-item'
+import { WorkoutSearch } from './workout-search'
 
 import { ActionButton } from '@/components/action-button'
 import { getSessionTitle } from '@/global/helpers'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
-import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps, IExerciseProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
@@ -46,32 +46,23 @@ export const Session = ({ isTemplate }: ISessionViewProps) => {
 
   const title = useMemo(() => getSessionTitle(targetSession, isTemplate), [targetSession, isTemplate])
 
+  const [query, setQuery] = useState('')
+  const exercises = targetSession?.exercises ?? []
+  const matching = exercises.filter((item) => item.title.toLowerCase().includes(query.trim().toLowerCase()))
   return (
     <>
       <Stack.Screen options={{ title, headerLeft }} />
-
-      {targetSession?.exercises?.length ? (
-        <View className="flex-1">
-          <View className={listItemClasses.header}>
-            <Text className="text-content-primary flex-1">{t('list.exercise.title').toUpperCase()}</Text>
-            <Text className="text-content-primary w-[26%]">{t('list.exercise.duration').toUpperCase()}</Text>
-            <Text className="text-content-primary w-[21%] mr-[48px]">{t('list.exercise.kgPerMin').toUpperCase()}</Text>
-          </View>
-
-          <FlatList
-            data={targetSession.exercises}
-            renderItem={(props: ListRenderItemInfo<IExerciseProps>) => <ExerciseListItem sessionID={sessionID} isTemplate={isTemplate} {...props} />}
-          />
-        </View>
-      ) : (
-        <View className="flex-1 justify-center items-center">
-          <Text className="text-content-primary">{t('list.exercise.empty.title')}</Text>
-        </View>
-      )}
-
-      <View className="w-full">
-        <ActionButton title={t('action.addExercise')} tone="positive" onPress={addExercise} />
-      </View>
+      {(exercises.length > 10 || !!query) && <WorkoutSearch label={t('workout.find')} query={query} onChange={setQuery} />}
+      <FlatList
+        keyboardShouldPersistTaps="handled"
+        data={matching}
+        keyExtractor={(item) => item.id}
+        ListEmptyComponent={
+          <Text className="p-6 text-center text-lg text-content-primary">{t(exercises.length ? 'workout.none' : 'list.exercise.empty.title')}</Text>
+        }
+        renderItem={(props: ListRenderItemInfo<IExerciseProps>) => <ExerciseListItem sessionID={sessionID} isTemplate={isTemplate} {...props} />}
+      />
+      <ActionButton title={t('action.addExercise')} tone="positive" onPress={addExercise} />
     </>
   )
 }

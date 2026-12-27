@@ -1,0 +1,47 @@
+import { expect, test } from 'bun:test'
+
+import { nextSet, setHistory } from '../../../../../src/features/workouts/exercises/set-history'
+
+const sets = Array.from({ length: 12 }, (_, index) => ({ id: String(index), planned: true, weight: 0, reps: 10 }))
+const workout = {
+  id: 'session',
+  exercises: [
+    {
+      id: 'a',
+      title: 'Press',
+      sets: [
+        { ...sets[0], start: new Date(30000), end: new Date(35000) },
+        ...sets.slice(1, 11),
+        { ...sets[11], start: new Date(1000), end: new Date(2200) },
+      ],
+    },
+    { id: 'b', title: 'Press', sets: [{ id: 'other', start: new Date(5300), end: new Date(9000) }] },
+  ],
+}
+
+test('rest follows chronological neighbors across slots before filtering', () => {
+  const rows = setHistory(workout, 'a', false, false)
+  expect(rows.filter((row) => row.number === 12)[0]).toMatchObject({ number: 12, restSeconds: 3, status: 'completed' })
+  expect(rows[0].liveSince).toEqual(new Date(35000))
+  expect(nextSet(rows)?.number).toBe(2)
+  expect(setHistory(workout, 'b', false, false)[0].restSeconds).toBe(21)
+  expect(workout.exercises[0].sets[0].id).toBe('0')
+})
+
+test('running takes priority over details and plans, templates stay planned', () => {
+  const session = {
+    id: 's',
+    exercises: [
+      {
+        id: 'a',
+        title: 'Press',
+        sets: [...sets, { id: 'done', start: new Date(0), end: new Date(500), weight: 0 }, { id: 'live', start: new Date(900) }],
+      },
+    ],
+  }
+  const rows = setHistory(session, 'a', false, false)
+  expect(nextSet(rows)?.set.id).toBe('live')
+  expect(nextSet(rows.slice(0, -1))?.status).toBe('details')
+  expect(setHistory(session, 'a', false, true)[12].status).toBe('completed')
+  expect(setHistory(session, 'a', true, false).every((row) => row.status === 'planned' && !row.liveSince)).toBe(true)
+})

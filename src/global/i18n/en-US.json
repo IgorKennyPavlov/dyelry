@@ -1,4 +1,20 @@
 {
+  "workout": {
+    "find": "Find exercise",
+    "filter": "Number or status",
+    "none": "No matches",
+    "count": "Sets: {{count}}",
+    "edit": "Edit {{title}}",
+    "planned": "Planned",
+    "running": "Running",
+    "details": "Enter details",
+    "completed": "Completed",
+    "resume": "Resume timer",
+    "start": "Start set {{number}}",
+    "kg": "{{value}} kg",
+    "rest": "Rest",
+    "reps": "{{value}} reps"
+  },
   "loading": "loading",
   "no": "no",
   "yes": "yes",

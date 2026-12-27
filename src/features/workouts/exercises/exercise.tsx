@@ -1,18 +1,18 @@
 import { uuid } from 'expo-modules-core'
 import { Stack, useLocalSearchParams, router } from 'expo-router'
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, FlatList, View, type ListRenderItemInfo } from 'react-native'
+import { Text, FlatList } from 'react-native'
 
 import { WORKOUT_DETAIL_ROUTE } from '../workout-routes'
 import { SetListItem } from './set-list-item'
+import { WorkoutSearch } from '../workout-search'
+import { setHistory, nextSet, type IHistoryRow } from './set-history'
 
 import { ActionButton } from '@/components/action-button'
 import { TrackingModes } from '@/global/constants'
-import { getExerciseInterval } from '@/global/helpers'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
-import { listItemClasses } from '@/global/styles/list-item-common-styles'
-import type { ISessionProps, IExerciseProps, ISetProps } from '@/global/types'
+import type { ISessionProps, IExerciseProps } from '@/global/types'
 import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '@/store/keys'
 import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
@@ -45,7 +45,6 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
   const isTimed = useExerciseDataStore(({ [EXERCISE_DATA]: exercises }) =>
     targetExercise && Object.hasOwn(exercises, targetExercise.title) ? exercises[targetExercise.title].trackingMode === TrackingModes.Time : false,
   )
-  const isTimedTemplate = isTimed && isTemplate
 
   const closeToSession = useCallback(
     () => router.dismissTo({ pathname: isTemplate ? '/template/[sessionID]' : '/session/[sessionID]', params: { sessionID } }),
@@ -70,50 +69,44 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
     })
   }, [addSet, exerciseID, isTemplate, sessionID])
 
-  const showAddBtn = useMemo(
-    () => isTemplate || !targetExercise?.sets?.length || !!getExerciseInterval(targetExercise)[1],
-    [targetExercise, isTemplate],
-  )
-
+  const [query, setQuery] = useState('')
+  const rows = useMemo(() => setHistory(targetSession, exerciseID, !!isTemplate, isTimed), [targetSession, exerciseID, isTemplate, isTimed])
+  const next = isTemplate ? undefined : nextSet(rows)
+  const search = query.trim().toLowerCase().replace(/^#/, '')
+  const matches = rows.filter((row) => String(row.number).includes(search) || t(`workout.${row.status}`).toLowerCase().includes(search))
+  const open = (row: IHistoryRow) => {
+    const params = { sessionID, exerciseID, setID: row.set.id }
+    if (!isTemplate && !row.set.end) {
+      router.push({ pathname: '/session/[sessionID]/exercise/[exerciseID]/set/timer', params })
+      return
+    }
+    router.push({
+      pathname: isTemplate ? '/template/[sessionID]/exercise/[exerciseID]/set/[setID]' : '/session/[sessionID]/exercise/[exerciseID]/set/[setID]',
+      params,
+    })
+  }
+  const action =
+    next?.status === 'running'
+      ? t('workout.resume')
+      : next?.status === 'details'
+        ? t('workout.details')
+        : next
+          ? t('workout.start', { number: next.number })
+          : t('action.addSet')
   return (
     <>
-      <Stack.Screen
-        options={{
-          headerLeft,
-          title: (isTemplate ? '*' : '') + targetExercise?.title,
-        }}
+      <Stack.Screen options={{ headerLeft, title: targetExercise?.title }} />
+      {(rows.length > 10 || !!query) && <WorkoutSearch query={query} onChange={setQuery} label={t('workout.filter')} />}
+      <FlatList
+        keyboardShouldPersistTaps="handled"
+        data={matches}
+        keyExtractor={(row) => row.set.id}
+        ListEmptyComponent={
+          <Text className="p-6 text-center text-lg text-content-primary">{t(rows.length ? 'workout.none' : 'list.set.empty.title')}</Text>
+        }
+        renderItem={({ item }) => <SetListItem row={item} isTimed={isTimed} open={open} />}
       />
-
-      {targetExercise?.sets?.length ? (
-        <View className="flex-1">
-          <View className={listItemClasses.header}>
-            <Text className={`text-content-primary ${isTimed ? 'w-[25%]' : 'w-[15%]'}`}>{t('list.set.weight').toUpperCase()}</Text>
-            {!isTimed && <Text className="text-content-primary w-[15%]">{t('list.set.reps').toUpperCase()}</Text>}
-            {!isTimedTemplate && (
-              <Text className={`text-content-primary ${isTimed ? 'w-[25%]' : 'w-[20%]'}`}>{t('list.set.duration').toUpperCase()}</Text>
-            )}
-            <Text className={`text-content-primary ${isTimedTemplate ? 'w-[75%]' : 'w-[30%]'}`}>{t('list.set.feels').toUpperCase()}</Text>
-            {!isTimedTemplate && <Text className="text-content-primary w-[20%]">{t('list.set.rest').toUpperCase()}</Text>}
-          </View>
-
-          <FlatList
-            data={targetExercise.sets}
-            renderItem={(props: ListRenderItemInfo<ISetProps>) => (
-              <SetListItem sessionID={sessionID} exerciseID={exerciseID} isTemplate={isTemplate} isTimed={isTimed} {...props} />
-            )}
-          />
-        </View>
-      ) : (
-        <View className="flex-1 justify-center items-center">
-          <Text className="text-content-primary">{t('list.set.empty.title')}</Text>
-        </View>
-      )}
-
-      {showAddBtn && (
-        <View className="w-full">
-          <ActionButton title={t('action.addSet')} tone="positive" onPress={createSet} />
-        </View>
-      )}
+      <ActionButton title={action} tone="positive" onPress={() => (next ? open(next) : createSet())} />
     </>
   )
 }

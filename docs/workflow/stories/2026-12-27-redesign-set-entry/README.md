@@ -13,6 +13,6 @@ After I stop the timer, I want to enter a few numbers quickly. I can correct a w
 - Entering 7,5 or 7.5 kg produces the same load. Incrementing or typing changes only the draft. A saved correction leaves recorded times intact. Confirm deletion and guard unsaved changes.
 - Opening and backing out of an unrated set leaves it unrated. Saving a weight correction defaults that effort to "OK". A saved "Hard" stays "Hard" unless changed. No bulk changes to history.
 
-Builds on [Navigate exercises and sets in a workout](../2026-12-27-navigate-workout-details/README.md).
+Builds on [Navigate exercises and sets in a workout](../../tasks/2026-12-27-navigate-workout-details.md).
 
 [Implementation plan](plan/implementation.md) | [Redesign sequence](../../README.md#redesign-stories)

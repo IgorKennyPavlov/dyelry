@@ -2,10 +2,10 @@ import MCI from '@expo/vector-icons/MaterialCommunityIcons'
 import { router } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, type ListRenderItemInfo, Pressable, type GestureResponderEvent } from 'react-native'
+import { Text, type ListRenderItemInfo, Pressable, View } from 'react-native'
 
 import { TrackingModes } from '@/global/constants'
-import { getIntervalSeconds, getExerciseInterval } from '@/global/helpers'
+import { getIntervalSeconds } from '@/global/helpers'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { IExerciseProps } from '@/global/types'
 import { EXERCISE_DATA } from '@/store/keys'
@@ -29,12 +29,12 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
   const duration = useMemo(() => {
     if (!targetExercise) return 0
 
-    const [start, end] = getExerciseInterval(targetExercise)
+    const starts = targetExercise.sets?.flatMap((set) => (set.start ? [Number(set.start)] : [])) ?? []
+    if (!starts.length) return 0
+    const start = new Date(Math.min(...starts))
+    const end = new Date(Math.max(...(targetExercise.sets ?? []).map((set) => Number(set.end ?? (set.start ? Date.now() : 0)))))
 
-    if (!start) return 0
-
-    const tillTime = end || new Date()
-    return Math.round(getIntervalSeconds(tillTime, start) / 60) || 1
+    return Math.round(getIntervalSeconds(end, start) / 60) || 1
   }, [targetExercise])
 
   const kgPerMin = useMemo(() => {
@@ -55,31 +55,31 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
     })
   }, [targetExercise.id, isTemplate, sessionID])
 
-  const editExercise = useCallback(
-    (event: GestureResponderEvent) => {
-      event.stopPropagation()
-      router.push({
-        pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/editor`,
-        params: { sessionID, exerciseID: targetExercise.id },
-      })
-    },
-    [targetExercise.id, isTemplate, sessionID],
-  )
+  const editExercise = useCallback(() => {
+    router.push({
+      pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/editor`,
+      params: { sessionID, exerciseID: targetExercise.id },
+    })
+  }, [targetExercise.id, isTemplate, sessionID])
 
+  const summary = isTemplate
+    ? t('workout.count', { count: targetExercise.sets?.length ?? 0 })
+    : [duration && `~${duration} ${t('min')}`, kgPerMin !== '--' && `${kgPerMin} ${t('list.exercise.kgPerMin')}`].filter(Boolean).join(' · ')
   return (
-    <Pressable className={listItemClasses.plaque} onPress={openExercise}>
-      <Text className="text-content-primary flex-1 pr-1">{targetExercise.title}</Text>
-      <Text className="text-content-primary w-[26%]">{`~${duration} ${t('min')}`}</Text>
-      <Text className="text-content-primary w-[21%]">{kgPerMin}</Text>
-
+    <View className={listItemClasses.plaque}>
+      <Pressable accessibilityRole="button" className="flex-1 min-h-[48px] justify-center pr-2 active:opacity-60" onPress={openExercise}>
+        <Text className="text-content-primary text-lg font-bold">{title}</Text>
+        {!!targetExercise.comment && <Text className="text-content-primary">{targetExercise.comment}</Text>}
+        {!!summary && <Text className="text-content-primary tabular-nums">{summary}</Text>}
+      </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t('action.edit')}
+        accessibilityLabel={t('workout.edit', { title })}
         className="w-[48px] min-h-[48px] justify-center items-center active:opacity-60"
         onPress={editExercise}
       >
         <MCI name="pencil-circle-outline" size={32} className="!text-icon-affordance" />
       </Pressable>
-    </Pressable>
+    </View>
   )
 }
