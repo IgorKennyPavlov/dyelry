@@ -31,7 +31,7 @@ The numbers suggest an implementation order. "Requires" lists the direct depende
 | 2 | [Organize Sessions, Library and Progress](specs/2026-12-27-organize-training-tabs.md) | Three tabs, Library selector, profile menu and backup access | 1 |
 | 3 | [Browse and edit weekly sessions](specs/2026-12-27-browse-weekly-sessions.md) | Weekly list, date selection and Session editor | 2 |
 | 4 | [Find templates and exercises in Library](specs/2026-12-27-search-workout-library.md) | Full-collection search and filters for two separate lists | 2 |
-| 5 | [Edit exercise data in one place](tasks/2026-12-27-redesign-exercise-data.md) | Tracking, unilateral status and muscle distribution | 4 |
+| 5 | [Edit exercise data in one place](specs/2026-12-27-redesign-exercise-data.md) | Tracking, unilateral status and muscle distribution | 4 |
 | 6 | [Navigate exercises and sets in a workout](stories/2026-12-27-navigate-workout-details/README.md) | Session and Template hierarchy, exercise entry and set history | 3, 4 |
 | 7 | [Focus the screen on the set timer](stories/2026-12-27-focus-set-timer/README.md) | Manual Start, Stop, resume and confirmation | 6 |
 | 8 | [Enter and correct set details](stories/2026-12-27-redesign-set-entry/README.md) | Weight, reps, time, side, effort and corrections | 6 |
