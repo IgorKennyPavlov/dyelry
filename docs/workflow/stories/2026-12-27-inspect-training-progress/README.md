@@ -13,6 +13,6 @@ I can see how much I trained, which movements contributed and which sets lack mu
 - Every eligible set appears once in the overall total and once under its exercise. A compound movement can contribute to several groups. Summing group counts cannot stand in for the overall count.
 - Movements without metadata still appear by exercise. After editing a distribution, return to the same period, report and search position with refreshed values. Distinguish an empty period, missing assignments and no matches.
 
-Builds on [Edit exercise data in one place](../2026-12-27-redesign-exercise-data/README.md) and [Choose the reporting period in Progress](../../specs/2026-12-27-choose-progress-period.md).
+Builds on [Edit exercise data in one place](../../tasks/2026-12-27-redesign-exercise-data.md) and [Choose the reporting period in Progress](../../specs/2026-12-27-choose-progress-period.md).
 
 [Implementation plan](plan/implementation.md) | [Redesign sequence](../../README.md#redesign-stories)
