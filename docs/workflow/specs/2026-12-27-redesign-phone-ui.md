@@ -3,7 +3,7 @@
 ## Phone layout
 
 - [Light](../../../src/global/styles/light-colors.ts) and [Dark](../../../src/global/styles/dark-colors.ts) use warm white and graphite surfaces. System follows the device. [Navigation](../../../src/global/appearance/appearance-provider.tsx) and NativeWind share semantic colors. The main action uses vivid orange with dark text. Destructive actions use red. The five effort colors retain their meanings.
-- [Actions](../../../src/components/action-button.tsx) are at least 62 dp tall and grow with their labels. Grouped buttons meet along straight edges. [Fields](../../../src/components/forms) and [rows](../../../src/global/styles/list-item-common-styles.ts) grow with scaled text. Numbers use tabular figures for dates and timers. Week arrows have separate 48 dp wide targets and translated labels. The [weekly footer](../../../src/features/workouts/session/session-list.tsx) reserves space for the date and action below it.
+- [Actions](../../../src/components/action-button.tsx) are at least 62 dp tall and grow with their labels. Grouped buttons meet along straight edges. [Fields](../../../src/components/forms) and [rows](../../../src/global/styles/list-item-common-styles.ts) grow with scaled text. Numbers use tabular figures for dates and timers. Week arrows have separate 48 dp wide targets and translated labels. The [weekly header](../../../src/features/workouts/session/session-list.tsx) scrolls with the list and grows with its date range and search field. Add session stays below the list.
 - The [profile picker](../../../src/features/profiles/user-selector.tsx) keeps creation and the sorted profile list in one scrollable area. Names wrap. [Selection and deletion](../../../src/features/profiles/user-list-item.tsx) have separate targets. Deletion requires confirmation. [Settings](../../../src/app/settings.tsx) shows a check beside each selected preference. The [Session editor](../../../src/features/workouts/session-editor.tsx) refreshes its title when the language changes.
 
 ## Verification
@@ -13,6 +13,6 @@ General checks the JavaScript UI on a disposable Android Fold7 cover emulator wi
 - Coverage includes English and Russian, Light through System, Dark, Settings, language changes, restart, gesture and three-button navigation, and 1.35 font scale.
 - Profile checks cover a two-line Cyrillic name, a separate delete alert and cancellation, a validation error, keyboard entry and profile creation.
 - The accessibility tree shows labeled 126 px (48 dp) week arrows. Layout checks cover adjacent button rows and scrolling to the final row. iOS and TalkBack audio remain unverified.
-- [Three training tabs](2026-12-27-organize-training-tabs.md) replace the five labels that could truncate. At 850 px width and 1.35 font scale, the existing DURATION heading wraps mid-word. [Story 3](../tasks/2026-12-27-browse-weekly-sessions.md) covers that column.
+- [Three training tabs](2026-12-27-organize-training-tabs.md) replace the five labels that could truncate. [Weekly sessions](2026-12-27-browse-weekly-sessions.md) show duration alongside the date under the session name.
 
 Local checks include `bun run check`, `bun test` (192 tests), relative links and `git diff --check`.
