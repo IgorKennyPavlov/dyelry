@@ -31,4 +31,4 @@ Apply the [shared checks](../README.md#redesign-checks) to this story.
 
 ## Validation
 
-Bun checks and 194 tests passed, including local week boundaries and bilingual search. Android review pending.
+Bun checks and 196 tests passed, including local week boundaries and bilingual search. General verified failed Session writes, retry and canceled deletion on Android. Fold7 swipe and localized Template actions await retest.

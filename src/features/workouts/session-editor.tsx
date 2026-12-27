@@ -82,7 +82,7 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
     if (!sessionID) return
 
     Alert.alert(
-      t('alert.deleteSession.title'),
+      t(isTemplate ? 'alert.deleteTemplate.title' : 'alert.deleteSession.title'),
       t('areYouSure'),
       [
         { text: t('action.cancel'), style: 'cancel' },
@@ -97,7 +97,7 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
       ],
       { cancelable: true },
     )
-  }, [closeAfterWrite, closeToList, deleteSession, sessionID, t])
+  }, [closeAfterWrite, closeToList, deleteSession, isTemplate, sessionID, t])
 
   const copySession = useCallback(() => {
     if (!targetSession) return
@@ -129,9 +129,30 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
         <Input form={form} name="comment" className="mt-5" label={t('label.comment')} />
 
         <View className="gap-3 mt-6">
-          <ActionButton rounded title={targetSession ? t('action.updateSession') : t('action.addSession')} onPress={saveSession} />
-          <ActionButton rounded title={t('action.toTemplates')} tone="secondary" disabled={!targetSession} onPress={copySession} />
-          {sessionID && <ActionButton rounded title={t('action.deleteSession')} tone="destructive" onPress={confirmDelete} />}
+          <ActionButton
+            rounded
+            title={
+              targetSession
+                ? t(isTemplate ? 'action.updateTemplate' : 'action.updateSession')
+                : t(isTemplate ? 'action.addTemplate' : 'action.addSession')
+            }
+            onPress={saveSession}
+          />
+          <ActionButton
+            rounded
+            title={t(isTemplate ? 'action.duplicateTemplate' : 'action.toTemplates')}
+            tone="secondary"
+            disabled={!targetSession}
+            onPress={copySession}
+          />
+          {sessionID && (
+            <ActionButton
+              rounded
+              title={t(isTemplate ? 'action.deleteTemplate' : 'action.deleteSession')}
+              tone="destructive"
+              onPress={confirmDelete}
+            />
+          )}
         </View>
       </ScrollView>
     </>

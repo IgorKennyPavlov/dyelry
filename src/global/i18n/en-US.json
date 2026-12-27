@@ -159,6 +159,9 @@
     "addSession": "Add session",
     "addTemplate": "Create template",
     "addExercise": "Add exercise",
+    "updateTemplate": "Update template",
+    "duplicateTemplate": "Duplicate template",
+    "deleteTemplate": "Delete template",
     "deleteSession": "Delete session",
     "updateSession": "Update session",
     "toTemplates": "To templates",
@@ -208,6 +211,9 @@
     },
     "finishingSet": {
       "title": "Finishing set"
+    },
+    "deleteTemplate": {
+      "title": "Deleting template"
     },
     "deleteSession": {
       "title": "Deleting session"

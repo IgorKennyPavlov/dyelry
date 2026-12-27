@@ -160,6 +160,9 @@
     "addSession": "Добавить тренировку",
     "addTemplate": "Создать шаблон",
     "addExercise": "Добавить упражнение",
+    "updateTemplate": "Обновить шаблон",
+    "duplicateTemplate": "Создать копию шаблона",
+    "deleteTemplate": "Удалить шаблон",
     "deleteSession": "Удалить тренировку",
     "updateSession": "Обновить тренировку",
     "toTemplates": "В шаблоны",
@@ -209,6 +212,9 @@
     },
     "finishingSet": {
       "title": "Завершение сета"
+    },
+    "deleteTemplate": {
+      "title": "Удаление шаблона"
     },
     "deleteSession": {
       "title": "Удаление тренировки"
