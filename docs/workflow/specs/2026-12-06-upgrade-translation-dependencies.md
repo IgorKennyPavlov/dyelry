@@ -1,6 +1,6 @@
 # Upgrade the translation libraries together
 
-DYELry pins i18next `27.2.4` and react-i18next `18.0.3`. These were the newest stable releases that met the 14-day npm release age when work began on December 7, 2026. The adapter accepts i18next `>=27.0.1` and React `>=18.0.0`. Both packages require Node `>=22` and accept the installed TypeScript 5.9. The lockfile also moves `html-parse-stringify` to `4.0.1` and drops its former `void-elements` dependency. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Release-age policy](../../../bunfig.toml) [i18next registry metadata](https://registry.npmjs.org/i18next) [react-i18next registry metadata](https://registry.npmjs.org/react-i18next)
+DYELry pins i18next `27.2.16` and react-i18next `18.0.4`. The December 28 check verified device language selection, switching from Russian to English, interpolation and the saved language key using simulated device storage. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Release-age policy](../../../bunfig.toml) [i18next registry metadata](https://registry.npmjs.org/i18next) [react-i18next registry metadata](https://registry.npmjs.org/react-i18next)
 
 ## Locale startup and selection
 

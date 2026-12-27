@@ -1,6 +1,6 @@
 # Update Zustand and Immer
 
-DYELry pins Zustand `5.1.0` and Immer `11.2.10`. These were the newest stable versions of each package that met DYELry's 14-day release age on December 7, 2026. Zustand's optional peer ranges accept the installed React, React types, and Immer. The lockfile updates only the two direct resolutions. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Release-age policy](../../../bunfig.toml) [Zustand registry](https://registry.npmjs.org/zustand/5.1.0) [Immer registry](https://registry.npmjs.org/immer/11.2.10)
+DYELry pins Zustand `5.1.0` and Immer `11.2.15`. The December 28 Immer update preserved the serialized profile index across creation, selection, deletion and reload. A simulated write failure left the published state unchanged. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Release-age policy](../../../bunfig.toml) [Zustand registry](https://registry.npmjs.org/zustand/5.1.0) [Immer registry](https://registry.npmjs.org/immer/11.2.10)
 
 ## Storage behavior
 
