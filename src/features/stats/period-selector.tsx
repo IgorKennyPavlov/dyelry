@@ -4,10 +4,16 @@ import { useTranslation } from 'react-i18next'
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 
 import { customRange, getPeriodRange, midnight, shiftRange } from './period'
-import type { TPeriod } from './period'
+import type { IRange, TPeriod } from './period'
 
 import { ActionButton } from '@/components/action-button'
 import { DatePicker } from '@/components/forms/date-picker'
+
+const formatRange = ({ from, until }: IRange) => {
+  const start = from.toLocaleDateString('ru-RU')
+  const end = midnight(until, -1).toLocaleDateString('ru-RU')
+  return start === end ? start : `${start} - ${end}`
+}
 
 interface IPeriodSelectorProps {
   period: TPeriod
@@ -16,7 +22,7 @@ interface IPeriodSelectorProps {
 }
 
 export const PeriodSelector = ({ period, today, onChange }: IPeriodSelectorProps) => {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [start, setStart] = useState(today)
   const [end, setEnd] = useState(today)
@@ -27,8 +33,7 @@ export const PeriodSelector = ({ period, today, onChange }: IPeriodSelectorProps
     onChange(value)
     close()
   }
-  const format = (date: Date) => date.toLocaleDateString(i18n.language)
-  const label = typeof period === 'object' ? [format(period.from), format(midnight(period.until, -1))].join(' - ') : t('list.stats.period.' + period)
+  const label = typeof period === 'object' ? formatRange(period) : t('list.stats.period.' + period)
   const arrow = (direction: -1 | 1) => {
     const next = range && shiftRange(range, direction)
     const disabled = !next || next.until > midnight(today, 1)
