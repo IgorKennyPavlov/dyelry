@@ -53,7 +53,7 @@ export const LibraryList = <T,>({ section, select, renderItem, keyExtractor }: I
   const placeholder = t(`library.${section}`)
   return (
     <>
-      <View className="mx-4 mt-2">
+      <View className="mx-4 mt-2 mb-1 gap-2">
         <TextInput
           placeholderTextColor={colors.content.primary}
           className={field}
@@ -62,7 +62,7 @@ export const LibraryList = <T,>({ section, select, renderItem, keyExtractor }: I
           value={options.query}
           onChangeText={(query) => update({ query })}
         />
-        <View className="flex-row flex-wrap items-center gap-x-3">
+        <View className="flex-row flex-wrap items-center gap-x-3 gap-y-2">
           {choice(t('library.filters'), active, () => setOpen(true))}
           <Text accessibilityLiveRegion="polite" className="text-content-primary">
             {t('library.results')} {rows.length}

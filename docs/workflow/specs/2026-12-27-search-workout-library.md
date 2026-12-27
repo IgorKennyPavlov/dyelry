@@ -1,6 +1,8 @@
 # Find templates and exercises in Library
 
-The [Library selector](2026-12-27-organize-training-tabs.md) stays above the active [list](../../../src/features/library/library-list.tsx). Templates and Exercises each retain their query, filters, sort and scroll position. Clear resets the active list. A result count and a distinct no-match message distinguish filtered results from an empty collection.
+The [Library selector](2026-12-27-organize-training-tabs.md) stays above the active [list](../../../src/features/library/library-list.tsx). A visible gap separates the search field, filter controls and first result in both lists. Controls that wrap keep the same vertical spacing.
+
+Templates and Exercises each retain their query, filters, sort and scroll position. Clear resets the active list. A result count and a distinct no-match message distinguish filtered results from an empty collection.
 
 [Search and sorting](../../../src/features/library/catalog.ts) operate on the full collection and preserve stored order. Search ignores case. Exercise identity uses the exact title. Template actions use IDs even when names match.
 
