@@ -1,5 +1,5 @@
 import MCI from '@expo/vector-icons/MaterialCommunityIcons'
-import { router } from 'expo-router'
+import { useRouter } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, Text, type ListRenderItemInfo, Pressable, type GestureResponderEvent } from 'react-native'
@@ -9,6 +9,7 @@ import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps } from '@/global/types'
 
 export const SessionListItem = ({ item: targetSession }: ListRenderItemInfo<ISessionProps>) => {
+  const router = useRouter()
   const { t } = useTranslation()
   const duration = useMemo(() => {
     if (!targetSession) return 0
@@ -25,7 +26,7 @@ export const SessionListItem = ({ item: targetSession }: ListRenderItemInfo<ISes
       pathname: '/session/[sessionID]',
       params: { sessionID: targetSession.id },
     })
-  }, [targetSession.id])
+  }, [router, targetSession.id])
 
   const editSession = useCallback(
     (event: GestureResponderEvent) => {
@@ -35,7 +36,7 @@ export const SessionListItem = ({ item: targetSession }: ListRenderItemInfo<ISes
         params: { sessionID: targetSession.id },
       })
     },
-    [targetSession.id],
+    [router, targetSession.id],
   )
 
   const targetSessionInterval = useMemo(() => getSessionInterval(targetSession), [targetSession])

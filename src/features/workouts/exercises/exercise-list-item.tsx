@@ -1,5 +1,5 @@
 import MCI from '@expo/vector-icons/MaterialCommunityIcons'
-import { router } from 'expo-router'
+import { useRouter } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable, View } from 'react-native'
@@ -22,6 +22,7 @@ type TExerciseListItemProps = ListRenderItemInfo<IExerciseProps> & TExerciseList
 
 export const ExerciseListItem = (props: TExerciseListItemProps) => {
   const { item: targetExercise, sessionID, isTemplate } = props
+  const router = useRouter()
   const { t } = useTranslation()
   const { title } = targetExercise
   const isTimed = useExerciseDataStore(
@@ -50,14 +51,14 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
       pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/exercise/[exerciseID]`,
       params: { sessionID, exerciseID: targetExercise.id },
     })
-  }, [targetExercise.id, isTemplate, sessionID])
+  }, [router, targetExercise.id, isTemplate, sessionID])
 
   const editExercise = useCallback(() => {
     router.push({
       pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/editor`,
       params: { sessionID, exerciseID: targetExercise.id },
     })
-  }, [targetExercise.id, isTemplate, sessionID])
+  }, [router, targetExercise.id, isTemplate, sessionID])
 
   const summary = isTemplate
     ? t('workout.count', { count: targetExercise.sets?.length ?? 0 })

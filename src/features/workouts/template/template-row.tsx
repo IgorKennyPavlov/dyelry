@@ -1,5 +1,5 @@
 import { uuid } from 'expo-modules-core'
-import { useNavigation, router } from 'expo-router'
+import { useNavigation, useRouter } from 'expo-router'
 import { TabActions } from 'expo-router/react-navigation'
 import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
@@ -17,6 +17,7 @@ interface ITemplateRowProps {
 }
 
 export const TemplateRow = ({ template, sets }: ITemplateRowProps) => {
+  const router = useRouter()
   const { t } = useTranslation()
   const tabs = useNavigation('/(tabs)')
   const addSession = useSessionsStore((state) => state.addSession)

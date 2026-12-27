@@ -1,4 +1,4 @@
-import { router } from 'expo-router'
+import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 
 import { TemplateRow } from './template-row'
@@ -11,6 +11,7 @@ import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-sto
 import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
 export const TemplateList = () => {
+  const router = useRouter()
   const { t } = useTranslation()
   const templates = useTemplatesStore((state) => state[TEMPLATES])
   const data = useExerciseDataStore((state) => state[EXERCISE_DATA])

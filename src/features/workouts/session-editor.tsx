@@ -1,5 +1,5 @@
 import { uuid } from 'expo-modules-core'
-import { Stack, useNavigation, router } from 'expo-router'
+import { Stack, useNavigation, useRouter } from 'expo-router'
 import { TabActions } from 'expo-router/react-navigation'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -24,6 +24,7 @@ interface ISessionEditorProps {
 }
 
 export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) => {
+  const router = useRouter()
   const { t } = useTranslation()
   const tabs = useNavigation('/(tabs)')
 
@@ -46,7 +47,7 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
   })
 
   const listPath = isTemplate ? '/template' : '/session'
-  const closeToList = useCallback(() => router.dismissTo(listPath), [listPath])
+  const closeToList = useCallback(() => router.dismissTo(listPath), [router, listPath])
   const headerLeft = useOwnerBack(closeToList, { name: 'index' })
 
   const saveSession = useCallback(() => {
@@ -76,7 +77,7 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
         params: { sessionID: id },
       })
     })
-  }, [addSession, closeAfterWrite, closeToList, editSession, form, sessionID, listPath, t, targetSession])
+  }, [router, addSession, closeAfterWrite, closeToList, editSession, form, sessionID, listPath, t, targetSession])
 
   const confirmDelete = useCallback(() => {
     if (!sessionID) return

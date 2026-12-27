@@ -1,5 +1,5 @@
 import { uuid } from 'expo-modules-core'
-import { Stack, router } from 'expo-router'
+import { Stack, useRouter } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, View, ScrollView } from 'react-native'
@@ -26,6 +26,7 @@ interface IExerciseEditorProps {
 }
 
 export const ExerciseEditor = ({ sessionID, exerciseID, isTemplate }: IExerciseEditorProps) => {
+  const router = useRouter()
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
   const allSessions = useAllSessionData()
@@ -49,7 +50,7 @@ export const ExerciseEditor = ({ sessionID, exerciseID, isTemplate }: IExerciseE
   const sessionPath = isTemplate ? '/template' : '/session'
   const closeToSession = useCallback(
     () => router.dismissTo({ pathname: `${sessionPath}/[sessionID]`, params: { sessionID } }),
-    [sessionID, sessionPath],
+    [router, sessionID, sessionPath],
   )
   const headerLeft = useOwnerBack(closeToSession, { name: WORKOUT_DETAIL_ROUTE, params: { sessionID } })
 
@@ -84,7 +85,7 @@ export const ExerciseEditor = ({ sessionID, exerciseID, isTemplate }: IExerciseE
         params: { sessionID, exerciseID: id },
       })
     })
-  }, [addExercise, closeAfterWrite, closeToSession, editExercise, form, exerciseID, sessionID, sessionPath, t, targetExercise])
+  }, [router, addExercise, closeAfterWrite, closeToSession, editExercise, form, exerciseID, sessionID, sessionPath, t, targetExercise])
 
   const confirmDelete = useCallback(() => {
     if (!sessionID || !exerciseID) return

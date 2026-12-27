@@ -1,5 +1,5 @@
 import { uuid } from 'expo-modules-core'
-import { Stack, useLocalSearchParams, router } from 'expo-router'
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, FlatList } from 'react-native'
@@ -30,6 +30,7 @@ type TExerciseParams = {
 export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
   const params = useLocalSearchParams<TExerciseParams>()
   const { sessionID, exerciseID } = params
+  const router = useRouter()
   const { t } = useTranslation()
 
   const storeKey = isTemplate ? TEMPLATES : SESSIONS
@@ -48,7 +49,7 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
 
   const closeToSession = useCallback(
     () => router.dismissTo({ pathname: isTemplate ? '/template/[sessionID]' : '/session/[sessionID]', params: { sessionID } }),
-    [isTemplate, sessionID],
+    [router, isTemplate, sessionID],
   )
   const headerLeft = useOwnerBack(closeToSession, { name: WORKOUT_DETAIL_ROUTE, params: { sessionID } })
 
@@ -67,7 +68,7 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
       pathname: `/template/[sessionID]/exercise/[exerciseID]/set/[setID]`,
       params: { sessionID, exerciseID, setID: id },
     })
-  }, [addSet, exerciseID, isTemplate, sessionID])
+  }, [router, addSet, exerciseID, isTemplate, sessionID])
 
   const [query, setQuery] = useState('')
   const rows = useMemo(

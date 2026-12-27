@@ -1,4 +1,4 @@
-import { useLocalSearchParams, router, Stack } from 'expo-router'
+import { useLocalSearchParams, useRouter, Stack } from 'expo-router'
 import { useMemo, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, FlatList, type ListRenderItemInfo } from 'react-native'
@@ -21,6 +21,7 @@ interface ISessionViewProps {
 type TSessionParams = { sessionID: string }
 
 export const Session = ({ isTemplate }: ISessionViewProps) => {
+  const router = useRouter()
   const { t } = useTranslation()
   const storeKey = isTemplate ? TEMPLATES : SESSIONS
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore
@@ -34,7 +35,7 @@ export const Session = ({ isTemplate }: ISessionViewProps) => {
   const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])
 
   const listPath = isTemplate ? '/template' : '/session'
-  const closeToList = useCallback(() => router.dismissTo(listPath), [listPath])
+  const closeToList = useCallback(() => router.dismissTo(listPath), [router, listPath])
   const headerLeft = useOwnerBack(closeToList, { name: 'index' })
 
   const addExercise = useCallback(() => {
@@ -42,7 +43,7 @@ export const Session = ({ isTemplate }: ISessionViewProps) => {
       pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/editor`,
       params: { sessionID },
     })
-  }, [sessionID, isTemplate])
+  }, [router, sessionID, isTemplate])
 
   const title = useMemo(() => getSessionTitle(targetSession, isTemplate), [targetSession, isTemplate])
 
