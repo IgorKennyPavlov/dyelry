@@ -19,6 +19,7 @@ import { weekSwipeDirection } from './week-swipe'
 
 import { ActionButton } from '@/components/action-button'
 import { DatePicker } from '@/components/forms/date-picker'
+import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { useSelectedWeek } from '@/global/hooks/use-selected-week'
 import { useHorizontalSwipeAnimation } from '@/global/hooks/use-swipe'
 import { filterSessions } from '@/global/hooks/weekly-sessions'
@@ -28,6 +29,7 @@ import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 
 export const SessionList = () => {
   const router = useRouter()
+  const { appearance, colors } = useAppAppearance()
   const { t } = useTranslation()
   const { [SESSIONS]: sessions } = useSessionsStore()
   const { week, targetDate, shiftWeek, selectDate } = useSelectedWeek(sessions)
@@ -128,6 +130,8 @@ export const SessionList = () => {
                     ignoreSwipe.current = true
                   }}
                   accessibilityLabel={t('list.session.search')}
+                  placeholderTextColor={colors.content.primary}
+                  keyboardAppearance={appearance}
                   placeholder={t('list.session.searchHint')}
                   className="min-h-[48px] flex-1 px-3 text-base text-content-primary"
                   value={query}

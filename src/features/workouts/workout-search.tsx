@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { TextInput, View, Pressable, Text } from 'react-native'
 
+import { useAppAppearance } from '@/global/appearance/appearance-provider'
+
 interface IWorkoutSearchProps {
   label: string
   query: string
@@ -8,11 +10,14 @@ interface IWorkoutSearchProps {
 }
 
 export const WorkoutSearch = ({ label, query, onChange }: IWorkoutSearchProps) => {
+  const { appearance, colors } = useAppAppearance()
   const { t } = useTranslation()
   return (
     <View className="mx-4 my-2 flex-row items-center rounded-[14px] border border-outline-row bg-surface-menu">
       <TextInput
         accessibilityLabel={label}
+        placeholderTextColor={colors.content.primary}
+        keyboardAppearance={appearance}
         placeholder={label}
         value={query}
         onChangeText={onChange}
