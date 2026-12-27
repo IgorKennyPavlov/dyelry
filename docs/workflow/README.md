@@ -36,7 +36,7 @@ The numbers suggest an implementation order. "Requires" lists the direct depende
 | 7 | [Focus the screen on the set timer](specs/2026-12-27-focus-set-timer.md) | Manual Start, Stop, resume and confirmation | 6 |
 | 8 | [Enter and correct set details](stories/2026-12-27-redesign-set-entry/README.md) | Weight, reps, time, side, effort and corrections | 6 |
 | 9 | [Choose the reporting period in Progress](specs/2026-12-27-choose-progress-period.md) | Whole local calendar days, custom dates and adjacent periods | 2 |
-| 10 | [Inspect sets by muscle and exercise](stories/2026-12-27-inspect-training-progress/README.md) | Muscle and exercise reports, breakdowns and coverage | 5, 9 |
+| 10 | [Inspect sets by muscle and exercise](tasks/2026-12-27-inspect-training-progress.md) | Muscle and exercise reports, breakdowns and coverage | 5, 9 |
 | 11 | [Prefill set details from workout history](stories/2026-12-27-prefill-set-details/README.md) | Weight and reps from the same exercise and, for unilateral sets, the same side. Enabled by default. | 8 |
 | 12 | [Show adjacent workout levels on wide screens](stories/2026-12-27-adapt-workouts-to-wide-screens/README.md) | Adjacent levels on wide windows, including the unfolded Fold7 | 7, 8 |
 
