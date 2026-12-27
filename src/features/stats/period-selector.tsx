@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
@@ -8,6 +7,7 @@ import type { IRange, TPeriod } from './period'
 
 import { ActionButton } from '@/components/action-button'
 import { DatePicker } from '@/components/forms/date-picker'
+import { PeriodNavigator } from '@/components/period-navigator'
 
 const formatRange = ({ from, until }: IRange) => {
   const start = from.toLocaleDateString('ru-RU')
@@ -34,40 +34,23 @@ export const PeriodSelector = ({ period, today, onChange }: IPeriodSelectorProps
     close()
   }
   const label = typeof period === 'object' ? formatRange(period) : t('list.stats.period.' + period)
-  const arrow = (direction: -1 | 1) => {
-    const next = range && shiftRange(range, direction)
-    const disabled = !next || next.until > midnight(today, 1)
-    return (
-      <Pressable
-        key={direction}
-        accessibilityRole="button"
-        accessibilityLabel={t(direction === 1 ? 'list.stats.period.next' : 'list.stats.period.previous')}
-        disabled={disabled}
-        accessibilityState={{ disabled }}
-        onPress={() => next && apply(next)}
-        className={`w-[48px] min-h-[52px] items-center justify-center rounded-[14px] bg-surface-menu active:opacity-70 ${disabled ? 'opacity-40' : ''}`}
-      >
-        <Ionicons name={direction === 1 ? 'chevron-forward' : 'chevron-back'} size={24} className="!text-icon-affordance" />
-      </Pressable>
-    )
-  }
+  const previous = range && shiftRange(range, -1)
+  const next = range && shiftRange(range, 1)
   return (
-    <View className="flex-row items-center gap-1 mb-3">
-      {arrow(-1)}
-      <Pressable
-        accessibilityRole="button"
+    <View className="mb-3">
+      <PeriodNavigator
+        label={label}
         accessibilityLabel={t('list.stats.period.title') + ', ' + label}
-        className="flex-1 min-h-[52px] flex-row items-center justify-center rounded-[14px] bg-surface-menu px-2 active:opacity-70"
-        onPress={() => {
+        previousLabel={t('list.stats.period.previous')}
+        nextLabel={t('list.stats.period.next')}
+        onPrevious={previous ? () => apply(previous) : undefined}
+        onNext={next && next.until <= midnight(today, 1) ? () => apply(next) : undefined}
+        onSelect={() => {
           setStart(range?.from ?? today)
           setEnd(range ? midnight(range.until, -1) : today)
           setOpen(true)
         }}
-      >
-        <Text className="text-center shrink text-lg font-bold text-content-primary">{label}</Text>
-        <Ionicons name="chevron-down" size={20} className="!text-icon-affordance" />
-      </Pressable>
-      {arrow(1)}
+      />
       {open && (
         <Modal transparent onRequestClose={close}>
           <View className="flex-1 justify-center bg-black/50 px-4 py-12">

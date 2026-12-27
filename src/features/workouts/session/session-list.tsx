@@ -20,6 +20,7 @@ import { weekSwipeDirection } from './week-swipe'
 
 import { ActionButton } from '@/components/action-button'
 import { DatePicker } from '@/components/forms/date-picker'
+import { PeriodNavigator } from '@/components/period-navigator'
 import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { useSelectedWeek } from '@/global/hooks/use-selected-week'
 import { useHorizontalSwipeAnimation } from '@/global/hooks/use-swipe'
@@ -103,31 +104,21 @@ export const SessionList = ({ selectedID }: TWeeklyProps) => {
           keyboardDismissMode="on-drag"
           ListHeaderComponent={
             <View className="gap-2 py-2">
-              <View className="flex-row justify-between items-center px-2">
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('action.previousWeek')}
-                  className="justify-center items-center w-[48px] min-h-[54px] active:opacity-60"
-                  onPress={() => shiftWeek(-1)}
-                >
-                  <AntIcon size={32} name="left-circle" className="!text-icon-indicator" />
-                </Pressable>
-                <DatePicker
-                  className="flex-1 px-1"
-                  displayValue={targetWeek}
-
-                  value={targetDate}
-                  onChange={selectDate}
-                />
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('action.nextWeek')}
-                  className="justify-center items-center w-[48px] min-h-[54px] active:opacity-60"
-                  onPress={() => shiftWeek(1)}
-                >
-                  <AntIcon size={32} name="right-circle" className="!text-icon-indicator" />
-                </Pressable>
-              </View>
+              <DatePicker
+                className="mx-4"
+                value={targetDate}
+                onChange={selectDate}
+                renderTrigger={(open) => (
+                  <PeriodNavigator
+                    label={targetWeek}
+                    previousLabel={t('action.previousWeek')}
+                    nextLabel={t('action.nextWeek')}
+                    onPrevious={() => shiftWeek(-1)}
+                    onNext={() => shiftWeek(1)}
+                    onSelect={open}
+                  />
+                )}
+              />
 
               <View className="mx-4 flex-row items-center rounded-[14px] border border-outline-row bg-surface-menu">
                 <TextInput
