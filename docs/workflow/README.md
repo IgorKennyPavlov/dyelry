@@ -17,6 +17,35 @@ Use Bun for dependency management and project commands where supported. For tool
 
 - [Control the set timer by voice](stories/2026-12-07-control-set-timer-by-voice/README.md) covers hands-free GO and STOP, stop timing, and gym testing.
 
+## Redesign stories
+
+Start with the regular phone layout, including the Fold7 cover. Keep the existing Session or Template > Exercise > Set hierarchy. Each screen should make the current action easy to see and reach. Users can log a structured workout with minimal setup and add exercise details later.
+
+The numbers suggest an implementation order. "Requires" lists the direct dependencies. Stories 1-10 cover the phone redesign. Prefilling is a separate behavior change. Validate the phone layout before adding the wide view, which can proceed independently of prefilling. Resolve any linked questions before promoting a story to a task.
+
+| Order | Story | Scope | Requires |
+| --- | --- | --- | --- |
+| 1 | [Redesign the shared phone controls](stories/2026-12-27-redesign-phone-ui/README.md) | Shared controls, theme, profile selection and Settings | None |
+| 2 | [Organize Sessions, Library and Progress](stories/2026-12-27-organize-training-tabs/README.md) | Three tabs, Library selector, profile menu and backup access | 1 |
+| 3 | [Browse and edit weekly sessions](stories/2026-12-27-browse-weekly-sessions/README.md) | Weekly list, date selection and Session editor | 2 |
+| 4 | [Find templates and exercises in Library](stories/2026-12-27-search-workout-library/README.md) | Full-collection search and filters for two separate lists | 2 |
+| 5 | [Edit exercise data in one place](stories/2026-12-27-redesign-exercise-data/README.md) | Tracking, unilateral status and muscle distribution | 4 |
+| 6 | [Navigate exercises and sets in a workout](stories/2026-12-27-navigate-workout-details/README.md) | Session and Template hierarchy, exercise entry and set history | 3, 4 |
+| 7 | [Focus the screen on the set timer](stories/2026-12-27-focus-set-timer/README.md) | Manual Start, Stop, resume and confirmation | 6 |
+| 8 | [Enter and correct set details](stories/2026-12-27-redesign-set-entry/README.md) | Weight, reps, time, side, effort and corrections | 6 |
+| 9 | [Choose the reporting period in Progress](stories/2026-12-27-choose-progress-period/README.md) | Whole local calendar days, custom dates and adjacent periods | 2 |
+| 10 | [Inspect sets by muscle and exercise](stories/2026-12-27-inspect-training-progress/README.md) | Muscle and exercise reports, breakdowns and coverage | 5, 9 |
+| 11 | [Prefill set details from workout history](stories/2026-12-27-prefill-set-details/README.md) | Weight and reps from the same exercise and, for unilateral sets, the same side. Enabled by default. | 8 |
+| 12 | [Show adjacent workout levels on wide screens](stories/2026-12-27-adapt-workouts-to-wide-screens/README.md) | Adjacent levels on wide windows, including the unfolded Fold7 | 7, 8 |
+
+### Redesign checks
+
+- Keep controls readable with large text and shaky hands. Check Light, Dark and System, English and Russian, long names, empty states and the keyboard. Check screen reader labels and focus for changed controls. Avoid repeated titles, decorative images and redundant actions.
+- Make lists that can grow beyond ten items searchable or filterable. Match the full collection within the chosen scope. Preserve identity, selection and position when returning from a detail screen.
+- Preserve structured workout data, existing backup compatibility and profile boundaries. Keep edits reversible where possible. Protect recorded times, deletion, replacement and unsaved changes. Test failed writes with disposable data.
+- For each implementation, run `bun run check`, `bun test` and `git diff --check`. Verify affected flows on Android at narrow phone and Fold7 cover widths. Record iOS checks when available. Include before and after captures of changed screens in review.
+- Keep each change scoped to its story. When promoting an item, update its index entry and any dependent links. Voice recognition, changes to Stop timing and historical trend charts are outside this redesign.
+
 ## Code-style migration
 
 All nine migration work items are recorded as specs. The table records their original implementation order and commit scope.
