@@ -2,15 +2,15 @@
 
 ## Compiler and ESLint
 
-`bun run type-check` runs TypeScript `7.0.2` with `--noEmit`. The `typescript-native` alias pins that release, and the script invokes `node ./node_modules/typescript-native/bin/tsc` directly because Bun `1.4.2` can link the unqualified `tsc` command to TypeScript 6. [Package scripts and pins](../../../package.json) [Local checks](2026-12-06-unify-local-checks.md)
+`bun run type-check` runs TypeScript `7.1.2` with `--noEmit`. The `typescript-native` alias pins that release, and the script invokes `node ./node_modules/typescript-native/bin/tsc` directly so the command always selects the native compiler. [Package scripts and pins](../../../package.json) [Local checks](2026-12-06-unify-local-checks.md)
 
 The `typescript` alias pins `@typescript/typescript6@6.0.2`. It supplies the TypeScript `6.0.3` JavaScript API to ESLint and exposes `bun run tsc6 --noEmit` for checking with the compatibility compiler. TypeScript 7.0 ships without that API, so putting it at `typescript` causes ESLint to fail at startup. DYELry uses the `typescript-native` name because the installed parser’s optional `@typescript/native` peer targets the experimental TypeScript 7.1 API. [Microsoft’s side-by-side setup](https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-60) [ESLint TypeScript compatibility](2026-12-06-upgrade-eslint-toolchain.md#typescript-compatibility) [Lockfile](../../../bun.lock)
 
 ## Expo and React declarations
 
-The project extends `expo/tsconfig.base`, enables strict and unused declaration checks, and includes Expo Router’s generated declarations under `.expo/types/`. `compilerOptions.types` explicitly loads `expo/types` for CSS imports and Metro’s `module` declaration before Expo generates `expo-env.d.ts`. React `19.1.0` uses `@types/react@19.1.17`. [TypeScript configuration](../../../tsconfig.json) [Expo configuration](../../../app.json) [React pins](../../../package.json)
+The project extends `expo/tsconfig.base`, enables strict and unused declaration checks, and includes Expo Router’s generated declarations under `.expo/types/`. `compilerOptions.types` explicitly loads `expo/types` for CSS imports and Metro’s `module` declaration before Expo generates `expo-env.d.ts`. React `19.3.0` uses `@types/react@19.3.4`. [TypeScript configuration](../../../tsconfig.json) [Expo configuration](../../../app.json) [React pins](../../../package.json)
 
-The locked `@expo/require-utils@55.0.8` config helper declares an optional TypeScript 5 peer. Its TypeScript config loader resolved and used the `6.0.3` API successfully in a local transpilation probe. [Lockfile](../../../bun.lock)
+The locked `@expo/require-utils@58.0.6` config helper accepts TypeScript 5, 6 and 7 as optional peers. [Lockfile](../../../bun.lock)
 
 ## Editor configuration
 

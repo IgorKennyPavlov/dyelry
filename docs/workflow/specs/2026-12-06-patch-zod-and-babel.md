@@ -1,11 +1,13 @@
 # Patch Zod and Babel security advisories
 
-DYELry uses Zod for form and workout backup validation and Babel 7 for the Expo SDK 54 compiler. Each package has an exact direct pin and one resolved copy in the Bun lockfile. [Package manifest](../../../package.json) [Lockfile](../../../bun.lock) [Form schemas](../../../src/global/schemas.ts) [Workout backup contract](2026-12-06-migrate-persisted-enums.md#validation-and-recovery)
+DYELry uses Zod for form and workout backup validation and Babel 7 for the Expo SDK 58 compiler. Each package has an exact direct pin and one resolved copy in the Bun lockfile. [Package manifest](../../../package.json) [Lockfile](../../../bun.lock) [Form schemas](../../../src/global/schemas.ts) [Workout backup contract](2026-12-06-migrate-persisted-enums.md#validation-and-recovery)
 
 | Package | Exact pin | Patched floor | Pin published (UTC) |
 | --- | --- | --- | --- |
 | Zod | `4.6.7` | [`4.6.6`](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) | [2026-10-12](https://registry.npmjs.org/zod) |
-| `@babel/core` | `7.29.13` | [`7.29.6`](https://github.com/advisories/GHSA-4x5r-pxfx-6jf8) | [2026-11-04](https://registry.npmjs.org/@babel%2fcore) |
+| `@babel/core` | `7.29.21` | [`7.29.6`](https://github.com/advisories/GHSA-4x5r-pxfx-6jf8) | [2026-12-18](https://registry.npmjs.org/@babel%2fcore) |
+
+## December 6 dependency selection
 
 Babel `7.29.13` was the newest stable Babel 7 release that met the project's 14-day minimum on December 6, 2026. It satisfies the `^7.20.0` range from `@expo/metro-config` `54.0.14` and the `^7.25.2` ranges from Metro `0.83.3` and `@react-native/babel-preset` `0.81.5`. Expo `54.0.33` uses `babel-preset-expo` `54.0.10`. [Babel registry metadata](https://registry.npmjs.org/@babel%2fcore) [Lockfile](../../../bun.lock)
 
