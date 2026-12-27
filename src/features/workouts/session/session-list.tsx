@@ -1,15 +1,26 @@
 import AntIcon from '@expo/vector-icons/AntDesign'
 import { router } from 'expo-router'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FlatList, View, type ListRenderItemInfo, Text, Pressable, Animated, useWindowDimensions, TextInput } from 'react-native'
+import {
+  FlatList,
+  View,
+  type GestureResponderEvent,
+  type ListRenderItemInfo,
+  Text,
+  Pressable,
+  Animated,
+  useWindowDimensions,
+  TextInput,
+} from 'react-native'
 
 import { SessionListItem } from '../session-list-item'
+import { weekSwipeDirection } from './week-swipe'
 
 import { ActionButton } from '@/components/action-button'
 import { DatePicker } from '@/components/forms/date-picker'
 import { useSelectedWeek } from '@/global/hooks/use-selected-week'
-import { useHorizontalSwipeAnimation, useSwipe } from '@/global/hooks/use-swipe'
+import { useHorizontalSwipeAnimation } from '@/global/hooks/use-swipe'
 import { filterSessions } from '@/global/hooks/weekly-sessions'
 import type { ISessionProps } from '@/global/types'
 import { SESSIONS } from '@/store/keys'
@@ -26,10 +37,35 @@ export const SessionList = () => {
   const [query, setQuery] = useState('')
   const matches = useMemo(() => filterSessions(weekSessions, query), [weekSessions, query])
 
-  const { onTouchStart, onTouchEnd } = useSwipe(
-    () => animateSwipe(-screenWidth, screenWidth, () => shiftWeek(1)),
-    () => animateSwipe(screenWidth, -screenWidth, () => shiftWeek(-1)),
-  )
+  const list = useRef<FlatList<ISessionProps>>(null)
+  const origin = useRef({ x: 0, y: 0 })
+  const ignoreSwipe = useRef(false)
+  const animating = useRef(false)
+
+  const beginTouch = ({ nativeEvent }: GestureResponderEvent) => {
+    origin.current = { x: nativeEvent.pageX, y: nativeEvent.pageY }
+    ignoreSwipe.current = animating.current
+    return false
+  }
+
+  const captureHorizontalDrag = ({ nativeEvent }: GestureResponderEvent) => {
+    if (nativeEvent.touches.length !== 1) ignoreSwipe.current = true
+    const dx = Math.abs(nativeEvent.pageX - origin.current.x)
+    const dy = Math.abs(nativeEvent.pageY - origin.current.y)
+    if (dy >= 10 && dy >= dx) ignoreSwipe.current = true
+    return !ignoreSwipe.current && dx >= 12 && dx >= 2 * dy
+  }
+
+  const finishSwipe = ({ nativeEvent }: GestureResponderEvent) => {
+    const direction = weekSwipeDirection(nativeEvent.pageX - origin.current.x, nativeEvent.pageY - origin.current.y, screenWidth)
+    if (!direction || ignoreSwipe.current || animating.current) return
+    animating.current = true
+    animateSwipe(-direction * screenWidth, direction * screenWidth, () => {
+      list.current?.scrollToOffset({ offset: 0, animated: false })
+      shiftWeek(direction)
+      animating.current = false
+    })
+  }
 
   const addSession = useCallback(() => {
     router.push(`/session/editor`)
@@ -44,8 +80,15 @@ export const SessionList = () => {
 
   return (
     <>
-      <Animated.View className="flex-1" style={{ transform: [{ translateX: animatedXPos }] }} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <Animated.View
+        className="flex-1"
+        style={{ transform: [{ translateX: animatedXPos }] }}
+        onStartShouldSetResponderCapture={beginTouch}
+        onMoveShouldSetResponderCapture={captureHorizontalDrag}
+        onResponderRelease={finishSwipe}
+      >
         <FlatList
+          ref={list}
           data={matches}
           keyExtractor={(item) => item.id}
           keyboardShouldPersistTaps="handled"
@@ -80,6 +123,9 @@ export const SessionList = () => {
 
               <View className="mx-4 flex-row items-center rounded-[14px] border border-outline-row bg-surface-menu">
                 <TextInput
+                  onTouchStart={() => {
+                    ignoreSwipe.current = true
+                  }}
                   accessibilityLabel={t('list.session.search')}
                   placeholder={t('list.session.search')}
                   className="min-h-[48px] flex-1 px-3 text-base text-content-primary"
