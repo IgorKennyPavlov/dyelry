@@ -2,7 +2,7 @@
   "name": "dyelry",
   "version": "1.0.0",
   "main": "expo-router/entry",
-  "packageManager": "bun@1.4.2",
+  "packageManager": "bun@1.5.0",
   "license": "DYELry License",
   "scripts": {
     "start": "expo start",
@@ -61,7 +61,7 @@
     "@eslint/compat": "2.1.1",
     "@types/react": "19.3.0",
     "@typescript-eslint/utils": "8.73.0",
-    "bun-types": "1.4.2",
+    "bun-types": "1.5.0",
     "eas-cli": "27.11.0",
     "eslint": "10.15.0",
     "eslint-config-universe": "16.1.2",

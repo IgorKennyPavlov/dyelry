@@ -6,7 +6,7 @@ EAS CLI `27.11.0` was published on November 19, 2026 and was the highest stable 
 
 ## Builder compatibility
 
-The `development`, `development-simulator`, `preview`, and `production` profiles all select Bun `1.4.2` on Android and iOS. Bun writes lockfile format version 3 for parent-scoped overrides. The official Bun `1.2.20` binary, the SDK 54 Android image default, rejected this lockfile with `Unknown lockfile version` during a frozen install. A clean frozen install succeeded with Bun `1.4.2`. [Bun override format](https://bun.com/docs/pm/overrides#nested-overrides) [SDK 54 Android image](https://docs.expo.dev/build-reference/infrastructure/#android-server-images) [Expo Build Bun setting](https://docs.expo.dev/guides/using-bun/#customize-bun-version-on-expo-build)
+The `development`, `development-simulator`, `preview`, and `production` profiles all select Bun `1.5.0` on Android and iOS. Bun writes lockfile format version 3 for parent-scoped overrides. The official Bun `1.2.20` binary, the SDK 54 Android image default, rejected this lockfile with `Unknown lockfile version` during a frozen install. A clean frozen install succeeded with Bun `1.4.2`. [Bun override format](https://bun.com/docs/pm/overrides#nested-overrides) [SDK 54 Android image](https://docs.expo.dev/build-reference/infrastructure/#android-server-images) [Expo Build Bun setting](https://docs.expo.dev/guides/using-bun/#customize-bun-version-on-expo-build)
 
 ## Archive compatibility
 
