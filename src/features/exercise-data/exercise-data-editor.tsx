@@ -2,8 +2,9 @@ import AntDesign from '@expo/vector-icons/AntDesign'
 import { Stack, router } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, View, Pressable, ScrollView, Text } from 'react-native'
+import { Alert, View, Pressable, Text } from 'react-native'
 
+import { EditorScrollView } from './editor-scroll-view'
 import { MusclePicker } from './muscle-picker'
 
 import { ActionButton } from '@/components/action-button'
@@ -121,7 +122,7 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
     <>
       <Stack.Screen options={{ title: t('header.exerciseData'), headerLeft }} />
 
-      <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerClassName="p-4">
+      <EditorScrollView>
         <Text accessibilityRole="header" className="text-2xl font-bold text-content-primary">
           {exerciseTitle}
         </Text>
@@ -181,7 +182,7 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
             <ActionButton rounded title={t('movement.remove')} onPress={confirmRemoval} tone="destructive" />
           </View>
         )}
-      </ScrollView>
+      </EditorScrollView>
 
       {!isKeyboardVisible && (
         <View>

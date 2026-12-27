@@ -31,7 +31,6 @@ export const MusclePicker = ({ assigned, onSelect }: IMusclePickerProps) => {
         onChangeText={setQuery}
         className={`${formClasses.field} text-lg text-content-primary`}
       />
-      <ActionButton rounded tone="secondary" title={t('action.cancel')} onPress={() => setQuery(null)} />
       {!matches.length && <Text className="text-base text-content-primary">{t('library.none')}</Text>}
       {matches.map(([key, label]) => (
         <Pressable
@@ -46,6 +45,7 @@ export const MusclePicker = ({ assigned, onSelect }: IMusclePickerProps) => {
           <Text className="text-lg text-content-primary">+ {t(label)}</Text>
         </Pressable>
       ))}
+      <ActionButton rounded tone="secondary" title={t('action.cancel')} onPress={() => setQuery(null)} />
     </View>
   )
 }
