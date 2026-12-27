@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { uuid } from 'expo-modules-core'
 import { useFocusEffect, useRouter, useNavigation, Stack } from 'expo-router'
 import { HeaderBackButton } from 'expo-router/react-navigation'
@@ -142,10 +143,12 @@ export const TimerAttempt = ({ sessionID, exerciseID, setID }: TTimerParams) => 
               </Text>
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel={action}
                 onPress={start ? stop : begin}
-                className={`mt-6 min-h-[94px] w-full items-center justify-center rounded-2xl p-4 active:opacity-75 ${start ? 'bg-timer-stop' : 'bg-action-positive'}`}
+                className={`mt-6 min-h-[94px] w-full flex-row gap-3 items-center justify-center rounded-2xl p-4 active:opacity-75 ${start ? 'bg-action-destructive' : 'bg-action-positive'}`}
               >
-                <Text className="text-center text-3xl font-bold text-action-inverse">{action}</Text>
+                <Ionicons name={start ? 'stop' : 'play'} size={32} accessible={false} className="!text-action-inverse" />
+                <Text className="shrink text-center text-3xl font-bold text-action-inverse">{action}</Text>
               </Pressable>
             </View>
           ) : (

@@ -1,8 +1,9 @@
 import AntDesign from '@expo/vector-icons/AntDesign'
-import { useCallback } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, type ListRenderItemInfo, Pressable, Alert, View } from 'react-native'
+import { Text, type ListRenderItemInfo, Pressable, View } from 'react-native'
 
+import { DestructiveDialog } from '@/components/destructive-dialog'
 import { useUsersStore } from '@/store/persistent-store/users-store'
 
 export const UserListItem = (props: ListRenderItemInfo<string>) => {
@@ -11,21 +12,8 @@ export const UserListItem = (props: ListRenderItemInfo<string>) => {
 
   const { selectUser, deleteUser } = useUsersStore()
 
-  const removeUser = useCallback(() => {
-    Alert.alert(
-      t('alert.confirmDeleteUser.title', { username }),
-      t('alert.confirmDeleteUser.text'),
-      [
-        { text: t('action.cancel'), style: 'cancel' },
-        {
-          text: t('action.confirm'),
-          style: 'destructive',
-          onPress: () => deleteUser(username),
-        },
-      ],
-      { cancelable: true },
-    )
-  }, [username, deleteUser, t])
+  const [confirming, setConfirming] = useState(false)
+  const title = t('alert.confirmDeleteUser.title', { username })
 
   return (
     <View className="my-1 flex-row items-center overflow-hidden rounded-[14px] border border-outline-row bg-surface-menu">
@@ -38,12 +26,24 @@ export const UserListItem = (props: ListRenderItemInfo<string>) => {
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t('alert.confirmDeleteUser.title', { username })}
+        accessibilityLabel={title}
         className="w-[56px] min-h-[48px] self-stretch items-center justify-center active:bg-action-disabled"
-        onPress={removeUser}
+        onPress={() => setConfirming(true)}
       >
-        <AntDesign name="delete" size={22} className="!text-field-required" />
+        <AntDesign name="delete" size={22} className="!text-action-danger" />
       </Pressable>
+      {confirming && (
+        <DestructiveDialog
+          title={title}
+          message={t('alert.confirmDeleteUser.text')}
+          action={t('action.delete')}
+          onCancel={() => setConfirming(false)}
+          onConfirm={() => {
+            setConfirming(false)
+            deleteUser(username)
+          }}
+        />
+      )}
     </View>
   )
 }

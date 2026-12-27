@@ -208,6 +208,7 @@
     "signOut": "Sign out",
     "discard": "Discard",
     "confirm": "Confirm",
+    "replace": "Replace",
     "retry": "Retry",
     "stop": "Stop",
     "start": "Start",
@@ -261,7 +262,6 @@
       "text": "All the training data of this user will also be permanently removed. Make sure you've exported all the necessary data.\n\nDo you really want to continue?"
     },
     "cleanStorageConfirm": {
-      "title": "Cleaning storage",
       "text": "Are you REALLY sure?"
     },
     "importStorageConfirm": {
@@ -276,18 +276,6 @@
     },
     "finishingSet": {
       "title": "Finishing set"
-    },
-    "deleteTemplate": {
-      "title": "Deleting template"
-    },
-    "deleteSession": {
-      "title": "Deleting session"
-    },
-    "deleteExercise": {
-      "title": "Deleting exercise"
-    },
-    "deleteSet": {
-      "title": "Deleting set"
     }
   },
   "enums": {

@@ -30,14 +30,14 @@ export const TemplateRow = ({ template, sets }: ITemplateRowProps) => {
   const create = () => {
     if (addSession(copyTemplateToSession(template, uuid.v4)) === 'success') tabs.dispatch(TabActions.jumpTo('session'))
   }
-  const action = (label: string, onPress: () => void) => (
+  const action = (label: string, onPress: () => void, color = 'text-content-primary') => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${label}, ${title}`}
       className="min-h-[48px] min-w-[48px] max-w-full justify-center px-2 active:bg-action-disabled"
       onPress={onPress}
     >
-      <Text className="font-semibold text-content-primary">{label}</Text>
+      <Text className={`font-semibold ${color}`}>{label}</Text>
     </Pressable>
   )
   return (
@@ -55,7 +55,7 @@ export const TemplateRow = ({ template, sets }: ITemplateRowProps) => {
       <View className="flex-row flex-wrap border-t border-outline-separator">
         {action(t('action.edit'), () => router.push({ pathname: '/template/editor', params: { sessionID: template.id } }))}
         {action(t('library.duplicate'), duplicate)}
-        {action(t('library.create'), create)}
+        {action(t('library.create'), create, 'text-action-create')}
       </View>
     </View>
   )

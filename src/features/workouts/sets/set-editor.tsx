@@ -2,7 +2,7 @@ import { useStore as useFormState } from '@tanstack/react-form'
 import { Stack, useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, View, Pressable, Alert, useWindowDimensions } from 'react-native'
+import { Text, View, Pressable, useWindowDimensions } from 'react-native'
 
 import { MetricInput } from './metric-input'
 import { suggestSet } from './set-prefill'
@@ -13,6 +13,7 @@ import { WorkoutPanes } from '../workout-panes'
 import { EXERCISE_DETAIL_ROUTE } from '../workout-routes'
 
 import { ActionButton } from '@/components/action-button'
+import { DeleteButton } from '@/components/delete-button'
 import { EditorScrollView } from '@/components/forms/editor-scroll-view'
 import { Input } from '@/components/forms/input'
 import { usePrefillPreference } from '@/features/settings/prefill-preference'
@@ -159,26 +160,10 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
     closeAfterWrite(closeToExercise)
   }, [t, history, form, closeAfterWrite, closeToExercise, editSet, sessionID, exerciseID, setID, targetSet, isUnilateral, isTimed])
 
-  const confirmDelete = useCallback(() => {
+  const remove = () => {
     if (!sessionID || !exerciseID || !setID) return
-
-    Alert.alert(
-      t('alert.deleteSet.title'),
-      t('areYouSure'),
-      [
-        { text: t('action.cancel'), style: 'cancel' },
-        {
-          text: t('action.confirm'),
-          style: 'default',
-          onPress: () => {
-            if (deleteSet(sessionID, exerciseID, setID) !== 'success') return
-            closeAfterWrite(closeToExercise)
-          },
-        },
-      ],
-      { cancelable: true },
-    )
-  }, [t, closeAfterWrite, closeToExercise, deleteSet, exerciseID, sessionID, setID])
+    if (deleteSet(sessionID, exerciseID, setID) === 'success') closeAfterWrite(closeToExercise)
+  }
 
   const number = (targetExercise?.sets?.findIndex((set) => set.id === setID) ?? -1) + 1
   const title = t('setEntry.title', { number })
@@ -288,9 +273,9 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
         </EditorScrollView>
 
         {!isKeyboardVisible && (
-          <View>
-            <ActionButton title={t('action.deleteSet')} tone="destructive" onPress={confirmDelete} />
-            <ActionButton title={t('action.saveSet')} onPress={editSetParams} />
+          <View className="flex-row">
+            <ActionButton fillRow title={t('action.saveSet')} icon="checkmark" onPress={editSetParams} />
+            <DeleteButton fillRow title={t('action.deleteSet')} onConfirm={remove} />
           </View>
         )}
       </WorkoutPanes>

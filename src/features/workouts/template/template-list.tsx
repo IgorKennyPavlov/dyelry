@@ -23,7 +23,7 @@ export const TemplateList = () => {
         keyExtractor={(item) => item.template.id}
         renderItem={({ item }) => <TemplateRow {...item} />}
       />
-      <ActionButton title={t('action.addTemplate')} onPress={() => router.push('/template/editor')} />
+      <ActionButton icon="add" title={t('action.addTemplate')} onPress={() => router.push('/template/editor')} />
     </>
   )
 }

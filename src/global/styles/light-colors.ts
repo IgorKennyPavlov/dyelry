@@ -34,6 +34,8 @@ export const lightColors = {
     inverse: '#ffffff',
     primary: '#ff662c',
     destructive: '#b4232a',
+    danger: '#b4232a',
+    create: '#16633f',
     positive: '#16633f',
     secondary: '#eeeee7',
     disabled: '#eeeee7',
@@ -46,7 +48,6 @@ export const lightColors = {
   timer: {
     elapsed: '#c05911',
     rest: '#147a3e',
-    stop: '#9c4d08',
   },
   effort: {
     nothing: '#606775',

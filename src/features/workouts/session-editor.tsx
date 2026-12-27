@@ -3,11 +3,12 @@ import { Stack, useNavigation, useRouter } from 'expo-router'
 import { TabActions } from 'expo-router/react-navigation'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View, Alert, ScrollView } from 'react-native'
+import { View, ScrollView } from 'react-native'
 
 import { copyToTemplate } from './copy-to-template'
 
 import { ActionButton } from '@/components/action-button'
+import { DeleteButton } from '@/components/delete-button'
 import { Input } from '@/components/forms/input'
 import { getSessionTitle } from '@/global/helpers'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
@@ -79,26 +80,10 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
     })
   }, [router, addSession, closeAfterWrite, closeToList, editSession, form, sessionID, listPath, t, targetSession])
 
-  const confirmDelete = useCallback(() => {
+  const remove = () => {
     if (!sessionID) return
-
-    Alert.alert(
-      t(isTemplate ? 'alert.deleteTemplate.title' : 'alert.deleteSession.title'),
-      t('areYouSure'),
-      [
-        { text: t('action.cancel'), style: 'cancel' },
-        {
-          text: t('action.confirm'),
-          style: 'default',
-          onPress: () => {
-            if (deleteSession(sessionID) !== 'success') return
-            closeAfterWrite(closeToList)
-          },
-        },
-      ],
-      { cancelable: true },
-    )
-  }, [closeAfterWrite, closeToList, deleteSession, isTemplate, sessionID, t])
+    if (deleteSession(sessionID) === 'success') closeAfterWrite(closeToList)
+  }
 
   const copySession = useCallback(() => {
     if (!targetSession) return
@@ -131,6 +116,7 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
                 ? t(isTemplate ? 'action.updateTemplate' : 'action.updateSession')
                 : t(isTemplate ? 'action.addTemplate' : 'action.addSession')
             }
+            icon={targetSession ? 'checkmark' : 'add'}
             onPress={saveSession}
           />
           <ActionButton
@@ -140,14 +126,7 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
             disabled={!targetSession}
             onPress={copySession}
           />
-          {sessionID && (
-            <ActionButton
-              rounded
-              title={t(isTemplate ? 'action.deleteTemplate' : 'action.deleteSession')}
-              tone="destructive"
-              onPress={confirmDelete}
-            />
-          )}
+          {sessionID && <DeleteButton rounded title={t(isTemplate ? 'action.deleteTemplate' : 'action.deleteSession')} onConfirm={remove} />}
         </View>
       </ScrollView>
     </>

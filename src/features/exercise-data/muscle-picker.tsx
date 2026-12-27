@@ -18,7 +18,7 @@ export const MusclePicker = ({ assigned, onSelect }: IMusclePickerProps) => {
   const [query, setQuery] = useState<string | null>(null)
   const available = Array.from(MusclesReadable).filter(([key]) => !assigned.includes(key))
   if (!available.length) return null
-  if (query === null) return <ActionButton rounded tone="secondary" title={t('action.addMuscleGroup')} onPress={() => setQuery('')} />
+  if (query === null) return <ActionButton rounded icon="add" title={t('action.addMuscleGroup')} onPress={() => setQuery('')} />
   const matches = available.filter(([, label]) => t(label).toLowerCase().includes(query.trim().toLowerCase()))
   return (
     <View className="gap-2">

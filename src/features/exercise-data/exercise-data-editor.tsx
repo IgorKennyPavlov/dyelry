@@ -7,6 +7,7 @@ import { Alert, View, Pressable, Text } from 'react-native'
 import { MusclePicker } from './muscle-picker'
 
 import { ActionButton } from '@/components/action-button'
+import { DeleteButton } from '@/components/delete-button'
 import { Checkbox } from '@/components/forms/checkbox'
 import { EditorScrollView } from '@/components/forms/editor-scroll-view'
 import { Input } from '@/components/forms/input'
@@ -108,17 +109,6 @@ export const ExerciseDataEditor = ({ exerciseTitle, fromProgress }: IExerciseDat
     if (deleteExerciseData(exerciseTitle) === 'success') closeAfterWrite(closeToExerciseData)
   }, [closeAfterWrite, closeToExerciseData, deleteExerciseData, exerciseTitle])
 
-  const confirmRemoval = () =>
-    Alert.alert(
-      t('movement.remove'),
-      t('movement.confirm'),
-      [
-        { text: t('action.cancel'), style: 'cancel' },
-        { text: t('action.delete'), style: 'destructive', onPress: removeExerciseData },
-      ],
-      { cancelable: true },
-    )
-
   return (
     <>
       <Stack.Screen options={{ title: t('header.exerciseData'), headerLeft }} />
@@ -180,14 +170,14 @@ export const ExerciseDataEditor = ({ exerciseTitle, fromProgress }: IExerciseDat
         </form.Field>
         {targetExerciseData && (
           <View className="mt-6">
-            <ActionButton rounded title={t('movement.remove')} onPress={confirmRemoval} tone="destructive" />
+            <DeleteButton rounded title={t('movement.remove')} message={t('movement.confirm')} onConfirm={removeExerciseData} />
           </View>
         )}
       </EditorScrollView>
 
       {!isKeyboardVisible && (
         <View>
-          <ActionButton title={t('action.save')} onPress={saveExerciseData} />
+          <ActionButton icon="checkmark" title={t('action.save')} onPress={saveExerciseData} />
         </View>
       )}
     </>

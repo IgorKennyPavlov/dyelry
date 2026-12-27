@@ -4,7 +4,7 @@ The [set editor](../../../src/features/workouts/sets/set-editor.tsx) shows the e
 
 - [Metric inputs](../../../src/features/workouts/sets/metric-input.tsx) step by 2.5 kg or one rep and support direct entry. [Save validation](../../../src/global/schemas.ts) accepts decimal commas and points, distinguishes zero from legacy nulls and requires missing metrics. Time hides reps and preserves stored placeholders. Unilateral exercises require Left or Right.
 - Five effort choices share [history colors](../../../src/features/workouts/effort-styles.ts). A checkmark identifies the selection. Missing effort defaults to Ok in the draft. Save records that choice and preserves explicit ratings unless edited.
-- Comments are optional. Back guards changed drafts and Delete requires confirmation. [Successful writes](2026-12-07-navigate-after-successful-workout-writes.md) return to the exercise. Failed writes retain the draft. Corrections preserve recorded timestamps.
+- Comments are optional. Save and Delete share one row with equal widths. Save is on the left with a checkmark. Delete is on the right with a trash icon and requires confirmation. Back guards changed drafts. [Successful writes](2026-12-07-navigate-after-successful-workout-writes.md) return to the exercise. Failed writes retain the draft. Corrections preserve recorded timestamps.
 
 ## Verification
 

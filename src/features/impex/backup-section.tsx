@@ -1,7 +1,10 @@
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 
 import { ActionButton } from '@/components/action-button'
+import { DeleteButton } from '@/components/delete-button'
+import { DestructiveDialog } from '@/components/destructive-dialog'
 import type { TConfirmBackupImport } from '@/store/persistent-store/file-system'
 import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
 
@@ -30,42 +33,36 @@ export const BackupSection = ({
 }: IBackupSectionProps) => {
   const { t } = useTranslation()
 
-  const confirmClear = () => {
-    Alert.alert(
-      t('alert.cleanStorageConfirm.title'),
-      t('alert.cleanStorageConfirm.text'),
-      [
-        { text: t('action.cancel'), style: 'cancel' },
-        {
-          text: t('action.confirm'),
-          style: 'default',
-          onPress: () => {
-            if (getActiveUsername(useUsersStore.getState()) === activeUser && activeUser) onClear()
-          },
-        },
-      ],
-      { cancelable: true },
-    )
+  const [replacement, setReplacement] = useState<string>()
+  const pending = useRef<((confirmed: boolean) => void) | undefined>(undefined)
+  const mounted = useRef(false)
+
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      pending.current?.(false)
+      pending.current = undefined
+    }
+  }, [])
+
+  const answer = (confirmed: boolean) => {
+    const resolve = pending.current
+    pending.current = undefined
+    setReplacement(undefined)
+    resolve?.(confirmed)
   }
 
   const importBackup = () => {
-    const username = getActiveUsername(useUsersStore.getState())
-    if (!username || username !== activeUser) return
-    const profile = username
-
+    const profile = getActiveUsername(useUsersStore.getState())
+    if (!profile || profile !== activeUser) return
     return onImport(
-      username,
+      profile,
       (filename) =>
         new Promise((resolve) => {
-          Alert.alert(
-            t('alert.importStorageConfirm.title'),
-            t('alert.importStorageConfirm.text', { filename, collection: collectionLabel, profile }),
-            [
-              { text: t('action.cancel'), style: 'cancel', onPress: () => resolve(false) },
-              { text: t('action.confirm'), style: 'default', onPress: () => resolve(true) },
-            ],
-            { cancelable: true, onDismiss: () => resolve(false) },
-          )
+          if (!mounted.current || pending.current) return resolve(false)
+          pending.current = resolve
+          setReplacement(t('alert.importStorageConfirm.text', { filename, collection: collectionLabel, profile }))
         }),
     )
   }
@@ -83,8 +80,25 @@ export const BackupSection = ({
           if (activeUser && getActiveUsername(useUsersStore.getState()) === activeUser) return onExport()
         }}
       />
-      <ActionButton rounded title={importLabel} tone="primary" onPress={importBackup} />
-      <ActionButton rounded title={clearLabel} tone="destructive" onPress={confirmClear} />
+      <ActionButton rounded title={importLabel} tone="secondary" onPress={importBackup} />
+      <DeleteButton
+        key={activeUser}
+        rounded
+        title={clearLabel}
+        message={t('alert.cleanStorageConfirm.text')}
+        onConfirm={() => {
+          if (activeUser && getActiveUsername(useUsersStore.getState()) === activeUser) onClear()
+        }}
+      />
+      {replacement && (
+        <DestructiveDialog
+          title={t('alert.importStorageConfirm.title')}
+          message={replacement}
+          action={t('action.replace')}
+          onCancel={() => answer(false)}
+          onConfirm={() => answer(true)}
+        />
+      )}
     </View>
   )
 }

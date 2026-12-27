@@ -156,7 +156,7 @@ export const SessionList = ({ selectedID }: TWeeklyProps) => {
           )}
         />
       </Animated.View>
-      <ActionButton title={t('action.addSession')} onPress={addSession} />
+      <ActionButton title={t('action.addSession')} icon="add" onPress={addSession} />
     </>
   )
 }

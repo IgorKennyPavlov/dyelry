@@ -2,11 +2,12 @@ import { uuid } from 'expo-modules-core'
 import { Stack, useRouter } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, View, ScrollView } from 'react-native'
+import { View, ScrollView } from 'react-native'
 
 import { WORKOUT_DETAIL_ROUTE } from '../workout-routes'
 
 import { ActionButton } from '@/components/action-button'
+import { DeleteButton } from '@/components/delete-button'
 import { Input } from '@/components/forms/input'
 import { getUniqueExerciseTitles } from '@/global/helpers'
 import { useAllSessionData } from '@/global/hooks/use-all-session-data'
@@ -87,26 +88,10 @@ export const ExerciseEditor = ({ sessionID, exerciseID, isTemplate }: IExerciseE
     })
   }, [router, addExercise, closeAfterWrite, closeToSession, editExercise, form, exerciseID, sessionID, sessionPath, t, targetExercise])
 
-  const confirmDelete = useCallback(() => {
+  const remove = () => {
     if (!sessionID || !exerciseID) return
-
-    Alert.alert(
-      t('alert.deleteExercise.title'),
-      t('areYouSure'),
-      [
-        { text: t('action.cancel'), style: 'cancel' },
-        {
-          text: t('action.confirm'),
-          style: 'default',
-          onPress: () => {
-            if (deleteExercise(sessionID, exerciseID) !== 'success') return
-            closeAfterWrite(closeToSession)
-          },
-        },
-      ],
-      { cancelable: true },
-    )
-  }, [t, closeAfterWrite, closeToSession, deleteExercise, exerciseID, sessionID])
+    if (deleteExercise(sessionID, exerciseID) === 'success') closeAfterWrite(closeToSession)
+  }
 
   const title = useMemo(() => {
     let res = exerciseID ? t('header.editExercise') : t('header.createExercise')
@@ -130,10 +115,14 @@ export const ExerciseEditor = ({ sessionID, exerciseID, isTemplate }: IExerciseE
       </ScrollView>
 
       {!isKeyboardVisible && (
-        <View>
-          {targetExercise && <ActionButton title={t('action.deleteExercise')} tone="destructive" onPress={confirmDelete} />}
-
-          <ActionButton title={targetExercise ? t('action.updateExercise') : t('action.addExercise')} onPress={saveExercise} />
+        <View className="flex-row">
+          <ActionButton
+            fillRow
+            icon={targetExercise ? 'checkmark' : 'add'}
+            title={targetExercise ? t('action.updateExercise') : t('action.addExercise')}
+            onPress={saveExercise}
+          />
+          {targetExercise && <DeleteButton fillRow title={t('action.deleteExercise')} onConfirm={remove} />}
         </View>
       )}
     </>

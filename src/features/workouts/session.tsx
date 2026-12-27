@@ -69,7 +69,7 @@ export const Session = ({ isTemplate, selectedID }: ISessionViewProps) => {
           <ExerciseListItem sessionID={sessionID} isTemplate={isTemplate} selected={selectedID === props.item.id} inPane={!!selectedID} {...props} />
         )}
       />
-      {!selectedID && <ActionButton title={t('action.addExercise')} tone="positive" onPress={addExercise} />}
+      {!selectedID && <ActionButton title={t('action.addExercise')} icon="add" onPress={addExercise} />}
     </>
   )
   if (selectedID) return content

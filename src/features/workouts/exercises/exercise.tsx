@@ -116,7 +116,13 @@ export const Exercise = ({ isTemplate, selectedID }: IExerciseViewProps) => {
         }
         renderItem={({ item }) => <SetListItem selected={selectedID === item.set.id} row={item} isTimed={isTimed} open={open} />}
       />
-      {!selectedID && <ActionButton title={action} tone="positive" onPress={() => (next ? open(next) : createSet())} />}
+      {!selectedID && (
+        <ActionButton
+          title={action}
+          icon={!next ? 'add' : next.status === 'details' ? 'create-outline' : 'play'}
+          onPress={() => (next ? open(next) : createSet())}
+        />
+      )}
     </>
   )
   if (selectedID) return content

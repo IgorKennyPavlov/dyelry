@@ -38,6 +38,8 @@ export const darkColors = {
     inverse: '#ffffff',
     primary: '#ff662c',
     destructive: '#a8323b',
+    danger: '#ff9aa5',
+    create: '#82dfa8',
     positive: '#226942',
     secondary: '#373936',
     disabled: '#303331',
@@ -50,7 +52,6 @@ export const darkColors = {
   timer: {
     elapsed: '#ffad60',
     rest: '#71dc99',
-    stop: '#a65e16',
   },
   effort: {
     nothing: '#a8b1c1',
