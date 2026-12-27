@@ -6,7 +6,7 @@
 - Custom dates include both endpoints. Apply requires ordered dates through today. Cancel and Back discard drafts. Custom and shifted labels match the [date picker](../../../src/components/forms/date-picker.tsx) in both languages and show a single date once.
 - Arrows move by the full number of calendar dates. A forward step that reaches a future date is disabled. All time includes every dated Session and disables both arrows.
 
-[Period selection](../../../src/features/stats/period.ts) uses the [Session list start](../../../src/global/helpers.ts) from local midnight on the first date up to but excluding midnight after the last date. Undated Sessions are excluded. Active Sessions contribute eligible sets even with an unfinished final slot. Pending sets contribute nothing. [Aggregation](../../../src/features/stats/weekly-stats.ts) applies the [Progress metrics](2026-12-07-track-tension-time.md#progress-metrics) to the selected Sessions.
+[Period selection](../../../src/features/stats/period.ts) uses the [Session list start](../../../src/global/helpers.ts) from local midnight on the first date up to but excluding midnight after the last date. Undated Sessions are excluded. Active Sessions contribute eligible sets even with an unfinished final slot. Pending sets contribute nothing. [Muscle and exercise reporting](2026-12-27-inspect-training-progress.md) applies the [Progress metrics](2026-12-07-track-tension-time.md#progress-metrics) to the selected Sessions.
 
 ## Verification
 
