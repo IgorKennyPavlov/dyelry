@@ -21,6 +21,7 @@ test('localized amounts keep literal markers only at apparent endpoints', async 
     expect(measuredValue(90.1, 'tension', locale, t, [60, 90])).toBe('>1:30' + unit)
     expect(metricValue({ ...work, tension: [59.9, 59.9] }, 'tension', locale, t, [60, 90])).toBe('<1:00' + unit)
     expect(metricValue({ ...work, tension: [90.1, 90.1] }, 'tension', locale, t, [60, 90])).toBe('>1:30' + unit)
+    expect(metricValue({ ...work, volume: [9.995, 9.995] }, 'volume', locale, t, [10, 10])).toStartWith('<10')
     expect(measuredValue(9.999, 'volume', locale, t, [10, 10])).toStartWith('<10')
   }
 })

@@ -16,13 +16,13 @@ export const duration = (seconds: number) => {
 }
 
 export const measuredValue = (n: number, metric: TMetric, locale: string, t: TFunction, range?: TRange) => {
-  const amount = metric === 'tension' ? duration(n) : n.toLocaleString(locale, { maximumFractionDigits: 2 })
+  const format = (value: number) => (metric === 'tension' ? duration(value) : value.toLocaleString(locale, { maximumFractionDigits: 2 }))
+  const amount = format(n)
   const label = t(metric === 'volume' ? 'units.repVolume' : 'progress.duration', { value: amount })
   if (range) {
-    const rounded = metric === 'tension' ? Math.round(n) : Number(n.toFixed(2))
     const status = classify(n, range)
-    if (status === 'below' && rounded >= range[0]) return '<' + label
-    if (status === 'above' && rounded <= range[1]) return '>' + label
+    if (status === 'below' && amount === format(range[0])) return '<' + label
+    if (status === 'above' && amount === format(range[1])) return '>' + label
   }
   return label
 }
