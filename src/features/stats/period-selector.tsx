@@ -40,7 +40,7 @@ export const PeriodSelector = ({ period, today, onChange }: IPeriodSelectorProps
         disabled={disabled}
         accessibilityState={{ disabled }}
         onPress={() => next && apply(next)}
-        className={`w-12 min-h-[52px] items-center justify-center rounded-[14px] bg-surface-menu active:opacity-70 ${disabled ? 'opacity-40' : ''} `}
+        className={`w-[48px] min-h-[52px] items-center justify-center rounded-[14px] bg-surface-menu active:opacity-70 ${disabled ? 'opacity-40' : ''}`}
       >
         <Ionicons name={direction === 1 ? 'chevron-forward' : 'chevron-back'} size={24} className="!text-icon-affordance" />
       </Pressable>
