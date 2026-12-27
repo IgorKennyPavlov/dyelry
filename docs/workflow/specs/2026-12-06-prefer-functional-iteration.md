@@ -10,7 +10,7 @@ Use collection methods that express the operation. Use `map` to transform, `filt
 
 - Workout validation and date revival visit sessions, exercises, and sets in order. For Sessions and Templates, schema validation runs before value migration. Set migration checks `feels` before `side` and stops at the first invalid value. Exercise Data validates entries and loading distribution values in `Object.entries` order. [Workout decoder](../../../src/store/persistent-store/workout-json.ts) · [Workout file version 2](2026-12-07-track-tension-time.md#workout-file-version-2)
 - Profile deletion stages and verifies the backups before publishing the recovery marker and removing originals. Recovery visits one file at a time in cache-before-documents order, checking pending, previous, and current files for each collection. An error stops recovery at the current file and leaves the marker for retry. Profile switching loads Sessions, Templates, and Exercise Data in that order. [Store files](../../../src/store/persistent-store/store-files.ts) · [Hydration](../../../src/global/hooks/use-hydrated.ts)
-- Weekly totals sum contributions before display rounding. Results are sorted by set count, with tied entries in muscle catalog order. [Weekly stats contract](2026-12-07-track-tension-time.md#last-week-stats)
+- Period totals sum contributions before display rounding. Results are sorted by set count, with tied entries in muscle catalog order. [Progress metrics](2026-12-07-track-tension-time.md#progress-metrics)
 
 ## Verification
 

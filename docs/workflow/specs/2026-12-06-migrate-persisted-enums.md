@@ -16,7 +16,7 @@ Set values and distribution keys use the following exact, locale-independent str
 
 Migration preserves omitted side and feel fields, sparse percentages, IDs, timestamps, and unrelated data. Session `start` and `end` fields retain the existing `{"revivingType":"data","value":"<timestamp>"}` encoding. Wrapped and bare timestamps in session backups revive as dates. Version 1 preserves the legacy writer’s JSON `null` for unavailable weights, reps, muscle percentages, and body-weight rates. Editors show those values as blank and preserve them through unrelated saves. [Workout types](../../../src/global/types.ts) [Set editor](../../../src/features/workouts/sets/set-editor.tsx) [Exercise Data editor](../../../src/features/exercise-data/exercise-data-editor.tsx)
 
-The current stats spec defines side credit and how unavailable metrics affect rep volume, tension time, and load exposure. [Last week stats](2026-12-07-track-tension-time.md#last-week-stats)
+The current stats spec defines side credit and how unavailable metrics affect rep volume, tension time, and load exposure. [Progress metrics](2026-12-07-track-tension-time.md#progress-metrics)
 
 ## Validation and recovery
 

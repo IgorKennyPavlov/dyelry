@@ -2,7 +2,7 @@
 
 ## Implementation
 
-1. Use one in-range population from the period story. Extend [stats calculations](../../../../../src/features/stats/weekly-stats.ts) with exact-title and Session ID groupings before dropping unassigned movements. Aggregate repeated slots in the same Session. Preserve [metric and side semantics](../../../specs/2026-12-07-track-tension-time.md#last-week-stats), including set credit for a configured 0% share. Count a set with any configured share once for coverage.
+1. Use one in-range population from the [Progress period](../../../specs/2026-12-27-choose-progress-period.md). Extend [stats calculations](../../../../../src/features/stats/weekly-stats.ts) with exact-title and Session ID groupings before dropping unassigned movements. Aggregate repeated slots in the same Session. Preserve [metric and side semantics](../../../specs/2026-12-07-track-tension-time.md#progress-metrics), including set credit for a configured 0% share. Count a set with any configured share once for coverage.
 2. Adapt [Stats](../../../../../src/features/stats/stats.tsx) and [result rows](../../../../../src/features/stats/stats-list-item.tsx). Keep report selection independent of period, search and sorting. Sort immediately. Search filters visible rows without changing period totals. Provide readable numbers and units independent of bar length or color.
 3. Link a specific exercise or unassigned entry to [the shared editor](../../../../../src/features/exercise-data/exercise-data-editor.tsx). Restore the originating report on return, including canceled changes. If the last missing assignment is resolved, return to the refreshed report without a stale selection.
 
