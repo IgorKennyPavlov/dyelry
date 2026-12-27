@@ -54,7 +54,7 @@ Keep the [reporting period](specs/2026-12-27-choose-progress-period.md), [record
 
 | Order | Item | Outcome | Requires |
 | --- | --- | --- | --- |
-| 1 | [Summarize muscle progress](stories/2026-12-27-summarize-muscle-progress/README.md) | Period totals and weekly averages for Sets, Volume and Tension | Existing reports |
+| 1 | [Summarize muscle progress](tasks/2026-12-27-summarize-muscle-progress.md) | Period totals and weekly averages for Sets, Volume and Tension | Existing reports |
 | 2 | [Browse muscle metrics](stories/2026-12-27-browse-muscle-metrics/README.md) | Metric switch, searchable list and one muscle detail | 1 |
 | 3 | [Explore the muscle map](stories/2026-12-27-explore-muscle-map/README.md) | Front and back regions open the same detail as the list | 2 |
 | 4 | [Edit weekly muscle targets](stories/2026-12-27-edit-weekly-muscle-targets/README.md) | Optional ranges per muscle and metric, isolated by profile | 2 |

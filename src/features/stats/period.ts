@@ -24,8 +24,10 @@ export const customRange = (start: Date, end: Date, today: Date) => {
 
 const calendarDay = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000
 
+export const countDates = ({ from, until }: IRange) => calendarDay(until) - calendarDay(from)
+
 export const shiftRange = ({ from, until }: IRange, direction: -1 | 1) => {
-  const offset = direction * (calendarDay(until) - calendarDay(from))
+  const offset = direction * countDates({ from, until })
   return { from: midnight(from, offset), until: midnight(until, offset) }
 }
 
