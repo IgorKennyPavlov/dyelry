@@ -4,6 +4,7 @@ import type { ISessionProps, ISetProps } from '@/global/types'
 interface IPrefillRequest {
   sessions: ISessionProps[]
   sessionID: string
+  exerciseID: string
   title: string
   target: ISetProps
   timed: boolean
@@ -17,7 +18,7 @@ interface ISuggestion {
   reps?: string
 }
 
-export const suggestSet = ({ sessions, sessionID, title, target, timed, unilateral, side }: IPrefillRequest): ISuggestion | undefined => {
+export const suggestSet = ({ sessions, sessionID, exerciseID, title, target, timed, unilateral, side }: IPrefillRequest): ISuggestion | undefined => {
   const cutoff = Number(target.start)
   if (
     target.planned ||
@@ -40,7 +41,7 @@ export const suggestSet = ({ sessions, sessionID, title, target, timed, unilater
       exercise.sets?.forEach((set) => {
         const end = Number(set.end)
         if (
-          (same && set.id === target.id) ||
+          (same && exercise.id === exerciseID && set.id === target.id) ||
           set.planned ||
           (unilateral && set.side !== side) ||
           !(Number(set.start) <= end && end <= cutoff) ||

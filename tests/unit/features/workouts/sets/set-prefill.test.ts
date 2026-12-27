@@ -17,6 +17,7 @@ const request = {
   target,
   title: 'Curl',
   sessionID: 'today',
+  exerciseID: 'new',
   timed: false,
   unilateral: false,
   sessions: [session('older', [row(99)]), session('today', [row(80), row(50)])],
@@ -66,4 +67,17 @@ test('Time accepts weight alone and never suggests reps', () => {
     source: 'sameSession',
     weight: '50',
   })
+})
+
+test('set IDs are scoped to their owning exercise', () => {
+  const sessions = [
+    {
+      id: 'today',
+      exercises: [
+        { id: 'first', title: 'Curl', sets: [row(50, { id: 'new', weight: 15, reps: 8 })] },
+        { id: 'second', title: 'Curl', sets: [row(60, { id: 'new' })] },
+      ],
+    },
+  ]
+  expect(suggestSet({ ...request, sessions, exerciseID: 'second' })).toEqual({ source: 'sameSession', weight: '15', reps: '8' })
 })

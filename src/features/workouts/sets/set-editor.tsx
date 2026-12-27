@@ -78,6 +78,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
       ? {
           sessions,
           sessionID,
+          exerciseID,
           title: targetExercise.title,
           target: targetSet,
           timed: isTimed,

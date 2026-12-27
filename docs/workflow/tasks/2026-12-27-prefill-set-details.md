@@ -36,5 +36,5 @@ Apply the [shared checks](../README.md#redesign-checks) to this story.
 ## Local verification
 
 - The editor snapshots the active profile's history and preference on open. Untouched metrics display a suggestion until a manual change, including clearing the input. Save resolves the current side before validation.
-- Bun checks and 221 tests passed, including five history lookup tests. Relative links and whitespace checked.
+- Bun checks and 222 tests passed, including six history lookup tests. Relative links and whitespace checked.
 - Android verification and captures are pending with General.
