@@ -62,6 +62,6 @@ test('allows the helpers and leaves tooling, tests, JavaScript and generated Exp
   for (const filePath of outside) {
     const config = await eslint.calculateConfigForFile(filePath)
     assert.equal(config?.rules?.[ruleId], undefined, filePath)
-    assert.equal(config?.languageOptions?.parserOptions?.projectService, undefined, filePath)
+    assert.ok(!Object.hasOwn(config?.languageOptions?.parserOptions ?? {}, 'projectService'), filePath)
   }
 })

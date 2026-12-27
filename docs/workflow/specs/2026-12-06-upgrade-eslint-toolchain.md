@@ -1,6 +1,6 @@
 # Upgrade the ESLint toolchain
 
-DYELry pins ESLint `10.15.0`, Universe `16.1.2`, React Hooks `7.1.1`, and `@eslint/compat` `2.1.1`. These were the newest stable releases that met the 14-day minimum on December 7, 2026. The toolchain runs on the project’s Node.js `26.14.0` release. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Release-age policy](../../../bunfig.toml) [Local Node.js version](../../../README.md#build)
+DYELry pins ESLint `10.17.0`, Universe `16.1.2`, React Hooks `7.1.1`, and `@eslint/compat` `2.1.1`. All 312 effective rules for `src/app/_layout.tsx` matched the previous configuration on December 28 with Node.js `26.14.0`. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Release-age policy](../../../bunfig.toml) [Local Node.js version](../../../README.md#build)
 
 ## Effective lint scope
 
@@ -22,13 +22,13 @@ The re-export test verifies the precise column and span of the exported binding.
 
 ## TypeScript compatibility
 
-Universe resolves `@typescript-eslint/parser` and `@typescript-eslint/eslint-plugin` at `8.73.0`. Both accept ESLint 10 and a TypeScript JavaScript API in `>=4.8.4 <6.1.0`. The `typescript` alias supplies the supported 6.0.3 API for linting. `bun run type-check` uses the separate TypeScript 7.0.2 compiler. [TypeScript compiler and API](2026-12-06-upgrade-typescript-toolchain.md#compiler-and-eslint) [Lockfile](../../../bun.lock)
+Universe resolves `@typescript-eslint/parser` and `@typescript-eslint/eslint-plugin` at `8.76.0`, matching the direct `@typescript-eslint/utils` pin. Both accept ESLint 10 and a TypeScript JavaScript API in `>=4.8.4 <6.1.0`. The `typescript` alias supplies the supported 6.0.3 API for linting. `bun run type-check` uses the separate TypeScript 7.1.2 compiler. [TypeScript compiler and API](2026-12-06-upgrade-typescript-toolchain.md#compiler-and-eslint) [Lockfile](../../../bun.lock)
 
-## Dependency audit
+## December 7 dependency audit
 
 The December 7, 2026 `bun audit --json` comparison moved from 36 to 37 findings. The added low-severity advisory affects `minimatch` `11.0.9`, resolved by ESLint and `@eslint/config-array` through `^11.0.5` and by `typescript-estree` through `^11.0.1`. All three ranges admit the fix in `11.0.10`, which meets the release minimum on December 15, 2026 at 00:39 Tashkent time. [Minimatch advisory](https://github.com/advisories/GHSA-3924-r96c-gp9w) [Registry metadata](https://registry.npmjs.org/minimatch)
 
-The 36 baseline findings persist. ESLint `10.15.0` and `@expo/spawn-async` `1.7.2` both resolve `cross-spawn` `7.0.6`. [Advisory follow-up](2026-12-06-remediate-locked-dependency-advisories.md#remaining-critical-and-high-findings)
+The 36 baseline findings persisted at that review. ESLint `10.15.0` and `@expo/spawn-async` `1.7.2` both resolve `cross-spawn` `7.0.6`. [Advisory follow-up](2026-12-06-remediate-locked-dependency-advisories.md#remaining-critical-and-high-findings)
 
 ## Verification
 

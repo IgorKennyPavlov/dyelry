@@ -1,8 +1,8 @@
 # Refresh Prettier and its formatting baseline
 
-DYELry pins Prettier `3.10.1` as a development dependency. The root configuration sets `singleQuote: true`, `semi: false`, `trailingComma: "all"`, and `printWidth: 150`. Both `bun run format` and `bun run format:check` cover `src/**/*.{ts,tsx}` and the tooling and test files in the local check scope. ESLint uses the same configuration and reports `prettier/prettier` at warning severity. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Prettier configuration](../../../.prettierrc.json) [ESLint configuration](../../../eslint.config.ts) [Local check scope](2026-12-06-unify-local-checks.md)
+DYELry pins Prettier `3.10.3` as a development dependency. The December 28 update required no source reformatting. The root configuration sets `singleQuote: true`, `semi: false`, `trailingComma: "all"`, and `printWidth: 150`. Both `bun run format` and `bun run format:check` cover `src/**/*.{ts,tsx}` and the tooling and test files in the local check scope. ESLint uses the same configuration and reports `prettier/prettier` at warning severity. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Prettier configuration](../../../.prettierrc.json) [ESLint configuration](../../../eslint.config.ts) [Local check scope](2026-12-06-unify-local-checks.md)
 
-## Release selection
+## December 7 release selection
 
 Prettier `3.10.1` was published on November 12, 2026 and was the newest stable 3.x release that met DYELry’s 14-day minimum on December 7. Prettier `3.10.2` was published on December 3 and would have reached the 14-day cutoff on December 17 at 13:35:33 Tashkent time. [Release-age policy](../../../bunfig.toml) [npm registry metadata](https://registry.npmjs.org/prettier) [Prettier 3.10.1 release](https://github.com/prettier/prettier/releases/tag/3.10.1)
 
