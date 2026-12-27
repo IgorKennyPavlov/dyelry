@@ -13,6 +13,10 @@ Check for an existing item before adding one. Resolve or explicitly discard mate
 
 Use Bun for dependency management and project commands where supported. For tooling that requires Node, choose the newest Node LTS release supported by the framework and build environment.
 
+## Ideas
+
+- [Share and follow training programs](ideas/2026-12-28-share-training-programs.md) explores an open file format and how to follow the same workouts on a calendar or at your own pace.
+
 ## Active stories
 
 - [Mirror app source in unit tests](stories/2026-12-27-mirror-source-in-unit-tests/README.md) organizes Bun tests by owner and covers the Library copy regression.
