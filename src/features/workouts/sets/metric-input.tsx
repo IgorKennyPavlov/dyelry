@@ -9,9 +9,10 @@ interface IMetricInputProps {
   form: TFormWithField
   name: 'weight' | 'reps'
   required: boolean
+  suggestion?: string
 }
 
-export const MetricInput = ({ form, name, required }: IMetricInputProps) => {
+export const MetricInput = ({ form, name, required, suggestion }: IMetricInputProps) => {
   const { t, i18n } = useTranslation()
   const { appearance } = useAppAppearance()
   const weight = name === 'weight'
@@ -21,8 +22,9 @@ export const MetricInput = ({ form, name, required }: IMetricInputProps) => {
   return (
     <form.Field name={name}>
       {(field) => {
+        const value = field.state.value ?? suggestion?.replace('.', separator) ?? ''
         const adjust = (delta: number) => {
-          const current = Number(field.state.value.trim().replace(',', '.'))
+          const current = Number(value.trim().replace(',', '.'))
           if (Number.isFinite(current)) {
             const next = Math.max(0, current + delta)
             field.handleChange(String(Number(next.toPrecision(15))).replace('.', separator))
@@ -49,7 +51,7 @@ export const MetricInput = ({ form, name, required }: IMetricInputProps) => {
                 inputMode={weight ? 'decimal' : 'numeric'}
                 selectTextOnFocus
                 className={`${formClasses.field} flex-1 text-center text-2xl tabular-nums text-content-primary focus:border-field-checked`}
-                value={field.state.value}
+                value={value}
                 onChangeText={field.handleChange}
                 onBlur={field.handleBlur}
               />

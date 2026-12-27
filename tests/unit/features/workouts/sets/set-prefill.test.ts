@@ -1,0 +1,69 @@
+import { expect, test } from 'bun:test'
+
+import { suggestSet } from '../../../../../src/features/workouts/sets/set-prefill'
+import type { ISetProps } from '../../../../../src/global/types'
+
+const row = (end: number, fields: Partial<ISetProps> = {}): ISetProps => ({
+  id: String(end),
+  start: new Date(end - 1),
+  end: new Date(end),
+  weight: end,
+  reps: 9,
+  ...fields,
+})
+const session = (id: string, sets: ISetProps[]) => ({ id, exercises: sets.map((set) => ({ id: set.id, title: 'Curl', sets: [set] })) })
+const target = { id: 'new', start: new Date(100), end: new Date(120) }
+const request = {
+  target,
+  title: 'Curl',
+  sessionID: 'today',
+  timed: false,
+  unilateral: false,
+  sessions: [session('older', [row(99)]), session('today', [row(80), row(50)])],
+}
+
+test('prioritizes this session across repeated exercises then ranks by actual end', () => {
+  expect(suggestSet(request)).toEqual({ source: 'sameSession', weight: '80', reps: '9' })
+  expect(suggestSet({ ...request, title: 'curl' })).toBeUndefined()
+})
+test('skips invalid and incomplete sets and accepts zero at the cutoff', () => {
+  const sessions = [session('today', [row(100, { weight: 0, reps: 0 }), row(101), row(99, { planned: true }), row(98, { end: undefined })])]
+  expect(suggestSet({ ...request, sessions })?.weight).toBe('0')
+  const invalid = [
+    row(101),
+    row(99, { start: new Date(105) }),
+    row(98, { end: new Date(NaN) }),
+    row(97, { weight: null }),
+    row(96, { reps: null }),
+    row(95, { reps: undefined }),
+    row(94, { id: 'new' }),
+    row(93, { planned: true }),
+    row(92, { end: undefined }),
+  ]
+  expect(suggestSet({ ...request, sessions: [session('today', invalid)] })).toBeUndefined()
+})
+test('requires the selected side and falls back to older matching history', () => {
+  const options = {
+    ...request,
+    unilateral: true,
+    sessions: [
+      session('today', [row(90), row(70, { side: 'Right', weight: 22.5, reps: 11 })]),
+      session('older', [row(60, { side: 'Left', weight: 20 })]),
+    ],
+  }
+  expect(suggestSet(options)).toBeUndefined()
+  expect(suggestSet({ ...options, side: 'Left' })).toEqual({ source: 'previousSession', weight: '20', reps: '9' })
+  expect(suggestSet({ ...options, side: 'Right' })).toEqual({ source: 'sameSession', weight: '22.5', reps: '11' })
+  expect(suggestSet({ ...options, side: 'Left', sessions: options.sessions.slice(0, 1) })).toBeUndefined()
+})
+test('protects explicit, partial and legacy details', () => {
+  for (const fields of [{ weight: 0 }, { weight: null }, { reps: 1 }, { reps: null }, { comment: 'note' }, { planned: true }, { end: undefined }]) {
+    expect(suggestSet({ ...request, target: { ...target, ...fields } })).toBeUndefined()
+  }
+})
+test('Time accepts weight alone and never suggests reps', () => {
+  expect(suggestSet({ ...request, timed: true, sessions: [session('today', [row(50, { reps: undefined })])] })).toEqual({
+    source: 'sameSession',
+    weight: '50',
+  })
+})

@@ -1,9 +1,11 @@
+import { useStore as useFormState } from '@tanstack/react-form'
 import { Stack, useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, View, Pressable, Alert, useWindowDimensions } from 'react-native'
 
 import { MetricInput } from './metric-input'
+import { suggestSet } from './set-prefill'
 import { effortTextClasses } from '../effort-styles'
 import { setHistory } from '../exercises/set-history'
 import { EXERCISE_DETAIL_ROUTE } from '../workout-routes'
@@ -11,6 +13,7 @@ import { EXERCISE_DETAIL_ROUTE } from '../workout-routes'
 import { ActionButton } from '@/components/action-button'
 import { EditorScrollView } from '@/components/forms/editor-scroll-view'
 import { Input } from '@/components/forms/input'
+import { usePrefillPreference } from '@/features/settings/prefill-preference'
 import { Feels, FeelsReadable, FeelColorRoles, SidesReadable, TrackingModes } from '@/global/constants'
 import { getCompletedSetSeconds, getIntervalSeconds } from '@/global/helpers'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
@@ -70,13 +73,30 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
   const liveSince = row?.status === 'details' ? row.liveSince : undefined
   const duration = !isTemplate && targetSet ? getCompletedSetSeconds(targetSet) : undefined
 
+  const [history] = useState(() =>
+    !isTemplate && usePrefillPreference.getState().enabled && targetExercise && targetSet
+      ? {
+          sessions,
+          sessionID,
+          title: targetExercise.title,
+          target: targetSet,
+          timed: isTimed,
+          unilateral: !!exerciseSettings?.unilateral,
+        }
+      : undefined,
+  )
   const { form, closeAfterWrite } = useEditorDraft({
-    weight: String(targetSet?.weight ?? ''),
-    reps: String(targetSet?.reps ?? ''),
+    weight: targetSet?.weight === undefined ? undefined : String(targetSet.weight ?? ''),
+    reps: targetSet?.reps === undefined ? undefined : String(targetSet.reps ?? ''),
     feels: targetSet?.feels ?? Feels.Ok,
     comment: targetSet?.comment ?? '',
     side: targetSet?.side,
   })
+
+  // Undefined means untouched. Even an empty string is a manual override.
+  const { side: selectedSide, weight: enteredWeight, reps: enteredReps } = useFormState(form.store, (state) => state.values)
+  const suggestion = useMemo(() => history && suggestSet({ ...history, side: selectedSide }), [history, selectedSide])
+  const showHint = suggestion && (enteredWeight === undefined || (!isTimed && enteredReps === undefined))
 
   const closeToExercise = useCallback(
     () =>
@@ -103,7 +123,8 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
   const editSetParams = useCallback(() => {
     if (!sessionID || !exerciseID || !setID) return
 
-    const { weight, reps, ...formValues } = form.state.values
+    const current = history && suggestSet({ ...history, side: form.state.values.side })
+    const { weight = current?.weight ?? '', reps = current?.reps ?? '', ...formValues } = form.state.values
     const setSchema = isTimed ? timedSetFormSchema : setFormSchema
     const result = setSchema.safeParse({
       ...formValues,
@@ -133,7 +154,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
     if (editSet(sessionID, exerciseID, setID, updatedSet) !== 'success') return
 
     closeAfterWrite(closeToExercise)
-  }, [t, form, closeAfterWrite, closeToExercise, editSet, sessionID, exerciseID, setID, targetSet, isUnilateral, isTimed])
+  }, [t, history, form, closeAfterWrite, closeToExercise, editSet, sessionID, exerciseID, setID, targetSet, isUnilateral, isTimed])
 
   const confirmDelete = useCallback(() => {
     if (!sessionID || !exerciseID || !setID) return
@@ -225,8 +246,13 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
             )}
           </form.Field>
         )}
-        <MetricInput form={form} name="weight" required={targetSet?.weight !== null} />
-        {!isTimed && <MetricInput form={form} name="reps" required={targetSet?.reps !== null} />}
+        {showHint && (
+          <Text accessibilityLiveRegion="polite" className="mt-3 text-base text-content-primary">
+            {t(`setEntry.${suggestion.source}`)}
+          </Text>
+        )}
+        <MetricInput form={form} suggestion={suggestion?.weight} name="weight" required={targetSet?.weight !== null} />
+        {!isTimed && <MetricInput form={form} name="reps" suggestion={suggestion?.reps} required={targetSet?.reps !== null} />}
         <form.Field name="feels">
           {(field) => (
             <View className="mt-4">

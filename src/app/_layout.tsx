@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { StatusBar, Text, View } from 'react-native'
 
 import { ActionButton } from '@/components/action-button'
+import { prefillReady } from '@/features/settings/prefill-preference'
 import { AppearanceProvider, useAppAppearance } from '@/global/appearance/appearance-provider'
 import { useHydrated } from '@/global/hooks/use-hydrated'
 import { i18nReady } from '@/global/i18n/i18n'
@@ -14,6 +15,7 @@ import '@/global/global.css'
 const AppStack = () => {
   const { appearance, colors } = useAppAppearance()
   use(i18nReady)
+  use(prefillReady)
   const { t } = useTranslation()
   const { hydrated, usersError, retry } = useHydrated()
 

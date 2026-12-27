@@ -1,0 +1,60 @@
+import type { TSide } from '@/global/constants'
+import type { ISessionProps, ISetProps } from '@/global/types'
+
+interface IPrefillRequest {
+  sessions: ISessionProps[]
+  sessionID: string
+  title: string
+  target: ISetProps
+  timed: boolean
+  unilateral: boolean
+  side?: TSide
+}
+
+interface ISuggestion {
+  source: 'sameSession' | 'previousSession'
+  weight: string
+  reps?: string
+}
+
+export const suggestSet = ({ sessions, sessionID, title, target, timed, unilateral, side }: IPrefillRequest): ISuggestion | undefined => {
+  const cutoff = Number(target.start)
+  if (
+    target.planned ||
+    !(Number(target.end) >= cutoff) ||
+    !Number.isFinite(cutoff) ||
+    target.weight !== undefined ||
+    target.reps !== undefined ||
+    target.feels !== undefined ||
+    target.comment !== undefined ||
+    (unilateral && !side)
+  )
+    return
+
+  let latest = -Infinity
+  let suggestion: ISuggestion | undefined
+  sessions.forEach((session) => {
+    const same = session.id === sessionID
+    session.exercises?.forEach((exercise) => {
+      if (exercise.title !== title) return
+      exercise.sets?.forEach((set) => {
+        const end = Number(set.end)
+        if (
+          (same && set.id === target.id) ||
+          set.planned ||
+          (unilateral && set.side !== side) ||
+          !(Number(set.start) <= end && end <= cutoff) ||
+          !Number.isFinite(set.weight) ||
+          (!timed && !Number.isFinite(set.reps))
+        )
+          return
+        const source = same ? 'sameSession' : 'previousSession'
+        if (!same && suggestion?.source === 'sameSession') return
+        if (suggestion?.source === source && end <= latest) return
+        latest = end
+        suggestion = { source, weight: String(set.weight), ...(!timed && { reps: String(set.reps) }) }
+      })
+    })
+  })
+  return suggestion
+}
