@@ -30,4 +30,6 @@ Apply the [shared checks](../README.md#redesign-checks) to this story.
 
 ## Decisions and status
 
-Recent use takes the latest valid start of a non-planned session set. Duplication saves a template with fresh nested IDs and preserved comments, then opens its editor. Android verification and captures are pending review.
+Recent use takes the latest valid start of a non-planned session set. The row and editor [copy the saved template](../../../src/features/workouts/copy-to-template.ts) with fresh IDs and the localized copy suffix. They carry over titles, weight, reps and side. The row opens the saved copy for editing. The source editor requests a return to the list and protects dirty drafts.
+
+General verified both lists, filters, long text, scroll retention, failed creation and retry, duplication, planned values, fresh IDs and intact sources on the Fold7 before the copy actions were aligned. The shared copy behavior awaits independent review.

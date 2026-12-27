@@ -4,7 +4,7 @@
 
 [Library](../../../src/app/%28tabs%29/%28library%29/_layout.tsx) opens Templates by default. Its selector stays above the scrolling list, including with 100 templates. Templates and Exercises retain independent stacks, list positions and drafts across tab changes. Existing workout and Exercise Data paths retain their parameters, including exercise titles with encoded slashes and spaces.
 
-A successful [To templates](../../../src/features/workouts/session-editor.tsx) selects Library and then Templates even when an exercise detail is active. [Creating a session from a template](../../../src/features/workouts/session-list-item.tsx) returns to Sessions. Both actions preserve the destination stack and switch only after a successful write.
+A successful [To templates](../../../src/features/workouts/session-editor.tsx) selects Library and then Templates even when an exercise detail is active. [Creating a session from a template](../../../src/features/workouts/template/template-row.tsx) returns to Sessions. Both actions preserve the destination stack and switch only after a successful write.
 
 The [profile menu](../../../src/features/profiles/profile-menu.tsx) exposes the full username, Settings, Import & export and Sign out. Settings remains available from the signed-out picker. The [root stack](../../../src/app/_layout.tsx) guards [Import & export](../../../src/features/impex/impex.tsx) by active profile. Back restores the opening context. Direct backup entry falls back to Sessions. Sign out clears private navigation. Sessions, templates and exercise data retain [backup validation, destination capture and replacement confirmation](2026-12-06-confirm-selected-backup.md).
 

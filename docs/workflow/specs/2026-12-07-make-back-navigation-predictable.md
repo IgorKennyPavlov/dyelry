@@ -19,7 +19,7 @@ Workout screens use local Back when the preceding route and its dynamic IDs matc
 | Set editor or Session activity timer | Owning exercise detail |
 | Exercise Data editor | Exercise Data list |
 
-Copying between Sessions and Templates switches to the destination tab after the copy is saved. Both tab stacks retain their current screens and drafts. Copying within Templates saves the copy and requests a return to the list. If the source editor is dirty, Cancel keeps the source draft and the saved copy. Back from a running timer preserves its saved start time so the same set can resume. [Session editor](../../../src/features/workouts/session-editor.tsx) · [Template list item](../../../src/features/workouts/session-list-item.tsx) · [Activity timer](../../../src/features/workouts/session/timer.tsx)
+Copying between Sessions and Templates switches to the destination tab after the copy is saved. Both tab stacks retain their current screens and drafts. Copying within Templates saves the copy and requests a return to the list. If the source editor is dirty, Cancel keeps the source draft and the saved copy. Back from a running timer preserves its saved start time so the same set can resume. [Session editor](../../../src/features/workouts/session-editor.tsx) · [Template row](../../../src/features/workouts/template/template-row.tsx) · [Activity timer](../../../src/features/workouts/session/timer.tsx)
 
 ## Verification
 

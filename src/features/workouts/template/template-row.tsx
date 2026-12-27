@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
 
 import { copyTemplateToSession } from '../copy-template-to-session'
+import { copyToTemplate } from '../copy-to-template'
 
 import type { ISessionProps } from '@/global/types'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
@@ -22,16 +23,7 @@ export const TemplateRow = ({ template, sets }: ITemplateRowProps) => {
   const addTemplate = useTemplatesStore((state) => state.addSession)
   const title = template.title || t('library.untitled')
   const duplicate = () => {
-    const copy = {
-      ...template,
-      id: uuid.v4(),
-      title: `${title} (${t('library.duplicate')})`,
-      exercises: template.exercises?.map((exercise) => ({
-        ...exercise,
-        id: uuid.v4(),
-        sets: exercise.sets?.map((set) => ({ ...set, id: uuid.v4() })),
-      })),
-    }
+    const copy = copyToTemplate(template, uuid.v4, t('copy'))
     if (addTemplate(copy) === 'success') router.push({ pathname: '/template/editor', params: { sessionID: copy.id } })
   }
   const create = () => {

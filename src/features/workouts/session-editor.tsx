@@ -5,6 +5,8 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, Alert, ScrollView } from 'react-native'
 
+import { copyToTemplate } from './copy-to-template'
+
 import { ActionButton } from '@/components/action-button'
 import { Input } from '@/components/forms/input'
 import { getSessionTitle } from '@/global/helpers'
@@ -20,8 +22,6 @@ interface ISessionEditorProps {
   isTemplate?: boolean
   sessionID?: string
 }
-
-const REPLACER = ['id', 'title', 'exercises', 'sets', 'weight', 'reps', 'side']
 
 export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) => {
   const { t } = useTranslation()
@@ -102,13 +102,7 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
   const copySession = useCallback(() => {
     if (!targetSession) return
 
-    const tplString = JSON.stringify(targetSession, REPLACER)
-    const sessionCopy: ISessionProps = JSON.parse(tplString, (key: string, value: unknown) => (key === 'id' ? uuid.v4() : value))
-
-    const result = addTemplateSession({
-      ...sessionCopy,
-      title: (sessionCopy.title || '') + `(${t('copy')})`,
-    })
+    const result = addTemplateSession(copyToTemplate(targetSession, uuid.v4, t('copy')))
     if (result !== 'success') return
 
     if (isTemplate) closeToList()
