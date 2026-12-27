@@ -1,0 +1,18 @@
+# Shared phone controls
+
+## Phone layout
+
+- [Light](../../../src/global/styles/light-colors.ts) and [Dark](../../../src/global/styles/dark-colors.ts) use warm white and graphite surfaces. System follows the device. [Navigation](../../../src/global/appearance/appearance-provider.tsx) and NativeWind share semantic colors. The main action uses vivid orange with dark text. Destructive actions use red. The five effort colors retain their meanings.
+- [Actions](../../../src/components/action-button.tsx) are at least 62 dp tall and grow with their labels. Grouped buttons meet along straight edges. [Fields](../../../src/components/forms) and [rows](../../../src/global/styles/list-item-common-styles.ts) grow with scaled text. Numbers use tabular figures for dates and timers. Week arrows have separate 48 dp wide targets and translated labels. The [weekly footer](../../../src/features/workouts/session/session-list.tsx) reserves space for the date and action below it.
+- The [profile picker](../../../src/features/profiles/user-selector.tsx) keeps creation and the sorted profile list in one scrollable area. Names wrap. [Selection and deletion](../../../src/features/profiles/user-list-item.tsx) have separate targets. Deletion requires confirmation. [Settings](../../../src/app/settings.tsx) shows a check beside each selected preference. The [Session editor](../../../src/features/workouts/session-editor.tsx) refreshes its title when the language changes.
+
+## Verification
+
+General checks the JavaScript UI on a disposable Android Fold7 cover emulator with synthetic data. The existing SDK 58 training APK runs a locally rebuilt Hermes bundle. The native splash is outside this build.
+
+- Coverage includes English and Russian, Light through System, Dark, Settings, language changes, restart, gesture and three-button navigation, and 1.35 font scale.
+- Profile checks cover a two-line Cyrillic name, a separate delete alert and cancellation, a validation error, keyboard entry and profile creation.
+- The accessibility tree shows labeled 126 px (48 dp) week arrows. Layout checks cover adjacent button rows and scrolling to the final row. iOS and TalkBack audio remain unverified.
+- Five-tab labels can truncate pending [story 2](../stories/2026-12-27-organize-training-tabs/README.md). At 850 px width and 1.35 font scale, the existing DURATION heading wraps mid-word. [Story 3](../stories/2026-12-27-browse-weekly-sessions/README.md) covers that column.
+
+Local checks include `bun run check`, `bun test` (192 tests), relative links and `git diff --check`.
