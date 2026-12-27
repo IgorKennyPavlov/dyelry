@@ -4,7 +4,8 @@ import { Text, View } from 'react-native'
 import Svg, { G, Line, Rect } from 'react-native-svg'
 
 import type { TMetric } from './metric'
-import { muscleBars, readings } from './muscle-bars'
+import { intervalSelection, muscleBars, readings, type ISelection } from './muscle-bars'
+import { MuscleContributors } from './muscle-contributors'
 import { getMuscleTrends, type IMuscleBucket } from './muscle-trends'
 import { midnight, type IRange } from './period'
 import { plotWidth, trendNumber } from './trend'
@@ -14,10 +15,6 @@ import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import type { TMuscle } from '@/global/constants'
 import type { ISessionProps, IExerciseDataProps } from '@/global/types'
 
-interface ISelection {
-  series: ReturnType<typeof getMuscleTrends>
-  index: number
-}
 interface IChartProps {
   muscle: TMuscle
   sessions: ISessionProps[]
@@ -34,8 +31,8 @@ export const MuscleChart = ({ muscle, sessions, exerciseData, range, metric }: I
   const { colors } = useAppAppearance()
   const series = useMemo(() => getMuscleTrends(sessions, exerciseData, muscle, range), [sessions, exerciseData, muscle, range])
   const [selection, setSelection] = useState<ISelection>()
-  if (!series) return <Text className="text-content-primary">{t('progress.empty')}</Text>
-  const { index, window, bars, scale, y, baseline, selected } = muscleBars(series, metric, selection?.series === series ? selection.index : undefined)
+  if (!series?.hasHistory) return null
+  const { paired, index, window, bars, scale, y, baseline, selected } = muscleBars(series, metric, selection)
   const date = (bucket: IMuscleBucket) => bucket.from.toLocaleDateString(language)
   const timestamp = [
     date(selected),
@@ -49,32 +46,33 @@ export const MuscleChart = ({ muscle, sessions, exerciseData, range, metric }: I
     const number = trendNumber(value, language)
     return metric === 'sets' ? number : t(metric === 'volume' ? 'units.repVolume' : 'units.seconds', { value: number })
   }
-  const result = (work: IMuscleBucket['total']) =>
-    readings(work, metric)
-      .map((value, i) => (metric === 'sets' ? format(value) : t(i ? 'enums.sides.right' : 'enums.sides.left') + ' ' + format(value)))
+  const result = (work: IMuscleBucket['total']) => {
+    const values = readings(work, metric)
+    return values
+      .map((value, i) => (values.length === 1 ? format(value) : t(i ? 'enums.sides.right' : 'enums.sides.left') + ' ' + format(value)))
       .join(' / ')
+  }
+  const legend = [
+    paired && '■ ' + t('enums.sides.left') + ' □ ' + t('enums.sides.right'),
+    bars.some(({ bucket }) => bucket.partial) && '* ' + t('trend.partial'),
+    bars.some(({ values }) => values.includes(null)) && '× ' + t('progress.unavailable'),
+    bars.some(({ bucket }) => !bucket.sessions.length) && '· ' + t('trend.rest'),
+  ]
+    .filter(Boolean)
+    .join('   ')
   const ink = colors.content.primary
   return (
     <View className="gap-2 rounded-[14px] border border-outline-row p-2">
       <Text className="font-semibold text-content-primary">
         {t('progress.' + metric)} · {t('trend.' + series.unit)}
       </Text>
-      <Text className="text-content-primary">
-        {[
-          metric !== 'sets' && '■ ' + t('enums.sides.left') + ' □ ' + t('enums.sides.right'),
-          bars.some(({ bucket }) => bucket.partial) && '* ' + t('trend.partial'),
-          '× ' + t('progress.unavailable'),
-          '· ' + t('trend.rest'),
-        ]
-          .filter(Boolean)
-          .join('   ')}
-      </Text>
+      {!!legend && <Text className="text-content-primary">{legend}</Text>}
       <TrendFrame
         interval
         index={index}
         count={series.length}
         window={window}
-        select={(index) => setSelection({ series, index })}
+        select={(index) => setSelection(intervalSelection(series, index))}
         date={(i) => date(series.at(i)!)}
         timestamp={timestamp}
       >
@@ -126,11 +124,7 @@ export const MuscleChart = ({ muscle, sessions, exerciseData, range, metric }: I
       <Text accessibilityLiveRegion="polite" className="font-bold text-base text-content-primary">
         {selected.sessions.length ? result(selected.total) : t('trend.rest')}
       </Text>
-      {selected.sessions.map((session) => (
-        <Text key={session.id} className="text-content-primary">
-          {[session.title, session.start.toLocaleString(language), result(session)].filter(Boolean).join(' · ')}
-        </Text>
-      ))}
+      <MuscleContributors key={selected.id + ':' + timestamp} sessions={selected.sessions} result={result} />
     </View>
   )
 }
