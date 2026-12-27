@@ -21,7 +21,9 @@ export const MuscleContributors = ({ sessions, result }: IContributorsProps) => 
   if (!sessions.length) return null
   return (
     <View className="gap-2">
-      {(sessions.length > 10 || !!query) && <ReportSearch label={t('list.session.search')} value={query} onChange={setQuery} />}
+      {(sessions.length > 10 || !!query) && (
+        <ReportSearch label={t('progress.search') + ' - ' + t('progress.sessions')} value={query} onChange={setQuery} />
+      )}
       {!visible.length && <Text className="text-content-primary">{t('progress.none')}</Text>}
       {visible.map(({ session, label }) => (
         <Text key={session.id} className="text-content-primary">
