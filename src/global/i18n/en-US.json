@@ -1,4 +1,9 @@
 {
+  "setTimer": {
+    "elapsed": "Set time",
+    "identity": "Set {{number}}",
+    "unavailable": "Set unavailable"
+  },
   "workout": {
     "days": "{{days}} d {{hours}} h",
     "hours": "{{hours}} h {{minutes}} min",

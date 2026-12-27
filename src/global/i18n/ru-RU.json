@@ -1,4 +1,9 @@
 {
+  "setTimer": {
+    "elapsed": "Время подхода",
+    "identity": "Подход {{number}}",
+    "unavailable": "Подход недоступен"
+  },
   "workout": {
     "days": "{{days}} д {{hours}} ч",
     "hours": "{{hours}} ч {{minutes}} мин",
