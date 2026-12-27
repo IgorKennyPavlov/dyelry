@@ -12,10 +12,11 @@ interface IOwnerRoute {
 
 type TRouteParams = Record<string, Record<string, unknown> | undefined>
 
-export const useOwnerBack = (closeToOwner: () => void, owner?: IOwnerRoute) => {
+export const useOwnerBack = (closeToOwner: () => void, owner?: IOwnerRoute, enabled = true) => {
   const { t } = useTranslation()
   const { key } = useRoute()
   const needsFallback = useNavigationState<TRouteParams, boolean>((state) => {
+    if (!enabled) return false
     if (!owner) return state.index === 0
 
     // A direct link can leave the list or a different record immediately below this screen.

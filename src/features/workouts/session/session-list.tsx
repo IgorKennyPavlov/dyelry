@@ -15,6 +15,7 @@ import {
 } from 'react-native'
 
 import { SessionListItem } from '../session-list-item'
+import { useWorkoutBrowse } from '../workout-browse-provider'
 import { weekSwipeDirection } from './week-swipe'
 
 import { ActionButton } from '@/components/action-button'
@@ -27,20 +28,23 @@ import type { ISessionProps } from '@/global/types'
 import { SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 
-export const SessionList = () => {
+type TWeeklyProps = { selectedID?: string }
+export const SessionList = ({ selectedID }: TWeeklyProps) => {
   const router = useRouter()
   const { appearance, colors } = useAppAppearance()
   const { t } = useTranslation()
   const { [SESSIONS]: sessions } = useSessionsStore()
-  const { week, targetDate, shiftWeek, selectDate } = useSelectedWeek(sessions)
+  const { query, setQuery, store, listProps } = useWorkoutBrowse<ISessionProps>()
+  const { week, targetDate, shiftWeek, selectDate } = useSelectedWeek(sessions, store)
   const { monday, sunday, weekSessions } = week
 
   const { animateSwipe, animatedXPos } = useHorizontalSwipeAnimation()
-  const { width: screenWidth } = useWindowDimensions()
-  const [query, setQuery] = useState('')
+  const { width } = useWindowDimensions()
+  const [screenWidth, setWidth] = useState(width)
+
   const matches = useMemo(() => filterSessions(weekSessions, query), [weekSessions, query])
 
-  const list = useRef<FlatList<ISessionProps>>(null)
+  const list = listProps.ref
   const origin = useRef({ x: 0, y: 0 })
   const ignoreSwipe = useRef(false)
   const animating = useRef(false)
@@ -84,6 +88,7 @@ export const SessionList = () => {
   return (
     <>
       <Animated.View
+        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
         className="flex-1"
         style={{ transform: [{ translateX: animatedXPos }] }}
         onStartShouldSetResponderCapture={beginTouch}
@@ -91,7 +96,7 @@ export const SessionList = () => {
         onResponderRelease={finishSwipe}
       >
         <FlatList
-          ref={list}
+          {...listProps}
           data={matches}
           keyExtractor={(item) => item.id}
           keyboardShouldPersistTaps="handled"
@@ -155,7 +160,9 @@ export const SessionList = () => {
               {weekSessions.length ? t('list.session.noMatches') : t('list.session.empty.title')}
             </Text>
           }
-          renderItem={(props: ListRenderItemInfo<ISessionProps>) => <SessionListItem {...props} />}
+          renderItem={(props: ListRenderItemInfo<ISessionProps>) => (
+            <SessionListItem selected={selectedID === props.item.id} inPane={!!selectedID} {...props} />
+          )}
         />
       </Animated.View>
       <ActionButton title={t('action.addSession')} onPress={addSession} />

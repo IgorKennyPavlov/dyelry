@@ -1,27 +1,11 @@
-import { useEffect, useRef, useState, type ComponentRef, type PropsWithChildren } from 'react'
+import { useRef, type ComponentRef, type PropsWithChildren } from 'react'
 import { Keyboard, ScrollView, TextInput, View } from 'react-native'
 
+import { useKeyboardOverlap } from '@/global/hooks/use-keyboard-overlap'
+
 export const EditorScrollView = ({ children }: PropsWithChildren) => {
-  const viewport = useRef<ComponentRef<typeof View>>(null)
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null)
-  const [overlap, setOverlap] = useState(0)
-
-  // Edge-to-edge windows can keep the full height. Only reserve the covered portion.
-  const updateInset = () => {
-    viewport.current?.measureInWindow((_, top, _width, height) => {
-      const keyboard = Keyboard.metrics()
-      setOverlap(keyboard ? Math.max(0, top + height - keyboard.screenY) : 0)
-    })
-  }
-
-  useEffect(() => {
-    const show = Keyboard.addListener('keyboardDidShow', updateInset)
-    const hide = Keyboard.addListener('keyboardDidHide', updateInset)
-    return () => {
-      show.remove()
-      hide.remove()
-    }
-  }, [])
+  const { viewport, overlap, updateInset } = useKeyboardOverlap()
 
   const revealField = () => {
     const input = TextInput.State.currentlyFocusedInput()

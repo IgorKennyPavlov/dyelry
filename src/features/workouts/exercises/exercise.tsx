@@ -1,9 +1,12 @@
 import { uuid } from 'expo-modules-core'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, FlatList } from 'react-native'
 
+import { Session } from '../session'
+import { useWorkoutBrowse } from '../workout-browse-provider'
+import { WorkoutPanes } from '../workout-panes'
 import { WORKOUT_DETAIL_ROUTE } from '../workout-routes'
 import { SetListItem } from './set-list-item'
 import { WorkoutSearch } from '../workout-search'
@@ -20,6 +23,7 @@ import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
 interface IExerciseViewProps {
   isTemplate?: boolean
+  selectedID?: string
 }
 
 type TExerciseParams = {
@@ -27,7 +31,7 @@ type TExerciseParams = {
   exerciseID: string
 }
 
-export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
+export const Exercise = ({ isTemplate, selectedID }: IExerciseViewProps) => {
   const params = useLocalSearchParams<TExerciseParams>()
   const { sessionID, exerciseID } = params
   const router = useRouter()
@@ -51,7 +55,7 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
     () => router.dismissTo({ pathname: isTemplate ? '/template/[sessionID]' : '/session/[sessionID]', params: { sessionID } }),
     [router, isTemplate, sessionID],
   )
-  const headerLeft = useOwnerBack(closeToSession, { name: WORKOUT_DETAIL_ROUTE, params: { sessionID } })
+  const headerLeft = useOwnerBack(closeToSession, { name: WORKOUT_DETAIL_ROUTE, params: { sessionID } }, !selectedID)
 
   const createSet = useCallback(() => {
     if (!isTemplate) {
@@ -70,7 +74,7 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
     })
   }, [router, addSet, exerciseID, isTemplate, sessionID])
 
-  const [query, setQuery] = useState('')
+  const { query, setQuery, listProps } = useWorkoutBrowse<IHistoryRow>(sessionID, exerciseID)
   const rows = useMemo(
     () => setHistory(targetSession, exerciseID, !!isTemplate, isTimed, sessions),
     [sessions, targetSession, exerciseID, isTemplate, isTimed],
@@ -79,12 +83,14 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
   const search = query.trim().toLowerCase().replace(/^#/, '')
   const matches = rows.filter((row) => String(row.number).includes(search) || t(`workout.${row.status}`).toLowerCase().includes(search))
   const open = (row: IHistoryRow) => {
+    if (selectedID === row.set.id) return
+    const navigate = selectedID ? router.replace : router.push
     const params = { sessionID, exerciseID, setID: row.set.id }
     if (!isTemplate && !row.set.end) {
-      router.push({ pathname: '/session/[sessionID]/exercise/[exerciseID]/set/timer', params })
+      navigate({ pathname: '/session/[sessionID]/exercise/[exerciseID]/set/timer', params })
       return
     }
-    router.push({
+    navigate({
       pathname: isTemplate ? '/template/[sessionID]/exercise/[exerciseID]/set/[setID]' : '/session/[sessionID]/exercise/[exerciseID]/set/[setID]',
       params,
     })
@@ -97,20 +103,27 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
         : next
           ? t('workout.start', { number: next.number })
           : t('action.addSet')
-  return (
+  const content = (
     <>
-      <Stack.Screen options={{ headerLeft, title: targetExercise?.title }} />
       {(rows.length > 10 || !!query) && <WorkoutSearch query={query} onChange={setQuery} label={t('workout.filter')} />}
       <FlatList
+        {...listProps}
         keyboardShouldPersistTaps="handled"
         data={matches}
         keyExtractor={(row) => row.set.id}
         ListEmptyComponent={
           <Text className="p-6 text-center text-lg text-content-primary">{t(rows.length ? 'workout.none' : 'list.set.empty.title')}</Text>
         }
-        renderItem={({ item }) => <SetListItem row={item} isTimed={isTimed} open={open} />}
+        renderItem={({ item }) => <SetListItem selected={selectedID === item.set.id} row={item} isTimed={isTimed} open={open} />}
       />
-      <ActionButton title={action} tone="positive" onPress={() => (next ? open(next) : createSet())} />
+      {!selectedID && <ActionButton title={action} tone="positive" onPress={() => (next ? open(next) : createSet())} />}
+    </>
+  )
+  if (selectedID) return content
+  return (
+    <>
+      <Stack.Screen options={{ headerLeft, title: targetExercise?.title }} />
+      <WorkoutPanes parent={<Session isTemplate={isTemplate} selectedID={exerciseID} />}>{content}</WorkoutPanes>
     </>
   )
 }

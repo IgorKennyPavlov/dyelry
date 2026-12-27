@@ -11,12 +11,13 @@ import { getCompletedSetSeconds, getIntervalSeconds } from '@/global/helpers'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 
 interface ISetListItemProps {
+  selected: boolean
   row: IHistoryRow
   isTimed: boolean
   open: (row: IHistoryRow) => void
 }
 
-export const SetListItem = ({ row, isTimed, open }: ISetListItemProps) => {
+export const SetListItem = ({ selected, row, isTimed, open }: ISetListItemProps) => {
   const { t } = useTranslation()
   const { set, number, status, liveSince, restSeconds } = row
   const [now, setNow] = useState(() => new Date())
@@ -39,7 +40,12 @@ export const SetListItem = ({ row, isTimed, open }: ISetListItemProps) => {
     .filter(Boolean)
     .join(' · ')
   return (
-    <Pressable accessibilityRole="button" className={listItemClasses.plaque} onPress={() => open(row)}>
+    <Pressable
+      accessibilityState={{ selected }}
+      accessibilityRole="button"
+      className={selected ? `${listItemClasses.plaqueLayout} border-field-checked bg-surface-autocomplete` : listItemClasses.plaque}
+      onPress={() => open(row)}
+    >
       <Text className="text-lg font-bold text-content-primary pr-3 tabular-nums">#{number}</Text>
       <View className="flex-1">
         <Text className="text-content-primary text-base font-bold">{t(`workout.${status}`)}</Text>

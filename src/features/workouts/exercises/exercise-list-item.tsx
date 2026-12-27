@@ -13,15 +13,12 @@ import type { IExerciseProps } from '@/global/types'
 import { EXERCISE_DATA } from '@/store/keys'
 import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
 
-type TExerciseListItemContext = {
-  sessionID: string
-  isTemplate?: boolean
-}
+type TExerciseListItemContext = { selected: boolean; inPane: boolean; sessionID: string; isTemplate?: boolean }
 
 type TExerciseListItemProps = ListRenderItemInfo<IExerciseProps> & TExerciseListItemContext
 
 export const ExerciseListItem = (props: TExerciseListItemProps) => {
-  const { item: targetExercise, sessionID, isTemplate } = props
+  const { item: targetExercise, sessionID, isTemplate, selected, inPane } = props
   const router = useRouter()
   const { t } = useTranslation()
   const { title } = targetExercise
@@ -47,11 +44,13 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
   }, [duration, isTimed, targetExercise])
 
   const openExercise = useCallback(() => {
-    router.push({
+    if (selected) return
+    const navigate = inPane ? router.replace : router.push
+    navigate({
       pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/exercise/[exerciseID]`,
       params: { sessionID, exerciseID: targetExercise.id },
     })
-  }, [router, targetExercise.id, isTemplate, sessionID])
+  }, [selected, inPane, router, targetExercise.id, isTemplate, sessionID])
 
   const editExercise = useCallback(() => {
     router.push({
@@ -64,8 +63,13 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
     ? t('workout.count', { count: targetExercise.sets?.length ?? 0 })
     : [duration && `~${duration} ${t('min')}`, kgPerMin !== '--' && `${kgPerMin} ${t('list.exercise.kgPerMin')}`].filter(Boolean).join(' · ')
   return (
-    <View className={listItemClasses.plaque}>
-      <Pressable accessibilityRole="button" className="flex-1 min-h-[48px] justify-center pr-2 active:opacity-60" onPress={openExercise}>
+    <View className={selected ? `${listItemClasses.plaqueLayout} border-field-checked bg-surface-autocomplete` : listItemClasses.plaque}>
+      <Pressable
+        accessibilityState={{ selected }}
+        accessibilityRole="button"
+        className="flex-1 min-h-[48px] justify-center pr-2 active:opacity-60"
+        onPress={openExercise}
+      >
         <Text className="text-content-primary text-lg font-bold">{title}</Text>
         {!!targetExercise.comment && <Text className="text-content-primary">{targetExercise.comment}</Text>}
         {!!summary && <Text className="text-content-primary tabular-nums">{summary}</Text>}

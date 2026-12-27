@@ -8,7 +8,9 @@ import { getIntervalSeconds, getSessionInterval } from '@/global/helpers'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps } from '@/global/types'
 
-export const SessionListItem = ({ item: targetSession }: ListRenderItemInfo<ISessionProps>) => {
+type TSessionRow = ListRenderItemInfo<ISessionProps> & TSelection
+type TSelection = { selected: boolean; inPane: boolean }
+export const SessionListItem = ({ item: targetSession, selected, inPane }: TSessionRow) => {
   const router = useRouter()
   const { t } = useTranslation()
   const duration = useMemo(() => {
@@ -22,11 +24,13 @@ export const SessionListItem = ({ item: targetSession }: ListRenderItemInfo<ISes
   }, [targetSession])
 
   const openSession = useCallback(() => {
-    router.push({
+    if (selected) return
+    const navigate = inPane ? router.replace : router.push
+    navigate({
       pathname: '/session/[sessionID]',
       params: { sessionID: targetSession.id },
     })
-  }, [router, targetSession.id])
+  }, [selected, inPane, router, targetSession.id])
 
   const editSession = useCallback(
     (event: GestureResponderEvent) => {
@@ -46,8 +50,13 @@ export const SessionListItem = ({ item: targetSession }: ListRenderItemInfo<ISes
   const date = start?.toLocaleDateString('ru-RU') ?? t('list.session.undated')
   const details = start && end && end >= start ? `${date} · ~${duration} ${t('min')}` : date
   return (
-    <View className={listItemClasses.plaque}>
-      <Pressable accessibilityRole="button" className="flex-1 min-h-[48px] justify-center gap-1 pr-2 active:opacity-60" onPress={openSession}>
+    <View className={selected ? `${listItemClasses.plaqueLayout} border-field-checked bg-surface-autocomplete` : listItemClasses.plaque}>
+      <Pressable
+        accessibilityState={{ selected }}
+        accessibilityRole="button"
+        className="flex-1 min-h-[48px] justify-center gap-1 pr-2 active:opacity-60"
+        onPress={openSession}
+      >
         <Text className="text-content-primary text-lg font-semibold">{name}</Text>
         <Text className="text-content-primary text-base tabular-nums">{details}</Text>
       </Pressable>
