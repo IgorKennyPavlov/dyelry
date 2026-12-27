@@ -13,6 +13,6 @@ I can start a structured workout in a few taps without preparing a template or e
 - An untitled session can be created and opened without a template. Its first recorded set supplies its date, even when a planned workout starts out of order. No start means no invented date.
 - An edit tap never also opens the detail. Canceling deletion, failed saves and Back with unsaved changes preserve the correct data and context.
 
-Builds on [Organize Sessions, Library and Progress](../../tasks/2026-12-27-organize-training-tabs.md).
+Builds on [Organize Sessions, Library and Progress](../../specs/2026-12-27-organize-training-tabs.md).
 
 [Implementation plan](plan/implementation.md) | [Redesign sequence](../../README.md#redesign-stories)

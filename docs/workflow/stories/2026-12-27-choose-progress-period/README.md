@@ -15,6 +15,6 @@ I want to check a week, a longer block or a specific date range without changing
 - On a Sunday, Last 7 days includes every Session that started from Monday through Sunday. Checking again later on Sunday never drops a Monday workout. At local midnight the preset advances one date.
 - Use the same Session start as the workout list. Undated Sessions and pending planned sets do not count. An eligible set in an active Session appears without a switch.
 
-Builds on [Organize Sessions, Library and Progress](../../tasks/2026-12-27-organize-training-tabs.md).
+Builds on [Organize Sessions, Library and Progress](../../specs/2026-12-27-organize-training-tabs.md).
 
 [Implementation plan](plan/implementation.md) | [Redesign sequence](../../README.md#redesign-stories)
