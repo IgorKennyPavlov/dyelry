@@ -50,6 +50,9 @@ const AppStack = () => {
     >
       <Stack.Screen name="index" options={{ headerShown: !activeUser }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false, animation: activeUser ? 'default' : 'none' }} />
+      <Stack.Protected guard={!!activeUser}>
+        <Stack.Screen name="impex" options={{ title: t('header.impex'), headerBackButtonDisplayMode: 'minimal' }} />
+      </Stack.Protected>
       <Stack.Screen name="settings" options={{ title: t('header.settings'), headerBackButtonDisplayMode: 'minimal' }} />
     </Stack>
   )

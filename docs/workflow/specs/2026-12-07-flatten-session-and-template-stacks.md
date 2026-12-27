@@ -2,7 +2,7 @@
 
 ## Route structure
 
-Sessions and Templates each have one stack, anchored at their respective lists. The workout, Exercise, Set, and timer routes keep their public paths, parameter names, and typed inputs and outputs. Each stack owns its screen headers and shares the Android header implementation. The top-level tabs continue to own the blue header and preserve each tab’s active screen and draft. [Session stack](../../../src/app/%28tabs%29/session/_layout.tsx) · [Template stack](../../../src/app/%28tabs%29/template/_layout.tsx) · [Shared screen header](../../../src/components/nested-stack-header.tsx) · [Tabs layout](../../../src/app/%28tabs%29/_layout.tsx)
+Sessions and Templates each have one stack, anchored at their respective lists. The workout, Exercise, Set, and timer routes keep their public paths, parameter names, and typed inputs and outputs. Each stack owns its screen headers and shares the Android header implementation. The top-level tabs continue to own the blue header and preserve each tab’s active screen and draft. [Session stack](../../../src/app/%28tabs%29/session/_layout.tsx) · [Template stack](../../../src/app/%28tabs%29/%28library%29/template/_layout.tsx) · [Shared screen header](../../../src/components/nested-stack-header.tsx) · [Tabs layout](../../../src/app/%28tabs%29/_layout.tsx)
 
 ## Back and owner identity
 

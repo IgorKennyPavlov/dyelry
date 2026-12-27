@@ -3,7 +3,7 @@ import { useFocusEffect, useRouter } from 'expo-router'
 import { getDefaultHeaderHeight } from 'expo-router/react-navigation'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, Text, useWindowDimensions, View } from 'react-native'
+import { Modal, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { formatProfileName } from './profile-name'
@@ -24,7 +24,7 @@ export const ProfileMenu = () => {
 
   if (!username) return null
 
-  const { initials, label } = formatProfileName(username)
+  const { initials } = formatProfileName(username)
   const headerHeight = getDefaultHeaderHeight(dimensions, false, insets.top)
 
   return (
@@ -34,19 +34,15 @@ export const ProfileMenu = () => {
         accessibilityLabel={username}
         accessibilityHint={t('action.openProfileMenu')}
         accessibilityState={{ expanded: open }}
-        className="mx-[12px] min-h-[48px] flex-row items-center gap-2"
-        style={{ maxWidth: Math.min(dimensions.width * 0.46, 216) }}
+        className="mr-2 min-h-[48px] min-w-[48px] items-center justify-center"
+
         onPress={() => setOpen(true)}
       >
-        <View className="h-8 w-8 items-center justify-center rounded-full bg-header-foreground">
+        <View className="h-10 w-10 items-center justify-center rounded-full bg-header-foreground">
           <Text className="text-xs font-bold text-header-surface" numberOfLines={1} adjustsFontSizeToFit>
             {initials}
           </Text>
         </View>
-        <Text className="shrink text-sm font-medium text-header-foreground" numberOfLines={1}>
-          {label}
-        </Text>
-        <Ionicons name="chevron-down" size={14} className="!text-header-foreground" />
       </Pressable>
 
       <Modal transparent statusBarTranslucent visible={open} onRequestClose={close}>
@@ -54,9 +50,10 @@ export const ProfileMenu = () => {
         <View
           pointerEvents="box-none"
           className="flex-1 items-end"
-          style={{ paddingTop: headerHeight + 4, paddingLeft: insets.left + 12, paddingRight: insets.right + 12 }}
+          style={{ paddingBottom: insets.bottom + 8, paddingTop: headerHeight + 4, paddingLeft: insets.left + 12, paddingRight: insets.right + 12 }}
         >
-          <View accessibilityViewIsModal onAccessibilityEscape={close} className="w-44 max-w-full rounded-lg bg-surface-menu shadow-lg">
+          <ScrollView accessibilityViewIsModal onAccessibilityEscape={close} className="grow-0 w-64 max-w-full rounded-lg bg-surface-menu shadow-lg">
+            <Text className="px-3 py-2 text-base font-bold text-content-primary">{username}</Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('header.settings')}
@@ -71,6 +68,18 @@ export const ProfileMenu = () => {
             </Pressable>
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel={t('header.impex')}
+              className="min-h-[48px] flex-row items-center gap-3 px-3"
+              onPress={() => {
+                close()
+                router.push('/impex')
+              }}
+            >
+              <Ionicons name="swap-vertical-outline" size={20} className="!text-icon-affordance" />
+              <Text className="text-content-primary shrink text-base">{t('header.impex')}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
               accessibilityLabel={t('action.signOut')}
               className="min-h-[48px] flex-row items-center gap-3 border-t border-outline-separator px-3"
               onPress={() => {
@@ -81,7 +90,7 @@ export const ProfileMenu = () => {
               <Ionicons name="exit-outline" size={20} className="!text-icon-affordance" />
               <Text className="text-content-primary shrink text-base">{t('action.signOut')}</Text>
             </Pressable>
-          </View>
+          </ScrollView>
         </View>
       </Modal>
     </>

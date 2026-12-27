@@ -2,7 +2,7 @@
 
 ## Implementation
 
-1. Adapt the [Exercise Data route](../../../../../src/app/%28tabs%29/exercise-data/%5BexerciseTitle%5D.tsx) and [editor](../../../../../src/features/exercise-data/exercise-data-editor.tsx). Keep the exercise title intact in the route, including slashes and spaces. Preserve exact-title lookup and use a known return context with Library / Exercises as fallback. Leave the Progress shortcut to the reporting story.
+1. Adapt the [Exercise Data route](../../../../../src/app/%28tabs%29/%28library%29/exercise-data/%5BexerciseTitle%5D.tsx) and [editor](../../../../../src/features/exercise-data/exercise-data-editor.tsx). Keep the exercise title intact in the route, including slashes and spaces. Preserve exact-title lookup and use a known return context with Library / Exercises as fallback. Leave the Progress shortcut to the reporting story.
 2. Use the [tracking rules](../../../specs/2026-12-07-track-tension-time.md) and [schemas](../../../../../src/global/schemas.ts). New tension defaults are 75% for Reps and 100% for Time until edited. Preserve saved overrides, 0% and nullable legacy fields. Require finite tension from 0 to 100.
 3. Show each muscle with its own editable percentage and remove action. Offer searchable unassigned choices from [the existing groups](../../../../../src/global/constants.ts). Preserve per-share validation without normalizing the sum. Route all writes through the [Exercise Data store](../../../../../src/store/persistent-store/exercise-data-store.ts). Guard deletion and use the existing draft and failed-write behavior.
 

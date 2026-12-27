@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { ScrollView } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { BackupSection } from './backup-section'
 
@@ -16,8 +17,10 @@ export const Impex = () => {
   const clearTemplates = useTemplatesStore((state) => state.clearSessions)
   const clearExerciseData = useExerciseDataStore((state) => state.clearExerciseData)
 
+  const { bottom } = useSafeAreaInsets()
+  if (!activeUser) return null
   return (
-    <ScrollView className="flex-1">
+    <ScrollView className="flex-1" contentContainerClassName="px-4 pt-4" contentContainerStyle={{ paddingBottom: bottom + 16 }}>
       <BackupSection
         activeUser={activeUser}
         collectionLabel={t('alert.importStorageConfirm.collections.sessions')}

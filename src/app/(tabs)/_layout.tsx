@@ -1,10 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Tabs, useFocusEffect, useRouter, useSegments } from 'expo-router'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Text, useWindowDimensions } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { ProfileMenu } from '@/features/profiles/profile-menu'
 import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
 
@@ -13,7 +13,8 @@ export const unstable_settings = { anchor: 'session' }
 const AppTabs = () => {
   const { colors } = useAppAppearance()
   const { t } = useTranslation()
-  const getTabIconClassName = (focused: boolean) => (focused ? '!text-tab-active' : '!text-tab-inactive')
+  const { bottom } = useSafeAreaInsets()
+  const { fontScale } = useWindowDimensions()
   const router = useRouter()
   const segments = useSegments()
   const activeUser = useUsersStore(getActiveUsername)
@@ -32,56 +33,41 @@ const AppTabs = () => {
     <Tabs
       backBehavior="initialRoute"
       screenOptions={{
-        headerStyle: { backgroundColor: colors.header.surface },
-        headerTintColor: colors.header.foreground,
+        headerShown: false,
+        tabBarLabelPosition: 'below-icon',
+        tabBarLabel: ({ children, color, focused }) => (
+          <Text numberOfLines={1} adjustsFontSizeToFit style={{ color }} className={focused ? 'text-xs font-bold' : 'text-xs font-medium'}>
+            {children}
+          </Text>
+        ),
         tabBarActiveTintColor: colors.tab.active,
         tabBarInactiveTintColor: colors.tab.inactive,
         tabBarHideOnKeyboard: true,
-        tabBarStyle: { display: isSetTimer ? 'none' : 'flex' },
-        headerRight: () => <ProfileMenu />,
+        tabBarStyle: { height: bottom + 48 + 16 * fontScale, display: isSetTimer ? 'none' : 'flex' },
       }}
     >
       <Tabs.Screen
         name="session"
         options={{
           title: t('header.sessionList'),
-          tabBarIcon: ({ focused }) => <Ionicons name="list-outline" size={32} className={getTabIconClassName(focused)} />,
+          tabBarIcon: ({ focused }) => <Ionicons name="calendar-outline" size={24} color={focused ? colors.tab.active : colors.tab.inactive} />,
         }}
       />
-
       <Tabs.Screen
-        name="template"
+        name="(library)"
         options={{
-          title: t('header.templates'),
-          tabBarIcon: ({ focused }) => <MaterialIcons name="schema" size={32} className={getTabIconClassName(focused)} />,
+          title: t('header.library'),
+          tabBarIcon: ({ focused }) => <Ionicons name="library-outline" size={24} color={focused ? colors.tab.active : colors.tab.inactive} />,
         }}
       />
-
-      <Tabs.Screen
-        name="exercise-data"
-        options={{
-          title: t('header.exerciseData'),
-          tabBarIcon: ({ focused }) => <MaterialIcons name="construction" size={32} className={getTabIconClassName(focused)} />,
-        }}
-      />
-
       <Tabs.Screen
         name="stats"
         options={{
           title: t('header.stats'),
-          tabBarIcon: ({ focused }) => <Ionicons name="stats-chart" size={32} className={getTabIconClassName(focused)} />,
-        }}
-      />
-
-      <Tabs.Screen
-        name="impex"
-        options={{
-          title: t('header.impex'),
-          tabBarIcon: ({ focused }) => <MaterialIcons name="import-export" size={32} className={getTabIconClassName(focused)} />,
+          tabBarIcon: ({ focused }) => <Ionicons name="stats-chart-outline" size={24} color={focused ? colors.tab.active : colors.tab.inactive} />,
         }}
       />
     </Tabs>
   )
 }
-
 export default AppTabs

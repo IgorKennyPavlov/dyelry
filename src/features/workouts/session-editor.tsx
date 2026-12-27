@@ -114,7 +114,7 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
     if (result !== 'success') return
 
     if (isTemplate) closeToList()
-    else tabs.dispatch(TabActions.jumpTo('template'))
+    else tabs.dispatch(TabActions.jumpTo('(library)', { screen: 'template' }))
   }, [addTemplateSession, closeToList, isTemplate, tabs, targetSession, t])
 
   return (

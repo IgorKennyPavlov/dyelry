@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Alert, View } from 'react-native'
+import { Alert, Text, View } from 'react-native'
 
 import { ActionButton } from '@/components/action-button'
 import type { TConfirmBackupImport } from '@/store/persistent-store/file-system'
@@ -40,7 +40,7 @@ export const BackupSection = ({
           text: t('action.confirm'),
           style: 'default',
           onPress: () => {
-            if (getActiveUsername(useUsersStore.getState()) === activeUser) onClear()
+            if (getActiveUsername(useUsersStore.getState()) === activeUser && activeUser) onClear()
           },
         },
       ],
@@ -50,7 +50,8 @@ export const BackupSection = ({
 
   const importBackup = () => {
     const username = getActiveUsername(useUsersStore.getState())
-    const profile = username ?? t('alert.importStorageConfirm.defaultProfile')
+    if (!username || username !== activeUser) return
+    const profile = username
 
     return onImport(
       username,
@@ -70,16 +71,20 @@ export const BackupSection = ({
   }
 
   return (
-    <>
-      <View className={withTopSpacing ? 'w-full mt-10' : 'w-full'}>
-        <ActionButton title={clearLabel} tone="destructive" onPress={confirmClear} />
-      </View>
-      <View className="w-full">
-        <ActionButton title={exportLabel} tone="secondary" onPress={onExport} />
-      </View>
-      <View className="w-full">
-        <ActionButton title={importLabel} tone="positive" onPress={importBackup} />
-      </View>
-    </>
+    <View className={withTopSpacing ? 'mt-6 gap-2' : 'gap-2'}>
+      <Text accessibilityRole="header" className="text-lg font-bold text-content-primary">
+        {collectionLabel}
+      </Text>
+      <ActionButton
+        rounded
+        title={exportLabel}
+        tone="secondary"
+        onPress={() => {
+          if (activeUser && getActiveUsername(useUsersStore.getState()) === activeUser) return onExport()
+        }}
+      />
+      <ActionButton rounded title={importLabel} tone="primary" onPress={importBackup} />
+      <ActionButton rounded title={clearLabel} tone="destructive" onPress={confirmClear} />
+    </View>
   )
 }

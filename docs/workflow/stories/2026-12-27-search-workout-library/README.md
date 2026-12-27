@@ -13,6 +13,6 @@ I can find a template or movement in a large Library without paging through unre
 - With 100 items in each list, a match beyond the first ten is reachable immediately. Typing or sorting never changes stored order, merges distinct titles or alters workout data.
 - A compound exercise can match any of its muscles. A template-only title is discoverable. Filtering to zero results offers a way back without suggesting that the collection is empty.
 
-Builds on [Organize Sessions, Library and Progress](../2026-12-27-organize-training-tabs/README.md).
+Builds on [Organize Sessions, Library and Progress](../../tasks/2026-12-27-organize-training-tabs.md).
 
 [Implementation plan](plan/implementation.md) | [Redesign sequence](../../README.md#redesign-stories)
