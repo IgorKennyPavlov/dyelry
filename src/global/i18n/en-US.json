@@ -92,6 +92,7 @@
       "description": "description"
     },
     "session": {
+      "searchHint": "Session or exercise",
       "search": "Search sessions or exercises",
       "noMatches": "No matching sessions",
       "unnamed": "Untitled session",

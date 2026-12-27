@@ -127,7 +127,7 @@ export const SessionList = () => {
                     ignoreSwipe.current = true
                   }}
                   accessibilityLabel={t('list.session.search')}
-                  placeholder={t('list.session.search')}
+                  placeholder={t('list.session.searchHint')}
                   className="min-h-[48px] flex-1 px-3 text-base text-content-primary"
                   value={query}
                   onChangeText={setQuery}
