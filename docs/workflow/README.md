@@ -60,6 +60,20 @@ Keep the [reporting period](specs/2026-12-27-choose-progress-period.md), [record
 | 4 | [Edit weekly muscle targets](specs/2026-12-27-edit-weekly-muscle-targets.md) | Optional ranges per muscle and metric, isolated by profile | 2 |
 | 5 | [Compare muscle targets](specs/2026-12-27-compare-muscle-targets.md) | Weekly comparisons with separate side results for Volume and Tension | 3 and 4 |
 
+## Progression charts
+
+Progress opens on Muscles. Exercises shares the same dates. Keep one selected subject and one chart in focus on a phone. Preserve the weekly map and target comparisons for exactly seven local dates. Follow the [redesign checks](#redesign-checks) for screen changes.
+
+The first three items can proceed independently. The exercise chart introduces the shared chart controls before the muscle chart uses them.
+
+| Order | Item | Outcome | Requires |
+| --- | --- | --- | --- |
+| 1 | [Calculate exercise trends](stories/2026-12-27-calculate-exercise-trends/README.md) | One point per exercise per Session with the sets behind it | Existing periods |
+| 2 | [Calculate muscle trends](stories/2026-12-27-calculate-muscle-trends/README.md) | Calendar totals, partial periods and traceable Sessions | Existing muscle reports |
+| 3 | [Organize Progress navigation](stories/2026-12-27-organize-progress-navigation/README.md) | Muscles and Exercises share a period and retain report details | Existing overview and reports |
+| 4 | [Chart exercise progress](stories/2026-12-27-chart-exercise-progress/README.md) | One selectable Session trend for each exercise measure | 1 and 3 |
+| 5 | [Chart muscle progress](stories/2026-12-27-chart-muscle-progress/README.md) | Inspect one muscle over time without changing the weekly map | 2, 3 and 4 |
+
 ## Code-style migration
 
 All nine migration work items are recorded as specs. The table records their original implementation order and commit scope.
