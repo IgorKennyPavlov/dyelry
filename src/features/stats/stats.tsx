@@ -5,7 +5,7 @@ import { AppState, View, Text, Pressable, Keyboard, BackHandler } from 'react-na
 
 import { MuscleOverview } from './muscle-overview'
 import { summarizeMuscles } from './muscle-summary'
-import { countDates, getPeriodRange, midnight, selectSessions } from './period'
+import { getPeriodRange, isComparisonPeriod, midnight, selectSessions } from './period'
 import type { TPeriod } from './period'
 import { PeriodSelector } from './period-selector'
 import { Reports } from './reports'
@@ -67,7 +67,7 @@ export const Stats = () => {
     <>
       <View className={reports ? 'hidden' : 'flex-1'}>
         <MuscleOverview
-          showMap={!!range && countDates(range) === 7}
+          showMap={isComparisonPeriod(range)}
           summaries={summaries}
           selector={reports ? null : selector}
           reports={reports ? null : toggle}

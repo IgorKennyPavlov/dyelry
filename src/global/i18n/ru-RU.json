@@ -2,11 +2,6 @@
   "setTimer": {
     "elapsed": "Время подхода",
     "identity": "Подход {{number}}",
-    "below": "Ниже",
-    "within": "В диапазоне",
-    "above": "Выше",
-    "untargeted": "Без цели",
-    "repRequired": "Для расчета объема нужны подходы с повторениями.",
     "unavailable": "Подход недоступен"
   },
   "setEntry": {

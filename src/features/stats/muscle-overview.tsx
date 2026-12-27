@@ -104,7 +104,7 @@ export const MuscleOverview = ({ showMap, summaries, selector, reports, empty }:
             onPress={() => open(item.id)}
           >
             <Text className="shrink text-base font-semibold text-content-primary">{item.name}</Text>
-            <MetricResult work={item.summary.total} metric={metric} result={results?.get(item.id)} />
+            <MetricResult work={item.summary.total} metric={metric} range={results && targets?.[item.id]?.[metric]} result={results?.get(item.id)} />
           </Pressable>
         )}
       />
@@ -114,7 +114,12 @@ export const MuscleOverview = ({ showMap, summaries, selector, reports, empty }:
           {metrics.map((key) => (
             <View key={key} className={`gap-1 rounded-xl p-2 ${metric === key ? 'bg-surface-menu' : ''}`}>
               <Text className="text-base font-semibold text-content-primary">{t(key === 'tension' ? 'list.stats.tension' : 'progress.' + key)}</Text>
-              <MetricResult work={selected.total} metric={key} result={results && compare(selected.total, key, targets?.[selection]?.[key])} />
+              <MetricResult
+                work={selected.total}
+                metric={key}
+                range={results && targets?.[selection]?.[key]}
+                result={results && compare(selected.total, key, targets?.[selection]?.[key])}
+              />
               {key === 'volume' && selected.total.volume.every((value) => value === null) && (
                 <Text className="text-content-primary">{t('progress.repRequired')}</Text>
               )}

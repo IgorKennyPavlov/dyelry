@@ -2,11 +2,6 @@
   "setTimer": {
     "elapsed": "Set time",
     "identity": "Set {{number}}",
-    "below": "Below",
-    "within": "In range",
-    "above": "Above",
-    "untargeted": "No target",
-    "repRequired": "Volume requires rep-based work.",
     "unavailable": "Set unavailable"
   },
   "setEntry": {

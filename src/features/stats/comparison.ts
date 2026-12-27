@@ -8,7 +8,7 @@ export const symbols = { below: '▼', within: '●', above: '▲', untargeted: 
 export type TStatus = keyof typeof symbols
 export type TResult = [TStatus] | [TStatus, TStatus]
 
-const classify = (actual: number | null, range?: TRange): TStatus => {
+export const classify = (actual: number | null, range?: TRange): TStatus => {
   if (actual === null) return 'unavailable'
   if (!range) return 'untargeted'
   // Allow a few units of floating-point error when summing fractional shares.
