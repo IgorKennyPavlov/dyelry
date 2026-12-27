@@ -1,7 +1,7 @@
 import { Stack, useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, View, Pressable, Alert } from 'react-native'
+import { Text, View, Pressable, Alert, useWindowDimensions } from 'react-native'
 
 import { MetricInput } from './metric-input'
 import { effortTextClasses } from '../effort-styles'
@@ -39,6 +39,8 @@ interface ISetEditorProps {
 
 export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEditorProps) => {
   const router = useRouter()
+  const { fontScale } = useWindowDimensions()
+  const checkWidth = 22 * fontScale
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
 
@@ -208,12 +210,10 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
                         accessibilityLabel={label}
                         accessibilityState={{ checked: selected }}
                         onPress={() => field.handleChange(value)}
-                        className="min-h-[48px] grow justify-center rounded-xl bg-surface-autocomplete px-3 py-2"
+                        className={`min-h-[48px] grow flex-row items-center justify-center rounded-xl bg-surface-autocomplete px-3 py-2 border ${selected ? 'border-field-checked' : 'border-transparent'}`}
                       >
-                        <Text className="text-center text-lg text-content-primary">
-                          <Text className={selected ? '' : 'text-transparent'}>✓ </Text>
-                          {label}
-                        </Text>
+                        <View style={{ width: checkWidth }}>{selected && <Text className="text-lg text-content-primary">✓</Text>}</View>
+                        <Text className="shrink text-center text-lg text-content-primary">{label}</Text>
                       </Pressable>
                     )
                   })}
@@ -238,12 +238,12 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
                       accessibilityLabel={label}
                       accessibilityState={{ checked: selected }}
                       onPress={() => field.handleChange(value)}
-                      className={`min-h-[48px] grow justify-center rounded-xl bg-surface-autocomplete px-3 py-2 border ${selected ? effortBorderClasses[role] : 'border-transparent'}`}
+                      className={`min-h-[48px] grow flex-row items-center justify-center rounded-xl bg-surface-autocomplete px-3 py-2 border ${selected ? effortBorderClasses[role] : 'border-transparent'}`}
                     >
-                      <Text className={`text-center text-base font-bold ${effortTextClasses[role]}`}>
-                        <Text className={selected ? '' : 'text-transparent'}>✓ </Text>
-                        {label}
-                      </Text>
+                      <View style={{ width: checkWidth }}>
+                        {selected && <Text className={`text-base font-bold ${effortTextClasses[role]}`}>✓</Text>}
+                      </View>
+                      <Text className={`shrink text-center text-base font-bold ${effortTextClasses[role]}`}>{label}</Text>
                     </Pressable>
                   )
                 })}
