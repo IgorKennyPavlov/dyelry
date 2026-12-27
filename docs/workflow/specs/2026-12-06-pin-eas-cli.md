@@ -8,7 +8,13 @@ EAS CLI `27.11.0` was published on November 19, 2026 and was the highest stable 
 
 The `development`, `development-simulator`, `preview`, and `production` profiles all select Bun `1.4.2` on Android and iOS. Bun writes lockfile format version 3 for parent-scoped overrides. The official Bun `1.2.20` binary, the SDK 54 Android image default, rejected this lockfile with `Unknown lockfile version` during a frozen install. A clean frozen install succeeded with Bun `1.4.2`. [Bun override format](https://bun.com/docs/pm/overrides#nested-overrides) [SDK 54 Android image](https://docs.expo.dev/build-reference/infrastructure/#android-server-images) [Expo Build Bun setting](https://docs.expo.dev/guides/using-bun/#customize-bun-version-on-expo-build)
 
-## Scoped dependencies
+## Archive compatibility
+
+The [manifest](../../../package.json) overrides only EAS CLI `27.11.0` to use `tar@8.1.10` and `ws@8.23.0`. The tar update cleared 19 audit findings on December 28. The CLI still expects tar 7 in two places. The [version-specific Bun patch](../../../patches/eas-cli@27.11.0.patch) passes the template stream as extraction input and reads the fingerprint and binary plist before advancing to the next archive entry.
+
+When updating EAS, check its own tar dependency first. Remove the patch when the CLI supports these APIs directly. Verify project archiving and listing, file extraction, template extraction with one path component stripped, and upload metadata using local fixtures. These checks passed with Node `26.14.0`.
+
+## December 6 dependency selection
 
 The overrides apply to the direct dependencies of `eas-cli@27.11.0`. The EAS CLI `28.2.0` release used the same published `tar` and `ws` pins when reviewed. [EAS CLI registry metadata](https://registry.npmjs.org/eas-cli)
 

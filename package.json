@@ -73,9 +73,12 @@
   },
   "overrides": {
     "eas-cli@27.11.0": {
-      "tar": "7.5.21",
+      "tar": "8.1.10",
       "ws": "8.23.0"
     }
+  },
+  "patchedDependencies": {
+    "eas-cli@27.11.0": "patches/eas-cli@27.11.0.patch"
   },
   "expo": {
     "install": {
