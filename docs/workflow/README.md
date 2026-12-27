@@ -15,6 +15,8 @@ Use Bun for dependency management and project commands where supported. For tool
 
 ## Active stories
 
+- [Mirror app source in unit tests](stories/2026-12-27-mirror-source-in-unit-tests/README.md) organizes Bun tests by owner and covers the Library copy regression.
+- [Automate Android workout flows on the Fold7 emulator](stories/2026-12-27-automate-android-workout-flows/README.md) adds repeatable end-to-end checks with disposable data.
 - [Control the set timer by voice](stories/2026-12-07-control-set-timer-by-voice/README.md) covers hands-free GO and STOP, stop timing, and gym testing.
 
 ## Redesign stories
