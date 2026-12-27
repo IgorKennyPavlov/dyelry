@@ -1,0 +1,71 @@
+import { View } from 'react-native'
+import Svg, { G, Path } from 'react-native-svg'
+
+import { figures } from './muscle-geometry'
+
+import { useAppAppearance } from '@/global/appearance/appearance-provider'
+import type { TMuscle } from '@/global/constants'
+
+interface IMapProps {
+  selection?: TMuscle
+  open?: (id: TMuscle) => void
+}
+
+export const MuscleMap = ({ selection, open }: IMapProps) => {
+  const { colors } = useAppAppearance()
+  const { surface, outline, tab, content } = colors
+  return (
+    <View
+      className="w-full self-center max-w-[356px] rounded-[14px] bg-surface-app"
+      style={{ aspectRatio: 474 / 475 }}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
+      <Svg width="100%" height="100%" viewBox="0 0 474 475" pointerEvents={open ? 'auto' : 'none'}>
+        {(['front', 'back'] as const).map((view) => {
+          const { center, half } = figures[view]
+          return (
+            <G
+              key={view}
+              translateX={view === 'front' ? 119 : 355}
+              translateY={9}
+              stroke={surface.app}
+              strokeLinejoin="round"
+              strokeWidth={1.4}
+              fill={surface.menu}
+            >
+              <G pointerEvents="none" fill="none" stroke={outline.field}>
+                <Path strokeWidth={0.85} opacity={0.45} strokeDasharray="3 5" d="M-99 91H99 M-99 222H99 M-99 328H99 M0 0V453 M-99 447H99" />
+                <Path d="M-102 66V56H-92 M92 56H102V66 M-102 386V396H-92 M92 396H102V386" />
+              </G>
+              {center.map(({ d, head }) => (
+                <Path key={d} d={d} fill={head ? outline.separator : surface.menu} pointerEvents="none" />
+              ))}
+              {(['left', 'right'] as const).map((side) => {
+                const mirrored = view === 'front' ? side === 'right' : side === 'left'
+                return (
+                  <G key={side} scaleX={mirrored ? -1 : 1}>
+                    {half.map(({ d, muscle, line }) => {
+                      if (line) return <Path key={d} d={d} fill="none" strokeWidth={1.2} opacity={0.6} pointerEvents="none" />
+                      if (!muscle) return <Path key={d} d={d} pointerEvents="none" />
+                      return <Path key={d} d={d} strokeWidth={1.65} fill={outline.field} onPress={open ? () => open(muscle) : undefined} />
+                    })}
+                    {selection &&
+                      half
+                        .filter((path) => path.muscle === selection)
+                        .map(({ d }) => (
+                          <G key={`outline-${d}`} fill="none" pointerEvents="none">
+                            <Path d={d} stroke={content.primary} strokeWidth={4} />
+                            <Path d={d} stroke={tab.active} strokeWidth={2.5} />
+                          </G>
+                        ))}
+                  </G>
+                )
+              })}
+            </G>
+          )
+        })}
+      </Svg>
+    </View>
+  )
+}

@@ -4,6 +4,7 @@ import { FlatList, Keyboard, Modal, Pressable, ScrollView, Text, View } from 're
 
 import { metrics, metricValue, muscleRows } from './metric'
 import type { TMetric } from './metric'
+import { MuscleMap } from './muscle-map'
 import type { IMuscleSummary } from './muscle-summary'
 import { ReportSearch } from './report-search'
 import { useReportKeyboard } from './use-report-keyboard'
@@ -11,13 +12,14 @@ import { useReportKeyboard } from './use-report-keyboard'
 import { MusclesReadable, type TMuscle } from '@/global/constants'
 
 interface IOverviewProps {
+  showMap: boolean
   summaries: Map<TMuscle, IMuscleSummary>
   selector: ReactNode
   reports: ReactNode
   empty: boolean
 }
 
-export const MuscleOverview = ({ summaries, selector, reports, empty }: IOverviewProps) => {
+export const MuscleOverview = ({ showMap, summaries, selector, reports, empty }: IOverviewProps) => {
   const { t, i18n } = useTranslation()
   const { viewport, list, overlap, updateInset, revealField, offset } = useReportKeyboard<ReturnType<typeof muscleRows>[number]>()
   const [metric, setMetric] = useState<TMetric>('sets')
@@ -70,6 +72,7 @@ export const MuscleOverview = ({ summaries, selector, reports, empty }: IOvervie
             {selector}
             {switcher}
             {reports}
+            {showMap && <MuscleMap selection={selection} open={open} />}
             {empty && <Text className="text-content-primary">{t('progress.empty')}</Text>}
             <ReportSearch label={t('progress.search') + ' - ' + t('progress.groups')} value={query} onChange={setQuery} />
           </View>
@@ -81,6 +84,7 @@ export const MuscleOverview = ({ summaries, selector, reports, empty }: IOvervie
           <Pressable
             accessibilityRole="button"
             className="min-h-[52px] flex-row flex-wrap items-center justify-between gap-2 border-b border-outline-row py-2 active:opacity-70"
+            accessibilityState={{ selected: item.id === selection }}
             onPress={() => open(item.id)}
           >
             <Text className="shrink text-base font-semibold text-content-primary">{item.name}</Text>
@@ -106,6 +110,7 @@ export const MuscleOverview = ({ summaries, selector, reports, empty }: IOvervie
                 </Pressable>
               </View>
               {switcher}
+              {showMap && <MuscleMap selection={selection} />}
               {metrics.map((key) => (
                 <View key={key} className={`gap-1 rounded-xl p-2 ${metric === key ? 'bg-surface-menu' : ''}`}>
                   <Text className="text-base font-semibold text-content-primary">
