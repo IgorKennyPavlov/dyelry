@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next'
 
 import { classify } from './comparison'
 import type { IMuscleSummary } from './muscle-summary'
-import { matches } from './report'
+import { rank, type TSort } from './report'
 
 import type { TMuscle } from '@/global/constants'
 import type { TRange } from '@/store/persistent-store/weekly-targets'
@@ -39,7 +39,16 @@ export const metricValue = (work: IMuscleSummary['total'], metric: TMetric, loca
   return t(metric === 'volume' ? 'units.repVolume' : 'progress.duration', { value: result })
 }
 
-export const muscleRows = (summaries: Map<TMuscle, IMuscleSummary>, name: (id: TMuscle) => string, query: string, locale: string) =>
-  Array.from(summaries, ([id, summary]) => ({ id, summary, name: name(id) }))
-    .filter((row) => matches(row.name, query))
-    .sort((a, b) => b.summary.total.sets - a.summary.total.sets || a.name.localeCompare(b.name, locale))
+export const muscleRows = (
+  summaries: Map<TMuscle, IMuscleSummary>,
+  name: (id: TMuscle) => string,
+  query: string,
+  locale: string,
+  sort: TSort = 'most',
+) =>
+  rank(
+    Array.from(summaries, ([id, summary]) => ({ id, summary, name: name(id), sets: summary.total.sets })),
+    query,
+    sort,
+    locale,
+  )

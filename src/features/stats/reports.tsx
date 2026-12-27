@@ -1,69 +1,48 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, View, FlatList, Pressable, useWindowDimensions } from 'react-native'
+import { Keyboard, Text, View, FlatList, Pressable } from 'react-native'
 
 import { Breakdown } from './breakdown'
 import { rank } from './report'
 import type { TSort } from './report'
+import { ReportDetail } from './report-detail'
 import { ReportSearch } from './report-search'
+import { ReportSort } from './report-sort'
 import { useReportKeyboard } from './use-report-keyboard'
-import type { IMovement, IWeeklyMuscleStats, getReport } from './weekly-stats'
-
-import { MusclesReadable } from '@/global/constants'
+import type { IMovement, getReport } from './weekly-stats'
 
 interface IReportsProps {
   report: ReturnType<typeof getReport>
   header: ReactNode
+  periodControl: ReactNode
+  detail: boolean
+  onDetail: (open: boolean) => void
 }
 
-export const Reports = ({ report, header }: IReportsProps) => {
+export const Reports = ({ report, header, periodControl, detail, onDetail }: IReportsProps) => {
   const { t, i18n } = useTranslation()
-  const { viewport, list, overlap, updateInset, revealField, offset } = useReportKeyboard<IContributionRow>()
-  const [mode, setMode] = useState<'muscles' | 'exercises' | 'missing'>('muscles')
+  const { viewport, list, overlap, updateInset, revealField, offset } = useReportKeyboard<IMovement>(!!header && !detail)
+  const [mode, setMode] = useState<'exercises' | 'missing'>('exercises')
   const [query, setQuery] = useState('')
-  const { width, fontScale } = useWindowDimensions()
-  const compact = width / fontScale < 430
-  const [showSort, setShowSort] = useState(false)
   const [sort, setSort] = useState<TSort>('most')
   const [selection, setSelection] = useState<string>()
-  const [detail, setDetail] = useState('')
+  const [filter, setFilter] = useState('')
   const missing = report.count - report.covered
+  const selected = report.movements.find((row) => row.id === selection)
   useEffect(() => {
-    if (mode === 'missing' && !missing) {
-      setMode('exercises')
+    if (mode === 'missing' && selected?.shares.size) {
+      onDetail(false)
       setSelection(undefined)
-      setDetail('')
+      if (!missing) setMode('exercises')
     }
-  }, [mode, missing])
-  const active = mode === 'missing' && !missing ? 'exercises' : mode
-  const rows: IContributionRow[] =
-    active === 'muscles'
-      ? report.muscles.map((item) => ({ id: item.muscle, name: t(MusclesReadable.get(item.muscle) ?? ''), sets: item.sets, item }))
-      : report.movements.filter((item) => active !== 'missing' || !item.shares.size).map((item) => ({ ...item, item }))
+  }, [mode, selected, missing, onDetail])
+  const rows = report.movements.filter((item) => mode !== 'missing' || !item.shares.size)
   const visible = rank(rows, query, sort, i18n.language)
-  const choose = (next: typeof mode) => {
-    if (next === mode) return
-    setShowSort(false)
-    setMode(next)
-    setSelection(undefined)
-    setDetail('')
-  }
-  const option = (key: string, chosen: boolean, press: () => void, titleKey = key) => (
-    <Pressable
-      key={key}
-      accessibilityRole="button"
-      accessibilityLabel={t('progress.' + key)}
-      accessibilityState={{ selected: chosen }}
-      onPress={press}
-      className={`min-h-[48px] grow shrink justify-center rounded-[14px] p-2 active:opacity-70 ${chosen ? 'bg-action-primary' : 'bg-surface-menu'}`}
-    >
-      <Text className={`text-center font-semibold ${chosen ? 'text-action-ink' : 'text-content-primary'}`}>{t('progress.' + titleKey)}</Text>
-    </Pressable>
-  )
   return (
     <View ref={viewport} collapsable={false} className="flex-1" onLayout={updateInset}>
-      <FlatList<IContributionRow>
+      <FlatList<IMovement>
+        importantForAccessibility={detail ? 'no-hide-descendants' : 'auto'}
+        accessibilityElementsHidden={detail}
         ref={list}
         style={{ marginBottom: overlap }}
         onScroll={(event) => {
@@ -79,88 +58,82 @@ export const Reports = ({ report, header }: IReportsProps) => {
         ListHeaderComponent={
           <View className="gap-2 mb-3">
             {header}
-            <View className="flex-row gap-2">
-              {(['muscles', 'exercises'] as const).map((key) =>
-                option(key, key === active, () => choose(key), width / fontScale < 300 ? (key === 'muscles' ? 'groups' : 'movements') : key),
-              )}
-            </View>
             {!!report.count && (
               <>
-                <Text className="text-lg font-bold text-content-primary">
+                <Text className="text-content-primary">
                   {t('progress.sessions')} · {report.sessions} · {t('list.stats.setCount', { count: report.count })}
                 </Text>
                 <Text className="text-content-primary">{t('progress.coverage', { covered: report.covered, total: report.count })}</Text>
-                {!!missing &&
-                  option('missing', active === 'missing', () => {
-                    choose('missing')
-                    setQuery('')
-                  })}
-                <ReportSearch label={t('progress.search') + ' - ' + t('progress.' + active)} value={query} onChange={setQuery} />
-                {compact && (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t('progress.sort') + ', ' + t('progress.' + sort)}
-                    accessibilityState={{ expanded: showSort }}
-                    onPress={() => setShowSort(!showSort)}
-                    className="min-h-[48px] flex-row items-center justify-center gap-2 rounded-[14px] bg-surface-menu p-2 active:opacity-70"
-                  >
-                    <Text className="shrink text-center font-semibold text-content-primary">{t('progress.' + sort)}</Text>
-                    <Ionicons name={showSort ? 'chevron-up' : 'chevron-down'} size={20} className="!text-icon-affordance" />
-                  </Pressable>
-                )}
-                {(!compact || showSort) && (
-                  <View className="flex-row flex-wrap gap-1">
-                    {(['most', 'least', 'name'] as const).map((key) =>
-                      option(key, key === sort, () => {
-                        setSort(key)
-                        setShowSort(false)
-                      }),
-                    )}
-                  </View>
-                )}
               </>
             )}
+            {(!!missing || mode === 'missing') && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityState={{ selected: mode === 'missing' }}
+                className={`min-h-[48px] justify-center rounded-[14px] p-2 ${mode === 'missing' ? 'bg-action-primary' : 'bg-surface-menu'}`}
+                onPress={() => {
+                  setMode(mode === 'missing' ? 'exercises' : 'missing')
+                  setSelection(undefined)
+                  setQuery('')
+                }}
+              >
+                <Text className={`text-center font-semibold ${mode === 'missing' ? 'text-action-ink' : 'text-content-primary'}`}>
+                  {t('progress.missing')}
+                </Text>
+              </Pressable>
+            )}
+            <ReportSearch label={t('progress.search') + ' - ' + t('progress.' + mode)} value={query} onChange={setQuery} />
+            <ReportSort sort={sort} setSort={setSort} />
           </View>
         }
         data={visible}
-        keyExtractor={(row) => active + ':' + row.id}
+        keyExtractor={(row) => mode + ':' + row.id}
         ListEmptyComponent={
           <Text className="py-6 text-center text-lg text-content-primary">
             {t(!report.count ? 'progress.empty' : !rows.length ? 'progress.absent' : 'progress.none')}
           </Text>
         }
         renderItem={({ item: row }) => {
-          const chosen = row.id === selection && active === mode
+          const chosen = row.id === selection
           return (
             <View className="mb-2 rounded-[14px] border border-outline-row px-3">
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ expanded: chosen }}
+                accessibilityState={{ selected: chosen }}
                 className="min-h-[60px] gap-2 py-3 active:opacity-70"
                 onPress={() => {
-                  setSelection(chosen ? undefined : row.id)
-                  setDetail('')
+                  Keyboard.dismiss()
+                  setSelection(row.id)
+                  onDetail(true)
+                  setFilter('')
                 }}
               >
                 <View className="flex-row flex-wrap gap-2 justify-between">
                   <Text className="shrink text-lg font-bold text-content-primary">{row.name}</Text>
                   <Text className="text-base text-content-primary">
-                    {t('list.stats.setCount', { count: row.sets })} {chosen ? '▴' : '▾'}
+                    {t('list.stats.setCount', { count: row.sets })} · {t('progress.sessions')} · {row.sessions.size}
                   </Text>
                 </View>
               </Pressable>
-              {chosen && <Breakdown selected={row.item} movements={report.movements} query={detail} onChange={setDetail} />}
             </View>
           )
         }}
       />
+      {detail && selection !== undefined && (
+        <ReportDetail name={selection} close={() => onDetail(false)}>
+          {periodControl}
+          {selected ? (
+            <>
+              <Text className="text-content-primary">
+                {t('progress.sessions')} · {selected.sessions.size} · {t('list.stats.setCount', { count: selected.sets })}
+              </Text>
+              <Breakdown selected={selected} movements={report.movements} query={filter} onChange={setFilter} />
+            </>
+          ) : (
+            <Text className="text-content-primary">{t('progress.empty')}</Text>
+          )}
+        </ReportDetail>
+      )}
     </View>
   )
-}
-
-interface IContributionRow {
-  id: string
-  name: string
-  sets: number
-  item: IMovement | IWeeklyMuscleStats
 }

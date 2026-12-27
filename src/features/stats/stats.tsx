@@ -14,8 +14,14 @@ import { getReport } from './weekly-stats'
 import { SESSIONS, EXERCISE_DATA } from '@/store/keys'
 import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
+import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
 
 export const Stats = () => {
+  const owner = useUsersStore(getActiveUsername)
+  return <Progress key={owner} />
+}
+
+const Progress = () => {
   const { t, i18n } = useTranslation()
   const sessions = useSessionsStore(({ [SESSIONS]: sessions }) => sessions)
   const describedExercises = useExerciseDataStore(({ [EXERCISE_DATA]: exercises }) => exercises)
@@ -39,52 +45,59 @@ export const Stats = () => {
   )
 
   const summaries = useMemo(() => summarizeMuscles(report, range), [report, range])
-  const [reports, setReports] = useState(false)
+  const [exercises, setExercises] = useState(false)
+  const [detail, setDetail] = useState(false)
   useFocusEffect(
     useCallback(() => {
-      if (!reports) return
+      if (!detail) return
       const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-        setReports(false)
+        setDetail(false)
         return true
       })
       return () => sub.remove()
-    }, [reports]),
+    }, [detail]),
   )
   const selector = <PeriodSelector today={today} period={period} onChange={setPeriod} />
-  const toggle = (
-    <Pressable
-      accessibilityRole="button"
-      className="min-h-[48px] justify-center rounded-[14px] bg-surface-menu px-3 active:opacity-70"
-      onPress={() => {
-        Keyboard.dismiss()
-        setReports(!reports)
-      }}
-    >
-      <Text className="text-center font-semibold text-content-primary">{t(reports ? 'action.back' : 'progress.reports')}</Text>
-    </Pressable>
+  const header = (
+    <>
+      <View className="flex-row gap-1">
+        {(['groups', 'movements'] as const).map((key) => {
+          const chosen = exercises === (key === 'movements')
+          return (
+            <Pressable
+              key={key}
+              accessibilityRole="button"
+              accessibilityState={{ selected: chosen }}
+              className={`flex-1 min-h-[48px] justify-center rounded-[14px] p-2 active:opacity-70 ${chosen ? 'bg-action-primary' : 'bg-surface-menu'}`}
+              onPress={() => {
+                Keyboard.dismiss()
+                setExercises(key === 'movements')
+              }}
+            >
+              <Text className={`text-center font-semibold ${chosen ? 'text-action-ink' : 'text-content-primary'}`}>{t('progress.' + key)}</Text>
+            </Pressable>
+          )
+        })}
+      </View>
+      {selector}
+    </>
   )
   return (
     <>
-      <View className={reports ? 'hidden' : 'flex-1'}>
+      <View className={exercises ? 'hidden' : 'flex-1'}>
         <MuscleOverview
           showMap={isComparisonPeriod(range)}
           summaries={summaries}
-          selector={reports ? null : selector}
-          reports={reports ? null : toggle}
-          empty={!report.count}
+          selector={exercises ? null : header}
+          periodControl={selector}
+          report={report}
+          detail={!exercises && detail}
+          onDetail={setDetail}
         />
       </View>
-      {reports && (
-        <Reports
-          report={report}
-          header={
-            <>
-              {toggle}
-              {selector}
-            </>
-          }
-        />
-      )}
+      <View className={exercises ? 'flex-1' : 'hidden'}>
+        <Reports periodControl={selector} report={report} header={exercises ? header : null} detail={exercises && detail} onDetail={setDetail} />
+      </View>
     </>
   )
 }

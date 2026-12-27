@@ -2,16 +2,21 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FlatList, Keyboard, Pressable, Text, View } from 'react-native'
 
+import { Breakdown } from './breakdown'
 import { compare, legend } from './comparison'
 import { metrics, metricValue, muscleRows } from './metric'
 import type { TMetric } from './metric'
 import { MetricResult } from './metric-result'
 import { MuscleMap } from './muscle-map'
 import type { IMuscleSummary } from './muscle-summary'
+import type { TSort } from './report'
+import { ReportDetail } from './report-detail'
 import { ReportSearch } from './report-search'
+import { ReportSort } from './report-sort'
 import { StatusLabel } from './status-label'
 import { TargetDetail } from './target-detail'
 import { useReportKeyboard } from './use-report-keyboard'
+import type { getReport } from './weekly-stats'
 
 import { MusclesReadable, type TMuscle } from '@/global/constants'
 import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
@@ -20,28 +25,37 @@ interface IOverviewProps {
   showMap: boolean
   summaries: Map<TMuscle, IMuscleSummary>
   selector: ReactNode
-  reports: ReactNode
-  empty: boolean
+  report: ReturnType<typeof getReport>
+  periodControl: ReactNode
+  detail: boolean
+  onDetail: (open: boolean) => void
 }
 
-export const MuscleOverview = ({ showMap, summaries, selector, reports, empty }: IOverviewProps) => {
+export const MuscleOverview = ({ showMap, summaries, selector, report, periodControl, detail, onDetail }: IOverviewProps) => {
   const { t, i18n } = useTranslation()
   const owner = useUsersStore(getActiveUsername)
   const [metric, setMetric] = useState<TMetric>('sets')
   const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState('')
   const [selection, setSelection] = useState<TMuscle>()
-  const { viewport, list, overlap, updateInset, revealField, offset } = useReportKeyboard<ReturnType<typeof muscleRows>[number]>(!selection)
+  const { viewport, list, overlap, updateInset, revealField, offset } = useReportKeyboard<ReturnType<typeof muscleRows>[number]>(
+    !!selector && !detail,
+  )
   const name = (id: TMuscle) => t(MusclesReadable.get(id) ?? '')
   const targets = useUsersStore((state) => state.targets)
   const results =
     showMap && targets ? new Map(Array.from(summaries, ([id, summary]) => [id, compare(summary.total, metric, targets[id]?.[metric])])) : undefined
-  const rows = muscleRows(summaries, name, query, i18n.language)
+  const [sort, setSort] = useState<TSort>('most')
+  const rows = muscleRows(summaries, name, query, i18n.language, sort)
   const selected = selection && summaries.get(selection)
   const open = (id: TMuscle) => {
     Keyboard.dismiss()
+    setFilter('')
+    onDetail(true)
     setSelection(id)
   }
-  const close = () => setSelection(undefined)
+  const close = () => onDetail(false)
+  const recorded = report.muscles.find((row) => row.muscle === selection)
   const switcher = (
     <View className="flex-row gap-1">
       {metrics.map((key) => {
@@ -64,6 +78,8 @@ export const MuscleOverview = ({ showMap, summaries, selector, reports, empty }:
   return (
     <View ref={viewport} collapsable={false} className="flex-1" onLayout={updateInset}>
       <FlatList
+        importantForAccessibility={detail ? 'no-hide-descendants' : 'auto'}
+        accessibilityElementsHidden={detail}
         ref={list}
         style={{ marginBottom: overlap }}
         onScroll={(event) => {
@@ -80,7 +96,6 @@ export const MuscleOverview = ({ showMap, summaries, selector, reports, empty }:
           <View className="gap-2 mb-2">
             {selector}
             {switcher}
-            {reports}
             {showMap && <MuscleMap results={results ?? new Map()} selection={selection} open={open} />}
             {results && (
               <View className="flex-row flex-wrap justify-center gap-x-3 gap-y-1">
@@ -89,8 +104,9 @@ export const MuscleOverview = ({ showMap, summaries, selector, reports, empty }:
                 ))}
               </View>
             )}
-            {empty && <Text className="text-content-primary">{t('progress.empty')}</Text>}
+            {!report.count && <Text className="text-content-primary">{t('progress.empty')}</Text>}
             <ReportSearch label={t('progress.search') + ' - ' + t('progress.groups')} value={query} onChange={setQuery} />
+            <ReportSort sort={sort} setSort={setSort} />
           </View>
         }
         data={rows}
@@ -108,27 +124,36 @@ export const MuscleOverview = ({ showMap, summaries, selector, reports, empty }:
           </Pressable>
         )}
       />
-      {selection && selected && (
-        <TargetDetail key={owner} muscle={selection} name={name(selection)} metric={metric} close={close} switcher={switcher}>
-          {showMap && <MuscleMap results={results ?? new Map()} selection={selection} />}
-          {metrics.map((key) => (
-            <View key={key} className={`gap-1 rounded-xl p-2 ${metric === key ? 'bg-surface-menu' : ''}`}>
-              <Text className="text-base font-semibold text-content-primary">{t(key === 'tension' ? 'list.stats.tension' : 'progress.' + key)}</Text>
-              <MetricResult
-                work={selected.total}
-                metric={key}
-                range={results && targets?.[selection]?.[key]}
-                result={results && compare(selected.total, key, targets?.[selection]?.[key])}
-              />
-              {key === 'volume' && selected.total.volume.every((value) => value === null) && (
-                <Text className="text-content-primary">{t('progress.repRequired')}</Text>
-              )}
-              {selected.weekly && (
-                <Text className="text-content-primary">{t('progress.weekly', { value: metricValue(selected.weekly, key, i18n.language, t) })}</Text>
-              )}
-            </View>
-          ))}
-        </TargetDetail>
+      {detail && selection && selected && (
+        <ReportDetail name={name(selection)} close={close}>
+          <TargetDetail key={owner} muscle={selection} name={name(selection)} metric={metric} header={periodControl} switcher={switcher}>
+            {showMap && <MuscleMap results={results ?? new Map()} selection={selection} />}
+            {metrics.map((key) => (
+              <View key={key} className={`gap-1 rounded-xl p-2 ${metric === key ? 'bg-surface-menu' : ''}`}>
+                <Text className="text-base font-semibold text-content-primary">
+                  {t(key === 'tension' ? 'list.stats.tension' : 'progress.' + key)}
+                </Text>
+                <MetricResult
+                  work={selected.total}
+                  metric={key}
+                  range={results && targets?.[selection]?.[key]}
+                  result={results && compare(selected.total, key, targets?.[selection]?.[key])}
+                />
+                {key === 'volume' && selected.total.volume.every((value) => value === null) && (
+                  <Text className="text-content-primary">{t('progress.repRequired')}</Text>
+                )}
+                {selected.weekly && (
+                  <Text className="text-content-primary">{t('progress.weekly', { value: metricValue(selected.weekly, key, i18n.language, t) })}</Text>
+                )}
+              </View>
+            ))}
+            {recorded ? (
+              <Breakdown selected={recorded} movements={report.movements} query={filter} onChange={setFilter} />
+            ) : (
+              <Text className="text-content-primary">{t('progress.absent')}</Text>
+            )}
+          </TargetDetail>
+        </ReportDetail>
       )}
     </View>
   )
