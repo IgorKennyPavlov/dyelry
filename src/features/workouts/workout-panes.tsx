@@ -24,7 +24,7 @@ export const WorkoutPanes = ({ parent, children }: IWorkoutPanesProps) => {
           ref={viewport}
           collapsable={false}
           onLayout={updateInset}
-          style={{ width: pane + left, flexShrink: 1, paddingLeft: left, paddingBottom: overlap, overflow: 'hidden' }}
+          style={{ width: pane + left, maxWidth: '46%', flexShrink: 1, paddingLeft: left, paddingBottom: overlap, overflow: 'hidden' }}
           className="border-r border-outline-separator"
         >
           {parent}
@@ -33,7 +33,13 @@ export const WorkoutPanes = ({ parent, children }: IWorkoutPanesProps) => {
       {/* Native layout can shrink before JS receives the new dimensions. Let the parent absorb that first pass. */}
       <View
         key="focused"
-        style={{ flexGrow: 1, flexBasis: pane ? 356 * Math.max(1, fontScale) + right : 0, maxWidth: '100%', paddingRight: pane ? right : 0 }}
+        style={{
+          flexGrow: 1,
+          flexBasis: 0,
+          minWidth: pane ? 356 * Math.max(1, fontScale) + right : 0,
+          maxWidth: '100%',
+          paddingRight: pane ? right : 0,
+        }}
       >
         {children}
       </View>
