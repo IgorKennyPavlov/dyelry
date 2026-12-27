@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { EXERCISE_DETAIL_ROUTE } from '../workout-routes'
 import { timerState, formatElapsed } from './timer-state'
 
+import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { getIntervalSeconds } from '@/global/helpers'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import type { ISessionProps } from '@/global/types'
@@ -25,6 +26,7 @@ const elapsed = (start?: Date) => (start ? Math.max(0, getIntervalSeconds(new Da
 
 export const TimerAttempt = ({ sessionID, exerciseID, setID }: TTimerParams) => {
   const { t } = useTranslation()
+  const { colors } = useAppAppearance()
   const router = useRouter()
   const navigation = useNavigation()
   const closeToExercise = useCallback(
@@ -115,7 +117,12 @@ export const TimerAttempt = ({ sessionID, exerciseID, setID }: TTimerParams) => 
       <Stack.Screen options={{ headerShown: false }} />
       <SafeAreaView className="flex-1 bg-surface-app">
         <View className="flex-row items-center pr-4 py-2">
-          <HeaderBackButton accessibilityLabel={t('action.back')} displayMode="minimal" onPress={closeToExercise} />
+          <HeaderBackButton
+            tintColor={colors.content.primary}
+            accessibilityLabel={t('action.back')}
+            displayMode="minimal"
+            onPress={closeToExercise}
+          />
           <Text numberOfLines={1} className="flex-1 text-xl font-bold text-content-primary">
             {exercise?.title}
           </Text>
