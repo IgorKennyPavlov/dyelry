@@ -13,9 +13,12 @@ const usersSchema = z.object({
   state: z.union([z.object({ [USERS]: users }), z.strictObject({})]),
 })
 
-export const decodeUsers = (text: string): TUsers => {
-  const { state } = usersSchema.parse(JSON.parse(text))
-  return USERS in state ? state[USERS] : {}
+export const decodeIndex = (text: string) => {
+  const data = JSON.parse(text)
+  const { state } = usersSchema.parse(data)
+  const weeklyTargets: unknown = data.state.weeklyTargets
+  return { users: USERS in state ? state[USERS] : {}, weeklyTargets }
 }
 
-export const encodeUsers = (users: TUsers) => JSON.stringify({ state: { [USERS]: users }, version: 0 })
+export const decodeUsers = (text: string) => decodeIndex(text).users
+export const encodeUsers = (users: TUsers, weeklyTargets?: unknown) => JSON.stringify({ state: { [USERS]: users, weeklyTargets }, version: 0 })

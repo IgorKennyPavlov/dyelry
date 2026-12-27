@@ -1,16 +1,17 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FlatList, Keyboard, Modal, Pressable, ScrollView, Text, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { FlatList, Keyboard, Pressable, Text, View } from 'react-native'
 
 import { metrics, metricValue, muscleRows } from './metric'
 import type { TMetric } from './metric'
 import { MuscleMap } from './muscle-map'
 import type { IMuscleSummary } from './muscle-summary'
 import { ReportSearch } from './report-search'
+import { TargetDetail } from './target-detail'
 import { useReportKeyboard } from './use-report-keyboard'
 
 import { MusclesReadable, type TMuscle } from '@/global/constants'
+import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
 
 interface IOverviewProps {
   showMap: boolean
@@ -23,6 +24,7 @@ interface IOverviewProps {
 export const MuscleOverview = ({ showMap, summaries, selector, reports, empty }: IOverviewProps) => {
   const { t, i18n } = useTranslation()
   const { viewport, list, overlap, updateInset, revealField, offset } = useReportKeyboard<ReturnType<typeof muscleRows>[number]>()
+  const owner = useUsersStore(getActiveUsername)
   const [metric, setMetric] = useState<TMetric>('sets')
   const [query, setQuery] = useState('')
   const [selection, setSelection] = useState<TMuscle>()
@@ -94,40 +96,18 @@ export const MuscleOverview = ({ showMap, summaries, selector, reports, empty }:
         )}
       />
       {selection && selected && (
-        <Modal transparent onRequestClose={close}>
-          <SafeAreaView className="flex-1 justify-center bg-black/50 p-3">
-            <ScrollView accessibilityViewIsModal className="grow-0 rounded-[14px] bg-surface-app" contentContainerClassName="gap-3 p-3">
-              <View className="flex-row items-center gap-2">
-                <Text accessibilityRole="header" className="flex-1 text-xl font-bold text-content-primary">
-                  {name(selection)}
-                </Text>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('action.back')}
-                  className="min-h-[48px] min-w-[48px] justify-center"
-                  onPress={close}
-                >
-                  <Text className="text-center text-2xl text-content-primary">×</Text>
-                </Pressable>
-              </View>
-              {switcher}
-              {showMap && <MuscleMap selection={selection} />}
-              {metrics.map((key) => (
-                <View key={key} className={`gap-1 rounded-xl p-2 ${metric === key ? 'bg-surface-menu' : ''}`}>
-                  <Text className="text-base font-semibold text-content-primary">
-                    {t(key === 'tension' ? 'list.stats.tension' : 'progress.' + key)}
-                  </Text>
-                  <Text className="text-lg text-content-primary">{metricValue(selected.total, key, i18n.language, t)}</Text>
-                  {selected.weekly && (
-                    <Text className="text-content-primary">
-                      {t('progress.weekly', { value: metricValue(selected.weekly, key, i18n.language, t) })}
-                    </Text>
-                  )}
-                </View>
-              ))}
-            </ScrollView>
-          </SafeAreaView>
-        </Modal>
+        <TargetDetail key={owner} muscle={selection} name={name(selection)} metric={metric} close={close} switcher={switcher}>
+          {showMap && <MuscleMap selection={selection} />}
+          {metrics.map((key) => (
+            <View key={key} className={`gap-1 rounded-xl p-2 ${metric === key ? 'bg-surface-menu' : ''}`}>
+              <Text className="text-base font-semibold text-content-primary">{t(key === 'tension' ? 'list.stats.tension' : 'progress.' + key)}</Text>
+              <Text className="text-lg text-content-primary">{metricValue(selected.total, key, i18n.language, t)}</Text>
+              {selected.weekly && (
+                <Text className="text-content-primary">{t('progress.weekly', { value: metricValue(selected.weekly, key, i18n.language, t) })}</Text>
+              )}
+            </View>
+          ))}
+        </TargetDetail>
       )}
     </View>
   )

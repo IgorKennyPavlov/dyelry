@@ -10,6 +10,6 @@ I want to see which muscles are below, within or above the weekly range I chose 
 - No target carries no judgment. An unavailable measurement must never look like a missed goal. Show why volume is unavailable for timed-only work. Distinguish this from a measured zero. Keep status consistent after editing or removing a range, changing dates, correcting Exercise Data and switching profiles.
 - Show a personal comparison only. Keep health recommendations and historical trends out of this work.
 
-Requires items 3 and 4 in the [Progress redesign](../../README.md#progress-redesign).
+Requires items 3 and [4](../../tasks/2026-12-27-edit-weekly-muscle-targets.md) in the [Progress redesign](../../README.md#progress-redesign).
 
 [Implementation plan](plan/implementation.md)

@@ -235,10 +235,10 @@ export const recoverProfileDeletion = (key?: string) => {
   deletion.delete()
 }
 
-export const saveUserIndex = (users: TUsers, deleted?: string) => {
+export const saveUserIndex = (users: TUsers, deleted?: string, weeklyTargets?: unknown) => {
   recoverProfileDeletion()
   resolveStoreFile(USERS)
-  const text = encodeUsers(users)
+  const text = encodeUsers(users, weeklyTargets)
   if (!deleted || ownsProfileFiles(users, deleted)) return replaceStoreFile(USERS, text)
 
   const publication = attempt(() => replaceStoreFile(USERS, text, () => stageProfileDeletion(deleted)))

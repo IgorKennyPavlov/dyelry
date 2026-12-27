@@ -1370,3 +1370,61 @@ test('set validation requires finite numeric input for newly entered metrics', (
   }
   expect(setFormSchema.parse({ weight: '0', reps: '2', comment: '' })).toMatchObject({ weight: 0, reps: 2 })
 })
+
+describe('weekly targets in the profile index', () => {
+  const state = useUsersStore.getState
+  const first = { Pecs: { sets: [0, 4] as [number, number] } }
+  test('isolates edits across reload, sign-out, switching, failed deletion and name reuse', () => {
+    files.set(path(USERS), JSON.stringify({ version: 0, state: { users: { Alice: true, Bob: false } } }))
+    const workoutFile = seedFile(SESSIONS, raw(SESSIONS, [], WORKOUT_VERSION), 'Alice')
+    const bytes = files.get(workoutFile)
+    state().load()
+    const blank = state().targets
+    assert(blank)
+    expect(blank).toEqual({})
+    expect(state().saveTargets('Alice', blank, first)).toBe(true)
+    expect(files.get(workoutFile)).toBe(bytes)
+    expect(state().saveTargets('Alice', state().targets!, {})).toBe(true)
+    state().load()
+    expect(state().targets).toEqual({})
+    expect(state().saveTargets('Alice', state().targets!, first)).toBe(true)
+    state().signOut()
+    expect(state().targets).toBeNull()
+    state().selectUser('Bob')
+    expect(state().targets).toEqual({})
+    expect(state().saveTargets('Alice', blank, first)).toBe(false)
+    expect(state().saveTargets('Bob', state().targets!, { Pecs: { sets: [1, 1] } })).toBe(true)
+    state().selectUser('Alice')
+    state().load()
+    expect(state().targets).toEqual(first)
+    const original = state().targets!
+    failAfterWriting = true
+    expect(state().saveTargets('Alice', original, {})).toBe(false)
+    expect(state().targets).toBe(original)
+    failAfterWriting = false
+    interceptDelete = (uri) => {
+      if (uri === workoutFile) throw new Error('Blocked')
+    }
+    state().deleteUser('Alice')
+    interceptDelete = undefined
+    state().load()
+    expect(state().targets).toEqual(first)
+    state().deleteUser('Alice')
+    state().addUser('Alice')
+    state().selectUser('Alice')
+    expect(state().targets).toEqual({})
+    expect(state().saveTargets('Alice', original, first)).toBe(false)
+    state().selectUser('Bob')
+    expect(state().targets).toEqual({ Pecs: { sets: [1, 1] } })
+  })
+  test('keeps unreadable preferences during profile changes', () => {
+    const weeklyTargets = { 'profile:Alice': { Pecs: { sets: [5, 2] } } }
+    files.set(path(USERS), JSON.stringify({ version: 0, state: { users: { Alice: true, Bob: false }, weeklyTargets } }))
+    state().load()
+    expect(getActiveUsername(state())).toBe('Alice')
+    expect(state().targets).toBeNull()
+    state().selectUser('Bob')
+    expect(state().saveTargets('Bob', state().targets!, first)).toBe(true)
+    expect(JSON.parse(files.get(path(USERS))!).state.weeklyTargets).toMatchObject(weeklyTargets)
+  })
+})

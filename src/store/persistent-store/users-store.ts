@@ -3,14 +3,18 @@ import { produce } from 'immer'
 import { create } from 'zustand'
 
 import { recoverProfileDeletion, replaceStoreFile, resolveStoreFile, saveUserIndex } from './store-files'
-import { decodeUsers, encodeUsers } from './users-json'
+import { decodeIndex, encodeUsers } from './users-json'
 import type { TUsers } from './users-json'
+import { readTargets, updateTargets } from './weekly-targets'
+import type { TTargets } from './weekly-targets'
 import { USERS } from '../keys'
 
 import { attempt } from '@/global/attempt'
 
 interface IUsersStore {
   [USERS]: TUsers
+  targets: TTargets | null
+  saveTargets: (owner: string, original: TTargets, next: TTargets) => boolean
   load: () => void
   addUser: (name: string) => boolean
   selectUser: (name: string) => void
@@ -20,6 +24,12 @@ interface IUsersStore {
 
 export const useUsersStore = create<IUsersStore>()((set, get) => {
   let loaded = false
+  let preferences: unknown
+
+  const publish = (users: TUsers) => {
+    const owner = activeName(users)
+    set({ [USERS]: users, targets: owner ? readTargets(preferences, owner) : null })
+  }
 
   const save = (edit: (users: TUsers) => void, deleteName?: string) => {
     const saved = attempt(() => {
@@ -28,8 +38,10 @@ export const useUsersStore = create<IUsersStore>()((set, get) => {
       const users = produce(current, edit)
       if (current === users) return
 
-      saveUserIndex(users, deleteName)
-      set({ [USERS]: users })
+      const next = deleteName ? updateTargets(preferences, deleteName) : preferences
+      saveUserIndex(users, deleteName, next)
+      preferences = next
+      publish(users)
     })
     if (saved.ok) return true
 
@@ -40,14 +52,26 @@ export const useUsersStore = create<IUsersStore>()((set, get) => {
 
   return {
     [USERS]: {},
+    targets: null,
+    saveTargets: (owner, original, next) => {
+      const state = get()
+      if (!loaded || owner !== getActiveUsername(state) || original !== state.targets) return false
+      return attempt(() => {
+        const updated = updateTargets(preferences, owner, next)
+        saveUserIndex(state.users, undefined, updated)
+        preferences = updated
+        publish(state.users)
+      }).ok
+    },
     load: () => {
       loaded = false
       recoverProfileDeletion()
       const file = resolveStoreFile(USERS)
-      const users = file.exists ? decodeUsers(file.textSync()) : {}
+      const { users, weeklyTargets } = file.exists ? decodeIndex(file.textSync()) : { users: {}, weeklyTargets: undefined }
+      preferences = weeklyTargets
       if (!file.exists) replaceStoreFile(USERS, encodeUsers(users))
       loaded = true
-      set({ [USERS]: users })
+      publish(users)
     },
     addUser: (name) =>
       save((users) => {
@@ -76,4 +100,5 @@ export const useUsersStore = create<IUsersStore>()((set, get) => {
   }
 })
 
-export const getActiveUsername = (state: IUsersStore) => Object.keys(state[USERS]).find((name) => state[USERS][name])
+const activeName = (users: TUsers) => Object.keys(users).find((name) => users[name])
+export const getActiveUsername = (state: IUsersStore) => activeName(state[USERS])
