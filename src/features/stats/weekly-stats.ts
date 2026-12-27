@@ -1,6 +1,8 @@
+import { getPeriodRange, selectSessions } from './period'
+
 import { MusclesReadable, Sides, TrackingModes } from '@/global/constants'
 import type { TMuscle, TSide } from '@/global/constants'
-import { getCompletedSetSeconds, getSessionInterval } from '@/global/helpers'
+import { getCompletedSetSeconds } from '@/global/helpers'
 import type { IExerciseDataProps, ISessionProps } from '@/global/types'
 
 export type TSideTotals = [left: number | null, right: number | null]
@@ -21,17 +23,15 @@ const addSideValue = (totals: TSideTotals, side: TSide | undefined, value: numbe
   if (side !== Sides.Left) totals[1] = (totals[1] ?? 0) + value
 }
 
-export const getWeeklyStats = (sessions: ISessionProps[], exerciseData: Record<string, IExerciseDataProps>, now = new Date()) => {
-  const weekAgo = new Date(now)
-  weekAgo.setDate(weekAgo.getDate() - 7)
+export const getWeeklyStats = (sessions: ISessionProps[], exerciseData: Record<string, IExerciseDataProps>, now = new Date()) =>
+  getStats(selectSessions(sessions, getPeriodRange(7, now)), exerciseData)
+
+export const getStats = (sessions: ISessionProps[], exerciseData: Record<string, IExerciseDataProps>) => {
   const totals = new Map<TMuscle, IWeeklyTotals>(
     [...MusclesReadable.keys()].map((muscle) => [muscle, { sets: 0, volume: [null, null], tension: [null, null], exposure: [null, null] }]),
   )
 
   sessions.forEach((session) => {
-    const [start] = getSessionInterval(session)
-    if (!start || !Number.isFinite(start.valueOf()) || start < weekAgo) return
-
     session.exercises?.forEach(({ title, sets }) => {
       if (!Object.hasOwn(exerciseData, title)) return
       const { bodyWeightRate, loadingDistribution, trackingMode, tensionPercentage } = exerciseData[title]

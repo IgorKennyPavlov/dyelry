@@ -63,6 +63,19 @@
   },
   "list": {
     "stats": {
+      "period": {
+        "title": "Reporting period",
+        "7": "Last 7 days",
+        "30": "Last 30 days",
+        "90": "Last 90 days",
+        "all": "All time",
+        "previous": "Previous period",
+        "next": "Next period",
+        "from": "From",
+        "to": "Through",
+        "invalid": "Choose a start date on or before the end date. Both must be today or earlier.",
+        "apply": "Apply dates"
+      },
       "setCount_one": "{{count}} set",
       "setCount_other": "{{count}} sets",
       "volume": "Rep volume",
