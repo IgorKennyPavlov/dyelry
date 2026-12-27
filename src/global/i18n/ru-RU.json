@@ -311,6 +311,13 @@
     }
   },
   "progress": {
+    "sets": "Подходы",
+    "volume": "Объем",
+    "tension": "Время",
+    "reports": "Отчеты",
+    "unavailable": "Нет данных",
+    "duration": "{{value}} мин:сек",
+    "weekly": "В среднем за неделю: {{value}}",
     "sort": "Сортировка",
     "groups": "Мышцы",
     "muscles": "Подходы по группам мышц",

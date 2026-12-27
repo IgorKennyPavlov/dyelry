@@ -313,6 +313,13 @@
     }
   },
   "progress": {
+    "sets": "Sets",
+    "volume": "Volume",
+    "tension": "Tension",
+    "reports": "Reports",
+    "unavailable": "Unavailable",
+    "duration": "{{value}} min:sec",
+    "weekly": "Weekly average: {{value}}",
     "sort": "Sort by",
     "groups": "Muscles",
     "muscles": "Sets by muscle group",
