@@ -130,9 +130,9 @@ All nine migration work items are recorded as specs. The table records their ori
 
 ## Dependency updates
 
-The versions and advisories in these work items reflect the December 6, 2026 review. Recheck release ages, peer ranges, and current advisories before implementation. Use exact direct pins and review lockfile changes. Run a frozen-lockfile install and `bun run check` for each implementation. For security work, compare the audit before and after the update.
+Recheck release ages, peer ranges and current advisories before implementation. Use exact direct pins, respect the [seven-day release age](../../bunfig.toml) and review lockfile changes. Run a frozen-lockfile install, `bun run check` and `bun test` for each implementation. For security work, compare the unfiltered audit before and after the update.
 
-Start with Zod and Babel and the compatible transitive fixes. Apply SDK 54 maintenance after the storage move. Verify native compatibility before adopting the larger framework, styling, and toolchain changes. Each work item has its own scope and verification.
+The [December 28 review](specs/2026-12-28-refresh-project-dependencies.md) covers Bun, security fixes and application and development dependencies. Recheck the Expo SDK 58 package group separately from December 30. Verify native compatibility before adopting framework, styling and toolchain changes.
 
 | Work item | Focus |
 | --- | --- |
