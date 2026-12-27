@@ -1,30 +1,36 @@
-import { useEffect, useRef, useState, type ComponentRef } from 'react'
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react'
 import type { FlatList, View } from 'react-native'
 import { Keyboard, TextInput } from 'react-native'
 
-export const useReportKeyboard = <T>() => {
+export const useReportKeyboard = <T>(enabled = true) => {
   const viewport = useRef<ComponentRef<typeof View>>(null)
   const list = useRef<FlatList<T>>(null)
   const offset = useRef(0)
   const [overlap, setOverlap] = useState(0)
 
   // Android can resize the window or overlay the list in edge-to-edge mode.
-  const updateInset = () => {
+  const updateInset = useCallback(() => {
+    if (!enabled) return
     viewport.current?.measureInWindow((_, top, _width, height) => {
       const keyboard = Keyboard.metrics()
       setOverlap(keyboard ? Math.max(0, top + height - keyboard.screenY) : 0)
     })
-  }
+  }, [enabled])
   useEffect(() => {
+    if (!enabled) {
+      setOverlap(0)
+      return
+    }
     const show = Keyboard.addListener('keyboardDidShow', updateInset)
     const hide = Keyboard.addListener('keyboardDidHide', updateInset)
     return () => {
       show.remove()
       hide.remove()
     }
-  }, [])
+  }, [enabled, updateInset])
 
   const revealField = () => {
+    if (!enabled) return
     const input = TextInput.State.currentlyFocusedInput()
     const frame = viewport.current
     if (!input || !frame || !Keyboard.isVisible()) return

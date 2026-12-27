@@ -23,11 +23,11 @@ interface IOverviewProps {
 
 export const MuscleOverview = ({ showMap, summaries, selector, reports, empty }: IOverviewProps) => {
   const { t, i18n } = useTranslation()
-  const { viewport, list, overlap, updateInset, revealField, offset } = useReportKeyboard<ReturnType<typeof muscleRows>[number]>()
   const owner = useUsersStore(getActiveUsername)
   const [metric, setMetric] = useState<TMetric>('sets')
   const [query, setQuery] = useState('')
   const [selection, setSelection] = useState<TMuscle>()
+  const { viewport, list, overlap, updateInset, revealField, offset } = useReportKeyboard<ReturnType<typeof muscleRows>[number]>(!selection)
   const name = (id: TMuscle) => t(MusclesReadable.get(id) ?? '')
   const rows = muscleRows(summaries, name, query, i18n.language)
   const selected = selection && summaries.get(selection)
