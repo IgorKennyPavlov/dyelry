@@ -4,6 +4,8 @@ import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable, View } from 'react-native'
 
+import { achievedRate } from './achieved-rate'
+
 import { TrackingModes } from '@/global/constants'
 import { getIntervalSeconds } from '@/global/helpers'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
@@ -40,12 +42,7 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
   const kgPerMin = useMemo(() => {
     if (isTimed || !duration) return '--'
 
-    const sets = targetExercise.sets || []
-    const weightSum = sets.reduce((acc, cur) => acc + (cur.weight || 0) * (cur.reps || 0), 0)
-
-    if (!weightSum) return '--'
-
-    return Math.round(weightSum / duration)
+    return achievedRate(targetExercise.sets ?? [], duration) ?? '--'
   }, [duration, isTimed, targetExercise])
 
   const openExercise = useCallback(() => {

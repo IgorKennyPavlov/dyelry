@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test'
 
+import { achievedRate } from '../../../../../src/features/workouts/exercises/achieved-rate'
 import { nextSet, setHistory } from '../../../../../src/features/workouts/exercises/set-history'
 
 const sets = Array.from({ length: 12 }, (_, index) => ({ id: String(index), planned: true, weight: 0, reps: 10 }))
@@ -20,11 +21,11 @@ const workout = {
 }
 
 test('rest follows chronological neighbors across slots before filtering', () => {
-  const rows = setHistory(workout, 'a', false, false)
+  const rows = setHistory(workout, 'a', false, false, [workout])
   expect(rows.filter((row) => row.number === 12)[0]).toMatchObject({ number: 12, restSeconds: 3, status: 'completed' })
   expect(rows[0].liveSince).toEqual(new Date(35000))
   expect(nextSet(rows)?.number).toBe(2)
-  expect(setHistory(workout, 'b', false, false)[0].restSeconds).toBe(21)
+  expect(setHistory(workout, 'b', false, false, [workout])[0].restSeconds).toBe(21)
   expect(workout.exercises[0].sets[0].id).toBe('0')
 })
 
@@ -39,9 +40,26 @@ test('running takes priority over details and plans, templates stay planned', ()
       },
     ],
   }
-  const rows = setHistory(session, 'a', false, false)
+  const rows = setHistory(session, 'a', false, false, [session])
   expect(nextSet(rows)?.set.id).toBe('live')
   expect(nextSet(rows.slice(0, -1))?.status).toBe('details')
-  expect(setHistory(session, 'a', false, true)[12].status).toBe('completed')
-  expect(setHistory(session, 'a', true, false).every((row) => row.status === 'planned' && !row.liveSince)).toBe(true)
+  expect(setHistory(session, 'a', false, true, [session])[12].status).toBe('completed')
+  expect(setHistory(session, 'a', true, false, []).every((row) => row.status === 'planned' && !row.liveSince)).toBe(true)
+})
+
+test('a later start ends live rest without creating cross-session intervals', () => {
+  const copy = { id: 'copy', exercises: [{ id: 'c', title: 'Press', sets }] }
+  const later = { id: 'later', exercises: [{ id: 'd', title: 'Press', sets: [{ id: 'new', start: new Date(50000) }] }] }
+  expect(setHistory(workout, 'a', false, false, [copy, workout])[0].liveSince).toEqual(new Date(35000))
+  const rows = setHistory(workout, 'a', false, false, [later, workout, copy])
+  expect(rows[0].liveSince).toBeUndefined()
+  expect(rows[0].restSeconds).toBeUndefined()
+  expect(rows[11].restSeconds).toBe(3)
+})
+
+test('only completed work contributes to kg/min', () => {
+  const plan = { id: 'plan', planned: true, weight: 50, reps: 10 }
+  const running = { id: 'run', start: new Date(0), weight: 50, reps: 10 }
+  expect(achievedRate([plan, running], 2)).toBeUndefined()
+  expect(achievedRate([plan, running, { ...running, id: 'done', end: new Date(5000) }], 2)).toBe(250)
 })

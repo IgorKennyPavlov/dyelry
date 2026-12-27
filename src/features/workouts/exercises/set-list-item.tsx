@@ -55,7 +55,14 @@ export const SetListItem = ({ row, isTimed, open }: ISetListItemProps) => {
           {set.feels !== undefined && <Text className={effortTextClasses[FeelColorRoles[set.feels]]}>{t(FeelsReadable.get(set.feels) ?? '')}</Text>}
           {rest !== undefined && rest >= 0 && (
             <Text className={liveSince ? 'text-timer-rest' : 'text-content-primary'}>
-              {t('workout.rest')} {t('units.seconds', { value: rest })}
+              {t('workout.rest')}{' '}
+              {rest >= 86400
+                ? t('workout.days', { days: Math.floor(rest / 86400), hours: Math.floor(rest / 3600) % 24 })
+                : rest >= 3600
+                  ? t('workout.hours', { hours: Math.floor(rest / 3600), minutes: Math.floor(rest / 60) % 60 })
+                  : rest >= 60
+                    ? t('workout.minutes', { minutes: Math.floor(rest / 60), seconds: rest % 60 })
+                    : t('units.seconds', { value: rest })}
             </Text>
           )}
         </View>

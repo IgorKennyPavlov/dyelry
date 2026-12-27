@@ -1,5 +1,9 @@
 {
   "workout": {
+    "days": "{{days}} d {{hours}} h",
+    "hours": "{{hours}} h {{minutes}} min",
+    "minutes": "{{minutes}} min {{seconds}} s",
+
     "find": "Find exercise",
     "filter": "Number or status",
     "none": "No matches",

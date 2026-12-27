@@ -70,7 +70,10 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
   }, [addSet, exerciseID, isTemplate, sessionID])
 
   const [query, setQuery] = useState('')
-  const rows = useMemo(() => setHistory(targetSession, exerciseID, !!isTemplate, isTimed), [targetSession, exerciseID, isTemplate, isTimed])
+  const rows = useMemo(
+    () => setHistory(targetSession, exerciseID, !!isTemplate, isTimed, sessions),
+    [sessions, targetSession, exerciseID, isTemplate, isTimed],
+  )
   const next = isTemplate ? undefined : nextSet(rows)
   const search = query.trim().toLowerCase().replace(/^#/, '')
   const matches = rows.filter((row) => String(row.number).includes(search) || t(`workout.${row.status}`).toLowerCase().includes(search))

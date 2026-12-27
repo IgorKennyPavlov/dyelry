@@ -1,5 +1,9 @@
 {
   "workout": {
+    "days": "{{days}} д {{hours}} ч",
+    "hours": "{{hours}} ч {{minutes}} мин",
+    "minutes": "{{minutes}} мин {{seconds}} с",
+
     "find": "Найти упражнение",
     "filter": "Номер или статус",
     "none": "Нет совпадений",

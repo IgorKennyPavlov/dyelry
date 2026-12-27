@@ -16,7 +16,13 @@ const statusOf = (set: ISetProps, template: boolean, timed: boolean): TStatus =>
   return set.weight === undefined || (!timed && set.reps === undefined) ? 'details' : 'completed'
 }
 
-export const setHistory = (session: ISessionProps | undefined, exerciseID: string, template: boolean, timed: boolean): IHistoryRow[] => {
+export const setHistory = (
+  session: ISessionProps | undefined,
+  exerciseID: string,
+  template: boolean,
+  timed: boolean,
+  sessions: ISessionProps[],
+): IHistoryRow[] => {
   const exercises = session?.exercises ?? []
   const sets = exercises.find(({ id }) => id === exerciseID)?.sets ?? []
   const timeline = template
@@ -31,8 +37,14 @@ export const setHistory = (session: ISessionProps | undefined, exerciseID: strin
     const position = positions.get(set)
     if (position === undefined || !set.end || Number(set.end) < Number(set.start)) return row
     const next = timeline[position + 1]?.start
-    if (!next) row.liveSince = set.end
-    else if (next >= set.end) row.restSeconds = Math.floor((Number(next) - Number(set.end)) / 1000)
+    if (!next) {
+      const newerActivity = sessions.some(
+        (other) =>
+          other.id !== session?.id &&
+          other.exercises?.some((exercise) => exercise.sets?.some((candidate) => candidate.start && Number(candidate.start) >= Number(set.start))),
+      )
+      if (!newerActivity) row.liveSince = set.end
+    } else if (next >= set.end) row.restSeconds = Math.floor((Number(next) - Number(set.end)) / 1000)
     return row
   })
 }
