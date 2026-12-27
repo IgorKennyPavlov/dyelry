@@ -5,6 +5,7 @@ import { Text, View, Pressable, Alert, useWindowDimensions } from 'react-native'
 
 import { MetricInput } from './metric-input'
 import { effortTextClasses } from '../effort-styles'
+import { setHistory } from '../exercises/set-history'
 import { EXERCISE_DETAIL_ROUTE } from '../workout-routes'
 
 import { ActionButton } from '@/components/action-button'
@@ -56,14 +57,17 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
 
   const targetExercise = useMemo(() => targetSession?.exercises?.find((e: IExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
 
-  const targetSet = useMemo(() => targetExercise?.sets?.find((s) => s.id === setID), [targetExercise, setID])
-
   const [timer, setTimer] = useState(0)
 
   const exerciseSettings = targetExercise && Object.hasOwn(exerciseData, targetExercise.title) ? exerciseData[targetExercise.title] : undefined
   const trackingMode = exerciseSettings?.trackingMode ?? TrackingModes.Reps
   const isTimed = trackingMode === TrackingModes.Time
-  const isEditing = targetSet?.weight !== undefined && (isTimed || targetSet.reps !== undefined)
+  const row = useMemo(
+    () => setHistory(targetSession, exerciseID, !!isTemplate, isTimed, sessions).find(({ set }) => set.id === setID),
+    [targetSession, exerciseID, isTemplate, isTimed, sessions, setID],
+  )
+  const targetSet = row?.set
+  const liveSince = row?.status === 'details' ? row.liveSince : undefined
   const duration = !isTemplate && targetSet ? getCompletedSetSeconds(targetSet) : undefined
 
   const { form, closeAfterWrite } = useEditorDraft({
@@ -86,13 +90,12 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
 
   useFocusEffect(
     useCallback(() => {
-      const end = targetSet?.end
-      if (isTemplate || isEditing || !end) return
-      const tick = () => setTimer(Math.max(0, getIntervalSeconds(new Date(), end)))
+      if (!liveSince) return
+      const tick = () => setTimer(Math.max(0, getIntervalSeconds(new Date(), liveSince)))
       tick()
       const interval = setInterval(tick, 1000)
       return () => clearInterval(interval)
-    }, [isTemplate, isEditing, targetSet?.end]),
+    }, [liveSince]),
   )
 
   const isUnilateral = exerciseSettings?.unilateral
@@ -188,7 +191,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
               {t('label.duration')}{' '}
               {duration === undefined ? '--' : t('units.seconds', { value: isTimed ? Math.round(duration) : Math.floor(duration) })}
             </Text>
-            {!isEditing && !!targetSet?.end && (
+            {!!liveSince && (
               <Text className="text-lg tabular-nums text-timer-rest">
                 {t('workout.rest')} {t('units.seconds', { value: timer })}
               </Text>

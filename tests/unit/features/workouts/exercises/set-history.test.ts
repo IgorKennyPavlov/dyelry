@@ -63,3 +63,18 @@ test('only completed work contributes to kg/min', () => {
   expect(achievedRate([plan, running], 2)).toBeUndefined()
   expect(achievedRate([plan, running, { ...running, id: 'done', end: new Date(5000) }], 2)).toBe(250)
 })
+
+test('pending details use fixed rest until the next start and live rest only for the latest activity', () => {
+  const pending = { id: 'pending', start: new Date(1000), end: new Date(2000) }
+  const session = { id: 'old', exercises: [{ id: 'a', title: 'Press', sets: [pending] }] }
+  const later = { id: 'new', exercises: [{ id: 'b', title: 'Row', sets: [{ id: 'next', start: new Date(101000) }] }] }
+  const combined = { ...session, exercises: [...session.exercises, ...later.exercises] }
+  const [latest] = setHistory(session, 'a', false, false, [session])
+  expect(latest).toMatchObject({ status: 'details', liveSince: pending.end })
+  const [past] = setHistory(combined, 'a', false, false, [combined])
+  expect(past).toMatchObject({ status: 'details', restSeconds: 99 })
+  expect(past.liveSince).toBeUndefined()
+  const [olderSession] = setHistory(session, 'a', false, false, [session, later])
+  expect(olderSession.liveSince).toBeUndefined()
+  expect(olderSession.restSeconds).toBeUndefined()
+})
