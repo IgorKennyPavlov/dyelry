@@ -16,8 +16,8 @@ export const MuscleMap = ({ selection, open }: IMapProps) => {
   const { surface, outline, tab, content } = colors
   return (
     <View
-      className={`w-full self-center ${open ? 'max-w-[356px]' : 'max-w-[148px]'}`}
-      style={{ aspectRatio: 474 / 475 }}
+      className={`self-center ${open ? 'w-full max-w-[356px]' : 'w-[148px] h-[148px]'}`}
+      style={open ? { aspectRatio: 474 / 475 } : undefined}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
