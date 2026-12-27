@@ -27,10 +27,11 @@ interface ILoadingDistributionItem {
 }
 
 interface IExerciseDataEditorProps {
+  fromProgress?: boolean
   exerciseTitle: string
 }
 
-export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) => {
+export const ExerciseDataEditor = ({ exerciseTitle, fromProgress }: IExerciseDataEditorProps) => {
   const router = useRouter()
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
@@ -47,7 +48,7 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
     })
   }, [targetExerciseData])
   const [isEditing] = useState(() => !!targetExerciseData)
-  const closeToExerciseData = useCallback(() => router.dismissTo('/exercise-data'), [router])
+  const closeToExerciseData = useCallback(() => router.dismissTo(fromProgress ? '/stats' : '/exercise-data'), [router, fromProgress])
   const headerLeft = useOwnerBack(closeToExerciseData, { name: 'index' })
   const trackingMode = targetExerciseData?.trackingMode ?? TrackingModes.Reps
 

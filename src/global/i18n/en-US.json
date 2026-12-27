@@ -313,5 +313,24 @@
       "adductors": "Hip Adductors",
       "calves": "Calves"
     }
+  },
+  "progress": {
+    "muscles": "Sets by muscle group",
+    "exercises": "Sets by exercise",
+    "most": "Most sets",
+    "least": "Fewest sets",
+    "name": "Name A-Z",
+    "sessions": "Sessions",
+    "coverage": "Muscle data for {{covered}} of {{total}} sets",
+    "missing": "Review unassigned",
+    "search": "Search",
+    "none": "No matches",
+    "empty": "No sets in this period",
+    "absent": "No muscle groups assigned",
+    "edit": "Edit exercise data",
+    "movements": "Exercises",
+    "clear": "Clear search",
+    "unknown": "Unassigned",
+    "share": "Load share"
   }
 }

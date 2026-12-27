@@ -2,7 +2,7 @@ import { getPeriodRange, selectSessions } from './period'
 
 import { MusclesReadable, Sides, TrackingModes } from '@/global/constants'
 import type { TMuscle, TSide } from '@/global/constants'
-import { getCompletedSetSeconds } from '@/global/helpers'
+import { getCompletedSetSeconds, getSessionInterval } from '@/global/helpers'
 import type { IExerciseDataProps, ISessionProps } from '@/global/types'
 
 export type TSideTotals = [left: number | null, right: number | null]
@@ -26,27 +26,55 @@ const addSideValue = (totals: TSideTotals, side: TSide | undefined, value: numbe
 export const getWeeklyStats = (sessions: ISessionProps[], exerciseData: Record<string, IExerciseDataProps>, now = new Date()) =>
   getStats(selectSessions(sessions, getPeriodRange(7, now)), exerciseData)
 
-export const getStats = (sessions: ISessionProps[], exerciseData: Record<string, IExerciseDataProps>) => {
+export interface IContribution {
+  id: string
+  name: string
+  sets: number
+}
+export interface IMovement extends IContribution {
+  sessions: Map<string, IContribution>
+  shares: Map<TMuscle, number | null>
+}
+
+export const getReport = (sessions: ISessionProps[], exerciseData: Record<string, IExerciseDataProps>, locale?: string) => {
   const totals = new Map<TMuscle, IWeeklyTotals>(
     [...MusclesReadable.keys()].map((muscle) => [muscle, { sets: 0, volume: [null, null], tension: [null, null], exposure: [null, null] }]),
   )
 
+  const movements = new Map<string, IMovement>()
+  const contributing = new Set<string>()
+  let count = 0
+  let covered = 0
   sessions.forEach((session) => {
+    const name = [getSessionInterval(session)[0]?.toLocaleString(locale), session.title].filter(Boolean).join(' ')
     session.exercises?.forEach(({ title, sets }) => {
+      const eligible = sets?.filter((set) => !set.planned)
+      if (!eligible?.length) return
+      count += eligible.length
+      contributing.add(session.id)
+      const movement: IMovement = movements.get(title) ?? { id: title, name: title, sets: 0, sessions: new Map(), shares: new Map() }
+      movements.set(title, movement)
+      movement.sets += eligible.length
+      const previous = movement.sessions.get(session.id)
+      movement.sessions.set(session.id, { id: session.id, name, sets: (previous?.sets ?? 0) + eligible.length })
       if (!Object.hasOwn(exerciseData, title)) return
       const { bodyWeightRate, loadingDistribution, trackingMode, tensionPercentage } = exerciseData[title]
       const rate = (bodyWeightRate ?? 100) / 100
       const tensionRate = tensionPercentage / 100
 
-      sets?.forEach((set) => {
-        if (set.planned) return
+      MusclesReadable.forEach((_, muscle) => {
+        const share = loadingDistribution[muscle]
+        if (share !== undefined) movement.shares.set(muscle, share)
+      })
+      if (movement.shares.size) covered += eligible.length
+      eligible.forEach((set) => {
         const seconds = getCompletedSetSeconds(set)
         const load = set.weight === null || set.weight === undefined ? undefined : set.weight * rate
         const volume = (load ?? 0) * (set.reps ?? 0)
 
-        totals.forEach((total, muscle) => {
-          const share = loadingDistribution[muscle]
-          if (share === undefined) return
+        movement.shares.forEach((share, muscle) => {
+          const total = totals.get(muscle)
+          if (!total) return
 
           const muscleShare = (share ?? 0) / 100
           total.sets += 1
@@ -65,5 +93,10 @@ export const getStats = (sessions: ISessionProps[], exerciseData: Record<string,
     .filter(([, total]) => total.sets > 0)
     .map(([muscle, total]) => ({ muscle, ...total }))
     .sort((a, b) => a.sets - b.sets)
-  return stats.length ? stats : undefined
+  return { muscles: stats, movements: [...movements.values()], sessions: contributing.size, count, covered }
+}
+
+export const getStats = (sessions: ISessionProps[], exerciseData: Record<string, IExerciseDataProps>) => {
+  const { muscles } = getReport(sessions, exerciseData)
+  return muscles.length ? muscles : undefined
 }
