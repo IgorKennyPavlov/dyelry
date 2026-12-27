@@ -1,31 +1,29 @@
-import AntDesign from '@expo/vector-icons/AntDesign'
 import { router } from 'expo-router'
-import { useCallback } from 'react'
-import { Text, type ListRenderItemInfo, Pressable, View } from 'react-native'
+import { useTranslation } from 'react-i18next'
+import { Pressable, Text } from 'react-native'
 
+import type { TMovement } from '@/features/library/catalog'
+import { MusclesReadable, TrackingModes } from '@/global/constants'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 
-export interface IExerciseDataListItemProps {
-  title: string
-  isDescribed: boolean
-}
-
-export const ExerciseDataListItem = (props: ListRenderItemInfo<IExerciseDataListItemProps>) => {
-  const { title, isDescribed } = props.item
-
-  const editExerciseData = useCallback(() => {
-    router.push({
-      pathname: '/exercise-data/[exerciseTitle]',
-      params: { exerciseTitle: title },
-    })
-  }, [title])
-
+export const ExerciseDataListItem = ({ title, muscles, mode, unilateral }: TMovement) => {
+  const { t } = useTranslation()
   return (
-    <Pressable className={listItemClasses.plaque} onPress={editExerciseData}>
-      <Text className="text-content-primary w-[75%]">{title}</Text>
-      <View className="w-[25%] items-end">
-        <AntDesign name={isDescribed ? 'check-square' : 'close-square'} size={24} className="!text-icon-indicator" />
-      </View>
+    <Pressable
+      accessibilityRole="button"
+      className={`${listItemClasses.plaqueLayout} border-outline-row flex-col items-start`}
+      onPress={() => router.push({ pathname: '/exercise-data/[exerciseTitle]', params: { exerciseTitle: title } })}
+    >
+      <Text className="text-lg font-bold text-content-primary">{title}</Text>
+      <Text className="text-base text-content-primary">
+        {[
+          t(mode === TrackingModes.Time ? 'tracking.time' : 'tracking.reps'),
+          unilateral ? t('label.unilateral') : null,
+          muscles.length ? muscles.map((key) => t(MusclesReadable.get(key)!)).join(', ') : t('library.missing'),
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+      </Text>
     </Pressable>
   )
 }

@@ -57,6 +57,28 @@
     "feels": "Feels",
     "restTimer": "Rest timer"
   },
+  "library": {
+    "templates": "Template or movement",
+    "exercises": "Exercise or muscle",
+    "results": "Results",
+    "filters": "Filters and sort",
+    "clear": "Clear",
+    "none": "No matches",
+    "empty": "No exercises yet",
+    "name": "Name",
+    "sets": "Most sets",
+    "recent": "Recently used",
+    "missing": "No muscle distribution",
+    "bilateral": "Bilateral",
+    "search": "Search muscles",
+    "count": "Exercises",
+    "planned": "Planned sets",
+    "duplicate": "Duplicate",
+    "create": "Create session",
+    "untitled": "Untitled template",
+    "default": "Default order",
+    "done": "Done"
+  },
   "tracking": {
     "reps": "Reps",
     "time": "Time"

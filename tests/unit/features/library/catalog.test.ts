@@ -1,0 +1,55 @@
+import { expect, test } from 'bun:test'
+
+import { findExercises, findTemplates } from '../../../../src/features/library/catalog'
+import { Muscles, TrackingModes } from '../../../../src/global/constants'
+
+const templates = Array.from({ length: 100 }, (_, index) => ({
+  id: String(index),
+  title: 'Same',
+  exercises: [{ id: String(index), title: index === 99 ? 'Жим DB' : String(index), sets: index === 99 ? [{ id: 'set' }] : [] }],
+}))
+const data = {
+  'Жим DB': { tensionPercentage: 100, trackingMode: TrackingModes.Time, unilateral: true, loadingDistribution: { Pecs: 60, Tris: 40, Abs: 0 } },
+}
+const label = (key: string) => (key === 'Tris' ? 'Трицепс' : key)
+
+test('template order and IDs survive filtering duplicate names and clearing', () => {
+  const original = JSON.stringify(templates)
+  expect(findTemplates(templates, data, { query: 'жИМ db', muscle: Muscles.Tris })[0]?.template.id).toBe('99')
+  expect(
+    findTemplates(templates, data, { query: 'same', sort: 'sets' })
+      .slice(0, 3)
+      .map((row) => row.template.id),
+  ).toEqual(['99', '0', '1'])
+  expect(findTemplates(templates, data, { query: '', muscle: Muscles.Abs })).toHaveLength(0)
+  expect(findTemplates(templates, data, { query: '' })).toHaveLength(100)
+  expect(JSON.stringify(templates)).toBe(original)
+})
+
+test('template-only exercises match each positive share and use exact metadata', () => {
+  const sessions = [{ id: 's', exercises: [{ id: 'e', title: 'жим DB' }] }]
+  expect(
+    findExercises(sessions, templates, data, label, { query: 'ТРИЦ', muscle: Muscles.Pecs, mode: 'Time', side: 'unilateral' }).map(
+      (row) => row.title,
+    ),
+  ).toEqual(['Жим DB'])
+  expect(findExercises(sessions, templates, data, label, { query: 'жим', missing: true, mode: 'Reps' }).map((row) => row.title)).toEqual(['жим DB'])
+  expect(findExercises([], templates, data, label, { query: '' })).toHaveLength(100)
+})
+
+test('recent uses actual session starts and falls back to title order', () => {
+  const exercises = ['A', 'B', 'C'].map((title, index) => ({
+    title,
+    id: title,
+    sets: [{ id: title, start: new Date(index + 1), planned: index === 2 }],
+  }))
+  expect(
+    findExercises(
+      [{ id: 's', exercises }],
+      [{ id: 't', exercises: [{ title: 'D', id: 'd', sets: [{ id: 'x', start: new Date(99) }] }] }],
+      {},
+      label,
+      { query: '', sort: 'recent' },
+    ).map((row) => row.title),
+  ).toEqual(['B', 'A', 'C', 'D'])
+})

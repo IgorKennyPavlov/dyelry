@@ -13,6 +13,6 @@ I can start logging with a movement name and add detail later. One place control
 - A new title works without metadata. Configuring it later affects matching Sessions and Templates. Recorded sets and timestamps stay intact.
 - A movement can have several independent shares totaling more than 100%. A duplicate muscle or share over 100% cannot be saved. Returning from the editor preserves the caller's location and filters.
 
-Builds on [Find templates and exercises in Library](../2026-12-27-search-workout-library/README.md).
+Builds on [Find templates and exercises in Library](../../tasks/2026-12-27-search-workout-library.md).
 
 [Implementation plan](plan/implementation.md) | [Redesign sequence](../../README.md#redesign-stories)

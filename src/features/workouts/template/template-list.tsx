@@ -1,64 +1,28 @@
 import { router } from 'expo-router'
-import { useMemo, useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View, Text, FlatList, type ListRenderItemInfo, Animated, Dimensions } from 'react-native'
 
-import { SessionListItem } from '../session-list-item'
+import { TemplateRow } from './template-row'
 
 import { ActionButton } from '@/components/action-button'
-import { useHorizontalSwipeAnimation, useSwipe } from '@/global/hooks/use-swipe'
-import { listItemClasses } from '@/global/styles/list-item-common-styles'
-import type { ISessionProps } from '@/global/types'
-import { TEMPLATES } from '@/store/keys'
+import { findTemplates } from '@/features/library/catalog'
+import { LibraryList } from '@/features/library/library-list'
+import { EXERCISE_DATA, TEMPLATES } from '@/store/keys'
+import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
 import { useTemplatesStore } from '@/store/persistent-store/templates-store'
-
-const PAGE_SIZE = 10
 
 export const TemplateList = () => {
   const { t } = useTranslation()
-  const { [TEMPLATES]: templates } = useTemplatesStore()
-  const [startIdx, setStartIdx] = useState(0)
-
-  const page = useMemo(() => templates.slice(startIdx, startIdx + PAGE_SIZE), [templates, startIdx])
-
-  const changePage = (direction: number) => {
-    const newIdx = startIdx + PAGE_SIZE * direction
-    setStartIdx(Math.max(Math.min(newIdx, templates.length), 0))
-  }
-
-  const { animateSwipe, animatedXPos } = useHorizontalSwipeAnimation()
-  const screenWidth = Dimensions.get('window').width
-
-  const { onTouchStart, onTouchEnd } = useSwipe(
-    () => animateSwipe(-screenWidth, screenWidth, () => changePage(1)),
-    () => animateSwipe(screenWidth, -screenWidth, () => changePage(-1)),
-  )
-
-  const addTemplate = useCallback(() => {
-    router.push({ pathname: `/template/editor` })
-  }, [])
-
+  const templates = useTemplatesStore((state) => state[TEMPLATES])
+  const data = useExerciseDataStore((state) => state[EXERCISE_DATA])
   return (
     <>
-      <Animated.View className="flex-1" style={{ transform: [{ translateX: animatedXPos }] }} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        {page?.length ? (
-          <View className="flex-1">
-            <View className={listItemClasses.header}>
-              <Text className="text-content-primary w-[75%]">{t('list.template.tag').toUpperCase()}</Text>
-            </View>
-
-            <FlatList data={page} renderItem={(props: ListRenderItemInfo<ISessionProps>) => <SessionListItem isTemplate {...props} />} />
-          </View>
-        ) : (
-          <View className="flex-1 justify-center items-center">
-            <Text className="text-content-primary">{t('list.template.empty.title')}</Text>
-          </View>
-        )}
-      </Animated.View>
-
-      <View className="w-full">
-        <ActionButton title={t('action.addTemplate')} onPress={addTemplate} />
-      </View>
+      <LibraryList
+        section="templates"
+        select={(options) => findTemplates(templates, data, options)}
+        keyExtractor={(item) => item.template.id}
+        renderItem={({ item }) => <TemplateRow {...item} />}
+      />
+      <ActionButton title={t('action.addTemplate')} onPress={() => router.push('/template/editor')} />
     </>
   )
 }
