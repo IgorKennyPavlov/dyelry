@@ -33,7 +33,7 @@ The numbers suggest an implementation order. "Requires" lists the direct depende
 | 4 | [Find templates and exercises in Library](specs/2026-12-27-search-workout-library.md) | Full-collection search and filters for two separate lists | 2 |
 | 5 | [Edit exercise data in one place](specs/2026-12-27-redesign-exercise-data.md) | Tracking, unilateral status and muscle distribution | 4 |
 | 6 | [Navigate exercises and sets in a workout](specs/2026-12-27-navigate-workout-details.md) | Session and Template hierarchy, exercise entry and set history | 3, 4 |
-| 7 | [Focus the screen on the set timer](tasks/2026-12-27-focus-set-timer.md) | Manual Start, Stop, resume and confirmation | 6 |
+| 7 | [Focus the screen on the set timer](specs/2026-12-27-focus-set-timer.md) | Manual Start, Stop, resume and confirmation | 6 |
 | 8 | [Enter and correct set details](stories/2026-12-27-redesign-set-entry/README.md) | Weight, reps, time, side, effort and corrections | 6 |
 | 9 | [Choose the reporting period in Progress](specs/2026-12-27-choose-progress-period.md) | Whole local calendar days, custom dates and adjacent periods | 2 |
 | 10 | [Inspect sets by muscle and exercise](stories/2026-12-27-inspect-training-progress/README.md) | Muscle and exercise reports, breakdowns and coverage | 5, 9 |
