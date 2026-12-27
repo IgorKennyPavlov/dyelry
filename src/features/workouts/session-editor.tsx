@@ -9,7 +9,6 @@ import { ActionButton } from '@/components/action-button'
 import { Input } from '@/components/forms/input'
 import { getSessionTitle } from '@/global/helpers'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
-import { useKeyboard } from '@/global/hooks/use-keyboard'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { sessionFormSchema } from '@/global/schemas'
 import type { ISessionProps } from '@/global/types'
@@ -26,7 +25,6 @@ const REPLACER = ['id', 'title', 'exercises', 'sets', 'weight', 'reps', 'side']
 
 export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) => {
   const { t } = useTranslation()
-  const { isKeyboardVisible } = useKeyboard()
   const tabs = useNavigation('/(tabs)')
 
   const { addSession: addTemplateSession } = useTemplatesStore()
@@ -109,7 +107,7 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
 
     const result = addTemplateSession({
       ...sessionCopy,
-      title: sessionCopy.title + `(${t('copy')})`,
+      title: (sessionCopy.title || '') + `(${t('copy')})`,
     })
     if (result !== 'success') return
 
@@ -129,22 +127,13 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
       <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerClassName="px-4 pb-4">
         <Input form={form} name="title" className="mt-5" label={t('label.title')} />
         <Input form={form} name="comment" className="mt-5" label={t('label.comment')} />
-      </ScrollView>
 
-      {!isKeyboardVisible && (
-        <View>
-          {sessionID && <ActionButton title={t('action.deleteSession')} tone="destructive" onPress={confirmDelete} />}
-
-          <View className="flex-row">
-            <View className="flex-1">
-              <ActionButton fillRow title={targetSession ? t('action.updateSession') : t('action.addSession')} onPress={saveSession} />
-            </View>
-            <View className="flex-1">
-              <ActionButton fillRow title={t('action.toTemplates')} tone="secondary" disabled={!targetSession} onPress={copySession} />
-            </View>
-          </View>
+        <View className="gap-3 mt-6">
+          <ActionButton rounded title={targetSession ? t('action.updateSession') : t('action.addSession')} onPress={saveSession} />
+          <ActionButton rounded title={t('action.toTemplates')} tone="secondary" disabled={!targetSession} onPress={copySession} />
+          {sessionID && <ActionButton rounded title={t('action.deleteSession')} tone="destructive" onPress={confirmDelete} />}
         </View>
-      )}
+      </ScrollView>
     </>
   )
 }

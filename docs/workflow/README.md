@@ -29,7 +29,7 @@ The numbers suggest an implementation order. "Requires" lists the direct depende
 | --- | --- | --- | --- |
 | 1 | [Shared phone controls](specs/2026-12-27-redesign-phone-ui.md) | Shared controls, theme, profile selection and Settings | None |
 | 2 | [Organize Sessions, Library and Progress](specs/2026-12-27-organize-training-tabs.md) | Three tabs, Library selector, profile menu and backup access | 1 |
-| 3 | [Browse and edit weekly sessions](stories/2026-12-27-browse-weekly-sessions/README.md) | Weekly list, date selection and Session editor | 2 |
+| 3 | [Browse and edit weekly sessions](tasks/2026-12-27-browse-weekly-sessions.md) | Weekly list, date selection and Session editor | 2 |
 | 4 | [Find templates and exercises in Library](stories/2026-12-27-search-workout-library/README.md) | Full-collection search and filters for two separate lists | 2 |
 | 5 | [Edit exercise data in one place](stories/2026-12-27-redesign-exercise-data/README.md) | Tracking, unilateral status and muscle distribution | 4 |
 | 6 | [Navigate exercises and sets in a workout](stories/2026-12-27-navigate-workout-details/README.md) | Session and Template hierarchy, exercise entry and set history | 3, 4 |

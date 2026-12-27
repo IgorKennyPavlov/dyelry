@@ -13,6 +13,6 @@ General checks the JavaScript UI on a disposable Android Fold7 cover emulator wi
 - Coverage includes English and Russian, Light through System, Dark, Settings, language changes, restart, gesture and three-button navigation, and 1.35 font scale.
 - Profile checks cover a two-line Cyrillic name, a separate delete alert and cancellation, a validation error, keyboard entry and profile creation.
 - The accessibility tree shows labeled 126 px (48 dp) week arrows. Layout checks cover adjacent button rows and scrolling to the final row. iOS and TalkBack audio remain unverified.
-- [Three training tabs](2026-12-27-organize-training-tabs.md) replace the five labels that could truncate. At 850 px width and 1.35 font scale, the existing DURATION heading wraps mid-word. [Story 3](../stories/2026-12-27-browse-weekly-sessions/README.md) covers that column.
+- [Three training tabs](2026-12-27-organize-training-tabs.md) replace the five labels that could truncate. At 850 px width and 1.35 font scale, the existing DURATION heading wraps mid-word. [Story 3](../tasks/2026-12-27-browse-weekly-sessions.md) covers that column.
 
 Local checks include `bun run check`, `bun test` (192 tests), relative links and `git diff --check`.

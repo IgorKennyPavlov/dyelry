@@ -1,8 +1,8 @@
 import AntIcon from '@expo/vector-icons/AntDesign'
 import { router } from 'expo-router'
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FlatList, View, type ListRenderItemInfo, Text, Pressable, Animated, Dimensions } from 'react-native'
+import { FlatList, View, type ListRenderItemInfo, Text, Pressable, Animated, useWindowDimensions, TextInput } from 'react-native'
 
 import { SessionListItem } from '../session-list-item'
 
@@ -10,7 +10,7 @@ import { ActionButton } from '@/components/action-button'
 import { DatePicker } from '@/components/forms/date-picker'
 import { useSelectedWeek } from '@/global/hooks/use-selected-week'
 import { useHorizontalSwipeAnimation, useSwipe } from '@/global/hooks/use-swipe'
-import { listItemClasses } from '@/global/styles/list-item-common-styles'
+import { filterSessions } from '@/global/hooks/weekly-sessions'
 import type { ISessionProps } from '@/global/types'
 import { SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
@@ -22,7 +22,9 @@ export const SessionList = () => {
   const { monday, sunday, weekSessions } = week
 
   const { animateSwipe, animatedXPos } = useHorizontalSwipeAnimation()
-  const screenWidth = Dimensions.get('window').width
+  const { width: screenWidth } = useWindowDimensions()
+  const [query, setQuery] = useState('')
+  const matches = useMemo(() => filterSessions(weekSessions, query), [weekSessions, query])
 
   const { onTouchStart, onTouchEnd } = useSwipe(
     () => animateSwipe(-screenWidth, screenWidth, () => shiftWeek(1)),
@@ -34,60 +36,78 @@ export const SessionList = () => {
   }, [])
 
   const targetWeek = useMemo(() => {
-    const o: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit' }
+    const o: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' }
     const mondayString = monday.toLocaleDateString('ru-RU', o)
     const sundayString = sunday.toLocaleDateString('ru-RU', o)
-    return `(${mondayString} - ${sundayString})`
+    return `${mondayString} - ${sundayString}`
   }, [monday, sunday])
 
   return (
     <>
       <Animated.View className="flex-1" style={{ transform: [{ translateX: animatedXPos }] }} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-        {weekSessions?.length ? (
-          <View className="flex-1">
-            <View className={listItemClasses.header}>
-              <Text className="text-content-primary w-[29%]">{t('list.session.date').toUpperCase()}</Text>
-              <Text className="text-content-primary flex-1">{t('list.session.tag').toUpperCase()}</Text>
-              <Text className="text-content-primary w-[21%] mr-[48px]">{t('list.session.duration').toUpperCase()}</Text>
+        <FlatList
+          data={matches}
+          keyExtractor={(item) => item.id}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          ListHeaderComponent={
+            <View className="gap-2 py-2">
+              <View className="flex-row justify-between items-center px-2">
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('action.previousWeek')}
+                  className="justify-center items-center w-[48px] min-h-[54px] active:opacity-60"
+                  onPress={() => shiftWeek(-1)}
+                >
+                  <AntIcon size={32} name="left-circle" className="!text-icon-indicator" />
+                </Pressable>
+                <DatePicker
+                  className="flex-1 px-1"
+                  displayValue={targetWeek}
+
+                  value={targetDate}
+                  onChange={selectDate}
+                />
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={t('action.nextWeek')}
+                  className="justify-center items-center w-[48px] min-h-[54px] active:opacity-60"
+                  onPress={() => shiftWeek(1)}
+                >
+                  <AntIcon size={32} name="right-circle" className="!text-icon-indicator" />
+                </Pressable>
+              </View>
+
+              <View className="mx-4 flex-row items-center rounded-[14px] border border-outline-row bg-surface-menu">
+                <TextInput
+                  accessibilityLabel={t('list.session.search')}
+                  placeholder={t('list.session.search')}
+                  className="min-h-[48px] flex-1 px-3 text-base text-content-primary"
+                  value={query}
+                  onChangeText={setQuery}
+                />
+                {!!query && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t('list.session.clear')}
+                    className="w-[48px] min-h-[48px] items-center justify-center active:opacity-60"
+                    onPress={() => setQuery('')}
+                  >
+                    <AntIcon name="close" size={22} className="!text-icon-affordance" />
+                  </Pressable>
+                )}
+              </View>
             </View>
-
-            <FlatList data={weekSessions} renderItem={(props: ListRenderItemInfo<ISessionProps>) => <SessionListItem {...props} />} />
-          </View>
-        ) : (
-          <View className="flex-1 justify-center items-center">
-            <Text className="text-content-primary">{t('list.session.empty.title')}</Text>
-          </View>
-        )}
+          }
+          ListEmptyComponent={
+            <Text className="text-content-primary text-center text-lg p-6">
+              {weekSessions.length ? t('list.session.noMatches') : t('list.session.empty.title')}
+            </Text>
+          }
+          renderItem={(props: ListRenderItemInfo<ISessionProps>) => <SessionListItem {...props} />}
+        />
       </Animated.View>
-
-      <View className="w-full gap-2">
-        <View className="flex-row justify-between items-end px-2">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('action.previousWeek')}
-            className="justify-center items-center w-[48px] min-h-[54px] active:opacity-60"
-            onPress={() => shiftWeek(-1)}
-          >
-            <AntIcon size={32} name="left-circle" className="!text-icon-indicator" />
-          </Pressable>
-          <DatePicker
-            className="flex-1 px-1"
-            name="targetDate"
-            label={`${t('label.targetDate')} ${targetWeek}`}
-            value={targetDate}
-            onChange={selectDate}
-          />
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('action.nextWeek')}
-            className="justify-center items-center w-[48px] min-h-[54px] active:opacity-60"
-            onPress={() => shiftWeek(1)}
-          >
-            <AntIcon size={32} name="right-circle" className="!text-icon-indicator" />
-          </Pressable>
-        </View>
-        <ActionButton title={t('action.addSession')} onPress={addSession} />
-      </View>
+      <ActionButton title={t('action.addSession')} onPress={addSession} />
     </>
   )
 }

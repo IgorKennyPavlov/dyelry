@@ -4,7 +4,7 @@ import { router, useNavigation } from 'expo-router'
 import { TabActions } from 'expo-router/react-navigation'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, type ListRenderItemInfo, Pressable, type GestureResponderEvent } from 'react-native'
+import { View, Text, type ListRenderItemInfo, Pressable, type GestureResponderEvent } from 'react-native'
 
 import { copyTemplateToSession } from './copy-template-to-session'
 
@@ -60,18 +60,32 @@ export const SessionListItem = (props: TSessionListItemProps) => {
     if (addSession(copyTemplateToSession(targetSession, uuid.v4)) === 'success') tabs.dispatch(TabActions.jumpTo('session'))
   }, [targetSession, addSession, tabs])
 
+  if (!isTemplate) {
+    const [start, end] = targetSessionInterval
+    const name = targetSession.title?.trim() || t('list.session.unnamed')
+    const date = start?.toLocaleDateString('ru-RU') ?? t('list.session.undated')
+    const details = start && end && end >= start ? `${date} · ~${duration} ${t('min')}` : date
+    return (
+      <View className={listItemClasses.plaque}>
+        <Pressable accessibilityRole="button" className="flex-1 min-h-[48px] justify-center gap-1 pr-2 active:opacity-60" onPress={openSession}>
+          <Text className="text-content-primary text-lg font-semibold">{name}</Text>
+          <Text className="text-content-primary text-base tabular-nums">{details}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t('action.edit')} ${name}, ${details}`}
+          className="w-[48px] min-h-[48px] items-center justify-center active:opacity-60"
+          onPress={editSession}
+        >
+          <MCI name="pencil-circle-outline" size={32} className="!text-icon-affordance" />
+        </Pressable>
+      </View>
+    )
+  }
+
   return (
     <Pressable className={listItemClasses.plaque} onPress={openSession}>
-      {!isTemplate && (
-        <Text className="tabular-nums text-content-primary w-[29%]">{targetSessionInterval[0]?.toLocaleDateString('ru-RU') || '--'}</Text>
-      )}
-
       <Text className="text-content-primary flex-1 pr-1">{targetSession?.title}</Text>
-
-      {!isTemplate && (
-        <Text className="tabular-nums text-content-primary w-[21%]">{targetSessionInterval[1] ? `~${duration} ${t('min')}` : '--'}</Text>
-      )}
-
       {isTemplate && (
         <Pressable
           accessibilityRole="button"
