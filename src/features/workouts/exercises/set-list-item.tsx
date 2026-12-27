@@ -19,7 +19,8 @@ interface ISetListItemProps {
 
 export const SetListItem = ({ selected, row, isTimed, open }: ISetListItemProps) => {
   const { t } = useTranslation()
-  const { set, number, status, liveSince, restSeconds } = row
+  const { set, number, status, restSeconds } = row
+  const liveSince = selected && status === 'details' ? undefined : row.liveSince
   const [now, setNow] = useState(() => new Date())
   useFocusEffect(
     useCallback(() => {
