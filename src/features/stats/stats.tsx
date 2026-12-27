@@ -87,6 +87,9 @@ const Progress = () => {
       <View className={exercises ? 'hidden' : 'flex-1'}>
         <MuscleOverview
           showMap={isComparisonPeriod(range)}
+          range={range}
+          sessions={sessions}
+          exerciseData={describedExercises}
           summaries={summaries}
           selector={exercises ? null : header}
           periodControl={selector}

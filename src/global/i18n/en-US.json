@@ -313,6 +313,13 @@
     }
   },
   "trend": {
+    "previousInterval": "Previous interval",
+    "nextInterval": "Next interval",
+    "rest": "No work",
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "periodTotal": "Period total",
     "maxWeight": "Max weight",
     "maxVolume": "Max set volume",
     "totalVolume": "Total volume",

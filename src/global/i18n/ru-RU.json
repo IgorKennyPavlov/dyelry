@@ -311,6 +311,13 @@
     }
   },
   "trend": {
+    "previousInterval": "Предыдущий интервал",
+    "nextInterval": "Следующий интервал",
+    "rest": "Нет нагрузки",
+    "day": "День",
+    "week": "Неделя",
+    "month": "Месяц",
+    "periodTotal": "Итого за период",
     "maxWeight": "Макс. вес",
     "maxVolume": "Макс. объём подхода",
     "totalVolume": "Общий объём",

@@ -7,6 +7,7 @@ import { Pressable, Text, View } from 'react-native'
 import type { trendWindow } from './trend'
 
 interface IFrameProps {
+  interval?: boolean
   index: number
   count: number
   select: (index: number) => void
@@ -16,7 +17,7 @@ interface IFrameProps {
   children: ReactNode
 }
 
-export const TrendFrame = ({ index, count, select, window, date, timestamp, children }: IFrameProps) => {
+export const TrendFrame = ({ interval, index, count, select, window, date, timestamp, children }: IFrameProps) => {
   const { t } = useTranslation()
   const width = useRef(320)
   const arrow = (step: -1 | 1) => {
@@ -24,7 +25,7 @@ export const TrendFrame = ({ index, count, select, window, date, timestamp, chil
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={t(step < 0 ? 'trend.previous' : 'trend.next')}
+        accessibilityLabel={interval ? t(step < 0 ? 'trend.previousInterval' : 'trend.nextInterval') : t(step < 0 ? 'trend.previous' : 'trend.next')}
         disabled={disabled}
         accessibilityState={{ disabled }}
         className={`w-[48px] min-h-[48px] items-center justify-center rounded-[14px] bg-surface-menu active:opacity-70 ${disabled ? 'opacity-40' : ''}`}

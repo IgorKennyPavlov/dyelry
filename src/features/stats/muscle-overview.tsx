@@ -7,8 +7,10 @@ import { compare, legend } from './comparison'
 import { metrics, metricValue, muscleRows } from './metric'
 import type { TMetric } from './metric'
 import { MetricResult } from './metric-result'
+import { MuscleChart } from './muscle-chart'
 import { MuscleMap } from './muscle-map'
 import type { IMuscleSummary } from './muscle-summary'
+import type { IRange } from './period'
 import type { TSort } from './report'
 import { ReportDetail } from './report-detail'
 import { ReportSearch } from './report-search'
@@ -19,10 +21,14 @@ import { useReportKeyboard } from './use-report-keyboard'
 import type { getReport } from './weekly-stats'
 
 import { MusclesReadable, type TMuscle } from '@/global/constants'
+import type { ISessionProps, IExerciseDataProps } from '@/global/types'
 import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
 
 interface IOverviewProps {
   showMap: boolean
+  range?: IRange
+  sessions: ISessionProps[]
+  exerciseData: Record<string, IExerciseDataProps>
   summaries: Map<TMuscle, IMuscleSummary>
   selector: ReactNode
   report: ReturnType<typeof getReport>
@@ -31,7 +37,18 @@ interface IOverviewProps {
   onDetail: (open: boolean) => void
 }
 
-export const MuscleOverview = ({ showMap, summaries, selector, report, periodControl, detail, onDetail }: IOverviewProps) => {
+export const MuscleOverview = ({
+  range,
+  sessions,
+  exerciseData,
+  showMap,
+  summaries,
+  selector,
+  report,
+  periodControl,
+  detail,
+  onDetail,
+}: IOverviewProps) => {
   const { t, i18n } = useTranslation()
   const owner = useUsersStore(getActiveUsername)
   const [metric, setMetric] = useState<TMetric>('sets')
@@ -137,7 +154,12 @@ export const MuscleOverview = ({ showMap, summaries, selector, report, periodCon
       {detail && selection && selected && (
         <ReportDetail name={name(selection)} close={close}>
           <TargetDetail key={owner} muscle={selection} name={name(selection)} metric={metric} header={periodControl} switcher={switcher}>
-            {showMap && <MuscleMap results={results ?? new Map()} selection={selection} />}
+            {showMap ? (
+              <MuscleMap results={results ?? new Map()} selection={selection} />
+            ) : (
+              <MuscleChart muscle={selection} sessions={sessions} exerciseData={exerciseData} range={range} metric={metric} />
+            )}
+            {!showMap && <Text className="font-semibold text-content-primary">{t('trend.periodTotal')}</Text>}
             {metrics.map((key) => (
               <View key={key} className={`gap-1 rounded-xl p-2 ${metric === key ? 'bg-surface-menu' : ''}`}>
                 <Text className="text-base font-semibold text-content-primary">

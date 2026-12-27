@@ -72,7 +72,7 @@ The first three items can proceed independently. The exercise chart introduces t
 | 2 | [Calculate muscle trends](specs/2026-12-27-calculate-muscle-trends.md) | Calendar totals, partial periods and traceable Sessions | Existing muscle reports |
 | 3 | [Organize Progress navigation](specs/2026-12-27-organize-progress-navigation.md) | Muscles and Exercises share a period and retain report details | Existing overview and reports |
 | 4 | [Chart exercise progress](specs/2026-12-27-chart-exercise-progress.md) | One selectable Session trend for each exercise measure | 1 and 3 |
-| 5 | [Chart muscle progress](stories/2026-12-27-chart-muscle-progress/README.md) | Inspect one muscle over time without changing the weekly map | 2, 3 and 4 |
+| 5 | [Chart muscle progress](tasks/2026-12-27-chart-muscle-progress.md) | Inspect one muscle over time without changing the weekly map | 2, 3 and 4 |
 
 ## Code-style migration
 
