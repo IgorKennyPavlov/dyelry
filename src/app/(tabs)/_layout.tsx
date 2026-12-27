@@ -10,6 +10,8 @@ import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users
 
 export const unstable_settings = { anchor: 'session' }
 
+const getTabIconClassName = (focused: boolean) => (focused ? '!text-tab-active' : '!text-tab-inactive')
+
 const AppTabs = () => {
   const { colors } = useAppAppearance()
   const { t } = useTranslation()
@@ -50,21 +52,21 @@ const AppTabs = () => {
         name="session"
         options={{
           title: t('header.sessionList'),
-          tabBarIcon: ({ focused }) => <Ionicons name="calendar-outline" size={24} color={focused ? colors.tab.active : colors.tab.inactive} />,
+          tabBarIcon: ({ focused }) => <Ionicons name="calendar-outline" size={24} className={getTabIconClassName(focused)} />,
         }}
       />
       <Tabs.Screen
         name="(library)"
         options={{
           title: t('header.library'),
-          tabBarIcon: ({ focused }) => <Ionicons name="library-outline" size={24} color={focused ? colors.tab.active : colors.tab.inactive} />,
+          tabBarIcon: ({ focused }) => <Ionicons name="library-outline" size={24} className={getTabIconClassName(focused)} />,
         }}
       />
       <Tabs.Screen
         name="stats"
         options={{
           title: t('header.stats'),
-          tabBarIcon: ({ focused }) => <Ionicons name="stats-chart-outline" size={24} color={focused ? colors.tab.active : colors.tab.inactive} />,
+          tabBarIcon: ({ focused }) => <Ionicons name="stats-chart-outline" size={24} className={getTabIconClassName(focused)} />,
         }}
       />
     </Tabs>

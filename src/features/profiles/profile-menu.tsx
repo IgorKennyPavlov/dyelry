@@ -35,7 +35,6 @@ export const ProfileMenu = () => {
         accessibilityHint={t('action.openProfileMenu')}
         accessibilityState={{ expanded: open }}
         className="mr-2 min-h-[48px] min-w-[48px] items-center justify-center"
-
         onPress={() => setOpen(true)}
       >
         <View className="h-10 w-10 items-center justify-center rounded-full bg-header-foreground">

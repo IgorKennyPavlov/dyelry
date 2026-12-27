@@ -114,7 +114,12 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
     if (result !== 'success') return
 
     if (isTemplate) closeToList()
-    else tabs.dispatch(TabActions.jumpTo('(library)', { screen: 'template' }))
+    else {
+      // First entry defaults to Templates. A mounted Library has its own tab state.
+      const libraryKey = tabs.getState()?.routes.find((route) => route.name === '(library)')?.state?.key
+      tabs.dispatch(TabActions.jumpTo('(library)'))
+      if (libraryKey) tabs.dispatch({ ...TabActions.jumpTo('template'), target: libraryKey })
+    }
   }, [addTemplateSession, closeToList, isTemplate, tabs, targetSession, t])
 
   return (
