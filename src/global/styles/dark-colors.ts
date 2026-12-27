@@ -3,6 +3,7 @@ import type { lightColors } from './light-colors'
 type TPalette = { [Group in keyof typeof lightColors]: { [Role in keyof (typeof lightColors)[Group]]: string } }
 
 export const darkColors = {
+  comparison: { below: '#70baff', within: '#63dc99', above: '#ffa15e', untargeted: '#a0a59e' },
   header: {
     surface: '#1e201f',
     foreground: '#fbf9f1',

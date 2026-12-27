@@ -2,11 +2,14 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FlatList, Keyboard, Pressable, Text, View } from 'react-native'
 
+import { compare, legend } from './comparison'
 import { metrics, metricValue, muscleRows } from './metric'
 import type { TMetric } from './metric'
+import { MetricResult } from './metric-result'
 import { MuscleMap } from './muscle-map'
 import type { IMuscleSummary } from './muscle-summary'
 import { ReportSearch } from './report-search'
+import { StatusLabel } from './status-label'
 import { TargetDetail } from './target-detail'
 import { useReportKeyboard } from './use-report-keyboard'
 
@@ -29,6 +32,9 @@ export const MuscleOverview = ({ showMap, summaries, selector, reports, empty }:
   const [selection, setSelection] = useState<TMuscle>()
   const { viewport, list, overlap, updateInset, revealField, offset } = useReportKeyboard<ReturnType<typeof muscleRows>[number]>(!selection)
   const name = (id: TMuscle) => t(MusclesReadable.get(id) ?? '')
+  const targets = useUsersStore((state) => state.targets)
+  const results =
+    showMap && targets ? new Map(Array.from(summaries, ([id, summary]) => [id, compare(summary.total, metric, targets[id]?.[metric])])) : undefined
   const rows = muscleRows(summaries, name, query, i18n.language)
   const selected = selection && summaries.get(selection)
   const open = (id: TMuscle) => {
@@ -75,7 +81,14 @@ export const MuscleOverview = ({ showMap, summaries, selector, reports, empty }:
             {selector}
             {switcher}
             {reports}
-            {showMap && <MuscleMap selection={selection} open={open} />}
+            {showMap && <MuscleMap results={results ?? new Map()} selection={selection} open={open} />}
+            {results && (
+              <View className="flex-row flex-wrap justify-center gap-x-3 gap-y-1">
+                {legend.map((status) => (
+                  <StatusLabel key={status} status={status} />
+                ))}
+              </View>
+            )}
             {empty && <Text className="text-content-primary">{t('progress.empty')}</Text>}
             <ReportSearch label={t('progress.search') + ' - ' + t('progress.groups')} value={query} onChange={setQuery} />
           </View>
@@ -91,17 +104,20 @@ export const MuscleOverview = ({ showMap, summaries, selector, reports, empty }:
             onPress={() => open(item.id)}
           >
             <Text className="shrink text-base font-semibold text-content-primary">{item.name}</Text>
-            <Text className="text-base text-content-primary">{metricValue(item.summary.total, metric, i18n.language, t)}</Text>
+            <MetricResult work={item.summary.total} metric={metric} result={results?.get(item.id)} />
           </Pressable>
         )}
       />
       {selection && selected && (
         <TargetDetail key={owner} muscle={selection} name={name(selection)} metric={metric} close={close} switcher={switcher}>
-          {showMap && <MuscleMap selection={selection} />}
+          {showMap && <MuscleMap results={results ?? new Map()} selection={selection} />}
           {metrics.map((key) => (
             <View key={key} className={`gap-1 rounded-xl p-2 ${metric === key ? 'bg-surface-menu' : ''}`}>
               <Text className="text-base font-semibold text-content-primary">{t(key === 'tension' ? 'list.stats.tension' : 'progress.' + key)}</Text>
-              <Text className="text-lg text-content-primary">{metricValue(selected.total, key, i18n.language, t)}</Text>
+              <MetricResult work={selected.total} metric={key} result={results && compare(selected.total, key, targets?.[selection]?.[key])} />
+              {key === 'volume' && selected.total.volume.every((value) => value === null) && (
+                <Text className="text-content-primary">{t('progress.repRequired')}</Text>
+              )}
               {selected.weekly && (
                 <Text className="text-content-primary">{t('progress.weekly', { value: metricValue(selected.weekly, key, i18n.language, t) })}</Text>
               )}

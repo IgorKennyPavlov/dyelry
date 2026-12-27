@@ -2,6 +2,11 @@
   "setTimer": {
     "elapsed": "Время подхода",
     "identity": "Подход {{number}}",
+    "below": "Ниже",
+    "within": "В диапазоне",
+    "above": "Выше",
+    "untargeted": "Без цели",
+    "repRequired": "Для расчета объема нужны подходы с повторениями.",
     "unavailable": "Подход недоступен"
   },
   "setEntry": {
@@ -327,6 +332,11 @@
     "volume": "Объем",
     "tension": "Время",
     "reports": "Отчеты",
+    "below": "Ниже",
+    "within": "В диапазоне",
+    "above": "Выше",
+    "untargeted": "Без цели",
+    "repRequired": "Для расчета объема нужны подходы с повторениями.",
     "unavailable": "Нет данных",
     "duration": "{{value}} мин:сек",
     "weekly": "В среднем за неделю: {{value}}",

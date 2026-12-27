@@ -1,19 +1,21 @@
 import { View } from 'react-native'
 import Svg, { G, Path } from 'react-native-svg'
 
+import { mirroredHalf, type TResult } from './comparison'
 import { figures } from './muscle-geometry'
 
 import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import type { TMuscle } from '@/global/constants'
 
 interface IMapProps {
+  results: Map<TMuscle, TResult>
   selection?: TMuscle
   open?: (id: TMuscle) => void
 }
 
-export const MuscleMap = ({ selection, open }: IMapProps) => {
+export const MuscleMap = ({ results, selection, open }: IMapProps) => {
   const { colors } = useAppAppearance()
-  const { surface, outline, tab, content } = colors
+  const { surface, outline, content } = colors
   return (
     <View
       className={`self-center ${open ? 'w-full max-w-[356px]' : 'w-[148px] h-[148px]'}`}
@@ -42,21 +44,37 @@ export const MuscleMap = ({ selection, open }: IMapProps) => {
                 <Path key={d} d={d} fill={head ? outline.field : outline.separator} pointerEvents="none" />
               ))}
               {(['left', 'right'] as const).map((side) => {
-                const mirrored = view === 'front' ? side === 'right' : side === 'left'
+                const mirrored = mirroredHalf(view, side)
                 return (
                   <G key={side} scaleX={mirrored ? -1 : 1}>
-                    {half.map(({ d, muscle, line }) => {
-                      if (line) return <Path key={d} d={d} fill="none" strokeWidth={1.2} opacity={0.6} pointerEvents="none" />
-                      if (!muscle) return <Path key={d} d={d} pointerEvents="none" />
-                      return <Path key={d} d={d} strokeWidth={1.65} fill={outline.field} onPress={open ? () => open(muscle) : undefined} />
-                    })}
+                    {half
+                      .filter((path) => !path.line)
+                      .map(({ d, muscle }) => {
+                        if (!muscle) return <Path key={d} d={d} pointerEvents="none" />
+                        const result = results.get(muscle)
+                        const status = result?.[side === 'left' ? 0 : 1] ?? result?.[0]
+                        return (
+                          <Path
+                            key={d}
+                            d={d}
+                            strokeWidth={1.65}
+                            fill={status && status !== 'unavailable' ? colors.comparison[status] : outline.separator}
+                            onPress={open ? () => open(muscle) : undefined}
+                          />
+                        )
+                      })}
+                    {half
+                      .filter((path) => path.line)
+                      .map(({ d }) => (
+                        <Path key={d} d={d} fill="none" strokeWidth={1.2} opacity={0.75} pointerEvents="none" />
+                      ))}
                     {selection &&
                       half
                         .filter((path) => path.muscle === selection)
                         .map(({ d }) => (
                           <G key={`outline-${d}`} fill="none" pointerEvents="none">
-                            <Path d={d} stroke={content.primary} strokeWidth={4} />
-                            <Path d={d} stroke={tab.active} strokeWidth={2.5} />
+                            <Path d={d} stroke={content.primary} strokeWidth={5} />
+                            <Path d={d} stroke={surface.app} strokeWidth={2.5} />
                           </G>
                         ))}
                   </G>

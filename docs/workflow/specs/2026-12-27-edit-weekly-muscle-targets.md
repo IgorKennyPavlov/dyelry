@@ -1,6 +1,6 @@
 # Edit weekly muscle targets
 
-In [muscle detail](../../../src/features/stats/target-detail.tsx), the weekly target under the metric switcher applies to the selected muscle and measure for any reporting period. Profiles start with no targets. Each edit or removal affects one range. An exact target displays a single value.
+In [muscle detail](../../../src/features/stats/target-detail.tsx), you can edit the weekly target for the selected muscle and measure in any reporting period. Comparisons appear only for seven local dates. Profiles start with no targets. Each edit or removal affects one range. An exact target displays a single value.
 
 The [editor](../../../src/features/stats/target-editor.tsx) accepts whole Sets, Volume in kg·reps and Tension in minutes and seconds. Each time needs at least one field. A blank part counts as zero. Seconds must be 0-59. The [parser](../../../src/features/stats/target-range.ts) and [range schema](../../../src/store/persistent-store/weekly-targets.ts) require safe integers, a minimum of at least zero and a positive maximum at least equal to the minimum.
 

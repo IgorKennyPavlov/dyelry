@@ -1,4 +1,5 @@
 export const lightColors = {
+  comparison: { below: '#2366af', within: '#217445', above: '#b14407', untargeted: '#72766f' },
   header: {
     surface: '#fffefa',
     foreground: '#20221f',

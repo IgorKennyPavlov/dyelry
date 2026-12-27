@@ -2,6 +2,11 @@
   "setTimer": {
     "elapsed": "Set time",
     "identity": "Set {{number}}",
+    "below": "Below",
+    "within": "In range",
+    "above": "Above",
+    "untargeted": "No target",
+    "repRequired": "Volume requires rep-based work.",
     "unavailable": "Set unavailable"
   },
   "setEntry": {
@@ -329,6 +334,11 @@
     "volume": "Volume",
     "tension": "Tension",
     "reports": "Reports",
+    "below": "Below",
+    "within": "In range",
+    "above": "Above",
+    "untargeted": "No target",
+    "repRequired": "Volume requires rep-based work.",
     "unavailable": "Unavailable",
     "duration": "{{value}} min:sec",
     "weekly": "Weekly average: {{value}}",
