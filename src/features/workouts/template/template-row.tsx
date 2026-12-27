@@ -41,7 +41,7 @@ export const TemplateRow = ({ template, sets }: ITemplateRowProps) => {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${label}, ${title}`}
-      className="min-h-[48px] justify-center px-2 active:bg-action-disabled"
+      className="min-h-[48px] min-w-[48px] max-w-full justify-center px-2 active:bg-action-disabled"
       onPress={onPress}
     >
       <Text className="font-semibold text-content-primary">{label}</Text>

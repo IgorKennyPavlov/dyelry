@@ -1,13 +1,13 @@
-import { MusclesReadable, TrackingModes, type TMuscle } from '@/global/constants'
+import { MusclesReadable, TrackingModes, type TMuscle, type TTrackingMode } from '@/global/constants'
 import type { IExerciseDataProps, ISessionProps } from '@/global/types'
 
 export interface ILibraryOptions {
   query: string
   muscle?: TMuscle
   missing?: boolean
-  mode?: string
-  side?: string
-  sort?: string
+  mode?: TTrackingMode
+  side?: 'unilateral' | 'bilateral'
+  sort?: 'name' | 'sets' | 'recent'
 }
 
 type TMetadata = Record<string, IExerciseDataProps>

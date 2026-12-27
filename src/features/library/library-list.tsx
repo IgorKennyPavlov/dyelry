@@ -42,7 +42,7 @@ export const LibraryList = <T,>({ section, select, renderItem, keyExtractor }: I
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      className={`min-h-[48px] justify-center rounded-xl px-3 ${selected ? 'bg-action-primary' : 'bg-action-secondary'}`}
+      className={`min-h-[48px] min-w-[48px] max-w-full justify-center rounded-xl px-3 ${selected ? 'bg-action-primary' : 'bg-action-secondary'}`}
     >
       <Text className={`text-base font-semibold ${selected ? 'text-action-ink' : 'text-content-primary'}`}>{title}</Text>
     </Pressable>
@@ -68,7 +68,7 @@ export const LibraryList = <T,>({ section, select, renderItem, keyExtractor }: I
             {t('library.results')} {rows.length}
           </Text>
           {(active || options.query) && (
-            <Pressable accessibilityRole="button" className="min-h-[48px] justify-center px-2" onPress={clear}>
+            <Pressable accessibilityRole="button" className="min-h-[48px] min-w-[48px] max-w-full justify-center px-2" onPress={clear}>
               <Text className="text-content-primary font-bold">{t('library.clear')}</Text>
             </Pressable>
           )}
@@ -93,7 +93,7 @@ export const LibraryList = <T,>({ section, select, renderItem, keyExtractor }: I
       />
       <Modal visible={open} onRequestClose={close}>
         <SafeAreaView className="flex-1 bg-surface-menu">
-          <ScrollView keyboardShouldPersistTaps="handled">
+          <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets>
             <View className="p-4 gap-4">
               <Text accessibilityRole="header" className="text-xl font-bold text-content-primary">
                 {t('library.filters')}
@@ -108,7 +108,7 @@ export const LibraryList = <T,>({ section, select, renderItem, keyExtractor }: I
               {!templates && (
                 <View className={group}>
                   {Object.values(TrackingModes).map((mode) =>
-                    choice(t(mode === 'Time' ? 'tracking.time' : 'tracking.reps'), options.mode === mode, () =>
+                    choice(t(mode === TrackingModes.Time ? 'tracking.time' : 'tracking.reps'), options.mode === mode, () =>
                       update({ mode: options.mode === mode ? undefined : mode }),
                     ),
                   )}
@@ -138,7 +138,7 @@ export const LibraryList = <T,>({ section, select, renderItem, keyExtractor }: I
               </View>
             </View>
           </ScrollView>
-          <View className="flex-row">
+          <View className="flex-row flex-wrap">
             <ActionButton fillRow tone="secondary" title={t('library.clear')} onPress={clear} />
             <ActionButton fillRow title={t('library.done')} onPress={close} />
           </View>

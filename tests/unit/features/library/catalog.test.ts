@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 
-import { findExercises, findTemplates } from '../../../../src/features/library/catalog'
-import { Muscles, TrackingModes } from '../../../../src/global/constants'
+import { findExercises, findTemplates } from '@/features/library/catalog'
+import { Muscles, TrackingModes } from '@/global/constants'
 
 const templates = Array.from({ length: 100 }, (_, index) => ({
   id: String(index),
