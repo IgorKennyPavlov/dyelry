@@ -34,7 +34,7 @@ The numbers suggest an implementation order. "Requires" lists the direct depende
 | 5 | [Edit exercise data in one place](specs/2026-12-27-redesign-exercise-data.md) | Tracking, unilateral status and muscle distribution | 4 |
 | 6 | [Navigate exercises and sets in a workout](specs/2026-12-27-navigate-workout-details.md) | Session and Template hierarchy, exercise entry and set history | 3, 4 |
 | 7 | [Focus the screen on the set timer](specs/2026-12-27-focus-set-timer.md) | Manual Start, Stop, resume and confirmation | 6 |
-| 8 | [Enter and correct set details](tasks/2026-12-27-redesign-set-entry.md) | Weight, reps, time, side, effort and corrections | 6 |
+| 8 | [Enter and correct set details](specs/2026-12-27-redesign-set-entry.md) | Weight, reps, time, side, effort and corrections | 6 |
 | 9 | [Choose the reporting period in Progress](specs/2026-12-27-choose-progress-period.md) | Whole local calendar days, custom dates and adjacent periods | 2 |
 | 10 | [Inspect sets by muscle and exercise](specs/2026-12-27-inspect-training-progress.md) | Muscle and exercise reports, breakdowns and coverage | 5, 9 |
 | 11 | [Prefill set details from workout history](stories/2026-12-27-prefill-set-details/README.md) | Weight and reps from the same exercise and, for unilateral sets, the same side. Enabled by default. | 8 |
