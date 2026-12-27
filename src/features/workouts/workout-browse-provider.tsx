@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router'
+import { useFocusEffect, useNavigation } from 'expo-router'
 import { useCallback, useRef, createContext, useContext, useState, type PropsWithChildren } from 'react'
 import type { FlatList, NativeSyntheticEvent, NativeScrollEvent } from 'react-native'
 import { createStore, useStore } from 'zustand'
@@ -23,16 +23,25 @@ export const useWorkoutBrowse = <T,>(...ids: string[]) => {
   const store = useContext(BrowseContext)!
   const key = JSON.stringify(ids)
   const query = useStore(store, (state) => state.queries[key] ?? '')
-  const setQuery = (value: string) => store.setState(({ queries }) => ({ queries: { ...queries, [key]: value } }))
   const { offsets } = store.getState()
-  const [contentOffset] = useState(() => ({ x: 0, y: offsets.get(key) ?? 0 }))
+  const navigation = useNavigation()
+  const pending = useRef<number | undefined>(undefined)
   const ref = useRef<FlatList<T>>(null)
+  const setQuery = (value: string) => {
+    pending.current = undefined
+    store.setState(({ queries }) => ({ queries: { ...queries, [key]: value } }))
+  }
+  // FlatList may only have measured its first batch. Keep the requested offset
+  // until native scrolling reaches it, or the user takes control.
+  const restore = useCallback(() => {
+    if (pending.current !== undefined) ref.current?.scrollToOffset({ offset: pending.current, animated: false })
+  }, [])
   // The same list can be scrolled in the child route before Back.
   useFocusEffect(
     useCallback(() => {
-      const offset = offsets.get(key)
-      if (offset !== undefined) ref.current?.scrollToOffset({ offset, animated: false })
-    }, [key, offsets]),
+      pending.current = offsets.get(key)
+      restore()
+    }, [key, offsets, restore]),
   )
   return {
     query,
@@ -40,9 +49,17 @@ export const useWorkoutBrowse = <T,>(...ids: string[]) => {
     store,
     listProps: {
       ref,
-      contentOffset,
+      onLayout: restore,
+      onContentSizeChange: restore,
+      onScrollBeginDrag: () => {
+        pending.current = undefined
+      },
       onScroll: ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
-        offsets.set(key, nativeEvent.contentOffset.y)
+        if (!navigation.isFocused()) return
+        const y = Math.max(0, nativeEvent.contentOffset.y)
+        if (pending.current !== undefined && Math.abs(pending.current - y) > 1) return
+        pending.current = undefined
+        offsets.set(key, y)
       },
     },
   }
