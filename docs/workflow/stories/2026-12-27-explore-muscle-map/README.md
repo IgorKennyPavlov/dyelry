@@ -4,6 +4,7 @@ I want to see the front and back of the body together and tap a muscle to inspec
 
 ## Scope and acceptance
 
+- Show the map only for exactly seven consecutive local dates, including shifted weeks and seven-day custom ranges. For all other periods, including All time, the list follows the controls directly. Keep the totals, details and longer-period averages available. Other charts need a separate design discussion.
 - Use the [approved figure geometry](../../assets/progress-muscles.svg). Keep the silhouette, muscle boundaries, striations, guides and front/back orientation. The reference uses illustrative colors. Use actual theme tokens and a neutral fill until target status is available.
 - Both views share the same 19 stable muscle IDs as the list. Mirrored and repeated regions for a muscle open the same detail. Draw a clear outline on all matching regions without obscuring the strokes inside them.
 - Changing the selection, metric, period or theme never loses a striation or accumulates an outline. Taps on background and guide strokes do not choose a different muscle. Searching the list does not change the figures' data.
