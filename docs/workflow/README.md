@@ -48,6 +48,18 @@ The numbers suggest an implementation order. "Requires" lists the direct depende
 - For each implementation, run `bun run check`, `bun test` and `git diff --check`. Verify affected flows on Android at narrow phone and Fold7 cover widths. Record iOS checks when available. Include before and after captures of changed screens in review.
 - Keep each change scoped to its story. When promoting an item, update its index entry and any dependent links. Voice recognition, changes to Stop timing and historical trend charts are outside this redesign.
 
+## Progress redesign
+
+Keep the [reporting period](specs/2026-12-27-choose-progress-period.md), [recorded workload](specs/2026-12-07-track-tension-time.md#progress-metrics) and [existing reports](specs/2026-12-27-inspect-training-progress.md) intact. The new overview answers how much work each muscle received and how it compares with the current profile's own goals. Follow the [redesign checks](#redesign-checks) for every screen change. Historical trends and new workload formulas are separate work.
+
+| Order | Item | Outcome | Requires |
+| --- | --- | --- | --- |
+| 1 | [Summarize muscle progress](stories/2026-12-27-summarize-muscle-progress/README.md) | Period totals and weekly averages for Sets, Volume and Tension | Existing reports |
+| 2 | [Browse muscle metrics](stories/2026-12-27-browse-muscle-metrics/README.md) | Metric switch, searchable list and one muscle detail | 1 |
+| 3 | [Explore the muscle map](stories/2026-12-27-explore-muscle-map/README.md) | Front and back regions open the same detail as the list | 2 |
+| 4 | [Edit weekly muscle targets](stories/2026-12-27-edit-weekly-muscle-targets/README.md) | Optional ranges per muscle and metric, isolated by profile | 2 |
+| 5 | [Compare muscle targets](stories/2026-12-27-compare-muscle-targets/README.md) | Consistent status on figures, rows and details | 3, 4 and [decisions](stories/2026-12-27-compare-muscle-targets/questions.md) |
+
 ## Code-style migration
 
 All nine migration work items are recorded as specs. The table records their original implementation order and commit scope.
