@@ -1,10 +1,10 @@
 # Browse muscle metrics
 
-[Stats](../../../src/features/stats/stats.tsx) shares one [period](2026-12-27-choose-progress-period.md) and report between the overview and [Reports](../../../src/features/stats/reports.tsx). Saving Exercise Data refreshes both from the current profile's sessions and exercise definitions.
+[Stats](../../../src/features/stats/stats.tsx) shares one [period](2026-12-27-choose-progress-period.md) and report across [Muscles and Exercises](2026-12-27-organize-progress-navigation.md). Saving Exercise Data refreshes both from the current profile's sessions and exercise definitions.
 
-The [overview](../../../src/features/stats/muscle-overview.tsx) starts on Sets. Sets, Volume and Tension change the displayed period total while preserving the dates and selected muscle. Search covers all 19 localized names. Rows sort by descending set count, then localized name. Empty history, zero work, unavailable measures and no search matches have distinct displays.
+The [overview](../../../src/features/stats/muscle-overview.tsx) starts on Sets. Sets, Volume and Tension change the displayed period total while preserving the dates and selected muscle. Search covers all 19 localized names. Rows default to descending set count with localized name as the tie breaker. Users can also sort by ascending count or name. Empty history, zero work, unavailable measures and no search matches have distinct displays.
 
-A muscle ID opens one scrollable detail with all three [totals and weekly averages](2026-12-27-summarize-muscle-progress.md). Close or Android Back reveals the mounted list with its query and scroll position. [Formatting](../../../src/features/stats/metric.ts) combines equal sides and labels unequal sides. Estimated tension rounds to whole seconds before splitting into unlimited minutes and two-digit seconds.
+A muscle ID opens one scrollable detail with all three [totals and weekly averages](2026-12-27-summarize-muscle-progress.md). Back reveals the mounted list with its query and scroll position. [Formatting](../../../src/features/stats/metric.ts) combines equal sides and labels unequal sides. The overview rounds tension to whole seconds for minutes and seconds. Detail totals show seconds with up to two decimal places per side.
 
 [Detailed reports](2026-12-27-inspect-training-progress.md) retain independent search, sorting, coverage, contributing rows and the Exercise Data return path. Counts appear without relative bars.
 
