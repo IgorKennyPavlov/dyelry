@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Text, Pressable, View } from 'react-native'
 
 import type { IHistoryRow } from './set-history'
+import { effortTextClasses } from '../effort-styles'
 
 import { FeelsReadable, FeelColorRoles, SidesReadable } from '@/global/constants'
 import { getCompletedSetSeconds, getIntervalSeconds } from '@/global/helpers'
@@ -13,14 +14,6 @@ interface ISetListItemProps {
   row: IHistoryRow
   isTimed: boolean
   open: (row: IHistoryRow) => void
-}
-
-const effortTextClasses = {
-  nothing: 'text-effort-nothing',
-  easy: 'text-effort-easy',
-  ok: 'text-effort-ok',
-  hard: 'text-effort-hard',
-  failed: 'text-effort-failed',
 }
 
 export const SetListItem = ({ row, isTimed, open }: ISetListItemProps) => {

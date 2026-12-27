@@ -4,12 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { Text, View, Pressable, Alert } from 'react-native'
 
 import { MetricInput } from './metric-input'
+import { effortTextClasses } from '../effort-styles'
 import { EXERCISE_DETAIL_ROUTE } from '../workout-routes'
 
 import { ActionButton } from '@/components/action-button'
 import { EditorScrollView } from '@/components/forms/editor-scroll-view'
 import { Input } from '@/components/forms/input'
-import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { Feels, FeelsReadable, FeelColorRoles, SidesReadable, TrackingModes } from '@/global/constants'
 import { getCompletedSetSeconds, getIntervalSeconds } from '@/global/helpers'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
@@ -22,6 +22,14 @@ import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-sto
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
+const effortBorderClasses = {
+  nothing: 'border-effort-nothing',
+  easy: 'border-effort-easy',
+  ok: 'border-effort-ok',
+  hard: 'border-effort-hard',
+  failed: 'border-effort-failed',
+}
+
 interface ISetEditorProps {
   isTemplate?: boolean
   sessionID: string
@@ -31,7 +39,6 @@ interface ISetEditorProps {
 
 export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEditorProps) => {
   const router = useRouter()
-  const { colors } = useAppAppearance()
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
 
@@ -153,10 +160,10 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
         return {
           label: t(translationKey),
           value,
-          color: colors.effort[FeelColorRoles[value]],
+          role: FeelColorRoles[value],
         }
       }),
-    [colors.effort, t],
+    [t],
   )
 
   const sideOptions = useMemo(
@@ -198,12 +205,13 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
                       <Pressable
                         key={value}
                         accessibilityRole="radio"
+                        accessibilityLabel={label}
                         accessibilityState={{ checked: selected }}
                         onPress={() => field.handleChange(value)}
                         className="min-h-[48px] grow justify-center rounded-xl bg-surface-autocomplete px-3 py-2"
                       >
                         <Text className="text-center text-lg text-content-primary">
-                          {selected ? '✓ ' : ''}
+                          <Text className={selected ? '' : 'text-transparent'}>✓ </Text>
                           {label}
                         </Text>
                       </Pressable>
@@ -221,7 +229,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
             <View className="mt-4">
               <Text className="text-base font-semibold text-content-primary">{t('label.feels')}</Text>
               <View className="flex-row flex-wrap gap-2">
-                {feelingOptions.map(({ value, label, color }) => {
+                {feelingOptions.map(({ value, label, role }) => {
                   const selected = field.state.value === value
                   return (
                     <Pressable
@@ -230,11 +238,10 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
                       accessibilityLabel={label}
                       accessibilityState={{ checked: selected }}
                       onPress={() => field.handleChange(value)}
-                      className="min-h-[48px] grow justify-center rounded-xl bg-surface-autocomplete px-3 py-2 border"
-                      style={{ borderColor: selected ? color : colors.surface.autocomplete }}
+                      className={`min-h-[48px] grow justify-center rounded-xl bg-surface-autocomplete px-3 py-2 border ${selected ? effortBorderClasses[role] : 'border-transparent'}`}
                     >
-                      <Text style={{ color }} className="text-center text-base font-bold">
-                        {selected ? '✓ ' : ''}
+                      <Text className={`text-center text-base font-bold ${effortTextClasses[role]}`}>
+                        <Text className={selected ? '' : 'text-transparent'}>✓ </Text>
                         {label}
                       </Text>
                     </Pressable>
