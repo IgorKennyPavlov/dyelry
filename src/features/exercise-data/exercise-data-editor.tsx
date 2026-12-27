@@ -116,7 +116,7 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
     <>
       <Stack.Screen options={{ title, headerLeft }} />
 
-      <ScrollView className="flex-1">
+      <ScrollView className="flex-1" contentContainerClassName="px-4 pb-4">
         <Select
           form={form}
           name="trackingMode"
@@ -157,7 +157,7 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
                   <Input form={form} name={`loadingDistribution[${index}].value`} label=" " inputMode="numeric" className="w-[35%]" />
 
                   <Pressable
-                    className="w-[10%] h-10 items-center justify-center mt-5 ml-[10%]"
+                    className="w-12 min-h-12 items-center justify-center self-end mb-1 ml-auto"
                     onPress={() => form.removeFieldValue('loadingDistribution', index)}
                   >
                     <AntDesign name="close-circle" size={32} className="!text-icon-indicator" />

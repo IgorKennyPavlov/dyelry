@@ -71,13 +71,13 @@ export const BackupSection = ({
 
   return (
     <>
-      <View className={withTopSpacing ? 'w-full h-10 mt-10' : 'w-full h-10'}>
+      <View className={withTopSpacing ? 'w-full mt-10' : 'w-full'}>
         <ActionButton title={clearLabel} tone="destructive" onPress={confirmClear} />
       </View>
-      <View className="w-full h-10">
+      <View className="w-full">
         <ActionButton title={exportLabel} tone="secondary" onPress={onExport} />
       </View>
-      <View className="w-full h-10">
+      <View className="w-full">
         <ActionButton title={importLabel} tone="positive" onPress={importBackup} />
       </View>
     </>

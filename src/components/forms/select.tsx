@@ -37,7 +37,8 @@ export const Select = (props: ISelectProps) => {
           </Text>
 
           <Picker
-            style={{ minHeight: 44, fontSize: 20, textAlign: 'left' }}
+            accessibilityLabel={label || name}
+            style={{ minHeight: 54, backgroundColor: colors.surface.autocomplete, borderRadius: 14, fontSize: 20, textAlign: 'left' }}
             dropdownIconColor={colors.icon.affordance}
             itemStyle={{ color: colors.content.primary }}
             selectedValue={field.state.value}

@@ -16,11 +16,11 @@ export const SettingsOption = ({ label, checked, disabled, onPress, children }: 
       accessibilityLabel={label}
       accessibilityState={{ checked, disabled }}
       disabled={disabled}
-      className="min-h-12 flex-row items-center gap-3 rounded-lg border border-outline-separator bg-surface-autocomplete px-3"
+      className={`min-h-[60px] flex-row items-center gap-3 rounded-[14px] border bg-surface-menu p-3 active:opacity-70 ${checked ? 'border-field-checked' : 'border-outline-row'}`}
       onPress={onPress}
     >
       {children}
-      <Text className="flex-1 text-base text-content-primary">{label}</Text>
+      <Text className="flex-1 text-lg font-medium text-content-primary">{label}</Text>
       {checked && <Ionicons name="checkmark-circle" className="!text-field-checked" size={22} />}
     </Pressable>
   )

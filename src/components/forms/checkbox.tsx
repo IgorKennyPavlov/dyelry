@@ -1,5 +1,5 @@
 import { Checkbox as ExpoCheckbox } from 'expo-checkbox'
-import { View, Text } from 'react-native'
+import { View, Text, Pressable } from 'react-native'
 
 import type { TFormWithField } from './form-types'
 
@@ -21,19 +21,26 @@ export const Checkbox = (props: ICheckboxProps) => {
   return (
     <form.Field name={name}>
       {(field) => (
-        <View className={`flex-row gap-3 items-center h-11 ${className || ''}`}>
-          <ExpoCheckbox
-            accessibilityLabel={label || name}
-            value={field.state.value}
-            onValueChange={field.handleChange}
-            color={field.state.value ? colors.field.checked : colors.field.unchecked}
-          />
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel={label || name}
+          accessibilityState={{ checked: !!field.state.value }}
+          onPress={() => field.handleChange(!field.state.value)}
+          className={`flex-row gap-3 items-center min-h-12 active:opacity-70 ${className || ''}`}
+        >
+          <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            <ExpoCheckbox
+              value={field.state.value}
+              onValueChange={field.handleChange}
+              color={field.state.value ? colors.field.checked : colors.field.unchecked}
+            />
+          </View>
 
-          <Text className={formClasses.label}>
+          <Text className={`flex-1 ${formClasses.label}`}>
             {required && <Text className={formClasses.required}>* </Text>}
             {label || name}
           </Text>
-        </View>
+        </Pressable>
       )}
     </form.Field>
   )

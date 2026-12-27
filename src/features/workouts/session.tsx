@@ -51,11 +51,11 @@ export const Session = ({ isTemplate }: ISessionViewProps) => {
       <Stack.Screen options={{ title, headerLeft }} />
 
       {targetSession?.exercises?.length ? (
-        <View className="pb-[76px]">
+        <View className="flex-1">
           <View className={listItemClasses.header}>
-            <Text className="text-content-primary w-[40%]">{t('list.exercise.title').toUpperCase()}</Text>
-            <Text className="text-content-primary w-[30%]">{t('list.exercise.duration').toUpperCase()}</Text>
-            <Text className="text-content-primary w-[20%]">{t('list.exercise.kgPerMin').toUpperCase()}</Text>
+            <Text className="text-content-primary flex-1">{t('list.exercise.title').toUpperCase()}</Text>
+            <Text className="text-content-primary w-[26%]">{t('list.exercise.duration').toUpperCase()}</Text>
+            <Text className="text-content-primary w-[21%] mr-12">{t('list.exercise.kgPerMin').toUpperCase()}</Text>
           </View>
 
           <FlatList
@@ -64,12 +64,12 @@ export const Session = ({ isTemplate }: ISessionViewProps) => {
           />
         </View>
       ) : (
-        <View className="h-[200px] justify-center items-center">
+        <View className="flex-1 justify-center items-center">
           <Text className="text-content-primary">{t('list.exercise.empty.title')}</Text>
         </View>
       )}
 
-      <View className="absolute bottom-0 w-full">
+      <View className="w-full">
         <ActionButton title={t('action.addExercise')} tone="positive" onPress={addExercise} />
       </View>
     </>

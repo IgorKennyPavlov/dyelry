@@ -85,7 +85,7 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
       />
 
       {targetExercise?.sets?.length ? (
-        <View className={showAddBtn ? 'pb-[76px]' : 'pb-[40px]'}>
+        <View className="flex-1">
           <View className={listItemClasses.header}>
             <Text className={`text-content-primary ${isTimed ? 'w-[25%]' : 'w-[15%]'}`}>{t('list.set.weight').toUpperCase()}</Text>
             {!isTimed && <Text className="text-content-primary w-[15%]">{t('list.set.reps').toUpperCase()}</Text>}
@@ -104,13 +104,13 @@ export const Exercise = ({ isTemplate }: IExerciseViewProps) => {
           />
         </View>
       ) : (
-        <View className="h-[200px] justify-center items-center">
+        <View className="flex-1 justify-center items-center">
           <Text className="text-content-primary">{t('list.set.empty.title')}</Text>
         </View>
       )}
 
       {showAddBtn && (
-        <View className="absolute bottom-0 w-full">
+        <View className="w-full">
           <ActionButton title={t('action.addSet')} tone="positive" onPress={createSet} />
         </View>
       )}

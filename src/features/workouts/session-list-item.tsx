@@ -62,21 +62,33 @@ export const SessionListItem = (props: TSessionListItemProps) => {
 
   return (
     <Pressable className={listItemClasses.plaque} onPress={openSession}>
-      {!isTemplate && <Text className="text-content-primary w-[25%]">{targetSessionInterval[0]?.toLocaleDateString('ru-RU') || '--'}</Text>}
+      {!isTemplate && (
+        <Text className="tabular-nums text-content-primary w-[29%]">{targetSessionInterval[0]?.toLocaleDateString('ru-RU') || '--'}</Text>
+      )}
 
-      <Text className={`text-content-primary ${isTemplate ? 'w-[75%]' : 'w-[45%]'}`} numberOfLines={2}>
-        {targetSession?.title}
-      </Text>
+      <Text className="text-content-primary flex-1 pr-1">{targetSession?.title}</Text>
 
-      {!isTemplate && <Text className="text-content-primary w-[20%]">{targetSessionInterval[1] ? `~${duration} ${t('min')}` : '--'}</Text>}
+      {!isTemplate && (
+        <Text className="tabular-nums text-content-primary w-[21%]">{targetSessionInterval[1] ? `~${duration} ${t('min')}` : '--'}</Text>
+      )}
 
       {isTemplate && (
-        <Pressable className="w-[15%]" onPress={createSession}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('action.addSession')}
+          className="w-12 min-h-12 justify-center items-center active:opacity-60"
+          onPress={createSession}
+        >
           <MCI name="plus" size={32} className="!text-icon-affordance" />
         </Pressable>
       )}
 
-      <Pressable className="w-[10%]" onPress={editSession}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('action.edit')}
+        className="w-12 min-h-12 justify-center items-center active:opacity-60"
+        onPress={editSession}
+      >
         <MCI name="pencil-circle-outline" size={32} className="!text-icon-affordance" />
       </Pressable>
     </Pressable>

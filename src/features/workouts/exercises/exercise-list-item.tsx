@@ -68,13 +68,16 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
 
   return (
     <Pressable className={listItemClasses.plaque} onPress={openExercise}>
-      <Text className="text-content-primary w-[40%]" numberOfLines={2}>
-        {targetExercise.title}
-      </Text>
-      <Text className="text-content-primary w-[30%]">{`~${duration} ${t('min')}`}</Text>
-      <Text className="text-content-primary w-[20%]">{kgPerMin}</Text>
+      <Text className="text-content-primary flex-1 pr-1">{targetExercise.title}</Text>
+      <Text className="text-content-primary w-[26%]">{`~${duration} ${t('min')}`}</Text>
+      <Text className="text-content-primary w-[21%]">{kgPerMin}</Text>
 
-      <Pressable className="w-[10%]" onPress={editExercise}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('action.edit')}
+        className="w-12 min-h-12 justify-center items-center active:opacity-60"
+        onPress={editExercise}
+      >
         <MCI name="pencil-circle-outline" size={32} className="!text-icon-affordance" />
       </Pressable>
     </Pressable>

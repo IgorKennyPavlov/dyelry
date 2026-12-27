@@ -114,10 +114,10 @@ export const SetListItem = (props: TSetListItemProps) => {
       className={`${listItemClasses.plaqueLayout} ${targetSet.end ? 'border-set-complete' : 'border-set-active'}`}
       onPress={targetSet.end || isTemplate ? openExerciseSet : openTimer}
     >
-      <Text className={`text-content-primary ${isTimed ? 'w-[25%]' : 'w-[15%]'}`}>{targetSet.weight}</Text>
+      <Text className={`tabular-nums text-content-primary ${isTimed ? 'w-[25%]' : 'w-[15%]'}`}>{targetSet.weight}</Text>
       {!isTimed && <Text className="text-content-primary w-[15%]">{targetSet.reps}</Text>}
       {!isTimedTemplate && (
-        <Text className={`text-content-primary ${isTimed ? 'w-[25%]' : 'w-[20%]'}`}>
+        <Text className={`tabular-nums text-content-primary ${isTimed ? 'w-[25%]' : 'w-[20%]'}`}>
           {duration === undefined ? '--' : t('units.seconds', { value: isTimed ? Math.round(duration) : Math.floor(duration) })}
         </Text>
       )}
@@ -128,7 +128,7 @@ export const SetListItem = (props: TSetListItemProps) => {
         {feel === undefined ? '' : t(FeelsReadable.get(feel) ?? '')}
       </Text>
 
-      {!isTimedTemplate && <Text className={`w-[20%] ${isTimerRunning ? 'text-timer-rest' : 'text-content-primary'}`}>{rest}</Text>}
+      {!isTimedTemplate && <Text className={`tabular-nums w-[20%] ${isTimerRunning ? 'text-timer-rest' : 'text-content-primary'}`}>{rest}</Text>}
     </Pressable>
   )
 }

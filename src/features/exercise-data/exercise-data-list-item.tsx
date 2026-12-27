@@ -22,9 +22,7 @@ export const ExerciseDataListItem = (props: ListRenderItemInfo<IExerciseDataList
 
   return (
     <Pressable className={listItemClasses.plaque} onPress={editExerciseData}>
-      <Text className="text-content-primary w-[75%]" numberOfLines={2}>
-        {title}
-      </Text>
+      <Text className="text-content-primary w-[75%]">{title}</Text>
       <View className="w-[25%] items-end">
         <AntDesign name={isDescribed ? 'check-square' : 'close-square'} size={24} className="!text-icon-indicator" />
       </View>

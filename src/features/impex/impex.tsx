@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { View } from 'react-native'
+import { ScrollView } from 'react-native'
 
 import { BackupSection } from './backup-section'
 
@@ -17,7 +17,7 @@ export const Impex = () => {
   const clearExerciseData = useExerciseDataStore((state) => state.clearExerciseData)
 
   return (
-    <View className="flex-1">
+    <ScrollView className="flex-1">
       <BackupSection
         activeUser={activeUser}
         collectionLabel={t('alert.importStorageConfirm.collections.sessions')}
@@ -50,6 +50,6 @@ export const Impex = () => {
         onExport={() => useExerciseDataStore.exportBackup(activeUser)}
         onImport={useExerciseDataStore.importBackup}
       />
-    </View>
+    </ScrollView>
   )
 }

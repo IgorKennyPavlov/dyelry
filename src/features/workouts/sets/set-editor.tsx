@@ -178,7 +178,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
     <>
       <Stack.Screen options={{ title, headerLeft }} />
 
-      <ScrollView className="flex-1">
+      <ScrollView className="flex-1" contentContainerClassName="px-4 pb-4">
         {isUnilateral && (
           <Select
             form={form}
@@ -209,7 +209,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
         {!isEditing && (!isTemplate || !isTimed) && (
           <View className="mt-5">
             <Text className="text-content-primary">{t('label.restTimer').toUpperCase()}:</Text>
-            <Text className="text-[44px] text-timer-rest">{String(timer)}</Text>
+            <Text className="tabular-nums text-[44px] text-timer-rest">{String(timer)}</Text>
           </View>
         )}
       </ScrollView>

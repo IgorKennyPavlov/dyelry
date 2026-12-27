@@ -1,40 +1,38 @@
-import { Button, Platform, Pressable, Text, type ButtonProps } from 'react-native'
-
-import { useAppAppearance } from '@/global/appearance/appearance-provider'
+import { Pressable, Text, type ButtonProps } from 'react-native'
 
 type TActionColor = 'primary' | 'destructive' | 'positive' | 'secondary' | 'stop'
 
 interface IActionButtonProps extends Pick<ButtonProps, 'title' | 'onPress' | 'disabled'> {
+  fillRow?: boolean
   tone?: TActionColor
 }
 
-export const ActionButton = ({ title, onPress, tone = 'primary', disabled }: IActionButtonProps) => {
-  const { appearance, colors } = useAppAppearance()
-  const background = tone === 'stop' ? colors.timer.stop : colors.action[tone]
-  const darkText = {
-    primary: colors.tab.active,
-    destructive: colors.effort.failed,
-    positive: colors.effort.ok,
-    secondary: colors.effort.hard,
-    stop: colors.timer.elapsed,
-  }
-  const ios = Platform.OS === 'ios'
-  const color = ios && appearance === 'dark' ? darkText[tone] : background
+const tones = {
+  primary: 'bg-action-primary',
+  destructive: 'bg-action-destructive',
+  positive: 'bg-action-positive',
+  secondary: 'bg-action-secondary',
+  stop: 'bg-timer-stop',
+}
 
-  if (disabled) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ disabled: true }}
-        disabled
-        className={ios ? undefined : 'rounded-[2px] bg-action-disabled'}
-      >
-        <Text className={`m-[8px] text-center text-action-unavailable ${ios ? 'text-[18px]' : 'font-medium'}`}>
-          {ios ? title : title.toUpperCase()}
-        </Text>
-      </Pressable>
-    )
-  }
-
-  return <Button title={title} color={color} onPress={onPress} />
+export const ActionButton = ({ title, onPress, tone = 'primary', fillRow, disabled }: IActionButtonProps) => {
+  const background = disabled ? 'bg-action-disabled' : tones[tone]
+  const foreground = disabled
+    ? 'text-action-unavailable'
+    : tone === 'primary'
+      ? 'text-action-ink'
+      : tone === 'secondary'
+        ? 'text-content-primary'
+        : 'text-action-inverse'
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      className={`${fillRow ? 'grow' : ''} min-h-[62px] items-center justify-center px-3 py-3 active:opacity-75 ${background}`}
+    >
+      <Text className={`text-center text-lg font-bold ${foreground}`}>{title}</Text>
+    </Pressable>
+  )
 }

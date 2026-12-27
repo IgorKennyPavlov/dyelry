@@ -13,6 +13,6 @@ I want to find workouts, reference data and results immediately. I reach infrequ
 - Both Library choices are visible before scrolling, even with 100 templates. Template creation, copying in both directions and Exercise Data remain reachable. Existing workout links land on the right record.
 - Settings and backup Back actions restore the opening context. Sign-out clears private navigation. No tab, shortcut or stale link bypasses profile checks or backup confirmation.
 
-Builds on [Redesign the shared phone controls](../2026-12-27-redesign-phone-ui/README.md).
+Builds on [Redesign the shared phone controls](../../tasks/2026-12-27-redesign-phone-ui.md).
 
 [Implementation plan](plan/implementation.md) | [Redesign sequence](../../README.md#redesign-stories)

@@ -3,7 +3,7 @@ import { Stack, useNavigation, router } from 'expo-router'
 import { TabActions } from 'expo-router/react-navigation'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View, Alert } from 'react-native'
+import { View, Alert, ScrollView } from 'react-native'
 
 import { ActionButton } from '@/components/action-button'
 import { Input } from '@/components/forms/input'
@@ -121,10 +121,10 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
     <>
       <Stack.Screen options={{ title, headerLeft }} />
 
-      <View className="flex-1">
+      <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerClassName="px-4 pb-4">
         <Input form={form} name="title" className="mt-5" label={t('label.title')} />
         <Input form={form} name="comment" className="mt-5" label={t('label.comment')} />
-      </View>
+      </ScrollView>
 
       {!isKeyboardVisible && (
         <View>
@@ -132,10 +132,10 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
 
           <View className="flex-row">
             <View className="flex-1">
-              <ActionButton title={targetSession ? t('action.updateSession') : t('action.addSession')} onPress={saveSession} />
+              <ActionButton fillRow title={targetSession ? t('action.updateSession') : t('action.addSession')} onPress={saveSession} />
             </View>
             <View className="flex-1">
-              <ActionButton title={t('action.toTemplates')} tone="secondary" disabled={!targetSession} onPress={copySession} />
+              <ActionButton fillRow title={t('action.toTemplates')} tone="secondary" disabled={!targetSession} onPress={copySession} />
             </View>
           </View>
         </View>

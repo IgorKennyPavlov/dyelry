@@ -40,9 +40,9 @@ export const TemplateList = () => {
 
   return (
     <>
-      <Animated.View className="grow" style={{ transform: [{ translateX: animatedXPos }] }} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <Animated.View className="flex-1" style={{ transform: [{ translateX: animatedXPos }] }} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {page?.length ? (
-          <View className="pb-[116px]">
+          <View className="flex-1">
             <View className={listItemClasses.header}>
               <Text className="text-content-primary w-[75%]">{t('list.template.tag').toUpperCase()}</Text>
             </View>
@@ -50,13 +50,13 @@ export const TemplateList = () => {
             <FlatList data={page} renderItem={(props: ListRenderItemInfo<ISessionProps>) => <SessionListItem isTemplate {...props} />} />
           </View>
         ) : (
-          <View className="h-[200px] justify-center items-center">
+          <View className="flex-1 justify-center items-center">
             <Text className="text-content-primary">{t('list.template.empty.title')}</Text>
           </View>
         )}
       </Animated.View>
 
-      <View className="absolute bottom-0 w-full">
+      <View className="w-full">
         <ActionButton title={t('action.addTemplate')} onPress={addTemplate} />
       </View>
     </>

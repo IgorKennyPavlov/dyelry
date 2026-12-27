@@ -32,9 +32,9 @@ const makeTheme = (appearance: TAppearance) => {
         ...navigation.colors,
         background: palette.surface.app,
         card: palette.surface.autocomplete,
-        text: appearance === 'dark' ? palette.content.primary : navigation.colors.text,
-        border: appearance === 'dark' ? palette.outline.separator : navigation.colors.border,
-        primary: appearance === 'dark' ? palette.tab.active : navigation.colors.primary,
+        text: palette.content.primary,
+        border: palette.outline.separator,
+        primary: palette.tab.active,
       },
     },
   }

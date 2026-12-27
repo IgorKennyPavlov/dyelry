@@ -21,7 +21,7 @@ const AppStack = () => {
 
   if (usersError) {
     return (
-      <View className="flex-1 justify-center items-center px-4">
+      <View className="flex-1 justify-center px-4 gap-4">
         <StatusBar barStyle={appearance === 'dark' ? 'light-content' : 'dark-content'} />
         <Text className="text-content-primary">{t('alert.usersLoadFailed')}</Text>
         <Text className="text-content-primary">{usersError}</Text>
@@ -45,7 +45,7 @@ const AppStack = () => {
         headerStyle: { backgroundColor: colors.header.surface },
         headerTintColor: colors.header.foreground,
         contentStyle: { backgroundColor: colors.surface.app },
-        statusBarStyle: 'light',
+        statusBarStyle: appearance === 'dark' ? 'light' : 'dark',
       }}
     >
       <Stack.Screen name="index" options={{ headerShown: !activeUser }} />

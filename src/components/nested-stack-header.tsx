@@ -14,8 +14,8 @@ export const nestedStackScreenOptions: ComponentProps<typeof Stack>['screenOptio
             headerLeft={options.headerLeft}
             title={getHeaderTitle(options, route.name)}
             headerStatusBarHeight={0}
-            headerStyle={{ height: 56 }}
+            headerStyle={{ height: 60 }}
           />
         ),
       }
-    : { headerTransparent: false }
+    : { headerTransparent: false, headerBackButtonDisplayMode: 'minimal' }

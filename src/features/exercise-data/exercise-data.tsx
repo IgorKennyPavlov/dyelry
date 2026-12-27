@@ -28,7 +28,7 @@ export const ExerciseData = () => {
   return (
     <View className="flex-1">
       {uniqueExerciseTitles?.length ? (
-        <View className="pb-10">
+        <View className="flex-1">
           <View className={listItemClasses.header}>
             <Text className="text-content-primary w-[75%]">{t('list.exerciseData.title').toUpperCase()}</Text>
             <Text className="text-content-primary w-[25%] text-right">{t('list.exerciseData.description').toUpperCase()}</Text>

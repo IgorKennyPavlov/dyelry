@@ -100,7 +100,7 @@ export const Timer = () => {
       <Stack.Screen options={{ title, headerLeft }} />
 
       <View className="flex-1">
-        <Text className="text-[44px] text-timer-elapsed">{String(timer)}</Text>
+        <Text className="tabular-nums text-[44px] text-timer-elapsed">{String(timer)}</Text>
       </View>
 
       <SafeAreaView edges={['bottom']}>

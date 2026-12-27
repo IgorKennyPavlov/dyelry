@@ -2,7 +2,7 @@ import { uuid } from 'expo-modules-core'
 import { Stack, router } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, View } from 'react-native'
+import { Alert, View, ScrollView } from 'react-native'
 
 import { WORKOUT_DETAIL_ROUTE } from '../workout-routes'
 
@@ -123,10 +123,10 @@ export const ExerciseEditor = ({ sessionID, exerciseID, isTemplate }: IExerciseE
     <>
       <Stack.Screen options={{ title, headerLeft }} />
 
-      <View className="flex-1">
+      <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerClassName="px-4 pb-4">
         <Input form={form} name="title" className="mt-5" label={t('label.title')} autocomplete={uniqueExerciseTitles} required />
         <Input form={form} name="comment" className="mt-5" label={t('label.comment')} />
-      </View>
+      </ScrollView>
 
       {!isKeyboardVisible && (
         <View>

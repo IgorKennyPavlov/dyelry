@@ -34,8 +34,13 @@ export const DatePicker = (props: IDatePickerProps) => {
         {label || name}
       </Text>
 
-      <Pressable className="h-11 border border-outline-field justify-center px-2" onPress={() => setShowDatePicker(true)}>
-        <Text className="text-content-primary text-xl">{value?.toLocaleDateString('ru-RU')}</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${label || name} ${value.toLocaleDateString('ru-RU')}`}
+        className={`${formClasses.field} active:bg-surface-menu`}
+        onPress={() => setShowDatePicker(true)}
+      >
+        <Text className="text-content-primary text-xl tabular-nums">{value?.toLocaleDateString('ru-RU')}</Text>
       </Pressable>
 
       {showDatePicker && <RNDateTimePicker value={value} locale="ru-RU" themeVariant={appearance} onChange={dateChangeHandler} />}

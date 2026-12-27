@@ -44,11 +44,15 @@ export const Input = (props: IFormInputProps) => {
           return (
             <>
               <Pressable className="absolute min-h-screen min-w-[100vw]" onPress={() => setValueChanged(false)} />
-              <ScrollView className="absolute top-full z-[9] w-full max-h-[200px] border border-t-0 bg-surface-autocomplete border-outline-field rounded-b-lg">
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                nestedScrollEnabled
+                className="absolute top-full z-[9] w-full max-h-[200px] border border-t-0 bg-surface-autocomplete border-outline-field rounded-b-lg"
+              >
                 {filtered.map((option, idx) => (
                   <Pressable
                     key={idx}
-                    className="h-10 justify-center mx-3"
+                    className="min-h-12 justify-center px-3 py-2 active:bg-surface-menu"
                     onPress={() => {
                       setValueChanged(false)
                       field.handleChange(option)
@@ -73,7 +77,8 @@ export const Input = (props: IFormInputProps) => {
               keyboardAppearance={appearance}
               inputMode={inputMode}
               multiline={multiline}
-              className={`text-xl text-content-primary border border-outline-field justify-center ${multiline ? '' : 'h-[44px]'}`}
+              accessibilityLabel={label || name}
+              className={`${formClasses.field} text-xl text-content-primary focus:border-field-checked`}
               style={multiline ? { height: commentHeight } : undefined}
               value={field.state.value}
               onChangeText={(val: string) => {

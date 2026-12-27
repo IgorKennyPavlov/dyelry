@@ -42,37 +42,37 @@ export const SessionList = () => {
 
   return (
     <>
-      <Animated.View className="grow" style={{ transform: [{ translateX: animatedXPos }] }} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <Animated.View className="flex-1" style={{ transform: [{ translateX: animatedXPos }] }} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         {weekSessions?.length ? (
-          <View className="pb-[140px]">
+          <View className="flex-1">
             <View className={listItemClasses.header}>
-              <Text className="text-content-primary w-[25%]">{t('list.session.date').toUpperCase()}</Text>
-              <Text className="text-content-primary w-[45%]">{t('list.session.tag').toUpperCase()}</Text>
-              <Text className="text-content-primary w-[20%]">{t('list.session.duration').toUpperCase()}</Text>
+              <Text className="text-content-primary w-[29%]">{t('list.session.date').toUpperCase()}</Text>
+              <Text className="text-content-primary flex-1">{t('list.session.tag').toUpperCase()}</Text>
+              <Text className="text-content-primary w-[21%] mr-12">{t('list.session.duration').toUpperCase()}</Text>
             </View>
 
             <FlatList data={weekSessions} renderItem={(props: ListRenderItemInfo<ISessionProps>) => <SessionListItem {...props} />} />
           </View>
         ) : (
-          <View className="h-[200px] justify-center items-center">
+          <View className="flex-1 justify-center items-center">
             <Text className="text-content-primary">{t('list.session.empty.title')}</Text>
           </View>
         )}
       </Animated.View>
 
-      <View className="absolute bottom-0 w-full gap-2">
+      <View className="w-full gap-2">
         <View className="flex-row justify-between items-end px-2">
-          <Pressable className="justify-center h-11" onPress={() => shiftWeek(-1)}>
+          <Pressable className="justify-center items-center w-12 min-h-[54px]" onPress={() => shiftWeek(-1)}>
             <AntIcon size={32} name="left-circle" className="!text-icon-indicator" />
           </Pressable>
           <DatePicker
-            className="flex-1 px-3"
+            className="flex-1 px-1"
             name="targetDate"
             label={`${t('label.targetDate')} ${targetWeek}`}
             value={targetDate}
             onChange={selectDate}
           />
-          <Pressable className="justify-center h-11" onPress={() => shiftWeek(1)}>
+          <Pressable className="justify-center items-center w-12 min-h-[54px]" onPress={() => shiftWeek(1)}>
             <AntIcon size={32} name="right-circle" className="!text-icon-indicator" />
           </Pressable>
         </View>

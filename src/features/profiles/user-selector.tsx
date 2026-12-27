@@ -4,6 +4,7 @@ import { Stack, useRouter } from 'expo-router'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, FlatList, type ListRenderItemInfo, Pressable } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { UserListItem } from './user-list-item'
 
@@ -15,6 +16,7 @@ import { useUsersStore } from '@/store/persistent-store/users-store'
 
 export const UserSelector = () => {
   const { t } = useTranslation()
+  const { bottom } = useSafeAreaInsets()
   const router = useRouter()
   const { [USERS]: users, addUser } = useUsersStore()
 
@@ -53,12 +55,12 @@ export const UserSelector = () => {
       <Stack.Screen
         options={{
           title: t('header.userSelect'),
-          headerTitleStyle: { fontSize: 16 },
+          headerTitleStyle: { fontSize: 20 },
           headerRight: () => (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('header.settings')}
-              className="h-11 w-11 items-center justify-center"
+              className="h-12 w-12 active:opacity-60 items-center justify-center"
               onPress={() => router.push('/settings')}
             >
               <Ionicons name="settings-outline" className="!text-header-foreground" size={24} />
@@ -67,14 +69,22 @@ export const UserSelector = () => {
         }}
       />
 
-      <Input form={form} name="newUser" className="mt-5" label={t('label.newUser')} inputMode="text" required />
-      <View className="mt-3">
-        <ActionButton title={t('action.add')} onPress={addNewUser} />
-      </View>
+      <FlatList
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets
+        contentContainerClassName="px-4"
+        contentContainerStyle={{ paddingBottom: bottom + 16 }}
+        ListHeaderComponent={
+          <View className="gap-3 pb-4">
+            <Input form={form} name="newUser" className="mt-5" label={t('label.newUser')} inputMode="text" required />
 
-      <View className="pb-[110px]">
-        <FlatList data={Object.keys(users).sort()} renderItem={(props: ListRenderItemInfo<string>) => <UserListItem {...props} />} />
-      </View>
+            <ActionButton title={t('action.add')} onPress={addNewUser} />
+          </View>
+        }
+        keyExtractor={(username) => username}
+        data={Object.keys(users).sort()}
+        renderItem={(props: ListRenderItemInfo<string>) => <UserListItem {...props} />}
+      />
     </>
   )
 }
