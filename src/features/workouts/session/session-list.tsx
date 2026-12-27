@@ -48,7 +48,7 @@ export const SessionList = () => {
             <View className={listItemClasses.header}>
               <Text className="text-content-primary w-[29%]">{t('list.session.date').toUpperCase()}</Text>
               <Text className="text-content-primary flex-1">{t('list.session.tag').toUpperCase()}</Text>
-              <Text className="text-content-primary w-[21%] mr-12">{t('list.session.duration').toUpperCase()}</Text>
+              <Text className="text-content-primary w-[21%] mr-[48px]">{t('list.session.duration').toUpperCase()}</Text>
             </View>
 
             <FlatList data={weekSessions} renderItem={(props: ListRenderItemInfo<ISessionProps>) => <SessionListItem {...props} />} />
@@ -62,7 +62,12 @@ export const SessionList = () => {
 
       <View className="w-full gap-2">
         <View className="flex-row justify-between items-end px-2">
-          <Pressable className="justify-center items-center w-12 min-h-[54px]" onPress={() => shiftWeek(-1)}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('action.previousWeek')}
+            className="justify-center items-center w-[48px] min-h-[54px] active:opacity-60"
+            onPress={() => shiftWeek(-1)}
+          >
             <AntIcon size={32} name="left-circle" className="!text-icon-indicator" />
           </Pressable>
           <DatePicker
@@ -72,7 +77,12 @@ export const SessionList = () => {
             value={targetDate}
             onChange={selectDate}
           />
-          <Pressable className="justify-center items-center w-12 min-h-[54px]" onPress={() => shiftWeek(1)}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('action.nextWeek')}
+            className="justify-center items-center w-[48px] min-h-[54px] active:opacity-60"
+            onPress={() => shiftWeek(1)}
+          >
             <AntIcon size={32} name="right-circle" className="!text-icon-indicator" />
           </Pressable>
         </View>

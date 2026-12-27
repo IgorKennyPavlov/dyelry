@@ -157,7 +157,7 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
                   <Input form={form} name={`loadingDistribution[${index}].value`} label=" " inputMode="numeric" className="w-[35%]" />
 
                   <Pressable
-                    className="w-12 min-h-12 items-center justify-center self-end mb-1 ml-auto"
+                    className="w-[48px] min-h-[48px] items-center justify-center self-end mb-1 ml-auto"
                     onPress={() => form.removeFieldValue('loadingDistribution', index)}
                   >
                     <AntDesign name="close-circle" size={32} className="!text-icon-indicator" />

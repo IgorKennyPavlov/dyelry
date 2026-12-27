@@ -60,7 +60,7 @@ export const UserSelector = () => {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('header.settings')}
-              className="h-12 w-12 active:opacity-60 items-center justify-center"
+              className="h-[48px] w-[48px] active:opacity-60 items-center justify-center"
               onPress={() => router.push('/settings')}
             >
               <Ionicons name="settings-outline" className="!text-header-foreground" size={24} />
@@ -78,7 +78,7 @@ export const UserSelector = () => {
           <View className="gap-3 pb-4">
             <Input form={form} name="newUser" className="mt-5" label={t('label.newUser')} inputMode="text" required />
 
-            <ActionButton title={t('action.add')} onPress={addNewUser} />
+            <ActionButton rounded title={t('action.add')} onPress={addNewUser} />
           </View>
         }
         keyExtractor={(username) => username}

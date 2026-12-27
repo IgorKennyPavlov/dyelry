@@ -3,6 +3,7 @@ import { Pressable, Text, type ButtonProps } from 'react-native'
 type TActionColor = 'primary' | 'destructive' | 'positive' | 'secondary' | 'stop'
 
 interface IActionButtonProps extends Pick<ButtonProps, 'title' | 'onPress' | 'disabled'> {
+  rounded?: boolean
   fillRow?: boolean
   tone?: TActionColor
 }
@@ -15,7 +16,7 @@ const tones = {
   stop: 'bg-timer-stop',
 }
 
-export const ActionButton = ({ title, onPress, tone = 'primary', fillRow, disabled }: IActionButtonProps) => {
+export const ActionButton = ({ title, onPress, tone = 'primary', rounded, fillRow, disabled }: IActionButtonProps) => {
   const background = disabled ? 'bg-action-disabled' : tones[tone]
   const foreground = disabled
     ? 'text-action-unavailable'
@@ -30,7 +31,7 @@ export const ActionButton = ({ title, onPress, tone = 'primary', fillRow, disabl
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      className={`${fillRow ? 'grow' : ''} min-h-[62px] items-center justify-center px-3 py-3 active:opacity-75 ${background}`}
+      className={`${fillRow ? 'grow' : ''} ${rounded ? 'rounded-[14px]' : ''} min-h-[62px] items-center justify-center px-3 py-3 active:opacity-75 ${background}`}
     >
       <Text className={`text-center text-lg font-bold ${foreground}`}>{title}</Text>
     </Pressable>

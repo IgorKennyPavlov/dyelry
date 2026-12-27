@@ -26,7 +26,7 @@ export const Checkbox = (props: ICheckboxProps) => {
           accessibilityLabel={label || name}
           accessibilityState={{ checked: !!field.state.value }}
           onPress={() => field.handleChange(!field.state.value)}
-          className={`flex-row gap-3 items-center min-h-12 active:opacity-70 ${className || ''}`}
+          className={`flex-row gap-3 items-center min-h-[48px] active:opacity-70 ${className || ''}`}
         >
           <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <ExpoCheckbox

@@ -34,7 +34,7 @@ export const ProfileMenu = () => {
         accessibilityLabel={username}
         accessibilityHint={t('action.openProfileMenu')}
         accessibilityState={{ expanded: open }}
-        className="mx-[12px] min-h-12 flex-row items-center gap-2"
+        className="mx-[12px] min-h-[48px] flex-row items-center gap-2"
         style={{ maxWidth: Math.min(dimensions.width * 0.46, 216) }}
         onPress={() => setOpen(true)}
       >
@@ -60,7 +60,7 @@ export const ProfileMenu = () => {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('header.settings')}
-              className="min-h-12 flex-row items-center gap-3 px-3"
+              className="min-h-[48px] flex-row items-center gap-3 px-3"
               onPress={() => {
                 close()
                 router.push('/settings')
@@ -72,7 +72,7 @@ export const ProfileMenu = () => {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('action.signOut')}
-              className="min-h-12 flex-row items-center gap-3 border-t border-outline-separator px-3"
+              className="min-h-[48px] flex-row items-center gap-3 border-t border-outline-separator px-3"
               onPress={() => {
                 close()
                 signOut()

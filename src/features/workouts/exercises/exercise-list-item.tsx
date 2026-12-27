@@ -75,7 +75,7 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('action.edit')}
-        className="w-12 min-h-12 justify-center items-center active:opacity-60"
+        className="w-[48px] min-h-[48px] justify-center items-center active:opacity-60"
         onPress={editExercise}
       >
         <MCI name="pencil-circle-outline" size={32} className="!text-icon-affordance" />

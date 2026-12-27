@@ -52,7 +52,7 @@ export const Input = (props: IFormInputProps) => {
                 {filtered.map((option, idx) => (
                   <Pressable
                     key={idx}
-                    className="min-h-12 justify-center px-3 py-2 active:bg-surface-menu"
+                    className="min-h-[48px] justify-center px-3 py-2 active:bg-surface-menu"
                     onPress={() => {
                       setValueChanged(false)
                       field.handleChange(option)

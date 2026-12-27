@@ -3,12 +3,10 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable, Alert, View } from 'react-native'
 
-import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { useUsersStore } from '@/store/persistent-store/users-store'
 
 export const UserListItem = (props: ListRenderItemInfo<string>) => {
   const { t } = useTranslation()
-  const { colors } = useAppAppearance()
   const username = props.item
 
   const { selectUser, deleteUser } = useUsersStore()
@@ -41,10 +39,10 @@ export const UserListItem = (props: ListRenderItemInfo<string>) => {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('alert.confirmDeleteUser.title', { username })}
-        className="w-14 min-h-12 self-stretch items-center justify-center active:bg-action-disabled"
+        className="w-[56px] min-h-[48px] self-stretch items-center justify-center active:bg-action-disabled"
         onPress={removeUser}
       >
-        <AntDesign name="delete" size={22} color={colors.field.required} />
+        <AntDesign name="delete" size={22} className="!text-field-required" />
       </Pressable>
     </View>
   )

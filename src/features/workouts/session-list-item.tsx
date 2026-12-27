@@ -76,7 +76,7 @@ export const SessionListItem = (props: TSessionListItemProps) => {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('action.addSession')}
-          className="w-12 min-h-12 justify-center items-center active:opacity-60"
+          className="w-[48px] min-h-[48px] justify-center items-center active:opacity-60"
           onPress={createSession}
         >
           <MCI name="plus" size={32} className="!text-icon-affordance" />
@@ -86,7 +86,7 @@ export const SessionListItem = (props: TSessionListItemProps) => {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('action.edit')}
-        className="w-12 min-h-12 justify-center items-center active:opacity-60"
+        className="w-[48px] min-h-[48px] justify-center items-center active:opacity-60"
         onPress={editSession}
       >
         <MCI name="pencil-circle-outline" size={32} className="!text-icon-affordance" />

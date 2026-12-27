@@ -55,7 +55,7 @@ export const Session = ({ isTemplate }: ISessionViewProps) => {
           <View className={listItemClasses.header}>
             <Text className="text-content-primary flex-1">{t('list.exercise.title').toUpperCase()}</Text>
             <Text className="text-content-primary w-[26%]">{t('list.exercise.duration').toUpperCase()}</Text>
-            <Text className="text-content-primary w-[21%] mr-12">{t('list.exercise.kgPerMin').toUpperCase()}</Text>
+            <Text className="text-content-primary w-[21%] mr-[48px]">{t('list.exercise.kgPerMin').toUpperCase()}</Text>
           </View>
 
           <FlatList
