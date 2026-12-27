@@ -1,4 +1,4 @@
-import { router } from 'expo-router'
+import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
 
@@ -7,6 +7,7 @@ import { MusclesReadable, TrackingModes } from '@/global/constants'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 
 export const ExerciseDataListItem = ({ title, muscles, mode, unilateral }: TMovement) => {
+  const router = useRouter()
   const { t } = useTranslation()
   return (
     <Pressable

@@ -1,5 +1,5 @@
 import AntDesign from '@expo/vector-icons/AntDesign'
-import { Stack, router } from 'expo-router'
+import { Stack, useRouter } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, View, Pressable, Text } from 'react-native'
@@ -30,9 +30,8 @@ interface IExerciseDataEditorProps {
   exerciseTitle: string
 }
 
-const closeToExerciseData = () => router.dismissTo('/exercise-data')
-
 export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) => {
+  const router = useRouter()
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
   const { [EXERCISE_DATA]: exercises, addExerciseData, editExerciseData, deleteExerciseData } = useExerciseDataStore()
@@ -48,6 +47,7 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
     })
   }, [targetExerciseData])
   const [isEditing] = useState(() => !!targetExerciseData)
+  const closeToExerciseData = useCallback(() => router.dismissTo('/exercise-data'), [router])
   const headerLeft = useOwnerBack(closeToExerciseData, { name: 'index' })
   const trackingMode = targetExerciseData?.trackingMode ?? TrackingModes.Reps
 
@@ -101,11 +101,11 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
       ? editExerciseData(exerciseTitle, changes)
       : addExerciseData(exerciseTitle, { ...changes, unilateral, bodyWeightRate: rate })
     if (outcome === 'success') closeAfterWrite(closeToExerciseData)
-  }, [t, addExerciseData, closeAfterWrite, editExerciseData, form, isEditing, exerciseTitle, targetExerciseData])
+  }, [t, addExerciseData, closeAfterWrite, closeToExerciseData, editExerciseData, form, isEditing, exerciseTitle, targetExerciseData])
 
   const removeExerciseData = useCallback(() => {
     if (deleteExerciseData(exerciseTitle) === 'success') closeAfterWrite(closeToExerciseData)
-  }, [closeAfterWrite, deleteExerciseData, exerciseTitle])
+  }, [closeAfterWrite, closeToExerciseData, deleteExerciseData, exerciseTitle])
 
   const confirmRemoval = () =>
     Alert.alert(
