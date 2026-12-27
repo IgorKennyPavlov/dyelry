@@ -12,7 +12,7 @@ The row and [editor](../../../src/features/workouts/session-editor.tsx) [duplica
 
 ## Exercises
 
-[Exercises](../../../src/features/exercise-data/exercise-data.tsx) includes titles from Sessions and Templates. Search matches title fragments and localized names of muscles with positive shares. Filters cover muscle, missing distribution, Reps or Time and unilateral status. Rows show mode and configured muscles and open Exercise Data.
+[Exercises](../../../src/features/exercise-data/exercise-data.tsx) includes titles from Sessions and Templates. Search matches title fragments and localized names of configured muscles, including zero and legacy null shares. Filters cover muscle, missing distribution, Reps or Time and unilateral status. Rows show mode and configured muscles and open Exercise Data.
 
 Default order puts titles without metadata first, then orders each group by title. Name sorting uses locale comparison. Recent use takes the latest valid start of a non-planned session set. Ties and unused titles follow default order.
 

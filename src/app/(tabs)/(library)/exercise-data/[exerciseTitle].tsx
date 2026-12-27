@@ -1,11 +1,12 @@
-import { useLocalSearchParams } from 'expo-router'
+import { useRoute } from 'expo-router'
 
 import { ExerciseDataEditor } from '@/features/exercise-data/exercise-data-editor'
 
 type TExerciseDataEditorParams = { exerciseTitle: string }
 
 const ExerciseDataEditorPage = () => {
-  const { exerciseTitle } = useLocalSearchParams<TExerciseDataEditorParams>()
+  // The path segment is already decoded. Keep literal percent escapes in saved titles.
+  const { exerciseTitle } = useRoute().params as TExerciseDataEditorParams
   return <ExerciseDataEditor key={exerciseTitle} exerciseTitle={exerciseTitle} />
 }
 

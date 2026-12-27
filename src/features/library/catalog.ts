@@ -15,7 +15,7 @@ type TMuscleLabel = (muscle: TMuscle) => string
 
 const describe = (title: string, data: TMetadata) => {
   const entry = Object.hasOwn(data, title) ? data[title] : undefined
-  const muscles = Array.from(MusclesReadable.keys()).filter((key) => (entry?.loadingDistribution[key] ?? 0) > 0)
+  const muscles = Array.from(MusclesReadable.keys()).filter((key) => entry?.loadingDistribution[key] !== undefined)
   return { title, muscles, mode: entry?.trackingMode ?? TrackingModes.Reps, unilateral: !!entry?.unilateral }
 }
 

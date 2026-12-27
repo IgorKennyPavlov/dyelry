@@ -21,12 +21,12 @@ test('template order and IDs survive filtering duplicate names and clearing', ()
       .slice(0, 3)
       .map((row) => row.template.id),
   ).toEqual(['99', '0', '1'])
-  expect(findTemplates(templates, data, { query: '', muscle: Muscles.Abs })).toHaveLength(0)
+  expect(findTemplates(templates, data, { query: '', muscle: Muscles.Abs })).toHaveLength(1)
   expect(findTemplates(templates, data, { query: '' })).toHaveLength(100)
   expect(JSON.stringify(templates)).toBe(original)
 })
 
-test('template-only exercises match each positive share and use exact metadata', () => {
+test('template-only exercises match each configured share and use exact metadata', () => {
   const sessions = [{ id: 's', exercises: [{ id: 'e', title: 'жим DB' }] }]
   expect(
     findExercises(sessions, templates, data, label, { query: 'ТРИЦ', muscle: Muscles.Pecs, mode: 'Time', side: 'unilateral' }).map(
@@ -52,4 +52,11 @@ test('recent uses actual session starts and falls back to title order', () => {
       { query: '', sort: 'recent' },
     ).map((row) => row.title),
   ).toEqual(['B', 'A', 'C', 'D'])
+})
+
+test('zero and legacy null count as configured while absent groups stay missing', () => {
+  const metadata = { 'Жим DB': { tensionPercentage: 0, loadingDistribution: { Abs: 0, Pecs: null } } }
+  const rows = findExercises([], templates, metadata, label, { query: 'Abs', muscle: Muscles.Abs })
+  expect(rows[0]?.muscles).toEqual(expect.arrayContaining([Muscles.Abs, Muscles.Pecs]))
+  expect(findExercises([], templates, metadata, label, { query: '', missing: true })).toHaveLength(99)
 })

@@ -2,13 +2,15 @@ import AntDesign from '@expo/vector-icons/AntDesign'
 import { Stack, router } from 'expo-router'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View, Pressable, ScrollView, Text } from 'react-native'
+import { Alert, View, Pressable, ScrollView, Text } from 'react-native'
+
+import { MusclePicker } from './muscle-picker'
 
 import { ActionButton } from '@/components/action-button'
 import { Checkbox } from '@/components/forms/checkbox'
 import { Input } from '@/components/forms/input'
 import { Select } from '@/components/forms/select'
-import { getDefaultTensionPercentage, Muscles, MusclesReadable, TrackingModes } from '@/global/constants'
+import { getDefaultTensionPercentage, MusclesReadable, TrackingModes } from '@/global/constants'
 import type { TMuscle } from '@/global/constants'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
@@ -45,7 +47,7 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
     })
   }, [targetExerciseData])
   const [isEditing] = useState(() => !!targetExerciseData)
-  const headerLeft = useOwnerBack(closeToExerciseData)
+  const headerLeft = useOwnerBack(closeToExerciseData, { name: 'index' })
   const trackingMode = targetExerciseData?.trackingMode ?? TrackingModes.Reps
 
   const { form, closeAfterWrite } = useEditorDraft({
@@ -58,18 +60,22 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
 
   const saveExerciseData = useCallback(() => {
     const formValues = form.state.values
+    if (formValues.loadingDistribution.some(({ key, value }) => !value.trim() && targetExerciseData?.loadingDistribution[key] !== null)) {
+      Alert.alert(t('alert.fillRequired'))
+      return
+    }
     const result = exerciseDataFormSchema.safeParse(formValues)
 
     if (!result.success) {
       const issue = result.error.issues[0]
       if (issue?.path[0] === 'tensionPercentage') {
-        alert(t('alert.invalidTensionPercentage'))
+        Alert.alert(t('alert.invalidTensionPercentage'))
       } else if (issue?.message === '100PercentOverflow') {
-        alert(t('alert.100PercentOverflow'))
+        Alert.alert(t('alert.100PercentOverflow'))
       } else if (issue?.message === 'removeDuplicates') {
-        alert(t('alert.removeDuplicates'))
+        Alert.alert(t('alert.removeDuplicates'))
       } else {
-        alert(t('alert.fillRequired'))
+        Alert.alert(t('alert.fillRequired'))
       }
       return
     }
@@ -100,23 +106,26 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
     if (deleteExerciseData(exerciseTitle) === 'success') closeAfterWrite(closeToExerciseData)
   }, [closeAfterWrite, deleteExerciseData, exerciseTitle])
 
-  const title = useMemo(() => {
-    return `${(isEditing ? t('action.edit') : t('action.add')).toUpperCase()} (${exerciseTitle})`
-  }, [t, isEditing, exerciseTitle])
-
-  const muscleOptions = useMemo(
-    () =>
-      Array.from(MusclesReadable.entries()).map(([value, translationKey]) => {
-        return { label: t(translationKey), value }
-      }),
-    [t],
-  )
+  const confirmRemoval = () =>
+    Alert.alert(
+      t('movement.remove'),
+      t('movement.confirm'),
+      [
+        { text: t('action.cancel'), style: 'cancel' },
+        { text: t('action.delete'), style: 'destructive', onPress: removeExerciseData },
+      ],
+      { cancelable: true },
+    )
 
   return (
     <>
-      <Stack.Screen options={{ title, headerLeft }} />
+      <Stack.Screen options={{ title: t('header.exerciseData'), headerLeft }} />
 
-      <ScrollView className="flex-1" contentContainerClassName="px-4 pb-4">
+      <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerClassName="p-4">
+        <Text accessibilityRole="header" className="text-2xl font-bold text-content-primary">
+          {exerciseTitle}
+        </Text>
+        <Text className="mt-2 text-base text-content-primary">{t('movement.history')}</Text>
         <Select
           form={form}
           name="trackingMode"
@@ -143,47 +152,39 @@ export const ExerciseDataEditor = ({ exerciseTitle }: IExerciseDataEditorProps) 
         <form.Field name="loadingDistribution">
           {(field) => (
             <>
-              {!!field.state.value.length && (
-                <View className="mt-5 mb-3 flex-row">
-                  <Text className="text-content-primary w-[40%]">{t('label.muscleGroup').toUpperCase()}</Text>
-                  <Text className="text-content-primary w-[35%]">{`${t('label.loadFraction').toUpperCase()} (%)`}</Text>
-                </View>
-              )}
-
-              {field.state.value.map((_item, index) => (
-                <View key={index} className="flex-row">
-                  <Select form={form} name={`loadingDistribution[${index}].key`} label=" " options={muscleOptions} className="w-[40%]" />
-
-                  <Input form={form} name={`loadingDistribution[${index}].value`} label=" " inputMode="numeric" className="w-[35%]" />
-
-                  <Pressable
-                    className="w-[48px] min-h-[48px] items-center justify-center self-end mb-1 ml-auto"
-                    onPress={() => form.removeFieldValue('loadingDistribution', index)}
-                  >
-                    <AntDesign name="close-circle" size={32} className="!text-icon-indicator" />
-                  </Pressable>
-                </View>
-              ))}
-
-              <View className="mt-3">
-                <ActionButton
-                  title={`${t('action.addMuscleGroup')}`}
-                  onPress={() =>
-                    form.pushFieldValue('loadingDistribution', {
-                      key: Muscles.Pecs,
-                      value: '0',
-                    })
-                  }
-                />
-              </View>
+              <Text accessibilityRole="header" className="mt-6 text-xl font-bold text-content-primary">
+                {t('label.muscleGroup')}
+              </Text>
+              <Text className="mt-1 mb-3 text-base text-content-primary">{t('movement.shares')}</Text>
+              {field.state.value.map(({ key }, index) => {
+                const muscle = t(MusclesReadable.get(key)!)
+                return (
+                  <View key={key} className="flex-row items-end gap-2 mb-3">
+                    <Input form={form} name={`loadingDistribution[${index}].value`} label={`${muscle} (%)`} inputMode="numeric" className="flex-1" />
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={t('movement.removeMuscle', { muscle })}
+                      className="w-[48px] min-h-[54px] items-center justify-center active:opacity-70"
+                      onPress={() => field.removeValue(index)}
+                    >
+                      <AntDesign name="close-circle" size={26} className="!text-icon-indicator" />
+                    </Pressable>
+                  </View>
+                )
+              })}
+              <MusclePicker assigned={field.state.value.map((item) => item.key)} onSelect={(key) => field.pushValue({ key, value: '0' })} />
             </>
           )}
         </form.Field>
+        {targetExerciseData && (
+          <View className="mt-6">
+            <ActionButton rounded title={t('movement.remove')} onPress={confirmRemoval} tone="destructive" />
+          </View>
+        )}
       </ScrollView>
 
       {!isKeyboardVisible && (
         <View>
-          {targetExerciseData && <ActionButton title={t('action.delete')} onPress={removeExerciseData} tone="destructive" />}
           <ActionButton title={t('action.save')} onPress={saveExerciseData} />
         </View>
       )}

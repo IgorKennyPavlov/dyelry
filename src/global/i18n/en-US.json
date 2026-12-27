@@ -57,6 +57,13 @@
     "feels": "Feels",
     "restTimer": "Rest timer"
   },
+  "movement": {
+    "history": "Saving recalculates past reports for this exact title.",
+    "remove": "Remove exercise data",
+    "confirm": "Sessions, templates and recorded sets will stay. Reports will use the defaults for this title.",
+    "removeMuscle": "Remove {{muscle}}",
+    "shares": "Each muscle has its own percentage. The total can exceed 100%."
+  },
   "library": {
     "templates": "Template or movement",
     "exercises": "Exercise or muscle",
