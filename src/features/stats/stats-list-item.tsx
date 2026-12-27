@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Text, View } from 'react-native'
 
-import type { IWeeklyMuscleStats, TSideTotals } from './weekly-stats'
+import type { IWeeklyMuscleStats } from './weekly-stats'
 
 interface IStatsListItemProps {
   item: IWeeklyMuscleStats
@@ -9,29 +9,16 @@ interface IStatsListItemProps {
 
 export const StatsListItem = ({ item }: IStatsListItemProps) => {
   const { t, i18n } = useTranslation()
-  const { volume, tension, exposure } = item
-  const format = (value: number, maximumFractionDigits: number) => value.toLocaleString(i18n.language, { maximumFractionDigits })
-  const formatSides = ([left, right]: TSideTotals, unit: string, maximumFractionDigits: number) => {
-    if (left === right) return left === null ? '--' : t(unit, { value: format(left, maximumFractionDigits) })
-
-    const leftValue = left === null ? '--' : format(left, maximumFractionDigits)
-    const rightValue = right === null ? '--' : format(right, maximumFractionDigits)
-    return t(unit, { value: t('list.stats.sideTotals', { left: leftValue, right: rightValue }) })
-  }
-  const metrics = [
-    { label: t('list.stats.volume'), value: formatSides(volume, 'units.repVolume', 0) },
-    { label: t('list.stats.tension'), value: formatSides(tension, 'units.seconds', 2) },
-    { label: t('list.stats.exposure'), value: formatSides(exposure, 'units.loadExposure', 2) },
-  ]
+  const [left, right] = item.exposure
+  const format = (value: number | null) => (value === null ? '--' : value.toLocaleString(i18n.language, { maximumFractionDigits: 2 }))
+  const value = left === right ? format(left) : t('list.stats.sideTotals', { left: format(left), right: format(right) })
 
   return (
-    <View className="mb-3 gap-2 rounded-lg border border-outline-row px-3 py-3">
-      {metrics.map(({ label, value }) => (
-        <View key={label} className="flex-row justify-between gap-3">
-          <Text className="flex-1 text-content-primary">{label}</Text>
-          <Text className="max-w-[55%] text-right text-content-primary">{value}</Text>
-        </View>
-      ))}
+    <View className="gap-1 p-2">
+      <Text className="text-base font-semibold text-content-primary">{t('list.stats.exposure')}</Text>
+      <Text className="text-base text-content-primary">
+        {left === null && right === null ? t('progress.unavailable') : t('units.loadExposure', { value })}
+      </Text>
     </View>
   )
 }

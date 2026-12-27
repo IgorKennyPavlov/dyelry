@@ -15,10 +15,10 @@ export const duration = (seconds: number) => {
   return Math.floor(rounded / 60) + ':' + String(rounded % 60).padStart(2, '0')
 }
 
-export const measuredValue = (n: number, metric: TMetric, locale: string, t: TFunction, range?: TRange) => {
-  const format = (value: number) => (metric === 'tension' ? duration(value) : value.toLocaleString(locale, { maximumFractionDigits: 2 }))
+export const measuredValue = (n: number, metric: TMetric, locale: string, t: TFunction, range?: TRange, seconds = false) => {
+  const format = (value: number) => (metric === 'tension' && !seconds ? duration(value) : value.toLocaleString(locale, { maximumFractionDigits: 2 }))
   const amount = format(n)
-  const label = t(metric === 'volume' ? 'units.repVolume' : 'progress.duration', { value: amount })
+  const label = t(metric === 'volume' ? 'units.repVolume' : seconds ? 'units.seconds' : 'progress.duration', { value: amount })
   if (range) {
     const status = classify(n, range)
     if (status === 'below' && amount === format(range[0])) return '<' + label
@@ -27,16 +27,16 @@ export const measuredValue = (n: number, metric: TMetric, locale: string, t: TFu
   return label
 }
 
-export const metricValue = (work: IMuscleSummary['total'], metric: TMetric, locale: string, t: TFunction, range?: TRange) => {
+export const metricValue = (work: IMuscleSummary['total'], metric: TMetric, locale: string, t: TFunction, range?: TRange, seconds = false) => {
   const value = work[metric]
   if (typeof value === 'number') return value.toLocaleString(locale, { maximumFractionDigits: 1 })
   const format = (n: number | null) =>
-    n === null ? t('progress.unavailable') : metric === 'tension' ? duration(n) : n.toLocaleString(locale, { maximumFractionDigits: 2 })
+    n === null ? t('progress.unavailable') : metric === 'tension' && !seconds ? duration(n) : n.toLocaleString(locale, { maximumFractionDigits: 2 })
   const [left, right] = value
   if (left === null && right === null) return t('progress.unavailable')
-  if (left === right && left !== null) return measuredValue(left, metric, locale, t, range)
+  if (left === right && left !== null) return measuredValue(left, metric, locale, t, range, seconds)
   const result = t('list.stats.sideTotals', { left: format(left), right: format(right) })
-  return t(metric === 'volume' ? 'units.repVolume' : 'progress.duration', { value: result })
+  return t(metric === 'volume' ? 'units.repVolume' : seconds ? 'units.seconds' : 'progress.duration', { value: result })
 }
 
 export const muscleRows = (

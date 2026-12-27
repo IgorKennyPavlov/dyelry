@@ -40,85 +40,90 @@ export const Reports = ({ report, header, periodControl, detail, onDetail }: IRe
   const visible = rank(rows, query, sort, i18n.language)
   return (
     <View ref={viewport} collapsable={false} className="flex-1" onLayout={updateInset}>
-      <FlatList<IMovement>
+      <View
+        collapsable={false}
+        className="flex-1"
         importantForAccessibility={detail ? 'no-hide-descendants' : 'auto'}
         accessibilityElementsHidden={detail}
-        ref={list}
-        style={{ marginBottom: overlap }}
-        onScroll={(event) => {
-          offset.current = event.nativeEvent.contentOffset.y
-        }}
-        scrollEventThrottle={16}
-        onFocus={revealField}
-        onLayout={revealField}
-        className="flex-1 px-3"
-        contentContainerClassName="py-3"
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        ListHeaderComponent={
-          <View className="gap-2 mb-3">
-            {header}
-            {!!report.count && (
-              <>
-                <Text className="text-content-primary">
-                  {t('progress.sessions')} · {report.sessions} · {t('list.stats.setCount', { count: report.count })}
-                </Text>
-                <Text className="text-content-primary">{t('progress.coverage', { covered: report.covered, total: report.count })}</Text>
-              </>
-            )}
-            {(!!missing || mode === 'missing') && (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: mode === 'missing' }}
-                className={`min-h-[48px] justify-center rounded-[14px] p-2 ${mode === 'missing' ? 'bg-action-primary' : 'bg-surface-menu'}`}
-                onPress={() => {
-                  setMode(mode === 'missing' ? 'exercises' : 'missing')
-                  setSelection(undefined)
-                  setQuery('')
-                }}
-              >
-                <Text className={`text-center font-semibold ${mode === 'missing' ? 'text-action-ink' : 'text-content-primary'}`}>
-                  {t('progress.missing')}
-                </Text>
-              </Pressable>
-            )}
-            <ReportSearch label={t('progress.search') + ' - ' + t('progress.' + mode)} value={query} onChange={setQuery} />
-            <ReportSort sort={sort} setSort={setSort} />
-          </View>
-        }
-        data={visible}
-        keyExtractor={(row) => mode + ':' + row.id}
-        ListEmptyComponent={
-          <Text className="py-6 text-center text-lg text-content-primary">
-            {t(!report.count ? 'progress.empty' : !rows.length ? 'progress.absent' : 'progress.none')}
-          </Text>
-        }
-        renderItem={({ item: row }) => {
-          const chosen = row.id === selection
-          return (
-            <View className="mb-2 rounded-[14px] border border-outline-row px-3">
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: chosen }}
-                className="min-h-[60px] gap-2 py-3 active:opacity-70"
-                onPress={() => {
-                  Keyboard.dismiss()
-                  setSelection(row.id)
-                  onDetail(true)
-                  setFilter('')
-                }}
-              >
-                <View className="flex-row flex-wrap gap-2 justify-between">
-                  <Text className="shrink text-lg font-bold text-content-primary">{row.name}</Text>
-                  <Text className="text-base text-content-primary">
-                    {t('list.stats.setCount', { count: row.sets })} · {t('progress.sessions')} · {row.sessions.size}
+      >
+        <FlatList<IMovement>
+          ref={list}
+          style={{ marginBottom: overlap }}
+          onScroll={(event) => {
+            offset.current = event.nativeEvent.contentOffset.y
+          }}
+          scrollEventThrottle={16}
+          onFocus={revealField}
+          onLayout={revealField}
+          className="flex-1 px-3"
+          contentContainerClassName="py-3"
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          ListHeaderComponent={
+            <View className="gap-2 mb-3">
+              {header}
+              {!!report.count && (
+                <>
+                  <Text className="text-content-primary">
+                    {t('progress.sessions')} · {report.sessions} · {t('list.stats.setCount', { count: report.count })}
                   </Text>
-                </View>
-              </Pressable>
+                  <Text className="text-content-primary">{t('progress.coverage', { covered: report.covered, total: report.count })}</Text>
+                </>
+              )}
+              {(!!missing || mode === 'missing') && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: mode === 'missing' }}
+                  className={`min-h-[48px] justify-center rounded-[14px] p-2 ${mode === 'missing' ? 'bg-action-primary' : 'bg-surface-menu'}`}
+                  onPress={() => {
+                    setMode(mode === 'missing' ? 'exercises' : 'missing')
+                    setSelection(undefined)
+                    setQuery('')
+                  }}
+                >
+                  <Text className={`text-center font-semibold ${mode === 'missing' ? 'text-action-ink' : 'text-content-primary'}`}>
+                    {t('progress.missing')}
+                  </Text>
+                </Pressable>
+              )}
+              <ReportSearch label={t('progress.search') + ' - ' + t('progress.' + mode)} value={query} onChange={setQuery} />
+              <ReportSort sort={sort} setSort={setSort} />
             </View>
-          )
-        }}
-      />
+          }
+          data={visible}
+          keyExtractor={(row) => mode + ':' + row.id}
+          ListEmptyComponent={
+            <Text className="py-6 text-center text-lg text-content-primary">
+              {t(!report.count ? 'progress.empty' : !rows.length ? 'progress.noMissing' : 'progress.none')}
+            </Text>
+          }
+          renderItem={({ item: row }) => {
+            const chosen = row.id === selection
+            return (
+              <View className="mb-2 rounded-[14px] border border-outline-row px-3">
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: chosen }}
+                  className="min-h-[60px] gap-2 py-3 active:opacity-70"
+                  onPress={() => {
+                    Keyboard.dismiss()
+                    setSelection(row.id)
+                    onDetail(true)
+                    setFilter('')
+                  }}
+                >
+                  <View className="flex-row flex-wrap gap-2 justify-between">
+                    <Text className="shrink text-lg font-bold text-content-primary">{row.name}</Text>
+                    <Text className="text-base text-content-primary">
+                      {t('list.stats.setCount', { count: row.sets })} · {t('progress.sessions')} · {row.sessions.size}
+                    </Text>
+                  </View>
+                </Pressable>
+              </View>
+            )
+          }}
+        />
+      </View>
       {detail && selection !== undefined && (
         <ReportDetail name={selection} close={() => onDetail(false)}>
           {periodControl}

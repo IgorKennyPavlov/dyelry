@@ -77,53 +77,63 @@ export const MuscleOverview = ({ showMap, summaries, selector, report, periodCon
   )
   return (
     <View ref={viewport} collapsable={false} className="flex-1" onLayout={updateInset}>
-      <FlatList
+      <View
+        collapsable={false}
+        className="flex-1"
         importantForAccessibility={detail ? 'no-hide-descendants' : 'auto'}
         accessibilityElementsHidden={detail}
-        ref={list}
-        style={{ marginBottom: overlap }}
-        onScroll={(event) => {
-          offset.current = event.nativeEvent.contentOffset.y
-        }}
-        scrollEventThrottle={16}
-        onFocus={revealField}
-        onLayout={revealField}
-        className="flex-1 px-3"
-        contentContainerClassName="py-3"
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        ListHeaderComponent={
-          <View className="gap-2 mb-2">
-            {selector}
-            {switcher}
-            {showMap && <MuscleMap results={results ?? new Map()} selection={selection} open={open} />}
-            {results && (
-              <View className="flex-row flex-wrap justify-center gap-x-3 gap-y-1">
-                {legend.map((status) => (
-                  <StatusLabel key={status} status={status} />
-                ))}
-              </View>
-            )}
-            {!report.count && <Text className="text-content-primary">{t('progress.empty')}</Text>}
-            <ReportSearch label={t('progress.search') + ' - ' + t('progress.groups')} value={query} onChange={setQuery} />
-            <ReportSort sort={sort} setSort={setSort} />
-          </View>
-        }
-        data={rows}
-        keyExtractor={(row) => row.id}
-        ListEmptyComponent={<Text className="py-6 text-center text-lg text-content-primary">{t('progress.none')}</Text>}
-        renderItem={({ item }) => (
-          <Pressable
-            accessibilityRole="button"
-            className="min-h-[52px] flex-row flex-wrap items-center justify-between gap-2 border-b border-outline-row py-2 active:opacity-70"
-            accessibilityState={{ selected: item.id === selection }}
-            onPress={() => open(item.id)}
-          >
-            <Text className="shrink text-base font-semibold text-content-primary">{item.name}</Text>
-            <MetricResult work={item.summary.total} metric={metric} range={results && targets?.[item.id]?.[metric]} result={results?.get(item.id)} />
-          </Pressable>
-        )}
-      />
+      >
+        <FlatList
+          ref={list}
+          style={{ marginBottom: overlap }}
+          onScroll={(event) => {
+            offset.current = event.nativeEvent.contentOffset.y
+          }}
+          scrollEventThrottle={16}
+          onFocus={revealField}
+          onLayout={revealField}
+          className="flex-1 px-3"
+          contentContainerClassName="py-3"
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          ListHeaderComponent={
+            <View className="gap-2 mb-2">
+              {selector}
+              {switcher}
+              {showMap && <MuscleMap results={results ?? new Map()} selection={selection} open={open} />}
+              {results && (
+                <View className="flex-row flex-wrap justify-center gap-x-3 gap-y-1">
+                  {legend.map((status) => (
+                    <StatusLabel key={status} status={status} />
+                  ))}
+                </View>
+              )}
+              {!report.count && <Text className="text-content-primary">{t('progress.empty')}</Text>}
+              <ReportSearch label={t('progress.search') + ' - ' + t('progress.groups')} value={query} onChange={setQuery} />
+              <ReportSort sort={sort} setSort={setSort} />
+            </View>
+          }
+          data={rows}
+          keyExtractor={(row) => row.id}
+          ListEmptyComponent={<Text className="py-6 text-center text-lg text-content-primary">{t('progress.none')}</Text>}
+          renderItem={({ item }) => (
+            <Pressable
+              accessibilityRole="button"
+              className="min-h-[52px] flex-row flex-wrap items-center justify-between gap-2 border-b border-outline-row py-2 active:opacity-70"
+              accessibilityState={{ selected: item.id === selection }}
+              onPress={() => open(item.id)}
+            >
+              <Text className="shrink text-base font-semibold text-content-primary">{item.name}</Text>
+              <MetricResult
+                work={item.summary.total}
+                metric={metric}
+                range={results && targets?.[item.id]?.[metric]}
+                result={results?.get(item.id)}
+              />
+            </Pressable>
+          )}
+        />
+      </View>
       {detail && selection && selected && (
         <ReportDetail name={name(selection)} close={close}>
           <TargetDetail key={owner} muscle={selection} name={name(selection)} metric={metric} header={periodControl} switcher={switcher}>
@@ -134,6 +144,7 @@ export const MuscleOverview = ({ showMap, summaries, selector, report, periodCon
                   {t(key === 'tension' ? 'list.stats.tension' : 'progress.' + key)}
                 </Text>
                 <MetricResult
+                  seconds
                   work={selected.total}
                   metric={key}
                   range={results && targets?.[selection]?.[key]}
@@ -150,7 +161,7 @@ export const MuscleOverview = ({ showMap, summaries, selector, report, periodCon
             {recorded ? (
               <Breakdown selected={recorded} movements={report.movements} query={filter} onChange={setFilter} />
             ) : (
-              <Text className="text-content-primary">{t('progress.absent')}</Text>
+              <Text className="text-content-primary">{t('progress.empty')}</Text>
             )}
           </TargetDetail>
         </ReportDetail>
