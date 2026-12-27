@@ -8,7 +8,7 @@ export const sessionFormSchema = z.object({
 })
 
 export const exerciseFormSchema = z.object({
-  title: z.string().min(1),
+  title: z.string().refine((title) => title.trim().length > 0),
   comment: z.string(),
 })
 
