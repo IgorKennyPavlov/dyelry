@@ -14,13 +14,20 @@ const exercise = {
 }
 
 test('only an omitted ID allocates the next set number', () => {
-  expect(timerState(exercise)).toEqual({ number: 4, start: undefined })
-  expect(timerState(exercise, 'copy')).toEqual({ number: 2, start: undefined })
-  expect(timerState(exercise, 'live')).toEqual({ number: 3, start })
+  const idle = { ...exercise, sets: [...exercise.sets.slice(0, 2), { id: 'later', planned: true }] }
+  expect(timerState(idle)).toEqual({ number: 4, start: undefined })
+  expect(timerState(idle, 'later')).toEqual({ number: 3, start: undefined })
+  expect(timerState(idle, 'copy')).toEqual({ number: 2, start: undefined })
+  expect(timerState(idle, 'missing')).toBeNull()
+  expect(timerState(idle, '')).toBeNull()
+  expect(timerState(idle, 'done')).toBeNull()
   expect(timerState(undefined)).toBeNull()
-  expect(timerState(exercise, 'missing')).toBeNull()
-  expect(timerState(exercise, '')).toBeNull()
-  expect(timerState(exercise, 'done')).toBeNull()
+})
+
+test('a running set blocks both new and planned starts on the same exercise', () => {
+  expect(timerState(exercise)).toBeNull()
+  expect(timerState(exercise, 'copy')).toBeNull()
+  expect(timerState(exercise, 'live')).toEqual({ number: 3, start })
 })
 
 test('the clock expands to hours without wrapping at midnight', () => {

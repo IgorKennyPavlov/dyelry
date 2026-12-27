@@ -3,11 +3,11 @@ import type { IExerciseProps } from '@/global/types'
 export const timerState = (exercise: IExerciseProps | undefined, id?: string) => {
   if (!exercise) return null
   const sets = exercise.sets ?? []
-  if (id === undefined) return { number: sets.length + 1, start: undefined }
-  const index = sets.findIndex((set) => set.id === id)
+  const index = id === undefined ? sets.length : sets.findIndex((set) => set.id === id)
   const set = sets[index]
-  if (!id || !set || set.end) return null
-  return { number: index + 1, start: set.start }
+  if (id !== undefined && (!id || !set || set.end)) return null
+  if (!set?.start && sets.some((candidate) => candidate.start && !candidate.end)) return null
+  return { number: index + 1, start: set?.start }
 }
 
 export const formatElapsed = (seconds: number) => {
