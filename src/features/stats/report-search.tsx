@@ -17,7 +17,7 @@ export const ReportSearch = ({ value, onChange, label }: ISearchProps) => {
         accessibilityLabel={label}
         placeholderTextColor={colors.content.primary}
         keyboardAppearance={appearance}
-        placeholder={label}
+        placeholder={t('progress.search')}
         className="flex-1 min-h-[52px] px-3 text-base text-content-primary"
         value={value}
         onChangeText={onChange}

@@ -315,6 +315,8 @@
     }
   },
   "progress": {
+    "sort": "Sort by",
+    "groups": "Muscles",
     "muscles": "Sets by muscle group",
     "exercises": "Sets by exercise",
     "most": "Most sets",
