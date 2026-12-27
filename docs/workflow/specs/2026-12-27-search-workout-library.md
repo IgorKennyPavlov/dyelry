@@ -1,0 +1,25 @@
+# Find templates and exercises in Library
+
+The [Library selector](2026-12-27-organize-training-tabs.md) stays above the active [list](../../../src/features/library/library-list.tsx). Templates and Exercises each retain their query, filters, sort and scroll position. Clear resets the active list. A result count and a distinct no-match message distinguish filtered results from an empty collection.
+
+[Search and sorting](../../../src/features/library/catalog.ts) operate on the full collection and preserve stored order. Search ignores case. Exercise identity uses the exact title. Template actions use IDs even when names match.
+
+## Templates
+
+[Templates](../../../src/features/workouts/template/template-list.tsx) match by name or contained exercise, filter by muscle and sort by name or descending set count. Ties retain stored order. Each [row](../../../src/features/workouts/template/template-row.tsx) shows exercise and planned set counts. Tap the title to inspect, or choose Edit, Duplicate or Create session. Add opens a blank editor.
+
+The row and [editor](../../../src/features/workouts/session-editor.tsx) [duplicate the saved template](../../../src/features/workouts/copy-to-template.ts) with a localized copy suffix and fresh IDs. Copies retain titles, weight, reps and side. The row opens the copy for editing. The editor requests a return to the list and protects dirty drafts. [Create session](../../../src/features/workouts/copy-template-to-session.ts) creates planned sets and switches to Sessions only after a successful write.
+
+## Exercises
+
+[Exercises](../../../src/features/exercise-data/exercise-data.tsx) includes titles from Sessions and Templates. Search matches title fragments and localized names of muscles with positive shares. Filters cover muscle, missing distribution, Reps or Time and unilateral status. Rows show mode and configured muscles and open Exercise Data.
+
+Default order puts titles without metadata first, then orders each group by title. Name sorting uses locale comparison. Recent use takes the latest valid start of a non-planned session set. Ties and unused titles follow default order.
+
+## Verification
+
+General checks a disposable Android Fold7 running SDK 58 with Hermes at cover width and 320 dp, in both languages and themes, with font scale 1.35. With 100+ items in each list, checks cover movement search in Template 100, Pecs search, zero results, independent filters, scroll position after exercise detail, the Unilateral result and scaled filter controls.
+
+Denied session creation preserves file bytes and the filter. Retry creates planned values and fresh IDs and preserves source order. After rebase, both duplicate actions produce matching saved fields on a six-exercise fixture with repeated titles and unilateral plans. The original and two copies have 39 distinct IDs in total.
+
+[Catalog tests](../../../tests/unit/features/library/catalog.test.ts) cover sorting and duplicate-label order. [Copy tests](../../../tests/unit/features/workouts/copy-to-template.test.ts) cover saved fields, naming and IDs. iOS and TalkBack audio remain unverified.

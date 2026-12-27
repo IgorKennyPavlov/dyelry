@@ -13,6 +13,6 @@ I want to work on one thing at a time. I open a workout to choose an exercise, t
 - A user can add a movement during a session, time a set, enter details and review it without visiting Library. A Template can be edited without starting a timer.
 - Search or filter long lists without renumbering sets, changing rest intervals or losing access to a running set. Matching titles in separate workout slots open by the correct IDs.
 
-Builds on [Browse and edit weekly sessions](../../specs/2026-12-27-browse-weekly-sessions.md) and [Find templates and exercises in Library](../../tasks/2026-12-27-search-workout-library.md).
+Builds on [Browse and edit weekly sessions](../../specs/2026-12-27-browse-weekly-sessions.md) and [Find templates and exercises in Library](../../specs/2026-12-27-search-workout-library.md).
 
 [Implementation plan](plan/implementation.md) | [Redesign sequence](../../README.md#redesign-stories)
