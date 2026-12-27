@@ -3,16 +3,17 @@ import type { PropsWithChildren } from 'react'
 import { Pressable, Text } from 'react-native'
 
 interface ISettingsOptionProps extends PropsWithChildren {
+  role?: 'radio' | 'switch'
   label: string
   checked: boolean
   disabled: boolean
   onPress: () => void
 }
 
-export const SettingsOption = ({ label, checked, disabled, onPress, children }: ISettingsOptionProps) => {
+export const SettingsOption = ({ role = 'radio', label, checked, disabled, onPress, children }: ISettingsOptionProps) => {
   return (
     <Pressable
-      accessibilityRole="radio"
+      accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityState={{ checked, disabled }}
       disabled={disabled}
