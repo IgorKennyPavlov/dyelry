@@ -90,6 +90,16 @@ export const createWorkoutStore =
     }
 
     return Object.assign(useStore, {
+      prepareReplacement: (expected: T, value: T[typeof collection]) => {
+        const account = loaded
+        if (!account?.envelope || !isActive(account.username) || expected !== useStore.getState()) throw Error('Workout changed')
+        const envelope = encodeWorkoutCollection(collection, account.envelope, value)
+        return {
+          key: getWorkoutStoreKey(collection, account.username),
+          text: JSON.stringify(envelope),
+          publish: () => apply(account.username, envelope),
+        }
+      },
       load: (username?: string) => {
         if (!isActive(username)) return
         const key = getWorkoutStoreKey(collection, username)

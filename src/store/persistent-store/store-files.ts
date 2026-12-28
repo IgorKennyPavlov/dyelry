@@ -1,9 +1,10 @@
 import { Directory, File, Paths } from 'expo-file-system'
 
+import { getCurrent, getPrevious, getStaged, removeFile, ensureDirectory, prepareStage, sameBytes, verifyCopy, writeStagedText } from './staged-file'
 import { decodeUsers, encodeUsers } from './users-json'
 import type { TUsers } from './users-json'
 import { decodeWorkout } from './workout-json'
-import { getWorkoutStoreKey, SESSIONS, USERS, WORKOUT_STORES } from '../keys'
+import { EXERCISE_DATA, getWorkoutStoreKey, SESSIONS, USERS, WORKOUT_STORES } from '../keys'
 
 import { attempt } from '@/global/attempt'
 
@@ -15,41 +16,6 @@ const isStoreKey = (key: string) => !key.includes('/') && !key.includes('\0') &&
 const getDirectory = (root: Directory, key: string) => {
   if (!isStoreKey(key)) throw new Error(`Invalid store key ${JSON.stringify(key)}`)
   return new Directory(root, key)
-}
-
-const getCurrent = (directory: Directory, key: string) => new File(directory, `${key}.json`)
-const getPrevious = (directory: Directory, key: string) => new File(directory, `${key}.previous`)
-const getStaged = (directory: Directory, key: string) => new File(directory, `${key}.pending`)
-
-const removeFile = (file: File) => {
-  if (file.exists) file.delete()
-}
-
-const ensureDirectory = (directory: Directory) => {
-  if (!directory.exists) directory.create({ intermediates: true, idempotent: true })
-}
-
-const prepareStage = (directory: Directory, key: string) => {
-  ensureDirectory(directory)
-  const staged = getStaged(directory, key)
-  removeFile(staged)
-  return staged
-}
-
-const sameBytes = (original: Uint8Array, copy: Uint8Array) => copy.length === original.length && original.every((byte, index) => byte === copy[index])
-
-const verifyCopy = (source: File, destination: File) => {
-  const original = source.bytesSync()
-  source.copySync(destination)
-  if (!sameBytes(original, destination.bytesSync())) throw new Error(`Could not verify copy of ${source.name}`)
-}
-
-const writeStagedText = (directory: Directory, key: string, text: string) => {
-  const staged = prepareStage(directory, key)
-  staged.create()
-  staged.writeSync(text)
-  if (staged.textSync() !== text) throw new Error(`Could not verify staged file ${key}`)
-  return staged
 }
 
 const validate = (file: File, key: string) => {
@@ -208,6 +174,7 @@ const stageProfileDeletion = (username: string) => {
 }
 
 export const recoverProfileDeletion = (key?: string) => {
+  recoverLoadConversion()
   if (key !== undefined && (key === USERS || WORKOUT_STORES.some((collection) => collection === key))) return
   const deletion = deletionDirectory()
   const marker = getCurrent(deletion, 'profile')
@@ -245,4 +212,66 @@ export const saveUserIndex = (users: TUsers, deleted?: string, weeklyTargets?: u
   const recovery = attempt(() => recoverProfileDeletion())
   if (!recovery.ok) console.warn('Profile deletion recovery will retry', recovery.error)
   if (!publication.ok) throw publication.error
+}
+
+// Both originals remain at fixed .previous paths until removing the marker commits the pair.
+// A crash during rollback can retry safely because each restored file consumes its .previous.
+const conversionMarker = () => getCurrent(documentDirectory(), 'load-conversion')
+const recoverLoadConversion = () => {
+  const marker = conversionMarker()
+  if (!marker.exists) return
+  const keys: unknown = JSON.parse(marker.textSync())
+  if (
+    !Array.isArray(keys) ||
+    keys.length !== 2 ||
+    keys.some((key) => typeof key !== 'string' || !isStoreKey(key)) ||
+    workoutCollection(keys[0]) !== SESSIONS ||
+    keys[1] !== EXERCISE_DATA + keys[0].slice(SESSIONS.length)
+  )
+    throw Error('Invalid conversion marker')
+  keys.forEach((key) => {
+    const directory = getDirectory(documentDirectory(), key)
+    const previous = getPrevious(directory, key)
+    const current = getCurrent(directory, key)
+    if (previous.exists) {
+      validate(previous, key)
+      removeFile(current)
+      previous.moveSync(current)
+    }
+    validate(current, key)
+  })
+  marker.delete()
+}
+
+interface IWorkoutReplacement {
+  key: string
+  text: string
+}
+
+export const replaceLoadFiles = (sessions: IWorkoutReplacement, data: IWorkoutReplacement) => {
+  const changes = [sessions, data]
+  const files = changes.map(({ key, text }) => {
+    const current = resolveStoreFile(key)
+    validate(current, key)
+    const directory = getDirectory(documentDirectory(), key)
+    const previous = getPrevious(directory, key)
+    removeFile(previous)
+    const staged = writeStagedText(directory, key, text)
+    validate(staged, key)
+    return { current, previous, staged }
+  })
+  const marker = conversionMarker()
+  writeStagedText(documentDirectory(), 'load-conversion', JSON.stringify(changes.map((change) => change.key))).moveSync(marker)
+  const saved = attempt(() => {
+    files.forEach(({ current, previous, staged }) => {
+      new File(current).moveSync(previous)
+      staged.moveSync(current)
+    })
+    marker.delete()
+  })
+  if (!saved.ok) {
+    recoverLoadConversion()
+    throw saved.error
+  }
+  files.forEach(({ previous }) => attempt(() => removeFile(previous)))
 }

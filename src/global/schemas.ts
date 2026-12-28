@@ -59,3 +59,6 @@ export const exerciseDataFormSchema = z.object({
 export const userFormSchema = z.object({
   newUser: z.string().min(1),
 })
+
+export const bodyWeightRateSchema = setMetric.pipe(z.number().positive().max(100))
+export const bodyMetricSchema = setMetric.pipe(z.number().positive())

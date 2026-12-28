@@ -8,18 +8,21 @@ import { MusclePicker } from './muscle-picker'
 
 import { ActionButton } from '@/components/action-button'
 import { DeleteButton } from '@/components/delete-button'
+import { DestructiveDialog } from '@/components/destructive-dialog'
 import { Checkbox } from '@/components/forms/checkbox'
 import { EditorScrollView } from '@/components/forms/editor-scroll-view'
 import { Input } from '@/components/forms/input'
 import { Select } from '@/components/forms/select'
+import { attempt } from '@/global/attempt'
 import { getDefaultTensionPercentage, MusclesReadable, TrackingModes } from '@/global/constants'
 import type { TMuscle } from '@/global/constants'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
-import { exerciseDataFormSchema } from '@/global/schemas'
+import { bodyWeightRateSchema, exerciseDataFormSchema } from '@/global/schemas'
 import type { IExerciseDataProps } from '@/global/types'
 import { EXERCISE_DATA } from '@/store/keys'
+import { previewConversion } from '@/store/persistent-store/convert-loads'
 import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
 
 interface ILoadingDistributionItem {
@@ -53,11 +56,14 @@ export const ExerciseDataEditor = ({ exerciseTitle, fromProgress }: IExerciseDat
   const headerLeft = useOwnerBack(closeToExerciseData, { name: 'index' })
   const trackingMode = targetExerciseData?.trackingMode ?? TrackingModes.Reps
 
+  const savedRate = targetExerciseData?.bodyWeightRate
+  const [preview, setPreview] = useState<ReturnType<typeof previewConversion>>()
   const { form, closeAfterWrite } = useEditorDraft({
     trackingMode,
     tensionPercentage: String(targetExerciseData?.tensionPercentage ?? getDefaultTensionPercentage(trackingMode)),
     unilateral: targetExerciseData?.unilateral ?? false,
-    bodyWeightRate: String(targetExerciseData?.bodyWeightRate ?? ''),
+    bodyweight: typeof savedRate === 'number',
+    bodyWeightRate: String(savedRate ?? 100),
     loadingDistribution: storedLoadingDistribution,
   })
 
@@ -67,7 +73,15 @@ export const ExerciseDataEditor = ({ exerciseTitle, fromProgress }: IExerciseDat
       Alert.alert(t('alert.fillRequired'))
       return
     }
-    const result = exerciseDataFormSchema.safeParse(formValues)
+    const enabled = formValues.bodyweight
+    const unchanged = typeof savedRate === 'number' && formValues.bodyWeightRate.trim() === String(savedRate)
+    const parsed = bodyWeightRateSchema.safeParse(formValues.bodyWeightRate)
+    if (enabled && !unchanged && !parsed.success) {
+      Alert.alert(t('bodyweight.invalid'))
+      return
+    }
+    const rate = enabled ? (unchanged ? savedRate : parsed.data) : savedRate === null ? null : undefined
+    const result = exerciseDataFormSchema.safeParse({ ...formValues, bodyWeightRate: String(rate ?? '') })
 
     if (!result.success) {
       const issue = result.error.issues[0]
@@ -83,14 +97,13 @@ export const ExerciseDataEditor = ({ exerciseTitle, fromProgress }: IExerciseDat
       return
     }
 
-    const { trackingMode, tensionPercentage, unilateral, bodyWeightRate, loadingDistribution } = result.data
+    const { trackingMode, tensionPercentage, unilateral, loadingDistribution } = result.data
     const distribution: IExerciseDataProps['loadingDistribution'] = {}
     loadingDistribution.forEach(({ key, value }) => {
       if (value.trim()) distribution[key] = Number(value)
       else if (targetExerciseData?.loadingDistribution[key] === null) distribution[key] = null
     })
 
-    const rate = bodyWeightRate.trim() ? Number(bodyWeightRate) : targetExerciseData?.bodyWeightRate === null ? null : undefined
     const changes = {
       trackingMode,
       tensionPercentage,
@@ -99,11 +112,19 @@ export const ExerciseDataEditor = ({ exerciseTitle, fromProgress }: IExerciseDat
       loadingDistribution: distribution,
     }
 
+    if (typeof savedRate === 'number' && !enabled) {
+      const pending = attempt(() => previewConversion(exerciseTitle, changes))
+      if (!pending.ok) return Alert.alert(t('alert.workoutSaveFailed'))
+      if (pending.value.count) {
+        setPreview(pending.value)
+        return
+      }
+    }
     const outcome = isEditing
       ? editExerciseData(exerciseTitle, changes)
       : addExerciseData(exerciseTitle, { ...changes, unilateral, bodyWeightRate: rate })
     if (outcome === 'success') closeAfterWrite(closeToExerciseData)
-  }, [t, addExerciseData, closeAfterWrite, closeToExerciseData, editExerciseData, form, isEditing, exerciseTitle, targetExerciseData])
+  }, [t, savedRate, addExerciseData, closeAfterWrite, closeToExerciseData, editExerciseData, form, isEditing, exerciseTitle, targetExerciseData])
 
   const removeExerciseData = useCallback(() => {
     if (deleteExerciseData(exerciseTitle) === 'success') closeAfterWrite(closeToExerciseData)
@@ -139,7 +160,14 @@ export const ExerciseDataEditor = ({ exerciseTitle, fromProgress }: IExerciseDat
           <Checkbox form={form} name="unilateral" label={t('label.unilateral')} />
         </View>
 
-        <Input form={form} name="bodyWeightRate" className="mt-5" label={t('label.bodyWeightRate')} inputMode="numeric" />
+        <Checkbox form={form} name="bodyweight" label={t('bodyweight.enabled')} />
+        <form.Subscribe selector={(state) => state.values.bodyweight}>
+          {(enabled) =>
+            enabled ? (
+              <Input form={form} name="bodyWeightRate" className="mt-2" label={t('label.bodyWeightRate')} inputMode="decimal" required />
+            ) : null
+          }
+        </form.Subscribe>
 
         <form.Field name="loadingDistribution">
           {(field) => (
@@ -175,6 +203,27 @@ export const ExerciseDataEditor = ({ exerciseTitle, fromProgress }: IExerciseDat
         )}
       </EditorScrollView>
 
+      {preview && (
+        <DestructiveDialog
+          title={t('bodyweight.title')}
+          message={t('bodyweight.message', {
+            title: exerciseTitle,
+            count: preview.count,
+            sessions: preview.affected,
+            rate: preview.rate,
+            example: preview.example,
+          })}
+          action={t('bodyweight.confirm')}
+          onCancel={() => setPreview(undefined)}
+          onConfirm={() => {
+            setPreview(undefined)
+            const result = attempt(preview.confirm)
+            if (!result.ok) return Alert.alert(t('alert.workoutSaveFailed'))
+            if (!result.value) return Alert.alert(t('bodyweight.changed'))
+            closeAfterWrite(closeToExerciseData)
+          }}
+        />
+      )}
       {!isKeyboardVisible && (
         <View>
           <ActionButton icon="checkmark" title={t('action.save')} onPress={saveExerciseData} />

@@ -1421,3 +1421,56 @@ describe('weekly targets in the profile index', () => {
     expect(JSON.parse(files.get(path(USERS))!).state.weeklyTargets).toMatchObject(weeklyTargets)
   })
 })
+
+describe('bodyweight conversion', () => {
+  const setup = async () => {
+    const { previewConversion } = await import('@/store/persistent-store/convert-loads')
+    const a = seedFile(
+      SESSIONS,
+      raw(
+        SESSIONS,
+        [{ id: 's', exercises: [{ id: 'e', title: 'Dip', sets: [{ id: 'm', bodyLoad: { kind: 'assisted', body: 80, amount: 10 } }] }] }],
+        WORKOUT_VERSION,
+      ),
+    )
+    const b = seedFile(
+      EXERCISE_DATA,
+      raw(EXERCISE_DATA, { Dip: { bodyWeightRate: 65, tensionPercentage: 75, loadingDistribution: { Pecs: 50 } } }, WORKOUT_VERSION),
+    )
+    useSessionsStore.load()
+    useExerciseDataStore.load()
+    return { a, b, preview: previewConversion('Dip', {}) }
+  }
+  test('cancel and stale confirmations cannot convert data', async () => {
+    const { preview } = await setup()
+    expect(preview).toMatchObject({ count: 1, affected: 1, example: 42 })
+    useSessionsStore.getState().editSession('s', { title: 'Later' })
+    expect(preview.confirm()).toBe(false)
+    expect(useExerciseDataStore.getState().exerciseData.Dip.bodyWeightRate).toBe(65)
+  })
+  test('confirmed conversion survives export and reload', async () => {
+    const { preview } = await setup()
+    expect(preview.confirm()).toBe(true)
+    expect(preview.confirm()).toBe(false)
+    useExerciseDataStore.load()
+    useSessionsStore.load()
+    expect(useSessionsStore.getState().sessions[0].exercises?.[0].sets).toEqual([{ id: 'm', weight: 42 }])
+    expect(useExerciseDataStore.getState().exerciseData.Dip).toEqual({ tensionPercentage: 75, loadingDistribution: { Pecs: 50 } })
+    await useSessionsStore.exportBackup()
+    expect(sharedText(0)).not.toContain('bodyLoad')
+  })
+  for (const key of [SESSIONS, EXERCISE_DATA] as const) {
+    test('restores both originals after interrupted ' + key + ' publication and recovery', async () => {
+      const { a, b, preview } = await setup()
+      const originals = [readFile(a), readFile(b)]
+      interceptMove = (from, to) => {
+        if ((to === path(key) && from.endsWith('.pending')) || from.endsWith('.previous')) throw Error('Interrupted')
+      }
+      expect(() => preview.confirm()).toThrow()
+      interceptMove = undefined
+      useExerciseDataStore.load()
+      useSessionsStore.load()
+      expect([readFile(a), readFile(b)]).toEqual(originals)
+    })
+  }
+})
