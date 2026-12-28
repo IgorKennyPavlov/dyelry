@@ -363,8 +363,9 @@
     "included": "Included"
   },
   "progress": {
+    "workload": "Workload",
     "target": "Weekly target",
-    "addTarget": "Add target",
+    "addTarget": "Add weekly target",
     "removeTarget": "Remove target",
     "low": "Minimum",
     "high": "Maximum",

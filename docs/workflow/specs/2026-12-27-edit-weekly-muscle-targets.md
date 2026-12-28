@@ -1,6 +1,8 @@
 # Edit weekly muscle targets
 
-[Muscle detail](../../../src/features/stats/target-detail.tsx) shows Sets, Volume and Time under tension together. Each row has a 48 dp pencil button for adding or editing its own weekly range in any reporting period. Values and targets share the same units, including seconds for tension. Load exposure is a read-only result. Comparisons appear only for seven local dates. Profiles start with no targets. Each edit or removal affects one range. An exact target displays a single value.
+[Muscle detail](../../../src/features/stats/target-detail.tsx) groups Sets, Volume, Time under tension and recorded Load exposure in one [section](../../../src/features/stats/report-section.tsx). Exercise contributions have their own heading and list. Each measured value is read-only and vertically centered beside its label. Load exposure has no target.
+
+For the other three readings, the button below each value shows a circled pencil and either "Add weekly target" or the saved weekly range. The entire button opens that metric's editor and is at least 48 dp tall. Values and targets share the same units, including seconds for tension. Users can edit targets in any period. Comparisons appear only for seven local dates. Profiles start with no targets. Each edit or removal affects one range. An exact target displays a single value.
 
 The [editor](../../../src/features/stats/target-editor.tsx) accepts whole Sets, Volume in kg·reps and Tension in minutes and seconds. Each time needs at least one field. A blank part counts as zero. Seconds must be 0-59. The [parser](../../../src/features/stats/target-range.ts) and [range schema](../../../src/store/persistent-store/weekly-targets.ts) require safe integers, a minimum of at least zero and a positive maximum at least equal to the minimum.
 
@@ -14,6 +16,7 @@ The [profile store](../../../src/store/persistent-store/users-store.ts) checks t
 
 ## Verification
 
+- On the Android 36 Fold7 cover, all four readings aligned with their labels. The three weekly target buttons and two contributing exercises shared one pencil column. The Volume button opened its saved range. Removing it preserved the Sets range. The 30-day view retained its chart and weekly averages. At 320 dp with 130% Russian text, a long Volume range wrapped within its button.
 - The [metric tests](../../../tests/unit/features/stats/metric.test.ts) check localized units, exact values and ranges. All 286 tests and local checks passed. On a disposable Android 36 Fold7, the same sample set showed 1 set below 8-12, 168 kg·reps within 150-250 and 11.25 s above 5-10. The three pencils opened their respective editors. Relaunch preserved the targets.
 - Review covered map and list entry, both report Back arrows, a 30-day chart change, dark English on the cover and light English and Russian at 320 dp with 1.3x text. The Russian time editor read the saved seconds. Spoken TalkBack and iOS remain unverified.
 

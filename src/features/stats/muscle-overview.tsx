@@ -15,6 +15,7 @@ import type { IRange } from './period'
 import type { TSort } from './report'
 import { ReportDetail } from './report-detail'
 import { ReportSort } from './report-sort'
+import { StatsListItem } from './stats-list-item'
 import { StatusLabel } from './status-label'
 import { TargetDetail } from './target-detail'
 import { useReportKeyboard } from './use-report-keyboard'
@@ -167,7 +168,6 @@ export const MuscleOverview = ({
             <>
               {switcher}
               <MuscleChart muscle={selection} sessions={sessions} exerciseData={exerciseData} range={range} metric={metric} />
-              <Text className="font-semibold text-content-primary">{t('trend.periodTotal')}</Text>
             </>
           )}
           <TargetDetail
@@ -176,12 +176,16 @@ export const MuscleOverview = ({
             summary={selected}
             weekly={showMap}
             volumeWarning={<LoadWarning progress issues={loadIssues(periodSessions, exerciseData, { muscle: selection, metric: 'volume' })} />}
-          />
+          >
+            {recorded && (
+              <View>
+                <StatsListItem item={recorded} />
+                <LoadWarning progress issues={loadIssues(periodSessions, exerciseData, { muscle: selection, metric: 'exposure' })} />
+              </View>
+            )}
+          </TargetDetail>
           {recorded ? (
-            <>
-              <LoadWarning progress issues={loadIssues(periodSessions, exerciseData, { muscle: selection, metric: 'exposure' })} />
-              <Breakdown selected={recorded} movements={report.movements} query={filter} onChange={setFilter} />
-            </>
+            <Breakdown selected={recorded} movements={report.movements} query={filter} onChange={setFilter} />
           ) : (
             <Text className="text-content-primary">{t('progress.empty')}</Text>
           )}

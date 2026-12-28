@@ -360,8 +360,9 @@
     "included": "Учтено"
   },
   "progress": {
+    "workload": "Нагрузка",
     "target": "Цель на неделю",
-    "addTarget": "Добавить цель",
+    "addTarget": "Задать цель на неделю",
     "removeTarget": "Удалить цель",
     "low": "Минимум",
     "high": "Максимум",

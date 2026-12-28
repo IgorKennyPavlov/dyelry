@@ -7,6 +7,7 @@ import { compare } from './comparison'
 import { metrics, metricValue, targetValue, type TMetric } from './metric'
 import { MetricResult } from './metric-result'
 import type { IMuscleSummary } from './muscle-summary'
+import { ReportSection } from './report-section'
 import { TargetEditor } from './target-editor'
 
 import { ActionIcon } from '@/components/action-icon'
@@ -20,9 +21,10 @@ interface IDetailProps {
   summary: IMuscleSummary
   weekly: boolean
   volumeWarning: ReactNode
+  children?: ReactNode
 }
 
-export const TargetDetail = ({ muscle, name, summary, weekly, volumeWarning }: IDetailProps) => {
+export const TargetDetail = ({ muscle, name, summary, weekly, volumeWarning, children }: IDetailProps) => {
   const { t, i18n } = useTranslation()
   const { viewport, overlap, updateInset } = useKeyboardOverlap()
   const owner = useUsersStore(getActiveUsername)
@@ -36,41 +38,48 @@ export const TargetDetail = ({ muscle, name, summary, weekly, volumeWarning }: I
   return (
     <>
       {!targets && <Text className="text-action-danger">{t('progress.readFailed')}</Text>}
-      {metrics.map((metric) => {
-        const range = targets?.[muscle]?.[metric]
-        return (
-          <View key={metric} className="gap-1 rounded-xl border border-outline-row p-2">
-            <View className="flex-row items-center gap-2">
+      <ReportSection title={t(weekly ? 'progress.workload' : 'trend.periodTotal')}>
+        {metrics.map((metric) => {
+          const range = targets?.[muscle]?.[metric]
+          const goal = range && targetValue(range, metric, i18n.language, t)
+          return (
+            <View key={metric} className="gap-1 py-2">
               <MetricResult
                 title={title(metric)}
-                target={range && targetValue(range, metric, i18n.language, t)}
                 seconds
                 work={summary.total}
                 metric={metric}
                 range={weekly ? range : undefined}
-                result={weekly && targets ? compare(summary.total, metric, range) : undefined}
+                result={weekly && range ? compare(summary.total, metric, range) : undefined}
               />
+              {metric === 'volume' && volumeWarning}
+              {metric === 'volume' && summary.total.volume.every((value) => value === null) && (
+                <Text className="text-content-primary">{t('progress.repRequired')}</Text>
+              )}
+              {summary.weekly && (
+                <Text className="text-content-primary">{t('progress.weekly', { value: metricValue(summary.weekly, metric, i18n.language, t) })}</Text>
+              )}
               {targets && (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel={range ? t('workout.edit', { title: label(metric) }) : t('progress.addTarget') + ' · ' + title(metric)}
-                  className="w-[48px] min-h-[48px] justify-center items-center active:opacity-60"
+                  accessibilityLabel={goal ? t('workout.edit', { title: label(metric) }) : t('progress.addTarget') + ' · ' + title(metric)}
+                  accessibilityValue={goal ? { text: goal } : undefined}
+                  className="min-h-[48px] flex-row items-center gap-2 rounded-xl bg-surface-menu pl-3 active:opacity-60"
                   onPress={() => setEditing(metric)}
                 >
-                  <ActionIcon name="edit" />
+                  <Text className="flex-1 font-medium text-content-primary">
+                    {goal ? t('progress.target') + ' · ' + goal : t('progress.addTarget')}
+                  </Text>
+                  <View className="w-[48px] items-center">
+                    <ActionIcon name="edit" />
+                  </View>
                 </Pressable>
               )}
             </View>
-            {metric === 'volume' && volumeWarning}
-            {metric === 'volume' && summary.total.volume.every((value) => value === null) && (
-              <Text className="text-content-primary">{t('progress.repRequired')}</Text>
-            )}
-            {summary.weekly && (
-              <Text className="text-content-primary">{t('progress.weekly', { value: metricValue(summary.weekly, metric, i18n.language, t) })}</Text>
-            )}
-          </View>
-        )
-      })}
+          )
+        })}
+        {children}
+      </ReportSection>
       {editing && (
         <Modal transparent onRequestClose={cancel}>
           <SafeAreaView ref={viewport} collapsable={false} onLayout={updateInset} className="flex-1 justify-center bg-black/50 p-3">
