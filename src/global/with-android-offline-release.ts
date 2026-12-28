@@ -1,6 +1,14 @@
 import { AndroidConfig, withDangerousMod, XML, type ConfigPlugin } from 'expo/config-plugins'
 
-// Expo's android.blockedPermissions also affects debug builds, which need Metro.
+// Expo's android.blockedPermissions would also block Metro and developer overlays in debug builds.
+const blockedReleasePermissions = [
+  'android.permission.INTERNET',
+  'android.permission.READ_EXTERNAL_STORAGE',
+  'android.permission.SYSTEM_ALERT_WINDOW',
+  'android.permission.VIBRATE',
+  'android.permission.WRITE_EXTERNAL_STORAGE',
+]
+
 const withAndroidOfflineRelease: ConfigPlugin = (config) =>
   withDangerousMod(config, [
     'android',
@@ -12,7 +20,7 @@ const withAndroidOfflineRelease: ConfigPlugin = (config) =>
       })) as AndroidConfig.Manifest.AndroidManifest
 
       const release = AndroidConfig.Manifest.ensureToolsAvailable(manifest)
-      AndroidConfig.Permissions.addBlockedPermissions(release, ['android.permission.INTERNET'])
+      AndroidConfig.Permissions.addBlockedPermissions(release, blockedReleasePermissions)
       await AndroidConfig.Manifest.writeAndroidManifestAsync(path, release)
       return config
     },
