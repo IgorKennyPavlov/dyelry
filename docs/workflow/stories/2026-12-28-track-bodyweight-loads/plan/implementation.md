@@ -10,7 +10,7 @@
 
 - Test the example loads, fractions, unavailable inputs, conflicting representations, and regular signed kg. Compare old report results before and after an upgrade with unchanged settings.
 - Edit the percentage with tracking still enabled and restore Exercise Data independently. Verify that historical loads update in both cases and that Session and Template exports stay unchanged. Test [confirmed conversion](../../2026-12-28-configure-bodyweight-exercises/README.md#turning-off-bodyweight-tracking) separately.
-- Extend [migration tests](../../../../../tests/workout-migration.test.ts) for every supported version, mixed records, repeat decoding, independent import order, unrelated saves, unknown versions, profile changes and failure recovery.
+- Extend [migration tests](../../../../../tests/integration/workout-migration.test.ts) for every supported version, mixed records, repeat decoding, independent import order, unrelated saves, unknown versions, profile changes and failure recovery.
 - On a disposable Android profile, cold-start with older Sessions and Exercise Data, export both collections, restore to a second profile, then reopen and compare values. Test new Template backups in the [Template story](../../2026-12-28-plan-bodyweight-sets/README.md). Use synthetic records only.
 
 [Story](../README.md)

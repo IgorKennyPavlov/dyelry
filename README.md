@@ -36,3 +36,7 @@ The command stops at the first failing check.
 The tooling and test scope includes `eslint.config.ts`, `babel.config.ts`, `metro.config.ts`, `tailwind.config.ts`, `nativewind-env.d.ts`, and `.js` and `.ts` files under `eslint-rules/` and `tests/`.
 
 [Workflow and current stories](docs/workflow/README.md)
+
+### Tests
+
+Mirror each source path under `tests/unit/`. Run one suite with `bun test tests/unit/features/workouts/copy-navigation.test.ts`. Cross-feature scenarios and shared storage mocks belong in `tests/integration/`. Keep ESLint rule tests with their rules. Run all device-free suites with `bun test`. Native scenarios live in `tests/e2e/` and run separately.

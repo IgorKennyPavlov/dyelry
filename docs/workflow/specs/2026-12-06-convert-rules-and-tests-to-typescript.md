@@ -4,7 +4,7 @@
 
 The TypeScript ESLint config imports the rules’ default exports through explicit `.ts` paths. The rule modules use erasable TypeScript syntax so the standard ESLint CLI can load them under Node 26 and Bun. Their IDs, severity, source scope, and reports follow the existing rule contracts. [ESLint configuration](../../../eslint.config.ts) [Re-export contract](2026-12-06-prefer-direct-imports.md) [Chained parent import contract](2026-12-06-colocate-components-and-alias-imports.md#import-paths)
 
-`bun test` discovers both suites. `node --test eslint-rules/no-re-exports.test.ts` also runs the rule suite directly. The workout suite covers legacy and current backup round trips, profile isolation, and file recovery. [Re-export tests](../../../eslint-rules/no-re-exports.test.ts) [Workout migration tests](../../../tests/workout-migration.test.ts)
+`bun test` discovers both suites. `node --test eslint-rules/no-re-exports.test.ts` also runs the rule suite directly. The workout suite covers legacy and current backup round trips, profile isolation, and file recovery. [Re-export tests](../../../eslint-rules/no-re-exports.test.ts) [Workout migration tests](../../../tests/integration/workout-migration.test.ts)
 
 ## Verification
 

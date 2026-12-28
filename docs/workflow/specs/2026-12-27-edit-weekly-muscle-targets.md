@@ -14,6 +14,6 @@ The [profile store](../../../src/store/persistent-store/users-store.ts) checks t
 
 ## Verification
 
-- Bun covers validation, time conversion, independent edits, removal, legacy profiles, reload, isolation, failed writes and deletion recovery. [Range tests](../../../tests/unit/features/stats/target-range.test.ts) and [storage tests](../../../tests/workout-migration.test.ts)
+- Bun covers validation, time conversion, independent edits, removal, legacy profiles, reload, isolation, failed writes and deletion recovery. [Range tests](../../../tests/unit/features/stats/target-range.test.ts) and [storage tests](../../../tests/integration/workout-migration.test.ts)
 - Android 36 review on the Fold7 cover and at 320 dp in dark Russian with 1.3x text covered all measures. The editor rejected 60 seconds and stored 2:00-3:15 as 120-195 seconds. Save and Cancel stayed visible with the keyboard open. Back preserved the saved range, selected measure and overview position. Removal affected only Tension.
 - A forced write failure preserved the draft and retry succeeded. A second profile retained its exact target after relaunch and lost it on deletion and recreation. Workout file hashes matched before and after. iOS was untested.

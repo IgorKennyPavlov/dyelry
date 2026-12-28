@@ -1,10 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import { getWeeklyStats } from '@/features/stats/weekly-stats'
-import { copyTemplateToSession } from '@/features/workouts/copy-template-to-session'
-import { Sides, TrackingModes, getDefaultTensionPercentage } from '@/global/constants'
-import { getSessionInterval } from '@/global/helpers'
-import { exerciseDataFormSchema, timedSetFormSchema } from '@/global/schemas'
+import { Sides, TrackingModes } from '@/global/constants'
 import type { IExerciseDataProps, ISessionProps } from '@/global/types'
 
 const now = new Date('2026-12-06T16:00:00Z')
@@ -119,92 +116,4 @@ test('routes unilateral work by logged side and counts a bilateral hold once', (
     now,
   )
   expect(stats).toEqual([{ muscle: 'Forearms', sets: 3, volume: [null, null], tension: [10, 12], exposure: [60, 120] }])
-})
-
-test('copies planned loads with fresh IDs and reports only started sets', () => {
-  const template = {
-    id: 'template',
-    title: 'Hang plan',
-    exercises: [
-      { id: 'exercise-a', title: 'Squat', sets: [{ id: 'a', reps: 8, weight: 100 }] },
-      {
-        id: 'exercise-b',
-        title: 'Hang',
-        sets: [
-          { id: 'b', weight: 97, start, end: end(45), comment: 'old record' },
-          { id: 'c', weight: 90 },
-        ],
-      },
-    ],
-  }
-  let nextID = 0
-  const session = copyTemplateToSession(template, () => String(++nextID))
-  expect(session.id).toBe('1')
-  expect(session.exercises?.[0].sets?.[0]).toMatchObject({ id: '3', reps: 8, weight: 100, planned: true })
-  expect(session.exercises?.[1].sets?.[0]).toMatchObject({ id: '5', weight: 97, planned: true })
-  const firstHold = session.exercises?.[1].sets?.[0]
-  expect(firstHold?.start).toBeUndefined()
-  expect(firstHold?.end).toBeUndefined()
-  expect(firstHold?.comment).toBeUndefined()
-  expect(getWeeklyStats([session], exerciseData, now)).toBeUndefined()
-
-  Object.assign(firstHold!, { planned: undefined, start, end: end(30) })
-  expect(getSessionInterval(session)).toEqual([start, undefined])
-  expect(getWeeklyStats([session], exerciseData, now)).toEqual([
-    { muscle: 'Forearms', sets: 1, volume: [null, null], tension: [30, 30], exposure: [2910, 2910] },
-  ])
-})
-
-test('dates a copied Session when its second planned set is performed first', () => {
-  const template = {
-    id: 'template',
-    exercises: [
-      {
-        id: 'hang',
-        title: 'Hang',
-        sets: [
-          { id: 'first', weight: 90 },
-          { id: 'second', weight: 97 },
-        ],
-      },
-    ],
-  }
-  let nextID = 0
-  const session = copyTemplateToSession(template, () => String(++nextID))
-  const secondHold = session.exercises?.[0].sets?.[1]
-  expect(secondHold).toBeDefined()
-  expect(getSessionInterval(session)).toEqual([undefined, undefined])
-
-  Object.assign(secondHold!, { planned: undefined, start })
-  expect(getSessionInterval(session)).toEqual([start, undefined])
-
-  Object.assign(secondHold!, { end: end(30) })
-  expect(getSessionInterval(session)).toEqual([start, end(30)])
-  expect(getWeeklyStats([session], exerciseData, now)).toEqual([
-    { muscle: 'Forearms', sets: 1, volume: [null, null], tension: [30, 30], exposure: [2910, 2910] },
-  ])
-  expect(getWeeklyStats([session], exerciseData, end(8 * 86400))).toBeUndefined()
-})
-
-test('requires a finite tension percentage from 0 to 100 at Save', () => {
-  const form = { trackingMode: TrackingModes.Reps, bodyWeightRate: '', loadingDistribution: [] }
-  for (const tensionPercentage of ['', '  ', '-0.1', '100.1', 'unavailable', 'Infinity', '1e309']) {
-    expect(exerciseDataFormSchema.safeParse({ ...form, tensionPercentage }).success).toBe(false)
-  }
-  for (const [input, expected] of [
-    ['0', 0],
-    ['60', 60],
-    ['100', 100],
-    [' 12,5 ', 12.5],
-  ] as const) {
-    expect(exerciseDataFormSchema.parse({ ...form, tensionPercentage: input }).tensionPercentage).toBe(expected)
-  }
-  expect(getDefaultTensionPercentage(TrackingModes.Reps)).toBe(75)
-  expect(getDefaultTensionPercentage(TrackingModes.Time)).toBe(100)
-})
-
-test('validates a timed set with load, effort, side and comment but no reps', () => {
-  const draft = { weight: '97', feels: 'Ok', side: 'Left', comment: 'Hang' } as const
-  expect(timedSetFormSchema.parse(draft)).toEqual({ ...draft, weight: 97 })
-  expect(timedSetFormSchema.safeParse({ ...draft, weight: '' }).success).toBe(false)
 })

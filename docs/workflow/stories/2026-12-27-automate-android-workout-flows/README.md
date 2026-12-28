@@ -4,7 +4,7 @@ I want to rerun the parts of phone verification that have an unambiguous result.
 
 ## Direction
 
-- Keep device flows, synthetic fixtures and the local runner under `tests/e2e/`. Keep [unit tests](../2026-12-27-mirror-source-in-unit-tests/README.md) fast. `bun test` and `bun run check` work without a device. Provide a separate documented command for Android.
+- Keep device flows, synthetic fixtures and the local runner under `tests/e2e/`. Keep [unit tests](../../tasks/2026-12-27-mirror-source-in-unit-tests.md) fast. `bun test` and `bun run check` work without a device. Provide a separate documented command for Android.
 - Target an explicitly selected disposable Fold7 emulator and an isolated test build from the revision under review. Never select a physical phone, reuse personal data, or change another emulator's state.
 - Start with the [Library copy regression](../../specs/2026-12-27-organize-training-tabs.md). Open Exercises, switch to a Session editor, enter a draft and copy the saved Session to Templates. Assert that Templates is selected and the copy exists exactly once. Create a Session from that Template, verify the saved result and check that returning preserves the draft.
 - Also exercise Android Back, a canceled destructive action and a list match beyond the first ten items. Use stable accessible controls or test IDs and wait for observable state. Keep visual judgment, touch comfort and screen reader audio in manual review.

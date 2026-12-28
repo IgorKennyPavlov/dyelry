@@ -14,5 +14,5 @@ Babel `7.29.13` was the newest stable Babel 7 release that met the project's 14-
 ## Verification
 
 - On December 6, 2026, `bun audit --json` found 187 advisories before the patch and 185 afterward. Only the two targeted advisories cleared. The remaining findings cover 29 other packages. The lockfile changes cover 17 packages in the two dependency graphs, all of which met the 14-day minimum and matched npm integrity metadata.
-- A frozen Bun install and `bun run check` passed with Bun `1.4.2` and Node `24.23.0`. All 39 workout tests and 37 ESLint rule tests passed. Form smoke checks exercised accepted and rejected inputs across all five schemas. [Workout tests](../../../tests/workout-migration.test.ts) [ESLint rule tests](../../../eslint-rules/no-re-exports.test.ts)
+- A frozen Bun install and `bun run check` passed with Bun `1.4.2` and Node `24.23.0`. All 39 workout tests and 37 ESLint rule tests passed. Form smoke checks exercised accepted and rejected inputs across all five schemas. [Workout tests](../../../tests/integration/workout-migration.test.ts) [ESLint rule tests](../../../eslint-rules/no-re-exports.test.ts)
 - Expo exported an Android production bundle with Metro, and the exported `.hbc` file was verified as Hermes bytecode version 96.

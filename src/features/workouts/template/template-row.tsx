@@ -4,6 +4,7 @@ import { TabActions } from 'expo-router/react-navigation'
 import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
 
+import { copyNavigation } from '../copy-navigation'
 import { copyTemplateToSession } from '../copy-template-to-session'
 import { copyToTemplate } from '../copy-to-template'
 
@@ -28,7 +29,8 @@ export const TemplateRow = ({ template, sets }: ITemplateRowProps) => {
     if (addTemplate(copy) === 'success') router.push({ pathname: '/template/editor', params: { sessionID: copy.id } })
   }
   const create = () => {
-    if (addSession(copyTemplateToSession(template, uuid.v4)) === 'success') tabs.dispatch(TabActions.jumpTo('session'))
+    const result = addSession(copyTemplateToSession(template, uuid.v4))
+    copyNavigation(result, 'session').forEach(({ name }) => tabs.dispatch(TabActions.jumpTo(name)))
   }
   const action = (label: string, onPress: () => void, color = 'text-content-primary') => (
     <Pressable

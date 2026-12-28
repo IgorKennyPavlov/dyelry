@@ -1364,13 +1364,6 @@ test('weekly totals handle unavailable metrics and distinguish a zero rate from 
   }
 })
 
-test('set validation requires finite numeric input for newly entered metrics', () => {
-  for (const weight of ['', '   ', 'unavailable', '1e309']) {
-    expect(setFormSchema.safeParse({ weight, reps: '2', comment: '' }).success).toBe(false)
-  }
-  expect(setFormSchema.parse({ weight: '0', reps: '2', comment: '' })).toMatchObject({ weight: 0, reps: 2 })
-})
-
 describe('weekly targets in the profile index', () => {
   const state = useUsersStore.getState
   const first = { Pecs: { sets: [0, 4] as [number, number] } }

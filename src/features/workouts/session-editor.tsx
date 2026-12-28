@@ -5,6 +5,7 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, ScrollView } from 'react-native'
 
+import { copyNavigation } from './copy-navigation'
 import { copyToTemplate } from './copy-to-template'
 
 import { ActionButton } from '@/components/action-button'
@@ -89,15 +90,13 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
     if (!targetSession) return
 
     const result = addTemplateSession(copyToTemplate(targetSession, uuid.v4, t('copy')))
-    if (result !== 'success') return
-
-    if (isTemplate) closeToList()
-    else {
-      // First entry defaults to Templates. A mounted Library has its own tab state.
-      const libraryKey = tabs.getState()?.routes.find((route) => route.name === '(library)')?.state?.key
-      tabs.dispatch(TabActions.jumpTo('(library)'))
-      if (libraryKey) tabs.dispatch({ ...TabActions.jumpTo('template'), target: libraryKey })
+    if (isTemplate) {
+      if (result === 'success') closeToList()
+      return
     }
+
+    const libraryKey = tabs.getState()?.routes.find((route) => route.name === '(library)')?.state?.key
+    copyNavigation(result, 'template', libraryKey).forEach(({ name, target }) => tabs.dispatch({ ...TabActions.jumpTo(name), target }))
   }, [addTemplateSession, closeToList, isTemplate, tabs, targetSession, t])
 
   return (

@@ -12,5 +12,5 @@ Workout loading, backup import and export, and file recovery use the workout dec
 
 ## Verification
 
-- On December 7, 2026, `bun run check` passed and `bun test` passed all 89 tests. The storage tests used mocked Expo APIs for native file operations, document picking, and sharing. They covered final-value validation, malformed input, migration, backup round trips, profile loading, account isolation, and recovery after interrupted writes. [Storage tests](../../../tests/workout-migration.test.ts)
+- On December 7, 2026, `bun run check` passed and `bun test` passed all 89 tests. The storage tests used mocked Expo APIs for native file operations, document picking, and sharing. They covered final-value validation, malformed input, migration, backup round trips, profile loading, account isolation, and recovery after interrupted writes. [Storage tests](../../../tests/integration/workout-migration.test.ts)
 - Independent review repeated the full checks and used focused probes for repeated keys in both workout versions, escaped spellings, invalid final values, malformed syntax, version handling, and the workout error context.
