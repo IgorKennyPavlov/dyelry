@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { findExercises, findTemplates } from '@/features/library/catalog'
+import { countLibraryFilters, findExercises, findTemplates } from '@/features/library/catalog'
 import { Muscles, TrackingModes } from '@/global/constants'
 
 const templates = Array.from({ length: 100 }, (_, index) => ({
@@ -12,6 +12,13 @@ const data = {
   'Жим DB': { tensionPercentage: 100, trackingMode: TrackingModes.Time, unilateral: true, loadingDistribution: { Pecs: 60, Tris: 40, Abs: 0 } },
 }
 const label = (key: string) => (key === 'Tris' ? 'Трицепс' : key)
+
+test('the Library badge counts selected filters independently of search and sorting', () => {
+  expect(countLibraryFilters({ query: 'bench', sort: 'name', missing: false })).toBe(0)
+  expect(countLibraryFilters({ query: '', muscle: Muscles.Tris, sort: 'sets' })).toBe(1)
+  expect(countLibraryFilters({ query: '', missing: true, side: 'bilateral' })).toBe(2)
+  expect(countLibraryFilters({ query: 'fly', mode: 'Reps', side: 'bilateral', muscle: Muscles.Pecs, sort: 'recent' })).toBe(3)
+})
 
 test('template order and IDs survive filtering duplicate names and clearing', () => {
   const original = JSON.stringify(templates)

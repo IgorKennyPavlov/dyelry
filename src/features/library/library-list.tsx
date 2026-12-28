@@ -1,12 +1,13 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FlatList, View, Text, TextInput, Pressable, Modal, ScrollView, type FlatListProps } from 'react-native'
+import { FlatList, View, Text, Pressable, Modal, ScrollView, type FlatListProps } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import type { ILibraryOptions } from './catalog'
+import { countLibraryFilters, type ILibraryOptions } from './catalog'
 
 import { ActionButton } from '@/components/action-button'
-import { useAppAppearance } from '@/global/appearance/appearance-provider'
+import { SearchField } from '@/components/search-field'
 import { MusclesReadable, TrackingModes } from '@/global/constants'
 
 interface ILibraryListProps<T> extends Pick<FlatListProps<T>, 'renderItem' | 'keyExtractor'> {
@@ -16,7 +17,6 @@ interface ILibraryListProps<T> extends Pick<FlatListProps<T>, 'renderItem' | 'ke
 
 export const LibraryList = <T,>({ section, select, renderItem, keyExtractor }: ILibraryListProps<T>) => {
   const { t } = useTranslation()
-  const { colors } = useAppAppearance()
   const list = useRef<FlatList<T>>(null)
   const [options, setOptions] = useState<ILibraryOptions>({ query: '' })
   const [open, setOpen] = useState(false)
@@ -47,32 +47,42 @@ export const LibraryList = <T,>({ section, select, renderItem, keyExtractor }: I
       <Text className={`text-base font-semibold ${selected ? 'text-action-ink' : 'text-content-primary'}`}>{title}</Text>
     </Pressable>
   )
-  const field = 'min-h-[48px] text-base text-content-primary border border-outline-field rounded-xl px-3'
   const group = 'flex-row flex-wrap gap-2'
-  const active = !!(options.muscle || options.mode || options.missing || options.side || options.sort)
-  const placeholder = t(`library.${section}`)
+  const filterCount = countLibraryFilters(options)
+  const filterLabel = [
+    t('library.filters'),
+    filterCount > 0 && t('library.activeFilters', { count: filterCount }),
+    options.sort && t(`library.${options.sort}`),
+  ]
+    .filter(Boolean)
+    .join(', ')
   return (
     <>
-      <View className="mx-4 mt-2 mb-1 gap-2">
-        <TextInput
-          placeholderTextColor={colors.content.primary}
-          className={field}
-          accessibilityLabel={placeholder}
-          placeholder={placeholder}
+      <View className="mx-4 mt-2 mb-1">
+        <SearchField
+          label={t(`library.${section}`)}
+          placeholder={t(`library.${section}Placeholder`)}
+          hint={`${t('library.results')} ${rows.length}`}
           value={options.query}
-          onChangeText={(query) => update({ query })}
-        />
-        <View className="flex-row flex-wrap items-center gap-x-3 gap-y-2">
-          {choice(t('library.filters'), active, () => setOpen(true))}
-          <Text accessibilityLiveRegion="polite" className="text-content-primary">
-            {t('library.results')} {rows.length}
-          </Text>
-          {(active || options.query) && (
-            <Pressable accessibilityRole="button" className="min-h-[48px] min-w-[48px] max-w-full justify-center px-2" onPress={clear}>
-              <Text className="text-content-primary font-bold">{t('library.clear')}</Text>
+          onChange={(query) => update({ query })}
+          action={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={filterLabel}
+              className="min-h-[48px] w-[48px] items-center justify-center rounded-xl bg-action-secondary active:opacity-70"
+              onPress={() => setOpen(true)}
+            >
+              <Ionicons name="options-outline" size={24} className={options.sort ? '!text-tab-active' : '!text-content-primary'} />
+              {filterCount > 0 && (
+                <View className="absolute -right-1 -top-1 h-[20px] w-[20px] items-center justify-center rounded-full bg-action-primary">
+                  <Text maxFontSizeMultiplier={1.2} className="text-xs font-bold text-action-ink">
+                    {filterCount}
+                  </Text>
+                </View>
+              )}
             </Pressable>
-          )}
-        </View>
+          }
+        />
       </View>
       <FlatList
         ref={list}
@@ -83,11 +93,7 @@ export const LibraryList = <T,>({ section, select, renderItem, keyExtractor }: I
         keyExtractor={keyExtractor}
         ListEmptyComponent={
           <Text className="p-5 text-center text-content-primary">
-            {options.muscle || options.mode || options.missing || options.side || options.query
-              ? t('library.none')
-              : templates
-                ? t('list.template.empty.title')
-                : t('library.empty')}
+            {filterCount > 0 || options.query ? t('library.none') : templates ? t('list.template.empty.title') : t('library.empty')}
           </Text>
         }
       />
@@ -120,14 +126,7 @@ export const LibraryList = <T,>({ section, select, renderItem, keyExtractor }: I
                   {choice(t('library.missing'), !!options.missing, () => update({ missing: !options.missing, muscle: undefined }))}
                 </View>
               )}
-              <TextInput
-                placeholderTextColor={colors.content.primary}
-                className={field}
-                accessibilityLabel={t('library.search')}
-                placeholder={t('library.search')}
-                value={search}
-                onChangeText={setSearch}
-              />
+              <SearchField label={t('library.search')} value={search} onChange={setSearch} />
               <View className={group}>
                 {Array.from(MusclesReadable, ([key, path]) => {
                   const title = t(path)

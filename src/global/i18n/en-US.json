@@ -126,8 +126,12 @@
   "library": {
     "templates": "Template or movement",
     "exercises": "Exercise or muscle",
+    "templatesPlaceholder": "Template, exercise",
+    "exercisesPlaceholder": "Exercise, muscle",
     "results": "Results",
     "filters": "Filters and sort",
+    "activeFilters_one": "{{count}} active filter",
+    "activeFilters_other": "{{count}} active filters",
     "clear": "Clear",
     "none": "No matches",
     "empty": "No exercises yet",
@@ -219,6 +223,7 @@
     }
   },
   "action": {
+    "clearSearch": "Clear search",
     "addProfile": "Add profile",
     "previousWeek": "Previous week",
     "nextWeek": "Next week",

@@ -126,8 +126,11 @@
   "library": {
     "templates": "Шаблон или упражнение",
     "exercises": "Упражнение или мышца",
+    "templatesPlaceholder": "Шаблон, упражнение",
+    "exercisesPlaceholder": "Упражнение, мышца",
     "results": "Найдено",
     "filters": "Фильтры и сортировка",
+    "activeFilters": "Выбрано фильтров {{count}}",
     "clear": "Сбросить",
     "none": "Совпадений нет",
     "empty": "Упражнений пока нет",
@@ -217,6 +220,7 @@
     }
   },
   "action": {
+    "clearSearch": "Очистить поиск",
     "addProfile": "Добавить профиль",
     "previousWeek": "Предыдущая неделя",
     "nextWeek": "Следующая неделя",

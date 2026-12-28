@@ -10,6 +10,8 @@ export interface ILibraryOptions {
   sort?: 'name' | 'sets' | 'recent'
 }
 
+export const countLibraryFilters = ({ muscle, missing, mode, side }: ILibraryOptions) => [muscle, missing, mode, side].filter(Boolean).length
+
 type TMetadata = Record<string, IExerciseDataProps>
 type TMuscleLabel = (muscle: TMuscle) => string
 
