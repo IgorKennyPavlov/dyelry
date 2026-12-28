@@ -10,6 +10,7 @@ import { MetricResult } from './metric-result'
 import { MuscleChart } from './muscle-chart'
 import { MuscleMap } from './muscle-map'
 import type { IMuscleSummary } from './muscle-summary'
+import { selectSessions } from './period'
 import type { IRange } from './period'
 import type { TSort } from './report'
 import { ReportDetail } from './report-detail'
@@ -20,7 +21,9 @@ import { TargetDetail } from './target-detail'
 import { useReportKeyboard } from './use-report-keyboard'
 import type { getReport } from './weekly-stats'
 
+import { LoadWarning } from '@/components/load-warning'
 import { MusclesReadable, type TMuscle } from '@/global/constants'
+import { loadIssues } from '@/global/load-issues'
 import type { ISessionProps, IExerciseDataProps } from '@/global/types'
 import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
 
@@ -64,6 +67,7 @@ export const MuscleOverview = ({
     showMap && targets ? new Map(Array.from(summaries, ([id, summary]) => [id, compare(summary.total, metric, targets[id]?.[metric])])) : undefined
   const [sort, setSort] = useState<TSort>('most')
   const rows = muscleRows(summaries, name, query, i18n.language, sort)
+  const periodSessions = selectSessions(sessions, range)
   const selected = selection && summaries.get(selection)
   const open = (id: TMuscle) => {
     Keyboard.dismiss()
@@ -117,6 +121,7 @@ export const MuscleOverview = ({
             <View className="gap-2 mb-2">
               {selector}
               {switcher}
+              {metric === 'volume' && <LoadWarning progress issues={loadIssues(periodSessions, exerciseData, { metric: 'volume' })} />}
               {showMap && <MuscleMap results={results ?? new Map()} selection={selection} open={open} />}
               {results && (
                 <View className="flex-row flex-wrap justify-center gap-x-3 gap-y-1">
@@ -172,6 +177,9 @@ export const MuscleOverview = ({
                   range={results && targets?.[selection]?.[key]}
                   result={results && compare(selected.total, key, targets?.[selection]?.[key])}
                 />
+                {key === 'volume' && (
+                  <LoadWarning progress issues={loadIssues(periodSessions, exerciseData, { muscle: selection, metric: 'volume' })} />
+                )}
                 {key === 'volume' && selected.total.volume.every((value) => value === null) && (
                   <Text className="text-content-primary">{t('progress.repRequired')}</Text>
                 )}
@@ -181,7 +189,10 @@ export const MuscleOverview = ({
               </View>
             ))}
             {recorded ? (
-              <Breakdown selected={recorded} movements={report.movements} query={filter} onChange={setFilter} />
+              <>
+                <LoadWarning progress issues={loadIssues(periodSessions, exerciseData, { muscle: selection, metric: 'exposure' })} />
+                <Breakdown selected={recorded} movements={report.movements} query={filter} onChange={setFilter} />
+              </>
             ) : (
               <Text className="text-content-primary">{t('progress.empty')}</Text>
             )}

@@ -4,14 +4,19 @@ import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, Text, type ListRenderItemInfo, Pressable, type GestureResponderEvent } from 'react-native'
 
+import { LoadWarning } from '@/components/load-warning'
 import { getIntervalSeconds, getSessionInterval } from '@/global/helpers'
+import { loadIssues } from '@/global/load-issues'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { ISessionProps } from '@/global/types'
+import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
 
 type TSessionRow = ListRenderItemInfo<ISessionProps> & TSelection
 type TSelection = { selected: boolean; inPane: boolean }
 export const SessionListItem = ({ item: targetSession, selected, inPane }: TSessionRow) => {
   const router = useRouter()
+  const settings = useExerciseDataStore((state) => state.exerciseData)
+  const issues = useMemo(() => loadIssues([targetSession], settings), [targetSession, settings])
   const { t } = useTranslation()
   const duration = useMemo(() => {
     if (!targetSession) return 0
@@ -50,7 +55,15 @@ export const SessionListItem = ({ item: targetSession, selected, inPane }: TSess
   const date = start?.toLocaleDateString('ru-RU') ?? t('list.session.undated')
   const details = start && end && end >= start ? `${date} · ~${duration} ${t('min')}` : date
   return (
-    <View className={selected ? `${listItemClasses.plaqueLayout} border-field-checked bg-surface-autocomplete` : listItemClasses.plaque}>
+    <View
+      className={
+        issues.length
+          ? `${listItemClasses.plaqueLayout} border-action-danger`
+          : selected
+            ? `${listItemClasses.plaqueLayout} border-field-checked bg-surface-autocomplete`
+            : listItemClasses.plaque
+      }
+    >
       <Pressable
         accessibilityState={{ selected }}
         accessibilityRole="button"
@@ -60,6 +73,7 @@ export const SessionListItem = ({ item: targetSession, selected, inPane }: TSess
         <Text className="text-content-primary text-lg font-semibold">{name}</Text>
         <Text className="text-content-primary text-base tabular-nums">{details}</Text>
       </Pressable>
+      <LoadWarning issues={issues} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${t('action.edit')} ${name}, ${details}`}

@@ -1,5 +1,6 @@
 import { getPeriodRange, selectSessions } from './period'
 
+import { reportWeight } from '@/global/body-load'
 import { MusclesReadable, Sides, TrackingModes } from '@/global/constants'
 import type { TMuscle, TSide } from '@/global/constants'
 import { getCompletedSetSeconds, getSessionInterval } from '@/global/helpers'
@@ -59,7 +60,6 @@ export const getReport = (sessions: ISessionProps[], exerciseData: Record<string
       movement.sessions.set(session.id, { id: session.id, name, sets: (previous?.sets ?? 0) + eligible.length })
       if (!Object.hasOwn(exerciseData, title)) return
       const { bodyWeightRate, loadingDistribution, trackingMode, tensionPercentage } = exerciseData[title]
-      const rate = (bodyWeightRate ?? 100) / 100
       const tensionRate = tensionPercentage / 100
 
       MusclesReadable.forEach((_, muscle) => {
@@ -69,7 +69,7 @@ export const getReport = (sessions: ISessionProps[], exerciseData: Record<string
       if (movement.shares.size) covered += eligible.length
       eligible.forEach((set) => {
         const seconds = getCompletedSetSeconds(set)
-        const load = set.weight === null || set.weight === undefined ? undefined : set.weight * rate
+        const load = reportWeight(set, bodyWeightRate, true)
         const volume = (load ?? 0) * (set.reps ?? 0)
 
         movement.shares.forEach((share, muscle) => {
@@ -78,7 +78,8 @@ export const getReport = (sessions: ISessionProps[], exerciseData: Record<string
 
           const muscleShare = (share ?? 0) / 100
           total.sets += 1
-          if (trackingMode !== TrackingModes.Time) addSideValue(total.volume, set.side, volume * muscleShare)
+          if (trackingMode !== TrackingModes.Time && (!set.bodyLoad || (load !== undefined && typeof set.reps === 'number')))
+            addSideValue(total.volume, set.side, volume * muscleShare)
 
           if (seconds === undefined) return
           const tension = seconds * tensionRate * muscleShare

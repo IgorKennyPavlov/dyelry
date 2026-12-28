@@ -144,6 +144,7 @@ export const Reports = ({ sessions, range, exerciseData, report, header, periodC
                 title={selection}
                 sessions={sessions}
                 range={range}
+                exerciseData={exerciseData}
                 mode={Object.hasOwn(exerciseData, selection) ? exerciseData[selection].trackingMode : undefined}
               />
               <Breakdown selected={selected} movements={report.movements} query={filter} onChange={setFilter} />

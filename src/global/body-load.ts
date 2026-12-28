@@ -49,3 +49,9 @@ export const convertBodyLoads = (sessions: ISessionProps[], title: string, rate:
   })
   return { converted, count, affected, example }
 }
+
+export const loadFormula = (load: TBodyLoad, rate: number, locale: string) => {
+  const format = (value: number) => value.toLocaleString(locale, { maximumFractionDigits: 6 })
+  const adjustment = load.kind === 'only' ? '' : ` ${load.kind === 'weighted' ? '+' : '-'} ${format(load.amount)}`
+  return `${format(load.body)} × ${format(rate)}%${adjustment}`
+}

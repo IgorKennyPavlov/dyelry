@@ -6,18 +6,25 @@ import { Text, Pressable, View } from 'react-native'
 import type { IHistoryRow } from './set-history'
 import { effortTextClasses } from '../effort-styles'
 
+import { LoadWarning } from '@/components/load-warning'
+import { effectiveLoad } from '@/global/body-load'
 import { FeelsReadable, FeelColorRoles, SidesReadable } from '@/global/constants'
 import { getCompletedSetSeconds, getIntervalSeconds } from '@/global/helpers'
+import { loadIssues } from '@/global/load-issues'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
+import type { ISessionProps } from '@/global/types'
+import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
 
 interface ISetListItemProps {
+  session?: ISessionProps
+  exerciseID: string
   selected: boolean
   row: IHistoryRow
   isTimed: boolean
   open: (row: IHistoryRow) => void
 }
 
-export const SetListItem = ({ selected, row, isTimed, open }: ISetListItemProps) => {
+export const SetListItem = ({ selected, row, isTimed, open, session, exerciseID }: ISetListItemProps) => {
   const { t } = useTranslation()
   const { set, number, status, restSeconds } = row
   const liveSince = selected && status === 'details' ? undefined : row.liveSince
@@ -32,7 +39,13 @@ export const SetListItem = ({ selected, row, isTimed, open }: ISetListItemProps)
   )
   const rest = liveSince ? getIntervalSeconds(now, liveSince) : restSeconds
   const duration = getCompletedSetSeconds(set)
+  const settings = useExerciseDataStore((state) => state.exerciseData)
+  const title = session?.exercises?.find((item) => item.id === exerciseID)?.title
+  const rate = title !== undefined ? settings[title]?.bodyWeightRate : undefined
+  const kg = set.bodyLoad ? effectiveLoad(set.bodyLoad, rate) : undefined
+  const issues = session && kg !== undefined && kg < 0 ? loadIssues([session], settings, { exerciseID, setID: set.id }) : []
   const metrics = [
+    kg !== undefined && t('workout.kg', { value: Number(kg.toPrecision(12)) }),
     set.weight !== undefined && set.weight !== null && t('workout.kg', { value: set.weight }),
     !isTimed && set.reps !== undefined && set.reps !== null && t('workout.reps', { value: set.reps }),
     set.side && t(SidesReadable.get(set.side) ?? ''),
@@ -41,32 +54,43 @@ export const SetListItem = ({ selected, row, isTimed, open }: ISetListItemProps)
     .filter(Boolean)
     .join(' · ')
   return (
-    <Pressable
-      accessibilityState={{ selected }}
-      accessibilityRole="button"
-      className={selected ? `${listItemClasses.plaqueLayout} border-field-checked bg-surface-autocomplete` : listItemClasses.plaque}
-      onPress={() => open(row)}
+    <View
+      className={
+        issues.length
+          ? `${listItemClasses.plaqueLayout} border-action-danger`
+          : selected
+            ? `${listItemClasses.plaqueLayout} border-field-checked bg-surface-autocomplete`
+            : listItemClasses.plaque
+      }
     >
-      <Text className="text-lg font-bold text-content-primary pr-3 tabular-nums">#{number}</Text>
-      <View className="flex-1">
-        <Text className="text-content-primary text-base font-bold">{t(`workout.${status}`)}</Text>
-        {!!metrics && <Text className="text-content-primary text-base tabular-nums">{metrics}</Text>}
-        <View className="flex-row flex-wrap gap-x-3">
-          {set.feels !== undefined && <Text className={effortTextClasses[FeelColorRoles[set.feels]]}>{t(FeelsReadable.get(set.feels) ?? '')}</Text>}
-          {rest !== undefined && rest >= 0 && (
-            <Text className={liveSince ? 'text-timer-rest' : 'text-content-primary'}>
-              {t('workout.rest')}{' '}
-              {rest >= 86400
-                ? t('workout.days', { days: Math.floor(rest / 86400), hours: Math.floor(rest / 3600) % 24 })
-                : rest >= 3600
-                  ? t('workout.hours', { hours: Math.floor(rest / 3600), minutes: Math.floor(rest / 60) % 60 })
-                  : rest >= 60
-                    ? t('workout.minutes', { minutes: Math.floor(rest / 60), seconds: rest % 60 })
-                    : t('units.seconds', { value: rest })}
-            </Text>
-          )}
+      <Pressable
+        accessibilityState={{ selected }}
+        accessibilityRole="button"
+        className="flex-1 min-h-[48px] flex-row items-center"
+        onPress={() => open(row)}
+      >
+        <Text className="text-lg font-bold text-content-primary pr-3 tabular-nums">#{number}</Text>
+        <View className="flex-1">
+          <Text className="text-content-primary text-base font-bold">{t(`workout.${status}`)}</Text>
+          {!!metrics && <Text className="text-content-primary text-base tabular-nums">{metrics}</Text>}
+          <View className="flex-row flex-wrap gap-x-3">
+            {set.feels !== undefined && <Text className={effortTextClasses[FeelColorRoles[set.feels]]}>{t(FeelsReadable.get(set.feels) ?? '')}</Text>}
+            {rest !== undefined && rest >= 0 && (
+              <Text className={liveSince ? 'text-timer-rest' : 'text-content-primary'}>
+                {t('workout.rest')}{' '}
+                {rest >= 86400
+                  ? t('workout.days', { days: Math.floor(rest / 86400), hours: Math.floor(rest / 3600) % 24 })
+                  : rest >= 3600
+                    ? t('workout.hours', { hours: Math.floor(rest / 3600), minutes: Math.floor(rest / 60) % 60 })
+                    : rest >= 60
+                      ? t('workout.minutes', { minutes: Math.floor(rest / 60), seconds: rest % 60 })
+                      : t('units.seconds', { value: rest })}
+              </Text>
+            )}
+          </View>
         </View>
-      </View>
-    </Pressable>
+      </Pressable>
+      <LoadWarning issues={issues} />
+    </View>
   )
 }

@@ -6,12 +6,15 @@ import { Text, type ListRenderItemInfo, Pressable, View } from 'react-native'
 
 import { achievedRate } from './achieved-rate'
 
+import { LoadWarning } from '@/components/load-warning'
 import { TrackingModes } from '@/global/constants'
 import { getIntervalSeconds } from '@/global/helpers'
+import { loadIssues } from '@/global/load-issues'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
 import type { IExerciseProps } from '@/global/types'
 import { EXERCISE_DATA } from '@/store/keys'
 import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
+import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 
 type TExerciseListItemContext = { selected: boolean; inPane: boolean; sessionID: string; isTemplate?: boolean }
 
@@ -22,6 +25,13 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
   const router = useRouter()
   const { t } = useTranslation()
   const { title } = targetExercise
+  const settings = useExerciseDataStore((state) => state.exerciseData)
+  const rate = settings[title]?.bodyWeightRate
+  const session = useSessionsStore((state) => (isTemplate ? undefined : state.sessions.find((item) => item.id === sessionID)))
+  const issues = useMemo(
+    () => (session ? loadIssues([session], settings, { exerciseID: targetExercise.id }) : []),
+    [session, settings, targetExercise.id],
+  )
   const isTimed = useExerciseDataStore(
     ({ [EXERCISE_DATA]: exercises }) => Object.hasOwn(exercises, title) && exercises[title].trackingMode === TrackingModes.Time,
   )
@@ -40,8 +50,8 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
   const kgPerMin = useMemo(() => {
     if (isTimed || !duration) return '--'
 
-    return achievedRate(targetExercise.sets ?? [], duration) ?? '--'
-  }, [duration, isTimed, targetExercise])
+    return achievedRate(targetExercise.sets ?? [], duration, rate) ?? '--'
+  }, [duration, isTimed, targetExercise, rate])
 
   const openExercise = useCallback(() => {
     if (selected) return
@@ -63,7 +73,15 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
     ? t('workout.count', { count: targetExercise.sets?.length ?? 0 })
     : [duration && `~${duration} ${t('min')}`, kgPerMin !== '--' && `${kgPerMin} ${t('list.exercise.kgPerMin')}`].filter(Boolean).join(' · ')
   return (
-    <View className={selected ? `${listItemClasses.plaqueLayout} border-field-checked bg-surface-autocomplete` : listItemClasses.plaque}>
+    <View
+      className={
+        issues.length
+          ? `${listItemClasses.plaqueLayout} border-action-danger`
+          : selected
+            ? `${listItemClasses.plaqueLayout} border-field-checked bg-surface-autocomplete`
+            : listItemClasses.plaque
+      }
+    >
       <Pressable
         accessibilityState={{ selected }}
         accessibilityRole="button"
@@ -74,6 +92,7 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
         {!!targetExercise.comment && <Text className="text-content-primary">{targetExercise.comment}</Text>}
         {!!summary && <Text className="text-content-primary tabular-nums">{summary}</Text>}
       </Pressable>
+      <LoadWarning issues={issues} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={t('workout.edit', { title })}

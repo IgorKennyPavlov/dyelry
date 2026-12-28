@@ -1,6 +1,7 @@
 import { selectSessions } from './period'
 import type { IRange } from './period'
 
+import { reportWeight, type TBodyLoad } from '@/global/body-load'
 import { Sides, TrackingModes } from '@/global/constants'
 import type { TSide, TTrackingMode } from '@/global/constants'
 import { getCompletedSetSeconds, getSessionInterval } from '@/global/helpers'
@@ -11,6 +12,7 @@ export interface IExerciseTrendSet {
   slotId: string
   key: string
   side?: TSide
+  bodyLoad?: TBodyLoad
   weight: number | null
   reps: number | null
   volume: number | null
@@ -37,12 +39,22 @@ export interface IExercisePoint {
 
 const measured = (value?: number | null) => (typeof value === 'number' && Number.isFinite(value) ? value : null)
 
-const measureSet = (slotId: string, set: ISetProps, mode: TTrackingMode): IExerciseTrendSet => {
-  const weight = measured(set.weight)
+const measureSet = (slotId: string, set: ISetProps, mode: TTrackingMode, rate?: number | null): IExerciseTrendSet => {
+  const weight = measured(reportWeight(set, rate))
   const reps = measured(set.reps)
   const volume = mode === TrackingModes.Reps && weight !== null && reps !== null ? measured(weight * reps) : null
   const time = mode === TrackingModes.Time ? (getCompletedSetSeconds(set) ?? null) : null
-  return { id: set.id, slotId, key: JSON.stringify([slotId, set.id]), side: set.side, weight, reps, volume, time }
+  return {
+    ...(set.bodyLoad && { bodyLoad: set.bodyLoad }),
+    id: set.id,
+    slotId,
+    key: JSON.stringify([slotId, set.id]),
+    side: set.side,
+    weight,
+    reps,
+    volume,
+    time,
+  }
 }
 
 type TQuantity = 'weight' | 'volume' | 'time'
@@ -52,7 +64,7 @@ const summarize = (sets: IExerciseTrendSet[], side: TSide | undefined, key: TQua
   sets.forEach((set) => {
     const value = set[key]
     if (value === null) {
-      if (total) result.partial = true
+      if (total || (key !== 'time' && set.bodyLoad)) result.partial = true
       return
     }
     if (total) {
@@ -72,12 +84,13 @@ export const getExerciseTrends = (
   title: string,
   mode: TTrackingMode = TrackingModes.Reps,
   range?: IRange,
+  rate?: number | null,
 ): IExercisePoint[] =>
   selectSessions(sessions, range)
     .flatMap((session) => {
       const [start] = getSessionInterval(session)
       const sets = session.exercises?.flatMap((slot) =>
-        slot.title === title ? (slot.sets?.filter((set) => !set.planned).map((set) => measureSet(slot.id, set, mode)) ?? []) : [],
+        slot.title === title ? (slot.sets?.filter((set) => !set.planned).map((set) => measureSet(slot.id, set, mode, rate)) ?? []) : [],
       )
       if (!start || !sets?.length) return []
       const sides = sets.some((set) => set.side) ? [Sides.Left, Sides.Right] : [undefined]

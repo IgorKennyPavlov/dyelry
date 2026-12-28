@@ -1,6 +1,10 @@
+import { reportWeight } from '@/global/body-load'
 import type { ISetProps } from '@/global/types'
 
-export const achievedRate = (sets: ISetProps[], minutes: number) => {
-  const load = sets.reduce((sum, set) => (set.start && set.end && !set.planned ? sum + (set.weight ?? 0) * (set.reps ?? 0) : sum), 0)
-  return load && minutes ? Math.round(load / minutes) : undefined
+export const achievedRate = (sets: ISetProps[], minutes: number, rate?: number | null) => {
+  const volumes = sets.flatMap((set) => {
+    const kg = reportWeight(set, rate)
+    return set.start && set.end && kg !== undefined && typeof set.reps === 'number' ? [kg * set.reps] : []
+  })
+  return volumes.length && minutes ? Math.round(volumes.reduce((a, b) => a + b, 0) / minutes) : undefined
 }

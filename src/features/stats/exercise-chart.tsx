@@ -4,25 +4,30 @@ import { View, Text, Pressable } from 'react-native'
 import Svg, { Circle, Line, Rect, G } from 'react-native-svg'
 
 import { getExerciseTrends, type IExerciseReading } from './exercise-trends'
+import { selectSessions } from './period'
 import type { IRange } from './period'
 import { trendDuration, trendNumber, plotWidth, plotStart, plotSpan, selectedIndex, trendScale, trendWindow } from './trend'
 import { TrendFrame } from './trend-frame'
 
+import { LoadWarning } from '@/components/load-warning'
 import { useAppAppearance } from '@/global/appearance/appearance-provider'
+import { loadFormula } from '@/global/body-load'
 import { Sides, TrackingModes, type TTrackingMode } from '@/global/constants'
-import type { ISessionProps } from '@/global/types'
+import { loadIssues } from '@/global/load-issues'
+import type { ISessionProps, IExerciseDataProps } from '@/global/types'
 
 interface IChartProps {
   sessions: ISessionProps[]
   title: string
   range?: IRange
+  exerciseData: Record<string, IExerciseDataProps>
   mode?: TTrackingMode
 }
 const timed = ['maxWeight', 'maxTime', 'totalTime'] as const
 const counted = ['maxWeight', 'maxVolume', 'totalVolume'] as const
 type TMeasure = (typeof timed)[number] | (typeof counted)[number]
 
-export const ExerciseChart = ({ sessions, title, range, mode = TrackingModes.Reps }: IChartProps) => {
+export const ExerciseChart = ({ sessions, title, range, exerciseData, mode = TrackingModes.Reps }: IChartProps) => {
   const {
     t,
     i18n: { language },
@@ -33,7 +38,15 @@ export const ExerciseChart = ({ sessions, title, range, mode = TrackingModes.Rep
   const [choice, setChoice] = useState<TMeasure>()
   const measure = options.find((key) => key === choice) ?? (time ? 'maxTime' : 'maxWeight')
   const [id, setId] = useState<string>()
-  const points = useMemo(() => getExerciseTrends(sessions, title, mode, range), [sessions, title, mode, range])
+  const rate = exerciseData[title]?.bodyWeightRate
+  const points = useMemo(() => getExerciseTrends(sessions, title, mode, range, rate), [sessions, title, mode, range, rate])
+  const issues = useMemo(
+    () =>
+      measure.endsWith('Time')
+        ? []
+        : loadIssues(selectSessions(sessions, range), exerciseData, { title, metric: measure === 'maxWeight' ? 'weight' : 'volume' }),
+    [measure, sessions, range, exerciseData, title],
+  )
   const highs = useMemo(() => {
     const bestBySide = new Map<IExerciseReading['side'], IExerciseReading>()
     points.forEach((point) =>
@@ -85,6 +98,7 @@ export const ExerciseChart = ({ sessions, title, range, mode = TrackingModes.Rep
           </Pressable>
         ))}
       </View>
+      <LoadWarning issues={issues} progress />
       <Text className="text-content-primary">
         {t('trend.latest')} · {latest.start.toLocaleDateString(language)} · {latest[measure].map(result).join(' / ')}
       </Text>
@@ -152,6 +166,7 @@ export const ExerciseChart = ({ sessions, title, range, mode = TrackingModes.Rep
             {[
               String(i + 1) + '.',
               set.side && t('enums.sides.' + set.side.toLowerCase()),
+              set.bodyLoad && typeof rate === 'number' && loadFormula(set.bodyLoad, rate, language) + ' =',
               weight(set.weight),
               '×',
               detail,

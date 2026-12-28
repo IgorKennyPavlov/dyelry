@@ -115,7 +115,16 @@ export const Exercise = ({ isTemplate, selectedID }: IExerciseViewProps) => {
         ListEmptyComponent={
           <Text className="p-6 text-center text-lg text-content-primary">{t(rows.length ? 'workout.none' : 'list.set.empty.title')}</Text>
         }
-        renderItem={({ item }) => <SetListItem selected={selectedID === item.set.id} row={item} isTimed={isTimed} open={open} />}
+        renderItem={({ item }) => (
+          <SetListItem
+            session={targetSession}
+            exerciseID={exerciseID}
+            selected={selectedID === item.set.id}
+            row={item}
+            isTimed={isTimed}
+            open={open}
+          />
+        )}
       />
       {!selectedID && (
         <ActionButton

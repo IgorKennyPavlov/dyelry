@@ -33,13 +33,14 @@ import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
 interface ISetEditorProps {
+  fromProgress?: boolean
   isTemplate?: boolean
   sessionID: string
   exerciseID: string
   setID: string
 }
 
-export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEditorProps) => {
+export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgress }: ISetEditorProps) => {
   const router = useRouter()
   const { fontScale } = useWindowDimensions()
   const checkWidth = 22 * fontScale
@@ -118,13 +119,15 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
 
   const closeToExercise = useCallback(
     () =>
-      router.dismissTo({
-        pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/exercise/[exerciseID]`,
-        params: { sessionID, exerciseID },
-      }),
-    [router, sessionID, exerciseID, isTemplate],
+      fromProgress
+        ? router.back()
+        : router.dismissTo({
+            pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/exercise/[exerciseID]`,
+            params: { sessionID, exerciseID },
+          }),
+    [router, sessionID, exerciseID, isTemplate, fromProgress],
   )
-  const headerLeft = useOwnerBack(closeToExercise, { name: EXERCISE_DETAIL_ROUTE, params: { sessionID, exerciseID } })
+  const headerLeft = useOwnerBack(closeToExercise, { name: EXERCISE_DETAIL_ROUTE, params: { sessionID, exerciseID } }, !fromProgress)
 
   useFocusEffect(
     useCallback(() => {
@@ -210,7 +213,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
     <>
       <Stack.Screen options={{ title, headerLeft }} />
 
-      <WorkoutPanes parent={<Exercise isTemplate={isTemplate} selectedID={setID} />}>
+      <WorkoutPanes parent={!fromProgress && <Exercise isTemplate={isTemplate} selectedID={setID} />}>
         <EditorScrollView>
           <Text className="text-xl font-bold text-content-primary">{targetExercise?.title}</Text>
           {!isTemplate && (
