@@ -8,7 +8,7 @@
 
 ## Verification
 
-- Extend [prefill tests](../../../../../tests/unit/features/workouts/sets/set-prefill.test.ts) with the two-source example, side changes, latest plain set, no prior weight, a planned adjustment, old numbers, future sets, reused IDs, profiles and disabled prefill.
+- Extend [prefill tests](../../../../../tests/unit/features/workouts/sets/set-prefill.test.ts) with the two-source example, side changes, latest plain set, no prior weight, a set from a Template, old numbers, future sets, reused IDs, profiles and disabled prefill.
 - On Android, switch exercises, override one value, change side, clear the other, discard, reopen and Save. Repeat with prefill disabled and a timed Template copy.
 
 [Story](../README.md)
