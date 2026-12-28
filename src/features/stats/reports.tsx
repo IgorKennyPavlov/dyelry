@@ -111,7 +111,7 @@ export const Reports = ({ sessions, range, exerciseData, report, header, periodC
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: chosen }}
-                  className="min-h-[60px] gap-2 py-3 active:opacity-70"
+                  className="min-h-[60px] justify-center py-3 active:opacity-70"
                   onPress={() => {
                     Keyboard.dismiss()
                     setSelection(row.id)
@@ -119,7 +119,7 @@ export const Reports = ({ sessions, range, exerciseData, report, header, periodC
                     setFilter('')
                   }}
                 >
-                  <View className="flex-row flex-wrap gap-2 justify-between">
+                  <View className="flex-row flex-wrap items-center justify-between gap-2">
                     <Text className="shrink text-lg font-bold text-content-primary">{row.name}</Text>
                     <Text className="text-base text-content-primary">
                       {t('list.stats.setCount', { count: row.sets })} · {t('progress.sessions')} · {row.sessions.size}
