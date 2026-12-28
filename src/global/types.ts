@@ -1,3 +1,4 @@
+import type { TBodyLoad } from './body-load'
 import type { TFeel, TMuscle, TSide, TTrackingMode } from './constants'
 
 export interface ISessionProps {
@@ -19,6 +20,7 @@ export interface ISetProps {
   start?: Date
   end?: Date
   planned?: boolean
+  bodyLoad?: TBodyLoad
   weight?: number | null
   reps?: number | null
   feels?: TFeel

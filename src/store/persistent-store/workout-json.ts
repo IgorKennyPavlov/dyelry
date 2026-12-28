@@ -4,10 +4,11 @@ import { EXERCISE_DATA, SESSIONS } from '../keys'
 import type { TWorkoutStore } from '../keys'
 
 import { attempt } from '@/global/attempt'
+import { bodyLoadSchema } from '@/global/body-load'
 import { Feels, Muscles, Sides, TrackingModes, getDefaultTensionPercentage } from '@/global/constants'
 import { tensionPercentageSchema } from '@/global/schemas'
 
-export const WORKOUT_VERSION = 2
+export const WORKOUT_VERSION = 3
 
 // TODO: Remove version 0 support once existing workout stores and retained backups have migrated to a supported newer format.
 // Legacy values are fixed independently of the order used in the pickers.
@@ -48,7 +49,7 @@ const record = z.custom<Record<string, unknown>>(
   (value) => value !== null && typeof value === 'object' && !Array.isArray(value),
   'Expected an object',
 )
-const workoutVersion = z.literal([0, 1, WORKOUT_VERSION])
+const workoutVersion = z.literal([0, 1, 2, WORKOUT_VERSION])
 const envelopeSchema = z.object({ state: record, version: workoutVersion })
 
 const dateString = z.string().refine((value) => Number.isFinite(Date.parse(value)), 'Invalid date')
@@ -62,6 +63,7 @@ const setSchema = z.object({
   start: datePayload,
   end: datePayload,
   planned: z.boolean().optional(),
+  bodyLoad: bodyLoadSchema.optional(),
   weight: storedMetric.optional(),
   reps: storedMetric.optional(),
   feels: z.unknown().optional(),
@@ -142,7 +144,7 @@ const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown, ve
     const exercises = record.parse(value)
     Object.entries(exercises).forEach(([title, entry]) => {
       const exercise = record.parse(entry)
-      if (version < WORKOUT_VERSION) {
+      if (version < 2) {
         if (!Object.hasOwn(exercise, 'trackingMode')) exercise.trackingMode = TrackingModes.Reps
         if (!Object.hasOwn(exercise, 'tensionPercentage')) {
           const mode = exercise.trackingMode === TrackingModes.Time ? TrackingModes.Time : TrackingModes.Reps
@@ -164,6 +166,9 @@ const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown, ve
   } else {
     sessionsSchema.parse(value)
     visitWorkoutSets(value, (set) => {
+      if (Object.hasOwn(set, 'bodyLoad') && (collection !== SESSIONS || version < 3 || set.planned || Object.hasOwn(set, 'weight'))) {
+        throw new Error('Unexpected or conflicting bodyweight measurement')
+      }
       migrateSetValue(set, 'feels', version, legacyFeels, feelValues)
       migrateSetValue(set, 'side', version, legacySides, sideValues)
     })

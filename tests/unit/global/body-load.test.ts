@@ -1,0 +1,46 @@
+import { expect, test } from 'bun:test'
+
+import { bodyLoadSchema, convertBodyLoads, effectiveLoad, reportWeight } from '@/global/body-load'
+import type { ISetProps } from '@/global/types'
+
+const sets: ISetProps[] = [
+  { id: 'plain', bodyLoad: { kind: 'only', body: 80 } },
+  { id: 'belt', bodyLoad: { kind: 'weighted', body: 80, amount: 10 } },
+  { id: 'machine', bodyLoad: { kind: 'assisted', body: 80, amount: 10 } },
+  { id: 'old', weight: -15 },
+]
+test('only body weight uses the current percentage', () => {
+  expect(sets.map((s) => reportWeight(s, 65))).toEqual([52, 62, 42, -15])
+  expect(reportWeight(sets[1], 70)).toBe(66)
+  expect(reportWeight(sets[1])).toBeUndefined()
+  expect(reportWeight(sets[3], 50, true)).toBe(-7.5)
+  expect(effectiveLoad({ kind: 'only', body: 81.25 }, 62.5)).toBe(50.78125)
+})
+test('zero is a measurement and excess assistance stays visible but excluded', () => {
+  const set: ISetProps = { id: 'a', bodyLoad: { kind: 'assisted', body: 80, amount: 55 } }
+  expect(effectiveLoad(set.bodyLoad!, 65)).toBe(-3)
+  expect(reportWeight(set, 65)).toBeUndefined()
+  expect(reportWeight(set, 68.75)).toBe(0)
+  expect(reportWeight(set, 70)).toBe(1)
+})
+test('exact titles convert together without rewriting source data', () => {
+  const sessions = [{ id: 's', exercises: ['Dip', 'dip', 'Dip'].map((title, i) => ({ id: String(i), title, sets })) }]
+  const change = convertBodyLoads(sessions, 'Dip', 65)
+  expect(change).toMatchObject({ count: 6, affected: 1, example: 52 })
+  const exercises = change.converted[0].exercises!
+  expect(exercises[0].sets).toEqual([{ id: 'plain', weight: 52 }, { id: 'belt', weight: 62 }, { id: 'machine', weight: 42 }, sets[3]])
+  expect(exercises[1]).toBe(sessions[0].exercises[1])
+  expect(sessions[0].exercises[0].sets[0].bodyLoad?.body).toBe(80)
+  expect(convertBodyLoads(change.converted, 'Dip', 65).count).toBe(0)
+})
+test('incomplete and contradictory measurements fail validation', () => {
+  for (const input of [
+    { body: 80 },
+    { body: 80, kind: 'only', amount: 1 },
+    { body: 80, kind: 'weighted', amount: 0 },
+    { body: 80, kind: 'assisted', amount: -10 },
+    { body: Infinity, kind: 'only' },
+  ]) {
+    expect(bodyLoadSchema.safeParse(input).success).toBe(false)
+  }
+})

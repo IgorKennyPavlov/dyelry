@@ -717,7 +717,7 @@ describe('rejections', () => {
       '{"version":1,"state":{"exerciseData":{"Press":{"loadingDistribution":{"Pecs":15,"Pecs":"bad"}}}}}',
       /Invalid loadingDistribution percentage/,
     ],
-    [SESSIONS, raw(SESSIONS, [], 3), /Unsupported version 3/],
+    [SESSIONS, raw(SESSIONS, [], 4), /Unsupported version 4/],
     [SESSIONS, raw(TEMPLATES, [], 1), /Missing collection "sessions"/],
     [TEMPLATES, '{"version":0,"state":{"templates":{}}}', /templates|array/],
     [EXERCISE_DATA, '{"version":0,"state":{"exerciseData":{"Early":{"loadingDistribution":{}},"Late":{"loadingDistribution":{"2":"bad"}}}}}', /Late/],

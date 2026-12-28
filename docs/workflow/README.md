@@ -30,13 +30,13 @@ Keep ordinary weight entry simple. For a bodyweight set, apply the current exerc
 
 | Order | Story | Outcome | Requires |
 | --- | --- | --- | --- |
-| 1 | [Track bodyweight loads](stories/2026-12-28-track-bodyweight-loads/README.md) | Represent body weight and external load separately. Keep older Sessions and Exercise Data restorable. | None |
-| 2 | [Configure bodyweight exercises](stories/2026-12-28-configure-bodyweight-exercises/README.md) | Edit the percentage or confirm conversion to ordinary weights when turning tracking off. | 1 |
-| 3 | [Log bodyweight sets](stories/2026-12-28-log-bodyweight-sets/README.md) | Enter body weight, choose the adjustment and locate sets with negative effective loads. | 1, 2 |
-| 4 | [Simplify workout Templates](stories/2026-12-28-plan-bodyweight-sets/README.md) | Keep exercise order, set count and side. Use workout history for weights and reps. | 1 |
-| 5 | [Prefill bodyweight sets](stories/2026-12-28-prefill-bodyweight-sets/README.md) | Reuse body weight across exercises and match adjustments by exercise and side. | 3, 4 |
-| 6 | [Report bodyweight progress](stories/2026-12-28-report-bodyweight-progress/README.md) | Calculate effective load the same way for reconstructed and new sets. | 1, 3 |
-| 7 | [Reconstruct bodyweight history](stories/2026-12-28-reconstruct-bodyweight-history/README.md) | Review the cleaned datasets case by case and rehearse a one-time local conversion on a copy. | Start with the inventory. Rehearsal needs 1 and 6. |
+| 1 | [Track bodyweight loads](tasks/2026-12-28-track-bodyweight-loads.md) | Represent body weight and external load separately. Keep older Sessions and Exercise Data restorable. | None |
+| 2 | [Configure bodyweight exercises](tasks/2026-12-28-configure-bodyweight-exercises.md) | Edit the percentage or confirm conversion to ordinary weights when turning tracking off. | 1 |
+| 3 | [Log bodyweight sets](tasks/2026-12-28-log-bodyweight-sets.md) | Enter body weight, choose the adjustment and locate sets with negative effective loads. | 1, 2 |
+| 4 | [Simplify workout Templates](tasks/2026-12-28-plan-bodyweight-sets.md) | Keep exercise order, set count and side. Use workout history for weights and reps. | 1 |
+| 5 | [Prefill bodyweight sets](tasks/2026-12-28-prefill-bodyweight-sets.md) | Reuse body weight across exercises and match adjustments by exercise and side. | 3, 4 |
+| 6 | [Report bodyweight progress](tasks/2026-12-28-report-bodyweight-progress.md) | Calculate effective load the same way for reconstructed and new sets. | 1, 3 |
+| 7 | [Reconstruct bodyweight history](tasks/2026-12-28-reconstruct-bodyweight-history.md) | Review the cleaned datasets case by case and rehearse a one-time local conversion on a copy. | Start with the inventory. Rehearsal needs 1 and 6. |
 
 The history inventory can begin independently of the app work. Logging new workouts and restoring Sessions and Exercise Data must work without reconstructing past workouts. Before releasing the new set editor, verify that saving, restoring and reporting preserve the meaning of each recorded set. Copies to Templates carry only the workout structure. Use synthetic records for development and keep personal files outside the repository.
 
