@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
 
 import { matches } from './report'
-import { ReportSearch } from './report-search'
 import { StatsListItem } from './stats-list-item'
 import type { IMovement, IWeeklyMuscleStats } from './weekly-stats'
 
+import { SearchField } from '@/components/search-field'
 import { MusclesReadable } from '@/global/constants'
 
 interface IBreakdownProps {
@@ -57,7 +57,9 @@ export const Breakdown = ({ selected, movements, query, onChange }: IBreakdownPr
       <Text accessibilityRole="header" className="text-lg font-bold text-content-primary">
         {label}
       </Text>
-      {(parts.length > 10 || !!query) && <ReportSearch label={t('progress.search') + ' - ' + label} value={query} onChange={onChange} />}
+      {(parts.length > 10 || !!query) && (
+        <SearchField placeholder={t('progress.search')} label={t('progress.search') + ' - ' + label} value={query} onChange={onChange} />
+      )}
       {!visible.length && <Text className="text-content-primary">{t('progress.none')}</Text>}
       {visible.map((part) => {
         const count = t('list.stats.setCount', { count: part.sets })

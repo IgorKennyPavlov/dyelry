@@ -14,7 +14,6 @@ import { selectSessions } from './period'
 import type { IRange } from './period'
 import type { TSort } from './report'
 import { ReportDetail } from './report-detail'
-import { ReportSearch } from './report-search'
 import { ReportSort } from './report-sort'
 import { StatusLabel } from './status-label'
 import { TargetDetail } from './target-detail'
@@ -22,6 +21,7 @@ import { useReportKeyboard } from './use-report-keyboard'
 import type { getReport } from './weekly-stats'
 
 import { LoadWarning } from '@/components/load-warning'
+import { SearchField } from '@/components/search-field'
 import { MusclesReadable, type TMuscle } from '@/global/constants'
 import { loadIssues } from '@/global/load-issues'
 import type { ISessionProps, IExerciseDataProps } from '@/global/types'
@@ -130,8 +130,13 @@ export const MuscleOverview = ({
                 </View>
               )}
               {!report.count && <Text className="text-content-primary">{t('progress.empty')}</Text>}
-              <ReportSearch label={t('progress.search') + ' - ' + t('progress.groups')} value={query} onChange={setQuery} />
-              <ReportSort sort={sort} setSort={setSort} />
+              <SearchField
+                placeholder={t('progress.search')}
+                label={t('progress.search') + ' - ' + t('progress.groups')}
+                value={query}
+                onChange={setQuery}
+                action={<ReportSort sort={sort} setSort={setSort} />}
+              />
             </View>
           }
           data={rows}

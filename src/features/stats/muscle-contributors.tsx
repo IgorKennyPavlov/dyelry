@@ -4,7 +4,8 @@ import { Text, View } from 'react-native'
 
 import { contributorRows } from './muscle-bars'
 import type { IMuscleBucket } from './muscle-trends'
-import { ReportSearch } from './report-search'
+
+import { SearchField } from '@/components/search-field'
 
 interface IContributorsProps {
   sessions: IMuscleBucket['sessions']
@@ -22,7 +23,12 @@ export const MuscleContributors = ({ sessions, result }: IContributorsProps) => 
   return (
     <View className="gap-2">
       {(sessions.length > 10 || !!query) && (
-        <ReportSearch label={t('progress.search') + ' - ' + t('progress.sessions')} value={query} onChange={setQuery} />
+        <SearchField
+          placeholder={t('progress.search')}
+          label={t('progress.search') + ' - ' + t('progress.sessions')}
+          value={query}
+          onChange={setQuery}
+        />
       )}
       {!visible.length && <Text className="text-content-primary">{t('progress.none')}</Text>}
       {visible.map(({ session, label }) => (

@@ -8,11 +8,11 @@ import type { IRange } from './period'
 import { rank } from './report'
 import type { TSort } from './report'
 import { ReportDetail } from './report-detail'
-import { ReportSearch } from './report-search'
 import { ReportSort } from './report-sort'
 import { useReportKeyboard } from './use-report-keyboard'
 import type { IMovement, getReport } from './weekly-stats'
 
+import { SearchField } from '@/components/search-field'
 import type { ISessionProps, IExerciseDataProps } from '@/global/types'
 
 interface IReportsProps {
@@ -93,8 +93,13 @@ export const Reports = ({ sessions, range, exerciseData, report, header, periodC
                   </Text>
                 </Pressable>
               )}
-              <ReportSearch label={t('progress.search') + ' - ' + t('progress.' + mode)} value={query} onChange={setQuery} />
-              <ReportSort sort={sort} setSort={setSort} />
+              <SearchField
+                placeholder={t('progress.search')}
+                label={t('progress.search') + ' - ' + t('progress.' + mode)}
+                value={query}
+                onChange={setQuery}
+                action={<ReportSort sort={sort} setSort={setSort} />}
+              />
             </View>
           }
           data={visible}
