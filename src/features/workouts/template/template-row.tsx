@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { uuid } from 'expo-modules-core'
 import { useNavigation, useRouter } from 'expo-router'
 import { TabActions } from 'expo-router/react-navigation'
@@ -32,14 +33,15 @@ export const TemplateRow = ({ template, sets }: ITemplateRowProps) => {
     const result = addSession(copyTemplateToSession(template, uuid.v4))
     copyNavigation(result, 'session').forEach(({ name }) => tabs.dispatch(TabActions.jumpTo(name)))
   }
-  const action = (label: string, onPress: () => void, color = 'text-content-primary') => (
+  const action = (icon: 'pencil-outline' | 'copy-outline' | 'add', label: string, onPress: () => void) => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${label}, ${title}`}
-      className="min-h-[48px] min-w-[48px] max-w-full justify-center px-2 active:bg-action-disabled"
+      className="min-h-[48px] min-w-[48px] max-w-full grow flex-row items-center justify-center gap-1.5 rounded-xl px-2 py-2 active:bg-action-disabled"
       onPress={onPress}
     >
-      <Text className={`font-semibold ${color}`}>{label}</Text>
+      <Ionicons name={icon} size={19} className={icon === 'add' ? '!text-action-create' : '!text-icon-affordance'} accessible={false} />
+      <Text className={`shrink font-semibold ${icon === 'add' ? 'text-action-create' : 'text-content-primary'}`}>{label}</Text>
     </Pressable>
   )
   return (
@@ -55,9 +57,9 @@ export const TemplateRow = ({ template, sets }: ITemplateRowProps) => {
         </Text>
       </Pressable>
       <View className="flex-row flex-wrap border-t border-outline-separator">
-        {action(t('action.edit'), () => router.push({ pathname: '/template/editor', params: { sessionID: template.id } }))}
-        {action(t('library.duplicate'), duplicate)}
-        {action(t('library.create'), create, 'text-action-create')}
+        {action('pencil-outline', t('action.edit'), () => router.push({ pathname: '/template/editor', params: { sessionID: template.id } }))}
+        {action('copy-outline', t('library.duplicate'), duplicate)}
+        {action('add', t('library.create'), create)}
       </View>
     </View>
   )

@@ -8,9 +8,9 @@ Templates and Exercises each retain their query, filters, sort and scroll positi
 
 ## Templates
 
-[Templates](../../../src/features/workouts/template/template-list.tsx) match by name or contained exercise, filter by muscle and sort by name or descending set count. Ties retain stored order. Each [row](../../../src/features/workouts/template/template-row.tsx) shows exercise and planned set counts. Tap the title to inspect, or choose Edit, Duplicate or Create session. Add opens a blank editor.
+[Templates](../../../src/features/workouts/template/template-list.tsx) match by name or contained exercise, filter by muscle and sort by name or descending set count. Ties retain stored order. Each [row](../../../src/features/workouts/template/template-row.tsx) shows exercise and planned set counts. Tap the title to inspect. Edit, Duplicate and Create session each pair an icon with a label. The actions wrap when their labels need more room. Add opens a blank editor.
 
-The row and [editor](../../../src/features/workouts/session-editor.tsx) [duplicate the saved template](../../../src/features/workouts/copy-to-template.ts) with a localized copy suffix and fresh IDs. Copies retain titles, weight, reps and side. The row opens the copy for editing. The editor requests a return to the list and protects dirty drafts. [Create session](../../../src/features/workouts/copy-template-to-session.ts) creates planned sets and switches to Sessions only after a successful write.
+The row and [editor](../../../src/features/workouts/session-editor.tsx) [duplicate the saved template](../../../src/features/workouts/copy-to-template.ts) with a localized copy suffix and fresh IDs. Copies retain exercise titles, set positions and sides. The row opens the copy for editing. The editor requests a return to the list and protects dirty drafts. [Create session](../../../src/features/workouts/copy-template-to-session.ts) creates planned sets and switches to Sessions only after a successful write.
 
 ## Exercises
 
