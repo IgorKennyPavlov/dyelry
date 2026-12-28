@@ -19,6 +19,7 @@ Use Bun for dependency management and project commands where supported. For tool
 
 ## Active stories
 
+- [Back up profile preferences in ImpEx](stories/2026-12-28-back-up-profile-preferences/README.md) lets you transfer one profile's weekly targets independently of workout data.
 - [Control the set timer by voice](stories/2026-12-07-control-set-timer-by-voice/README.md) covers hands-free GO and STOP, stop timing, and gym testing.
 
 ## Test organization
