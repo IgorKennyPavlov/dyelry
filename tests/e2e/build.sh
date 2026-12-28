@@ -20,11 +20,12 @@ PY
 node_modules/.bin/expo prebuild --platform android --no-install
 python3 - <<'PY'
 from pathlib import Path
+# Keep BuildConfig.DEBUG false and Metro disabled. Only the disposable sandbox needs run-as.
 manifest = Path("android/app/src/main/AndroidManifest.xml")
 text = manifest.read_text()
 if text.count("<application ") != 1 or 'android:debuggable' in text:
     raise RuntimeError("Check generated application manifest")
-manifest.write_text(text.replace("<application ", '<application android:debuggable="true" '))
+manifest.write_text(text.replace("<application ", '<application tools:ignore="HardcodedDebugMode" android:debuggable="true" '))
 PY
 cd android
 ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --max-workers=4
