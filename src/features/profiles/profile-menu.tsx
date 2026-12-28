@@ -1,9 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useFocusEffect, useRouter } from 'expo-router'
-import { getDefaultHeaderHeight } from 'expo-router/react-navigation'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native'
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { formatProfileName } from './profile-name'
@@ -13,8 +12,8 @@ import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users
 export const ProfileMenu = () => {
   const { t } = useTranslation()
   const router = useRouter()
-  const dimensions = useWindowDimensions()
   const insets = useSafeAreaInsets()
+  const [buttonBottom, setButtonBottom] = useState(0)
   const username = useUsersStore(getActiveUsername)
   const signOut = useUsersStore((state) => state.signOut)
   const [open, setOpen] = useState(false)
@@ -25,7 +24,6 @@ export const ProfileMenu = () => {
   if (!username) return null
 
   const { initials } = formatProfileName(username)
-  const headerHeight = getDefaultHeaderHeight(dimensions, false, insets.top)
 
   return (
     <>
@@ -35,6 +33,7 @@ export const ProfileMenu = () => {
         accessibilityHint={t('action.openProfileMenu')}
         accessibilityState={{ expanded: open }}
         className="mr-2 min-h-[48px] min-w-[48px] items-center justify-center"
+        onLayout={({ nativeEvent: { layout } }) => setButtonBottom(layout.y + layout.height)}
         onPress={() => setOpen(true)}
       >
         <View className="h-10 w-10 items-center justify-center rounded-full bg-header-foreground">
@@ -49,7 +48,12 @@ export const ProfileMenu = () => {
         <View
           pointerEvents="box-none"
           className="flex-1 items-end"
-          style={{ paddingBottom: insets.bottom + 8, paddingTop: headerHeight + 4, paddingLeft: insets.left + 12, paddingRight: insets.right + 12 }}
+          style={{
+            paddingBottom: insets.bottom + 8,
+            paddingTop: insets.top + buttonBottom,
+            paddingLeft: insets.left + 12,
+            paddingRight: insets.right + 12,
+          }}
         >
           <ScrollView accessibilityViewIsModal onAccessibilityEscape={close} className="grow-0 w-64 max-w-full rounded-lg bg-surface-menu shadow-lg">
             <Text className="px-3 py-2 text-base font-bold text-content-primary">{username}</Text>
