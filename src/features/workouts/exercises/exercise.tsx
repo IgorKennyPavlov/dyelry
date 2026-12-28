@@ -129,7 +129,7 @@ export const Exercise = ({ isTemplate, selectedID }: IExerciseViewProps) => {
       {!selectedID && (
         <ActionButton
           title={action}
-          icon={!next ? 'add' : next.status === 'details' ? 'create-outline' : 'play'}
+          icon={!next ? 'add' : next.status === 'details' ? 'edit' : 'play'}
           onPress={() => (next ? open(next) : createSet())}
         />
       )}

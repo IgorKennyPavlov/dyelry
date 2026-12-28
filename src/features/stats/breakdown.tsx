@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
@@ -7,6 +6,7 @@ import { matches } from './report'
 import { StatsListItem } from './stats-list-item'
 import type { IMovement, IWeeklyMuscleStats } from './weekly-stats'
 
+import { ActionIcon } from '@/components/action-icon'
 import { SearchField } from '@/components/search-field'
 import { MusclesReadable } from '@/global/constants'
 
@@ -34,7 +34,9 @@ export const Breakdown = ({ selected, movements, query, onChange }: IBreakdownPr
         {showName && <Text className="text-base font-semibold text-content-primary">{exerciseTitle}</Text>}
         <Text className="text-base text-content-primary">{details}</Text>
       </View>
-      <Ionicons name="pencil-outline" size={20} className="!text-icon-affordance" accessible={false} />
+      <View className="w-[48px] items-center">
+        <ActionIcon name="edit" />
+      </View>
     </Pressable>
   )
   const parts =

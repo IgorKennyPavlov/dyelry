@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { uuid } from 'expo-modules-core'
 import { useNavigation, useRouter } from 'expo-router'
 import { TabActions } from 'expo-router/react-navigation'
@@ -9,6 +8,7 @@ import { copyNavigation } from '../copy-navigation'
 import { copyTemplateToSession } from '../copy-template-to-session'
 import { copyToTemplate } from '../copy-to-template'
 
+import { ActionIcon } from '@/components/action-icon'
 import type { ISessionProps } from '@/global/types'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 import { useTemplatesStore } from '@/store/persistent-store/templates-store'
@@ -33,14 +33,14 @@ export const TemplateRow = ({ template, sets }: ITemplateRowProps) => {
     const result = addSession(copyTemplateToSession(template, uuid.v4))
     copyNavigation(result, 'session').forEach(({ name }) => tabs.dispatch(TabActions.jumpTo(name)))
   }
-  const action = (icon: 'pencil-outline' | 'copy-outline' | 'add', label: string, onPress: () => void) => (
+  const action = (icon: 'edit' | 'copy-outline' | 'add', label: string, onPress: () => void) => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${label}, ${title}`}
       className="min-h-[48px] min-w-[48px] max-w-full grow flex-row items-center justify-center gap-1.5 rounded-xl px-2 py-2 active:bg-action-disabled"
       onPress={onPress}
     >
-      <Ionicons name={icon} size={19} className={icon === 'add' ? '!text-action-create' : '!text-icon-affordance'} accessible={false} />
+      <ActionIcon name={icon} size={19} className={icon === 'add' ? '!text-action-create' : '!text-icon-affordance'} />
       <Text className={`shrink font-semibold ${icon === 'add' ? 'text-action-create' : 'text-content-primary'}`}>{label}</Text>
     </Pressable>
   )
@@ -57,7 +57,7 @@ export const TemplateRow = ({ template, sets }: ITemplateRowProps) => {
         </Text>
       </Pressable>
       <View className="flex-row flex-wrap border-t border-outline-separator">
-        {action('pencil-outline', t('action.edit'), () => router.push({ pathname: '/template/editor', params: { sessionID: template.id } }))}
+        {action('edit', t('action.edit'), () => router.push({ pathname: '/template/editor', params: { sessionID: template.id } }))}
         {action('copy-outline', t('library.duplicate'), duplicate)}
         {action('add', t('library.create'), create)}
       </View>

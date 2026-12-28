@@ -1,9 +1,9 @@
-import MCI from '@expo/vector-icons/MaterialCommunityIcons'
 import { useRouter } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, Text, type ListRenderItemInfo, Pressable, type GestureResponderEvent } from 'react-native'
 
+import { ActionIcon } from '@/components/action-icon'
 import { LoadWarning } from '@/components/load-warning'
 import { getIntervalSeconds, getSessionInterval } from '@/global/helpers'
 import { loadIssues } from '@/global/load-issues'
@@ -80,7 +80,7 @@ export const SessionListItem = ({ item: targetSession, selected, inPane }: TSess
         className="w-[48px] min-h-[48px] items-center justify-center active:opacity-60"
         onPress={editSession}
       >
-        <MCI name="pencil-circle-outline" size={32} className="!text-icon-affordance" />
+        <ActionIcon name="edit" />
       </Pressable>
     </View>
   )

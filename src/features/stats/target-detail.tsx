@@ -1,4 +1,3 @@
-import MCI from '@expo/vector-icons/MaterialCommunityIcons'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
@@ -10,6 +9,7 @@ import { MetricResult } from './metric-result'
 import type { IMuscleSummary } from './muscle-summary'
 import { TargetEditor } from './target-editor'
 
+import { ActionIcon } from '@/components/action-icon'
 import type { TMuscle } from '@/global/constants'
 import { useKeyboardOverlap } from '@/global/hooks/use-keyboard-overlap'
 import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
@@ -57,7 +57,7 @@ export const TargetDetail = ({ muscle, name, summary, weekly, volumeWarning }: I
                   className="w-[48px] min-h-[48px] justify-center items-center active:opacity-60"
                   onPress={() => setEditing(metric)}
                 >
-                  <MCI name="pencil-circle-outline" size={32} className="!text-icon-affordance" accessible={false} />
+                  <ActionIcon name="edit" />
                 </Pressable>
               )}
             </View>

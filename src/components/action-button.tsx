@@ -1,6 +1,7 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import type { ComponentProps } from 'react'
 import { Pressable, Text, type ButtonProps } from 'react-native'
+
+import { ActionIcon } from './action-icon'
 
 const tones = {
   primary: ['bg-action-positive', 'text-action-inverse', '!text-action-inverse'],
@@ -13,7 +14,7 @@ const tones = {
 interface IActionButtonProps extends Pick<ButtonProps, 'title' | 'onPress' | 'disabled'> {
   rounded?: boolean
   fillRow?: boolean
-  icon?: ComponentProps<typeof Ionicons>['name']
+  icon?: ComponentProps<typeof ActionIcon>['name']
   tone?: Exclude<keyof typeof tones, 'disabled'>
 }
 
@@ -28,7 +29,7 @@ export const ActionButton = ({ title, onPress, tone = 'primary', rounded, fillRo
       onPress={onPress}
       className={`${fillRow ? 'flex-1' : ''} ${rounded ? 'rounded-[14px]' : ''} min-h-[62px] flex-row items-center justify-center gap-2 px-3 py-3 active:opacity-75 ${background}`}
     >
-      {icon && <Ionicons name={icon} size={21} className={iconColor} accessible={false} />}
+      {icon && <ActionIcon name={icon} size={21} className={iconColor} />}
       <Text className={`shrink text-center text-lg font-bold ${foreground}`}>{title}</Text>
     </Pressable>
   )

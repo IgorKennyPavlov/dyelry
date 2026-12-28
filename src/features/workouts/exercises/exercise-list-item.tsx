@@ -1,4 +1,3 @@
-import MCI from '@expo/vector-icons/MaterialCommunityIcons'
 import { useRouter } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,6 +5,7 @@ import { Text, type ListRenderItemInfo, Pressable, View } from 'react-native'
 
 import { achievedRate } from './achieved-rate'
 
+import { ActionIcon } from '@/components/action-icon'
 import { LoadWarning } from '@/components/load-warning'
 import { TrackingModes } from '@/global/constants'
 import { getIntervalSeconds } from '@/global/helpers'
@@ -99,7 +99,7 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
         className="w-[48px] min-h-[48px] justify-center items-center active:opacity-60"
         onPress={editExercise}
       >
-        <MCI name="pencil-circle-outline" size={32} className="!text-icon-affordance" />
+        <ActionIcon name="edit" />
       </Pressable>
     </View>
   )
