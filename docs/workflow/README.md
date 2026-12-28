@@ -20,7 +20,6 @@ Use Bun for dependency management and project commands where supported. For tool
 ## Active stories
 
 - [Control the set timer by voice](stories/2026-12-07-control-set-timer-by-voice/README.md) covers hands-free GO and STOP, stop timing, and gym testing.
-- [Reconstruct bodyweight history](tasks/2026-12-28-reconstruct-bodyweight-history.md) tracks the private review before any live replacement.
 
 ## Test organization
 
@@ -39,9 +38,9 @@ Keep ordinary weight entry simple. For a bodyweight set, apply the current exerc
 | 4 | [Simplify workout Templates](specs/2026-12-28-plan-bodyweight-sets.md) | Keep exercise order, set count and side. Use workout history for weights and reps. | 1 |
 | 5 | [Prefill bodyweight sets](specs/2026-12-28-prefill-bodyweight-sets.md) | Reuse body weight across exercises and match adjustments by exercise and side. | 3, 4 |
 | 6 | [Report bodyweight progress](specs/2026-12-28-report-bodyweight-progress.md) | Calculate effective load the same way for reconstructed and new sets. | 1, 3 |
-| 7 | [Reconstruct bodyweight history](tasks/2026-12-28-reconstruct-bodyweight-history.md) | Review the cleaned datasets case by case and rehearse a one-time local conversion on a copy. | Start with the inventory. Rehearsal needs 1 and 6. |
+| 7 | [Reconstruct bodyweight history](specs/2026-12-28-reconstruct-bodyweight-history.md) | Validate the reviewed copy and keep the original exports intact. | 1, 6 |
 
-The history inventory can begin independently of the app work. Logging new workouts and restoring Sessions and Exercise Data must work without reconstructing past workouts. Before releasing the new set editor, verify that saving, restoring and reporting preserve the meaning of each recorded set. Copies to Templates carry only the workout structure. Use synthetic records for development and keep personal files outside the repository.
+Logging and restoring Sessions and Exercise Data work independently of the one-time history review. Keep personal records outside the repository and use synthetic data for development. Before replacing live data, check for later edits or workouts and reconcile them with the reviewed copy.
 
 For implementation, run `bun run check`, `bun test` and `git diff --check`. Check local Markdown links. Apply the [redesign checks](#redesign-checks) to the affected screens, including Android at Fold7 cover width and 320 dp with enlarged text. Record iOS checks when available.
 
