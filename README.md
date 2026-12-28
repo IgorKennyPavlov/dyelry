@@ -51,6 +51,6 @@ After starting that AVD, check its serial with `adb devices` and confirm the nam
 bun run test:android --serial "$SERIAL" --apk "$APK" --revision "$REV"
 ```
 
-Use `--flow copy`, `fresh`, `cancel` or `search` and optionally `--width cover` or `narrow` for one case. The runner verifies the installed APK hash, serial, AVD and package before clearing only the QA app. It sets the disposable display to 411 dp dark or 320 dp light with larger text. Each case seeds a synthetic profile. Inspect the printed temporary failure directory for the screenshot, hierarchy, step, app log and build details. Run `python3 -B tests/e2e/android.py --help` and `sh -n tests/e2e/build.sh` for device-free checks. Review appearance, touch comfort and spoken feedback separately.
+Use `--flow copy`, `fresh`, `cancel`, `search` or `bodyweight` and optionally `--width cover` or `narrow` for one case. The runner verifies the installed APK hash, serial, AVD and package before clearing only the QA app. It sets the disposable display to 411 dp dark or 320 dp light with larger text. Each case seeds a synthetic profile. Inspect the printed temporary failure directory for the screenshot, hierarchy, step, app log and build details. Run `python3 -B tests/e2e/android.py --help` and `sh -n tests/e2e/build.sh` for device-free checks. Review appearance, touch comfort and spoken feedback separately.
 
 On completion or interruption, close the named AVD, delete that disposable AVD in Device Manager and remove the printed temporary build and evidence directories when no longer needed.

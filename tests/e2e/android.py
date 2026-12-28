@@ -1,5 +1,6 @@
 """Offline Android checks for a disposable, explicitly selected Fold7 AVD."""
 import argparse
+import datetime as dt
 import hashlib
 import json
 from pathlib import Path
@@ -11,7 +12,7 @@ from xml.etree import ElementTree
 
 PACKAGE = "com.ipdev.dyelry.e2e"
 AVD = "Fold7_DYELry_E2E"
-FLOWS = ("copy", "fresh", "cancel", "search")
+FLOWS = ("copy", "fresh", "cancel", "search", "bodyweight")
 SOURCE = "Alpha"
 COPY = "Alpha(copy)"
 
@@ -19,6 +20,10 @@ COPY = "Alpha(copy)"
 def require(condition, reason):
     if not condition:
         raise RuntimeError(reason)
+
+
+def bounds(node):
+    return tuple(map(int, re.findall(r"-?\d+", node["bounds"])))
 
 
 def fixture():
@@ -31,6 +36,19 @@ def fixture():
             dict(id=f"item{i}", title=f"Movement{i}", sets=[])]) for i in range(12)],
         "exerciseData": {"Bench": dict(trackingMode="Reps", tensionPercentage=75, loadingDistribution={"Pecs": 80})},
     }
+
+
+def bodyweight_fixture():
+    entries = fixture()
+    entries["templates"] = []
+    # Anchor one completed exercise to the emulator's current local date.
+    start = dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=60)
+    load = dict(kind="assisted", body=80, amount=55)
+    entry = dict(id="trial", reps=8, bodyLoad=load, start=start.isoformat(timespec="milliseconds"),
+                 end=(start + dt.timedelta(seconds=30)).isoformat(timespec="milliseconds"))
+    entries["sessions"][0]["exercises"][0]["sets"] = [entry]
+    entries["exerciseData"]["Bench"]["bodyWeightRate"] = 65
+    return entries
 
 
 class Device:
@@ -67,17 +85,18 @@ class Device:
         self.shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
         self.wait("Edit Alpha,")
 
-    def reset(self, width):
+    def reset(self, width, flow):
         self.step = "reset QA fixtures"
         require(self.shell("pm", "clear", PACKAGE) == "Success", "Could not reset QA package")
         self.shell("wm", "size", "1080x2520" if width == "cover" else "840x1600")
         self.shell("wm", "density", "420")
         self.shell("settings", "put", "system", "font_scale", "1" if width == "cover" else "1.3")
         self.shell("cmd", "uimode", "night", "yes" if width == "cover" else "no")
-        for name, entries in fixture().items():
+        seed = bodyweight_fixture() if flow == "bodyweight" else fixture()
+        for name, entries in seed.items():
             key = name if name == "users" else name + "-QA"
             directory = f"files/dyelry/{key}"
-            payload = json.dumps({"version": 0 if name == "users" else 2, "state": {name: entries}})
+            payload = json.dumps({"version": 0 if name == "users" else (3 if flow == "bodyweight" else 2), "state": {name: entries}})
             self.shell("run-as", PACKAGE, "mkdir", "-p", directory)
             self.adb("shell", "-T", "run-as", PACKAGE, "sh", "-c",
                      f"'cat > {directory}/{key}.json'", data=payload.encode())
@@ -94,7 +113,7 @@ class Device:
         tree = ElementTree.fromstring(xml[xml.index("<?xml"):xml.index("</hierarchy>")+12])
         return [node.attrib for node in tree.iter("node") if node.get("package") == PACKAGE]
 
-    def wait(self, label, field=False, selected=False):
+    def wait(self, label, field=False, selected=False, checked=None):
         self.step = f"expected {'selected ' if selected else ''}{label}"
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
@@ -106,14 +125,29 @@ class Device:
                     continue
                 if selected and n.get("selected") != "true":
                     continue
+                if checked is not None and n.get("checked") != str(checked).lower():
+                    continue
                 if any(s == label or s.startswith(label + " ") or s.startswith(label + ",")
                        for s in (n["text"], n["content-desc"])):
-                    return n
+                    left, top, right, bottom = bounds(n)
+                    if right > left and bottom > top:
+                        return n
+                    # Foldable accessibility trees may expose clipped children with inverted
+                    # bounds. A tap at their midpoint can hit the fixed footer instead.
+                    scroll = next((v for v in nodes if v["class"].endswith("ScrollView") and v["scrollable"] == "true"), None)
+                    if scroll:
+                        x, y, end, base = bounds(scroll)
+                        center = str((x + end) // 2)
+                        start, finish = str(base - (base-y)//5), str(y + (base-y)//5)
+                        if bottom <= y:
+                            start, finish = finish, start
+                        self.shell("input", "swipe", center, start, center, finish, "350")
+                        break
         raise RuntimeError(f"{self.step}, found {self.last}")
 
     def tap(self, label, field=False):
         node = self.wait(label, field)
-        x, y, right, bottom = map(int, re.findall(r"\d+", node["bounds"]))
+        x, y, right, bottom = bounds(node)
         self.shell("input", "tap", str((x+right)//2), str((y+bottom)//2))
 
     def type(self, label, text):
@@ -124,7 +158,52 @@ class Device:
         if "mInputShown=true" in self.shell("dumpsys", "input_method"):
             self.shell("input", "keyevent", "BACK")
 
+    def bodyweight(self):
+        self.tap("Review negative load")
+        self.wait("Check these sets")
+        self.tap("80 × 65% - 55 = -3 kg")
+        self.wait("Body weight (kg)")
+        self.tap("Decrease Assistance (kg)")
+        self.tap("Decrease Assistance (kg)")
+        self.wait("Effective load (65%) · 2 kg")
+        self.tap("Save set")
+        # The live rest timer keeps UI Automator from reaching idle. Wait for the write itself.
+        self.step = "wait for the corrected measurement to persist"
+        deadline = time.monotonic() + 10
+        while self.read("sessions")[0]["exercises"][0]["sets"][0]["bodyLoad"]["amount"] != 50:
+            require(time.monotonic() < deadline, self.step)
+            time.sleep(0.2)
+        self.shell("am", "force-stop", PACKAGE)
+        self.launch()
+        saved = self.read("sessions")[0]["exercises"][0]["sets"][0]
+        require(saved["bodyLoad"] == dict(kind="assisted", body=80, amount=50) and "weight" not in saved,
+                "Expected measured inputs without derived weight")
+        require("Review negative load" not in self.last, "Warning persisted after correction")
+        self.tap("Library")
+        self.tap("Exercises")
+        self.tap("Bench, Reps")
+        self.wait("Bodyweight exercise", checked=True)
+        self.tap("Bodyweight exercise")
+        self.wait("Bodyweight exercise", checked=False)
+        self.tap("Save")
+        self.wait("Convert to weight?")
+        self.tap("Cancel")
+        require("bodyLoad" in self.read("sessions")[0]["exercises"][0]["sets"][0],
+                "Cancel converted the measurement")
+        self.tap("Save")
+        self.tap("Convert to weight")
+        self.wait("Exercise or muscle")
+        self.shell("am", "force-stop", PACKAGE)
+        self.launch()
+        converted = self.read("sessions")[0]["exercises"][0]["sets"][0]
+        require(converted.get("weight") == 2 and "bodyLoad" not in converted,
+                "Expected exactly one ordinary weight after confirmation")
+        require("bodyWeightRate" not in self.read("exerciseData")["Bench"], "Stale percentage")
+
     def run(self, flow):
+        if flow == "bodyweight":
+            self.bodyweight()
+            return
         if flow == "search":
             self.tap("Library")
             self.type("Template or movement", "Plan11")
@@ -155,6 +234,8 @@ class Device:
         self.wait("Create session, " + COPY)
         copies = [row for row in self.read("templates") if row.get("title") == COPY]
         require(len(copies) == 1, f"Expected one saved Template, got {len(copies)}")
+        plan = copies[0]["exercises"][0]["sets"]
+        require(len(plan) == 1 and set(plan[0]) == {"id"}, "Template retained a measurement")
         self.tap("Create session, " + COPY)
         self.wait("AlphaDraft", field=True)
         sessions = self.read("sessions")
@@ -163,6 +244,7 @@ class Device:
         ex = sessions[1]["exercises"][0]
         require(ex["title"] == "Bench" and len(ex["sets"]) == 1 and ex["sets"][0]["planned"],
                 "The new Session must contain one planned Bench set")
+        require(set(ex["sets"][0]) == {"id", "planned"}, "Planned set retained a measurement")
 
     def evidence(self, context, error):
         dest = Path(tempfile.mkdtemp(prefix="dyelry-e2e-"))
@@ -172,7 +254,12 @@ class Device:
         for name, cmd in [("screen.png", ["screencap", "-p"]), ("tree.xml", ["uiautomator", "dump", "/dev/tty"]),
                           ("app.log", ["logcat", "-d", "-t", "300", "ReactNativeJS:I", "AndroidRuntime:E", "*:S"])]:
             try:
-                (dest / name).write_bytes(self.adb("exec-out", *cmd, binary=True))
+                data = self.adb("exec-out", *cmd, binary=True)
+                if name == "screen.png" and b"\x89PNG" in data:
+                    data = data[data.index(b"\x89PNG"):]
+                if name == "tree.xml" and b"</hierarchy>" in data:
+                    data = data[data.index(b"<?xml"):data.index(b"</hierarchy>")+12]
+                (dest / name).write_bytes(data)
             except subprocess.SubprocessError:
                 pass
 
@@ -192,7 +279,7 @@ def main():
             context = dict(serial=args.serial, avd=AVD, width=width, flow=flow, revision=args.revision, sha256=digest)
             print(f"{width} / {flow}", flush=True)
             try:
-                device.reset(width)
+                device.reset(width, flow)
                 device.run(flow)
                 print("PASS", flush=True)
             except Exception as error:
