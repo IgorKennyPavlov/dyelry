@@ -128,7 +128,7 @@ class Device:
         if flow == "search":
             self.tap("Library")
             self.type("Template or movement", "Plan11")
-            self.tap("Plan11")
+            self.tap("Plan11, Exercises")
             self.wait("Movement11")
             self.shell("input", "keyevent", "BACK")
             self.wait("Edit, Plan11")
