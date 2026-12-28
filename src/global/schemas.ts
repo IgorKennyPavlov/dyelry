@@ -27,6 +27,7 @@ const setDetailsSchema = z.object({
   side: z.enum(Sides).optional(),
 })
 
+export const templateSideSchema = z.enum(Sides).optional()
 export const setFormSchema = setDetailsSchema.extend({ reps: setMetric })
 export const timedSetFormSchema = setDetailsSchema.extend({ reps: z.undefined().optional() })
 

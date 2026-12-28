@@ -15,7 +15,7 @@ const exerciseData = {
   Hang: { trackingMode: TrackingModes.Time, tensionPercentage: 100, bodyWeightRate: 100, loadingDistribution: { Forearms: 100 } },
 } satisfies Record<string, IExerciseDataProps>
 
-test('copies planned loads with fresh IDs and reports only started sets', () => {
+test('copies planned positions with fresh IDs and reports only started sets', () => {
   const template = {
     id: 'template',
     title: 'Hang plan',
@@ -34,15 +34,15 @@ test('copies planned loads with fresh IDs and reports only started sets', () => 
   let nextID = 0
   const session = copyTemplateToSession(template, () => String(++nextID))
   expect(session.id).toBe('1')
-  expect(session.exercises?.[0].sets?.[0]).toMatchObject({ id: '3', reps: 8, weight: 100, planned: true })
-  expect(session.exercises?.[1].sets?.[0]).toMatchObject({ id: '5', weight: 97, planned: true })
+  expect(session.exercises?.[0].sets?.[0]).toEqual({ id: '3', planned: true })
+  expect(session.exercises?.[1].sets?.[0]).toEqual({ id: '5', planned: true })
   const firstHold = session.exercises?.[1].sets?.[0]
   expect(firstHold?.start).toBeUndefined()
   expect(firstHold?.end).toBeUndefined()
   expect(firstHold?.comment).toBeUndefined()
   expect(getWeeklyStats([session], exerciseData, now)).toBeUndefined()
 
-  Object.assign(firstHold!, { planned: undefined, start, end: end(30) })
+  Object.assign(firstHold!, { planned: undefined, weight: 97, start, end: end(30) })
   expect(getSessionInterval(session)).toEqual([start, undefined])
   expect(getWeeklyStats([session], exerciseData, now)).toEqual([
     { muscle: 'Forearms', sets: 1, volume: [null, null], tension: [30, 30], exposure: [2910, 2910] },
@@ -69,7 +69,7 @@ test('dates a copied Session when its second planned set is performed first', ()
   expect(secondHold).toBeDefined()
   expect(getSessionInterval(session)).toEqual([undefined, undefined])
 
-  Object.assign(secondHold!, { planned: undefined, start })
+  Object.assign(secondHold!, { planned: undefined, weight: 97, start })
   expect(getSessionInterval(session)).toEqual([start, undefined])
 
   Object.assign(secondHold!, { end: end(30) })

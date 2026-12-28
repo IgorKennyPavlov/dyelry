@@ -22,7 +22,7 @@ import { getCompletedSetSeconds, getIntervalSeconds } from '@/global/helpers'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
 import { useOwnerBack } from '@/global/hooks/use-owner-back'
-import { setFormSchema, timedSetFormSchema } from '@/global/schemas'
+import { templateSideSchema, setFormSchema, timedSetFormSchema } from '@/global/schemas'
 import type { ISessionProps, IExerciseProps } from '@/global/types'
 import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '@/store/keys'
 import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
@@ -127,6 +127,12 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
   const editSetParams = useCallback(() => {
     if (!sessionID || !exerciseID || !setID) return
 
+    if (isTemplate) {
+      const parsed = templateSideSchema.safeParse(form.state.values.side)
+      if (!parsed.success || (isUnilateral && !parsed.data)) return alert(t('alert.selectSideForUnilateral'))
+      if (editSet(sessionID, exerciseID, setID, { side: parsed.data }) === 'success') closeAfterWrite(closeToExercise)
+      return
+    }
     const current = history && suggestSet({ ...history, side: form.state.values.side })
     const { weight = current?.weight ?? '', reps = current?.reps ?? '', ...formValues } = form.state.values
     const setSchema = isTimed ? timedSetFormSchema : setFormSchema
@@ -158,7 +164,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
     if (editSet(sessionID, exerciseID, setID, updatedSet) !== 'success') return
 
     closeAfterWrite(closeToExercise)
-  }, [t, history, form, closeAfterWrite, closeToExercise, editSet, sessionID, exerciseID, setID, targetSet, isUnilateral, isTimed])
+  }, [t, isTemplate, history, form, closeAfterWrite, closeToExercise, editSet, sessionID, exerciseID, setID, targetSet, isUnilateral, isTimed])
 
   const remove = () => {
     if (!sessionID || !exerciseID || !setID) return
@@ -235,41 +241,47 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
               )}
             </form.Field>
           )}
-          {showHint && (
-            <Text accessibilityLiveRegion="polite" className="mt-3 text-base text-content-primary">
-              {t(`setEntry.${suggestion.source}`)}
-            </Text>
+          {isTemplate ? (
+            !isUnilateral && <Text className="mt-4 text-content-primary">{t('bodyweight.sideOnly')}</Text>
+          ) : (
+            <>
+              {showHint && (
+                <Text accessibilityLiveRegion="polite" className="mt-3 text-base text-content-primary">
+                  {t(`setEntry.${suggestion.source}`)}
+                </Text>
+              )}
+              <MetricInput form={form} suggestion={suggestion?.weight} name="weight" required={targetSet?.weight !== null} />
+              {!isTimed && <MetricInput form={form} name="reps" suggestion={suggestion?.reps} required={targetSet?.reps !== null} />}
+              <form.Field name="feels">
+                {(field) => (
+                  <View className="mt-4">
+                    <Text className="text-base font-semibold text-content-primary">{t('label.feels')}</Text>
+                    <View className="flex-row flex-wrap gap-2">
+                      {feelingOptions.map(({ value, label, role }) => {
+                        const selected = field.state.value === value
+                        return (
+                          <Pressable
+                            key={value}
+                            accessibilityRole="radio"
+                            accessibilityLabel={label}
+                            accessibilityState={{ checked: selected }}
+                            onPress={() => field.handleChange(value)}
+                            className={`min-h-[48px] grow flex-row items-center justify-center rounded-xl bg-surface-autocomplete px-3 py-2 border ${selected ? effortBorderClasses[role] : 'border-transparent'}`}
+                          >
+                            <View style={{ width: checkWidth }}>
+                              {selected && <Text className={`text-base font-bold ${effortTextClasses[role]}`}>✓</Text>}
+                            </View>
+                            <Text className={`shrink text-center text-base font-bold ${effortTextClasses[role]}`}>{label}</Text>
+                          </Pressable>
+                        )
+                      })}
+                    </View>
+                  </View>
+                )}
+              </form.Field>
+              <Input form={form} name="comment" className="mt-5" label={t('label.comment')} multiline />
+            </>
           )}
-          <MetricInput form={form} suggestion={suggestion?.weight} name="weight" required={targetSet?.weight !== null} />
-          {!isTimed && <MetricInput form={form} name="reps" suggestion={suggestion?.reps} required={targetSet?.reps !== null} />}
-          <form.Field name="feels">
-            {(field) => (
-              <View className="mt-4">
-                <Text className="text-base font-semibold text-content-primary">{t('label.feels')}</Text>
-                <View className="flex-row flex-wrap gap-2">
-                  {feelingOptions.map(({ value, label, role }) => {
-                    const selected = field.state.value === value
-                    return (
-                      <Pressable
-                        key={value}
-                        accessibilityRole="radio"
-                        accessibilityLabel={label}
-                        accessibilityState={{ checked: selected }}
-                        onPress={() => field.handleChange(value)}
-                        className={`min-h-[48px] grow flex-row items-center justify-center rounded-xl bg-surface-autocomplete px-3 py-2 border ${selected ? effortBorderClasses[role] : 'border-transparent'}`}
-                      >
-                        <View style={{ width: checkWidth }}>
-                          {selected && <Text className={`text-base font-bold ${effortTextClasses[role]}`}>✓</Text>}
-                        </View>
-                        <Text className={`shrink text-center text-base font-bold ${effortTextClasses[role]}`}>{label}</Text>
-                      </Pressable>
-                    )
-                  })}
-                </View>
-              </View>
-            )}
-          </form.Field>
-          <Input form={form} name="comment" className="mt-5" label={t('label.comment')} multiline />
         </EditorScrollView>
 
         {!isKeyboardVisible && (

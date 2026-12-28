@@ -31,7 +31,7 @@ test('saved copies retain only template fields and refresh every ID', () => {
   expect(copy).toStrictEqual({
     id: copy.id,
     title: 'A(копия)',
-    exercises: [{ id: expect.any(String), title: 'Row', sets: [{ id: expect.any(String), weight: 0, reps: null, side: Sides.Left }] }],
+    exercises: [{ id: expect.any(String), title: 'Row', sets: [{ id: expect.any(String), side: Sides.Left }] }],
   })
   expect(JSON.stringify(source)).toBe(original)
   expect(copyToTemplate({ id: 'blank' }, createID, 'copy')).toEqual({ id: '4', title: '(copy)' })

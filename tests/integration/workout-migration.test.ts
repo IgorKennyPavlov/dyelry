@@ -277,9 +277,11 @@ describe('workout store actions', () => {
       expect(publications()).toBe(4)
       expect(saved()).toEqual([unchanged, { ...work, title: 'Edited', exercises: [{ ...exercise, comment: 'Warm up' }] }])
 
-      expect(actions.addSet(work.id, exercise.id, { id: 'set', weight: 20 })).toBe('success')
-      expect(actions.editSet(work.id, exercise.id, 'set', { reps: 8 })).toBe('success')
-      expect(actions.editSet(work.id, exercise.id, 'set', { reps: 8 })).toBe('success')
+      const entry = collection === TEMPLATES ? { id: 'set' } : { id: 'set', weight: 20 }
+      const changes = collection === TEMPLATES ? { side: 'Right' as const } : { reps: 8 }
+      expect(actions.addSet(work.id, exercise.id, entry)).toBe('success')
+      expect(actions.editSet(work.id, exercise.id, 'set', changes)).toBe('success')
+      expect(actions.editSet(work.id, exercise.id, 'set', changes)).toBe('success')
       const beforeMissingIds = readFile(uri)
       expect(actions.editSet(work.id, exercise.id, 'missing', { reps: 8 })).toBe('failure')
       expect(actions.deleteSet(work.id, exercise.id, 'missing')).toBe('failure')
@@ -288,7 +290,7 @@ describe('workout store actions', () => {
       expect(readFile(uri)).toBe(beforeMissingIds)
       expect(saved()).toEqual([
         unchanged,
-        { ...work, title: 'Edited', exercises: [{ ...exercise, comment: 'Warm up', sets: [{ id: 'set', weight: 20, reps: 8 }] }] },
+        { ...work, title: 'Edited', exercises: [{ ...exercise, comment: 'Warm up', sets: [{ ...entry, ...changes }] }] },
       ])
 
       expect(actions.deleteSet(work.id, exercise.id, 'set')).toBe('success')
@@ -438,7 +440,8 @@ describe('versioned workout data', () => {
       const value = { version: 0, state: { [collection]: legacy, notes: ['unchanged'] }, extra: { schema: 'retain' } }
       const uri = seedFile(collection, JSON.stringify(value))
       store.load()
-      const expected = { ...value, version: WORKOUT_VERSION, state: { ...value.state, [collection]: workout(currentSets) } }
+      const expectedSets = collection === SESSIONS ? currentSets : currentSets.map(({ id, side }) => ({ id, ...(side && { side }) }))
+      const expected = { ...value, version: WORKOUT_VERSION, state: { ...value.state, [collection]: workout(expectedSets) } }
       expect(JSON.parse(readFile(uri))).toEqual(expected)
       const workouts = collection === SESSIONS ? stores[collection].getState().sessions : stores[collection].getState().templates
       const sets = workouts[0].exercises?.[0].sets
@@ -463,10 +466,10 @@ describe('versioned workout data', () => {
       expect(updated.state.notes).toEqual(value.state.notes)
       expect(updated.state[collection][0].comment).toBe('changed')
       expect(updated.state[collection][0].metadata).toEqual(legacy[0].metadata)
-      expect(updated.state[collection][0].exercises[0].sets).toEqual(currentSets)
+      expect(updated.state[collection][0].exercises[0].sets).toEqual(expectedSets)
     })
 
-    test(`retains old null weight and reps in ${collection} through current export and saves`, async () => {
+    test(`handles legacy null measurements in ${collection} through current export and saves`, async () => {
       const store = stores[collection]
       const legacy = workout([
         { id: 'weight', weight: Number('unavailable'), reps: 2, side: 0, feels: 1 },
@@ -479,6 +482,13 @@ describe('versioned workout data', () => {
       const uri = seedFile(collection, raw(collection, legacy))
       store.load()
       const workouts = collection === SESSIONS ? stores[collection].getState().sessions : stores[collection].getState().templates
+      if (collection === TEMPLATES) {
+        const structure = current.map(({ id, side }) => ({ id, side }))
+        expect(workouts[0].exercises?.[0].sets).toEqual(structure)
+        await store.exportBackup()
+        expect(JSON.parse(sharedText(0))).toEqual(envelope(collection, workout(structure), WORKOUT_VERSION))
+        return
+      }
       expect(workouts[0].exercises?.[0].sets).toEqual(current)
       await store.exportBackup()
       expect(JSON.parse(sharedText(0))).toEqual(envelope(collection, workout(current), WORKOUT_VERSION))
@@ -598,7 +608,10 @@ describe('versioned workout data', () => {
     test(`round trips legacy and current ${collection} through the picker and sharing paths`, async () => {
       const store = stores[collection]
       const legacy = collection === EXERCISE_DATA ? { Press: { loadingDistribution: { 0: 50 } } } : workout(legacySets)
-      const current = collection === EXERCISE_DATA ? { Press: { ...repDefaults, loadingDistribution: { Pecs: 50 } } } : workout(currentSets)
+      const current =
+        collection === EXERCISE_DATA
+          ? { Press: { ...repDefaults, loadingDistribution: { Pecs: 50 } } }
+          : workout(collection === SESSIONS ? currentSets : currentSets.map(({ id, side }) => ({ id, ...(side && { side }) })))
       const source = pick(raw(collection, legacy))
       await store.importBackup(undefined, confirmImport)
       await store.exportBackup()
@@ -737,7 +750,9 @@ describe('rejections', () => {
       const getCollection = (state: Partial<Record<TWorkoutStore, unknown>>) => state[collection]
       const valid = raw(
         collection,
-        collection === EXERCISE_DATA ? { Press: { ...repDefaults, loadingDistribution: { Pecs: 25 } } } : workout(currentSets),
+        collection === EXERCISE_DATA
+          ? { Press: { ...repDefaults, loadingDistribution: { Pecs: 25 } } }
+          : workout(collection === SESSIONS ? currentSets : [{ id: 'structure' }]),
         WORKOUT_VERSION,
       )
       const key = seedFile(collection, valid)
@@ -862,7 +877,7 @@ describe('recoverable writes and account routing', () => {
     expect(files.get(backup)).toBe(original)
     interceptMove = undefined
     useTemplatesStore.load()
-    expect(JSON.parse(readFile(uri)).state.templates).toEqual(workout(currentSets))
+    expect(JSON.parse(readFile(uri)).state.templates).toEqual(workout(currentSets.map(({ id, side }) => ({ id, ...(side && { side }) }))))
     expect(files.has(backup)).toBe(false)
   })
 

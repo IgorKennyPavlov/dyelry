@@ -1,6 +1,6 @@
 import type { ISessionProps } from '@/global/types'
 
-const REPLACER = ['id', 'title', 'exercises', 'sets', 'weight', 'reps', 'side']
+const REPLACER = ['id', 'title', 'exercises', 'sets', 'side']
 
 export const copyToTemplate = (source: ISessionProps, createID: () => string, copyLabel: string): ISessionProps => {
   const saved = JSON.stringify(source, REPLACER)

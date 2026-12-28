@@ -6,6 +6,6 @@ export const copyTemplateToSession = ({ title, exercises }: ISessionProps, creat
   exercises: exercises?.map(({ title, sets }) => ({
     id: createID(),
     title,
-    sets: sets?.map(({ weight, reps, side }) => ({ id: createID(), weight, reps, side, planned: true })),
+    sets: sets?.map(({ side }) => ({ id: createID(), ...(side && { side }), planned: true })),
   })),
 })

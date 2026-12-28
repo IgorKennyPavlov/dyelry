@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { EXERCISE_DATA, SESSIONS } from '../keys'
+import { EXERCISE_DATA, SESSIONS, TEMPLATES } from '../keys'
 import type { TWorkoutStore } from '../keys'
 
 import { attempt } from '@/global/attempt'
@@ -171,6 +171,14 @@ const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown, ve
       }
       migrateSetValue(set, 'feels', version, legacyFeels, feelValues)
       migrateSetValue(set, 'side', version, legacySides, sideValues)
+      if (collection === TEMPLATES) {
+        Object.keys(set)
+          .filter((field) => field !== 'id' && field !== 'side')
+          .forEach((field) => {
+            if (version >= 3) throw Error('Templates contain only set positions and sides')
+            delete set[field]
+          })
+      }
     })
   }
 }

@@ -47,6 +47,7 @@ export const Exercise = ({ isTemplate, selectedID }: IExerciseViewProps) => {
   const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])
 
   const targetExercise = useMemo(() => targetSession?.exercises?.find((e: IExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
+  const unilateral = useExerciseDataStore((state) => !!targetExercise && !!state.exerciseData[targetExercise.title]?.unilateral)
   const isTimed = useExerciseDataStore(({ [EXERCISE_DATA]: exercises }) =>
     targetExercise && Object.hasOwn(exercises, targetExercise.title) ? exercises[targetExercise.title].trackingMode === TrackingModes.Time : false,
   )
@@ -67,12 +68,12 @@ export const Exercise = ({ isTemplate, selectedID }: IExerciseViewProps) => {
     }
 
     const id = uuid.v4()
-    if (addSet(sessionID, exerciseID, { id }) !== 'success') return
+    if (addSet(sessionID, exerciseID, { id }) !== 'success' || !unilateral) return
     router.push({
       pathname: `/template/[sessionID]/exercise/[exerciseID]/set/[setID]`,
       params: { sessionID, exerciseID, setID: id },
     })
-  }, [router, addSet, exerciseID, isTemplate, sessionID])
+  }, [router, addSet, exerciseID, isTemplate, sessionID, unilateral])
 
   const { query, setQuery, listProps } = useWorkoutBrowse<IHistoryRow>(sessionID, exerciseID)
   const rows = useMemo(
