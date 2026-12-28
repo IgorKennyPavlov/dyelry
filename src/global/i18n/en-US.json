@@ -167,8 +167,8 @@
       "setCount_one": "{{count}} set",
       "setCount_other": "{{count}} sets",
       "volume": "Rep volume",
-      "tension": "Estimated tension time",
-      "exposure": "Estimated load exposure",
+      "tension": "Time under tension",
+      "exposure": "Load exposure",
       "sideTotals": "L {{left}} · R {{right}}",
       "empty": {
         "title": "No stats available.",

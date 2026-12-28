@@ -4,7 +4,7 @@ import { FlatList, Keyboard, Pressable, Text, View } from 'react-native'
 
 import { Breakdown } from './breakdown'
 import { compare, legend } from './comparison'
-import { metrics, metricValue, muscleRows } from './metric'
+import { metrics, muscleRows } from './metric'
 import type { TMetric } from './metric'
 import { MetricResult } from './metric-result'
 import { MuscleChart } from './muscle-chart'
@@ -25,7 +25,7 @@ import { LoadWarning } from '@/components/load-warning'
 import { MusclesReadable, type TMuscle } from '@/global/constants'
 import { loadIssues } from '@/global/load-issues'
 import type { ISessionProps, IExerciseDataProps } from '@/global/types'
-import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
+import { useUsersStore } from '@/store/persistent-store/users-store'
 
 interface IOverviewProps {
   showMap: boolean
@@ -53,7 +53,6 @@ export const MuscleOverview = ({
   onDetail,
 }: IOverviewProps) => {
   const { t, i18n } = useTranslation()
-  const owner = useUsersStore(getActiveUsername)
   const [metric, setMetric] = useState<TMetric>('sets')
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('')
@@ -158,45 +157,29 @@ export const MuscleOverview = ({
       </View>
       {detail && selection && selected && (
         <ReportDetail name={name(selection)} close={close}>
-          <TargetDetail key={owner} muscle={selection} name={name(selection)} metric={metric} header={periodControl} switcher={switcher}>
-            {showMap ? (
-              <MuscleMap results={results ?? new Map()} selection={selection} />
-            ) : (
+          {periodControl}
+          {!showMap && recorded && (
+            <>
+              {switcher}
               <MuscleChart muscle={selection} sessions={sessions} exerciseData={exerciseData} range={range} metric={metric} />
-            )}
-            {!showMap && <Text className="font-semibold text-content-primary">{t('trend.periodTotal')}</Text>}
-            {metrics.map((key) => (
-              <View key={key} className={`gap-1 rounded-xl p-2 ${metric === key ? 'bg-surface-menu' : ''}`}>
-                <Text className="text-base font-semibold text-content-primary">
-                  {t(key === 'tension' ? 'list.stats.tension' : 'progress.' + key)}
-                </Text>
-                <MetricResult
-                  seconds
-                  work={selected.total}
-                  metric={key}
-                  range={results && targets?.[selection]?.[key]}
-                  result={results && compare(selected.total, key, targets?.[selection]?.[key])}
-                />
-                {key === 'volume' && (
-                  <LoadWarning progress issues={loadIssues(periodSessions, exerciseData, { muscle: selection, metric: 'volume' })} />
-                )}
-                {key === 'volume' && selected.total.volume.every((value) => value === null) && (
-                  <Text className="text-content-primary">{t('progress.repRequired')}</Text>
-                )}
-                {selected.weekly && (
-                  <Text className="text-content-primary">{t('progress.weekly', { value: metricValue(selected.weekly, key, i18n.language, t) })}</Text>
-                )}
-              </View>
-            ))}
-            {recorded ? (
-              <>
-                <LoadWarning progress issues={loadIssues(periodSessions, exerciseData, { muscle: selection, metric: 'exposure' })} />
-                <Breakdown selected={recorded} movements={report.movements} query={filter} onChange={setFilter} />
-              </>
-            ) : (
-              <Text className="text-content-primary">{t('progress.empty')}</Text>
-            )}
-          </TargetDetail>
+              <Text className="font-semibold text-content-primary">{t('trend.periodTotal')}</Text>
+            </>
+          )}
+          <TargetDetail
+            muscle={selection}
+            name={name(selection)}
+            summary={selected}
+            weekly={showMap}
+            volumeWarning={<LoadWarning progress issues={loadIssues(periodSessions, exerciseData, { muscle: selection, metric: 'volume' })} />}
+          />
+          {recorded ? (
+            <>
+              <LoadWarning progress issues={loadIssues(periodSessions, exerciseData, { muscle: selection, metric: 'exposure' })} />
+              <Breakdown selected={recorded} movements={report.movements} query={filter} onChange={setFilter} />
+            </>
+          ) : (
+            <Text className="text-content-primary">{t('progress.empty')}</Text>
+          )}
         </ReportDetail>
       )}
     </View>

@@ -1,10 +1,10 @@
 # Explore the muscle map
 
-[Progress](../../../src/features/stats/stats.tsx) shows the map above search only when the [period](../../../src/features/stats/period.ts) covers exactly seven local calendar dates, including shifted and custom ranges. All time and other lengths omit both the map and its detail preview.
+[Progress](../../../src/features/stats/stats.tsx) shows the map above search only when the [period](../../../src/features/stats/period.ts) covers exactly seven local calendar dates, including shifted and custom ranges. The full map belongs to the overview. All time, other period lengths and individual muscle details omit it.
 
 The [geometry](../../../src/features/stats/muscle-geometry.ts) follows the [approved SVG](../assets/progress-muscles.svg). The [map](../../../src/features/stats/muscle-map.tsx) mirrors each half, placing anatomical left on the viewer's right in front and left in back. Theme tokens provide weekly target fills. Guides, striations and selection outlines pass touches through.
 
-Every region opens the same [detail](../../../src/features/stats/muscle-overview.tsx) as its labeled list row, even when search hides that row. The list provides accessible selection for all 19 groups. A 148 dp square preview outlines every matching region on both figures. Closing restores the filtered list and scroll position.
+Every region opens the same [detail](../../../src/features/stats/muscle-overview.tsx) as its labeled list row, even when search hides that row. The list provides accessible selection for all 19 groups. Back restores the filtered list and scroll position, with the selected muscle outlined on the overview map.
 
 ## Verification
 

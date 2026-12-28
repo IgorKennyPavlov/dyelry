@@ -10,7 +10,7 @@ import type { TMuscle } from '@/global/constants'
 interface IMapProps {
   results: Map<TMuscle, TResult>
   selection?: TMuscle
-  open?: (id: TMuscle) => void
+  open: (id: TMuscle) => void
 }
 
 export const MuscleMap = ({ results, selection, open }: IMapProps) => {
@@ -18,12 +18,12 @@ export const MuscleMap = ({ results, selection, open }: IMapProps) => {
   const { surface, outline, content } = colors
   return (
     <View
-      className={`self-center ${open ? 'w-full max-w-[356px]' : 'w-[148px] h-[148px]'}`}
-      style={open ? { aspectRatio: 474 / 475 } : undefined}
+      className="self-center w-full max-w-[356px]"
+      style={{ aspectRatio: 474 / 475 }}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Svg width="100%" height="100%" viewBox="0 0 474 475" pointerEvents={open ? 'auto' : 'none'}>
+      <Svg width="100%" height="100%" viewBox="0 0 474 475">
         {(['front', 'back'] as const).map((view) => {
           const { center, half } = figures[view]
           return (
@@ -59,7 +59,7 @@ export const MuscleMap = ({ results, selection, open }: IMapProps) => {
                             d={d}
                             strokeWidth={1.65}
                             fill={status && status !== 'unavailable' ? colors.comparison[status] : outline.separator}
-                            onPress={open ? () => open(muscle) : undefined}
+                            onPress={() => open(muscle)}
                           />
                         )
                       })}

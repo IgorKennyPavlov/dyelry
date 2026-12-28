@@ -15,6 +15,11 @@ export const duration = (seconds: number) => {
   return Math.floor(rounded / 60) + ':' + String(rounded % 60).padStart(2, '0')
 }
 
+export const targetValue = ([low, high]: TRange, metric: TMetric, locale: string, t: TFunction) => {
+  const value = (low === high ? [low] : [low, high]).map((n) => n.toLocaleString(locale)).join(' - ')
+  return metric === 'sets' ? value : t(metric === 'volume' ? 'units.repVolume' : 'units.seconds', { value })
+}
+
 export const measuredValue = (n: number, metric: TMetric, locale: string, t: TFunction, range?: TRange, seconds = false) => {
   const format = (value: number) => (metric === 'tension' && !seconds ? duration(value) : value.toLocaleString(locale, { maximumFractionDigits: 2 }))
   const amount = format(n)
