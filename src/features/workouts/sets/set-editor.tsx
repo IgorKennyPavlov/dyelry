@@ -2,11 +2,14 @@ import { useStore as useFormState } from '@tanstack/react-form'
 import { Stack, useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, View, Pressable, useWindowDimensions } from 'react-native'
+import { Text, View, useWindowDimensions } from 'react-native'
 
+import { readBodyDraft } from './body-draft'
+import { BodyFields } from './body-fields'
+import { EffortField } from './effort-field'
 import { MetricInput } from './metric-input'
-import { suggestSet } from './set-prefill'
-import { effortTextClasses } from '../effort-styles'
+import { suggestBodySet, suggestSet } from './set-prefill'
+import { SideField } from './side-field'
 import { Exercise } from '../exercises/exercise'
 import { setHistory } from '../exercises/set-history'
 import { WorkoutPanes } from '../workout-panes'
@@ -17,7 +20,7 @@ import { DeleteButton } from '@/components/delete-button'
 import { EditorScrollView } from '@/components/forms/editor-scroll-view'
 import { Input } from '@/components/forms/input'
 import { usePrefillPreference } from '@/features/settings/prefill-preference'
-import { Feels, FeelsReadable, FeelColorRoles, SidesReadable, TrackingModes } from '@/global/constants'
+import { Feels, TrackingModes } from '@/global/constants'
 import { getCompletedSetSeconds, getIntervalSeconds } from '@/global/helpers'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
@@ -28,14 +31,6 @@ import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '@/store/keys'
 import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 import { useTemplatesStore } from '@/store/persistent-store/templates-store'
-
-const effortBorderClasses = {
-  nothing: 'border-effort-nothing',
-  easy: 'border-effort-easy',
-  ok: 'border-effort-ok',
-  hard: 'border-effort-hard',
-  failed: 'border-effort-failed',
-}
 
 interface ISetEditorProps {
   isTemplate?: boolean
@@ -76,6 +71,9 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
   const liveSince = row?.status === 'details' ? row.liveSince : undefined
   const duration = !isTemplate && targetSet ? getCompletedSetSeconds(targetSet) : undefined
 
+  const rate = exerciseSettings?.bodyWeightRate
+  const saved = targetSet?.bodyLoad
+  const usesBody = !!saved || (targetSet?.weight === undefined && typeof rate === 'number')
   const [history] = useState(() =>
     !isTemplate && usePrefillPreference.getState().enabled && targetExercise && targetSet
       ? {
@@ -90,6 +88,9 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
       : undefined,
   )
   const { form, closeAfterWrite } = useEditorDraft({
+    body: saved?.body.toString(),
+    kind: saved?.kind,
+    amount: saved && saved.kind !== 'only' ? String(saved.amount) : undefined,
     weight: targetSet?.weight === undefined ? undefined : String(targetSet.weight ?? ''),
     reps: targetSet?.reps === undefined ? undefined : String(targetSet.reps ?? ''),
     feels: targetSet?.feels ?? Feels.Ok,
@@ -98,9 +99,22 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
   })
 
   // Undefined means untouched. Even an empty string is a manual override.
-  const { side: selectedSide, weight: enteredWeight, reps: enteredReps } = useFormState(form.store, (state) => state.values)
-  const suggestion = useMemo(() => history && suggestSet({ ...history, side: selectedSide }), [history, selectedSide])
-  const showHint = suggestion && (enteredWeight === undefined || (!isTimed && enteredReps === undefined))
+  const draft = useFormState(form.store, (state) => state.values)
+  const selectedSide = draft.side
+  const suggestion = useMemo(
+    () => (history && !usesBody ? suggestSet({ ...history, side: selectedSide }) : undefined),
+    [history, selectedSide, usesBody],
+  )
+  const bodyHint = useMemo(
+    () => (history && usesBody ? suggestBodySet({ ...history, side: selectedSide }) : undefined),
+    [history, selectedSide, usesBody],
+  )
+  const kind = draft.kind ?? bodyHint?.kind ?? 'only'
+  const bodyLoad = usesBody ? readBodyDraft(kind, draft.body ?? bodyHint?.body, draft.amount ?? bodyHint?.amount) : undefined
+  const showHint =
+    (suggestion && (draft.weight === undefined || (!isTimed && draft.reps === undefined))) ||
+    (bodyHint &&
+      ((bodyHint.body && draft.body === undefined) || (bodyHint.kind && draft.kind === undefined) || (bodyHint.reps && draft.reps === undefined)))
 
   const closeToExercise = useCallback(
     () =>
@@ -133,12 +147,13 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
       if (editSet(sessionID, exerciseID, setID, { side: parsed.data }) === 'success') closeAfterWrite(closeToExercise)
       return
     }
-    const current = history && suggestSet({ ...history, side: form.state.values.side })
-    const { weight = current?.weight ?? '', reps = current?.reps ?? '', ...formValues } = form.state.values
+    if (usesBody && !bodyLoad) return alert(t('alert.fillRequired'))
+    const current = suggestion
+    const { weight = current?.weight ?? '', reps = bodyHint?.reps ?? current?.reps ?? '', ...formValues } = form.state.values
     const setSchema = isTimed ? timedSetFormSchema : setFormSchema
     const result = setSchema.safeParse({
       ...formValues,
-      weight: targetSet?.weight === null && !weight.trim() ? null : weight,
+      weight: usesBody ? null : targetSet?.weight === null && !weight.trim() ? null : weight,
       ...(!isTimed && { reps: targetSet?.reps === null && !reps.trim() ? null : reps }),
     })
 
@@ -154,7 +169,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
 
     const { weight: savedWeight, reps: savedReps, feels, side, comment } = result.data
     const updatedSet = {
-      weight: savedWeight,
+      ...(bodyLoad ? { bodyLoad } : { weight: savedWeight }),
       ...(savedReps !== undefined && { reps: savedReps }),
       ...(feels !== targetSet?.feels && { feels }),
       ...(side !== targetSet?.side && { side }),
@@ -164,7 +179,24 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
     if (editSet(sessionID, exerciseID, setID, updatedSet) !== 'success') return
 
     closeAfterWrite(closeToExercise)
-  }, [t, isTemplate, history, form, closeAfterWrite, closeToExercise, editSet, sessionID, exerciseID, setID, targetSet, isUnilateral, isTimed])
+  }, [
+    t,
+    isTemplate,
+    suggestion,
+    bodyLoad,
+    usesBody,
+    bodyHint,
+    form,
+    closeAfterWrite,
+    closeToExercise,
+    editSet,
+    sessionID,
+    exerciseID,
+    setID,
+    targetSet,
+    isUnilateral,
+    isTimed,
+  ])
 
   const remove = () => {
     if (!sessionID || !exerciseID || !setID) return
@@ -173,26 +205,6 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
 
   const number = (targetExercise?.sets?.findIndex((set) => set.id === setID) ?? -1) + 1
   const title = t('setEntry.title', { number })
-
-  const feelingOptions = useMemo(
-    () =>
-      Array.from(FeelsReadable.entries()).map(([value, translationKey]) => {
-        return {
-          label: t(translationKey),
-          value,
-          role: FeelColorRoles[value],
-        }
-      }),
-    [t],
-  )
-
-  const sideOptions = useMemo(
-    () =>
-      Array.from(SidesReadable.entries()).map(([value, translationKey]) => {
-        return { label: t(translationKey), value }
-      }),
-    [t],
-  )
 
   return (
     <>
@@ -214,71 +226,36 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate }: ISetEdit
               )}
             </View>
           )}
-          {isUnilateral && (
-            <form.Field name="side">
-              {(field) => (
-                <View className="mt-4">
-                  <Text className="text-base font-semibold text-content-primary">* {t('label.side')}</Text>
-                  <View className="flex-row flex-wrap gap-2">
-                    {sideOptions.map(({ value, label }) => {
-                      const selected = field.state.value === value
-                      return (
-                        <Pressable
-                          key={value}
-                          accessibilityRole="radio"
-                          accessibilityLabel={label}
-                          accessibilityState={{ checked: selected }}
-                          onPress={() => field.handleChange(value)}
-                          className={`min-h-[48px] grow flex-row items-center justify-center rounded-xl bg-surface-autocomplete px-3 py-2 border ${selected ? 'border-field-checked' : 'border-transparent'}`}
-                        >
-                          <View style={{ width: checkWidth }}>{selected && <Text className="text-lg text-content-primary">✓</Text>}</View>
-                          <Text className="shrink text-center text-lg text-content-primary">{label}</Text>
-                        </Pressable>
-                      )
-                    })}
-                  </View>
-                </View>
-              )}
-            </form.Field>
-          )}
+          {isUnilateral && <SideField form={form} checkWidth={checkWidth} />}
           {isTemplate ? (
             !isUnilateral && <Text className="mt-4 text-content-primary">{t('bodyweight.sideOnly')}</Text>
           ) : (
             <>
               {showHint && (
                 <Text accessibilityLiveRegion="polite" className="mt-3 text-base text-content-primary">
-                  {t(`setEntry.${suggestion.source}`)}
+                  {suggestion ? t(`setEntry.${suggestion.source}`) : t('bodyweight.reused')}
                 </Text>
               )}
-              <MetricInput form={form} suggestion={suggestion?.weight} name="weight" required={targetSet?.weight !== null} />
-              {!isTimed && <MetricInput form={form} name="reps" suggestion={suggestion?.reps} required={targetSet?.reps !== null} />}
-              <form.Field name="feels">
-                {(field) => (
-                  <View className="mt-4">
-                    <Text className="text-base font-semibold text-content-primary">{t('label.feels')}</Text>
-                    <View className="flex-row flex-wrap gap-2">
-                      {feelingOptions.map(({ value, label, role }) => {
-                        const selected = field.state.value === value
-                        return (
-                          <Pressable
-                            key={value}
-                            accessibilityRole="radio"
-                            accessibilityLabel={label}
-                            accessibilityState={{ checked: selected }}
-                            onPress={() => field.handleChange(value)}
-                            className={`min-h-[48px] grow flex-row items-center justify-center rounded-xl bg-surface-autocomplete px-3 py-2 border ${selected ? effortBorderClasses[role] : 'border-transparent'}`}
-                          >
-                            <View style={{ width: checkWidth }}>
-                              {selected && <Text className={`text-base font-bold ${effortTextClasses[role]}`}>✓</Text>}
-                            </View>
-                            <Text className={`shrink text-center text-base font-bold ${effortTextClasses[role]}`}>{label}</Text>
-                          </Pressable>
-                        )
-                      })}
-                    </View>
-                  </View>
-                )}
-              </form.Field>
+              {usesBody ? (
+                <BodyFields
+                  form={form}
+                  rate={rate}
+                  kind={kind}
+                  body={bodyHint?.body}
+                  amount={bodyHint?.amount}
+                  load={bodyLoad}
+                  change={(value) => {
+                    form.setFieldValue('kind', value)
+                    form.setFieldValue('amount', '')
+                  }}
+                />
+              ) : (
+                <MetricInput form={form} suggestion={suggestion?.weight} name="weight" required={targetSet?.weight !== null} />
+              )}
+              {!isTimed && (
+                <MetricInput form={form} name="reps" suggestion={bodyHint?.reps ?? suggestion?.reps} required={targetSet?.reps !== null} />
+              )}
+              <EffortField form={form} checkWidth={checkWidth} />
               <Input form={form} name="comment" className="mt-5" label={t('label.comment')} multiline />
             </>
           )}

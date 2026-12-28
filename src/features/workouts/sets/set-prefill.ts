@@ -1,3 +1,4 @@
+import type { TAdjustment } from '@/global/body-load'
 import type { TSide } from '@/global/constants'
 import type { ISessionProps, ISetProps } from '@/global/types'
 
@@ -24,6 +25,7 @@ export const suggestSet = ({ sessions, sessionID, exerciseID, title, target, tim
     target.planned ||
     !(Number(target.end) >= cutoff) ||
     !Number.isFinite(cutoff) ||
+    target.bodyLoad ||
     target.weight !== undefined ||
     target.reps !== undefined ||
     target.feels !== undefined ||
@@ -58,4 +60,52 @@ export const suggestSet = ({ sessions, sessionID, exerciseID, title, target, tim
     })
   })
   return suggestion
+}
+
+interface IBodySuggestion {
+  body?: string
+  kind?: TAdjustment
+  amount?: string
+  reps?: string
+}
+
+export const suggestBodySet = ({
+  sessions,
+  sessionID,
+  exerciseID,
+  title,
+  target,
+  timed,
+  unilateral,
+  side,
+}: IPrefillRequest): IBodySuggestion | undefined => {
+  const cutoff = Number(target.start)
+  if (target.planned || !Number.isFinite(cutoff) || !(Number(target.end) >= cutoff) || target.weight !== undefined) return
+  const candidates = sessions
+    .flatMap(
+      (session) =>
+        session.exercises?.flatMap(
+          (exercise) =>
+            exercise.sets?.flatMap((set) => {
+              const end = Number(set.end)
+              const local = session.id === sessionID
+              if (set.planned || !(Number(set.start) <= end && end <= cutoff) || (local && exercise.id === exerciseID && set.id === target.id))
+                return []
+              const matches = exercise.title === title && (!unilateral || (!!side && set.side === side))
+              return [{ set, local, matches, end }]
+            }) ?? [],
+        ) ?? [],
+    )
+    .sort((a, b) => Number(b.local) - Number(a.local) || b.end - a.end)
+  const body = candidates.find((x) => x.set.bodyLoad)?.set.bodyLoad?.body
+  const adjustment = candidates.find((x) => x.matches && x.set.bodyLoad)?.set.bodyLoad
+  const reps = candidates.find((x) => x.matches && Number.isFinite(x.set.reps))?.set.reps
+  const values: IBodySuggestion = {}
+  if (!target.bodyLoad && body !== undefined) values.body = String(body)
+  if (!target.bodyLoad && adjustment) {
+    values.kind = adjustment.kind
+    if (adjustment.kind !== 'only') values.amount = String(adjustment.amount)
+  }
+  if (!timed && target.reps === undefined && typeof reps === 'number') values.reps = String(reps)
+  return Object.keys(values).length ? values : undefined
 }

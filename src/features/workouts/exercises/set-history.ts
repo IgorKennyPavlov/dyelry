@@ -13,7 +13,7 @@ export interface IHistoryRow {
 const statusOf = (set: ISetProps, template: boolean, timed: boolean): TStatus => {
   if (template) return 'planned'
   if (!set.end) return set.start ? 'running' : 'planned'
-  return set.weight === undefined || (!timed && set.reps === undefined) ? 'details' : 'completed'
+  return (!set.bodyLoad && set.weight === undefined) || (!timed && set.reps === undefined) ? 'details' : 'completed'
 }
 
 export const setHistory = (

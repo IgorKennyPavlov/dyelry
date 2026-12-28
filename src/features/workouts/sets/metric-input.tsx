@@ -7,16 +7,17 @@ import { formClasses } from '@/global/styles/form-common-styles'
 
 interface IMetricInputProps {
   form: TFormWithField
-  name: 'weight' | 'reps'
+  name: 'weight' | 'reps' | 'body' | 'amount'
+  label?: string
   required: boolean
   suggestion?: string
 }
 
-export const MetricInput = ({ form, name, required, suggestion }: IMetricInputProps) => {
+export const MetricInput = ({ form, name, required, suggestion, label: customLabel }: IMetricInputProps) => {
   const { t, i18n } = useTranslation()
   const { appearance } = useAppAppearance()
-  const weight = name === 'weight'
-  const label = t(weight ? 'setEntry.weight' : 'label.reps')
+  const weight = name !== 'reps'
+  const label = customLabel ?? t(weight ? 'setEntry.weight' : 'label.reps')
   const step = weight ? 2.5 : 1
   const separator = i18n.language.startsWith('ru') ? ',' : '.'
   return (
