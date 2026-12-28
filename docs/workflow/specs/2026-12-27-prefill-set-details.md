@@ -1,6 +1,6 @@
 # Prefill set details from workout history
 
-[Set entry](2026-12-27-redesign-set-entry.md) offers editable weight and reps in fresh Session drafts. Time mode suggests only weight. Templates never request history.
+[Set entry](2026-12-27-redesign-set-entry.md) offers editable weight and reps in fresh Session drafts. Time mode suggests only weight. Templates never request history. Session positions created from Templates use the same lookup after timing. The [bodyweight rules](2026-12-28-prefill-bodyweight-sets.md) source each field independently.
 
 ## Preference
 

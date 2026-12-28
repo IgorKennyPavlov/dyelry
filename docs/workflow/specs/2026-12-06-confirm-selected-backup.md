@@ -4,7 +4,7 @@ ImpEx captures the destination collection and profile when the user taps Import,
 
 ## Import contract
 
-- The loader decodes and validates the backup before showing the prompt. Supported older versions migrate to version 2. Unreadable, invalid, mismatched, or unsupported backups report an import error before confirmation. [Backup loader](../../../src/store/persistent-store/file-system.ts) [Workout file version 2](2026-12-07-track-tension-time.md#workout-file-version-2)
+- The loader decodes and validates the backup before showing the prompt. Supported older versions migrate to [version 3](2026-12-28-track-bodyweight-loads.md). Unreadable, invalid, mismatched, or unsupported backups report an import error before confirmation. [Backup loader](../../../src/store/persistent-store/file-system.ts) [Workout file version 2](2026-12-07-track-tension-time.md#workout-file-version-2)
 - Canceling the picker, choosing Cancel, or dismissing the prompt preserves the stored collection and source file. Confirming uses the decoded contents from that attempt, even if the selected file changes while the prompt is open. Import leaves the source file intact. [Backup loader](../../../src/store/persistent-store/file-system.ts)
 - A profile switch during the picker or confirmation keeps the original destination. The store publishes the replacement to live state only if the captured profile is active. Deleting the captured profile while the import is pending prevents the write, even if the same name is recreated. [Workout store](../../../src/store/persistent-store/create-workout-store.ts)
 - A failed replacement reports an import error and uses the established file recovery path. [Persistent storage](2026-12-06-move-workout-data-to-documents.md)

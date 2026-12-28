@@ -1,6 +1,6 @@
 # Replace workout enums and migrate saved data
 
-The enum migration introduced stable string values in version 1 for Sessions, Templates, and Exercise Data. Version 2 retains those values and applies the same numeric mappings when loading or importing version 0 data. The current file, import, and export rules live in the version 2 contract. [Workout file version 2](2026-12-07-track-tension-time.md#workout-file-version-2) [Workout decoder](../../../src/store/persistent-store/workout-json.ts)
+The enum migration introduced stable string values in version 1 for Sessions, Templates, and Exercise Data. Version 2 retains those values and applies the same numeric mappings when loading or importing version 0 data. The current file, import, and export rules live in the version 3 contract. [Workout file version 3](2026-12-28-track-bodyweight-loads.md#workout-file-version-3) [Workout decoder](../../../src/store/persistent-store/workout-json.ts)
 
 ## Version 1 contract
 

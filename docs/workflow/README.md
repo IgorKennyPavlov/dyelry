@@ -19,23 +19,26 @@ Use Bun for dependency management and project commands where supported. For tool
 
 ## Active stories
 
-- [Mirror app source in unit tests](tasks/2026-12-27-mirror-source-in-unit-tests.md) organizes Bun tests by owner and covers the Library copy regression.
-- [Automate Android workout flows on the Fold7 emulator](tasks/2026-12-27-automate-android-workout-flows.md) adds repeatable end-to-end checks with disposable data.
 - [Control the set timer by voice](stories/2026-12-07-control-set-timer-by-voice/README.md) covers hands-free GO and STOP, stop timing, and gym testing.
-- [Bodyweight training](#bodyweight-training) covers logging, simpler Templates, prefill, reports, backups and a separate history review.
+- [Reconstruct bodyweight history](tasks/2026-12-28-reconstruct-bodyweight-history.md) tracks the private review before any live replacement.
+
+## Test organization
+
+- [Mirror app source in unit tests](specs/2026-12-27-mirror-source-in-unit-tests.md) organizes Bun tests by owner and covers the Library copy regression.
+- [Automate Android workout flows on the Fold7 emulator](specs/2026-12-27-automate-android-workout-flows.md) adds repeatable end-to-end checks with disposable data.
 
 ## Bodyweight training
 
 Keep ordinary weight entry simple. For a bodyweight set, apply the current exercise percentage to body weight, then add the full resistance or subtract the full assistance. Editing the percentage recalculates results. Turning off bodyweight tracking requires confirmation before replacing the separate inputs with a single Weight.
 
-| Order | Story | Outcome | Requires |
+| Order | Item | Outcome | Requires |
 | --- | --- | --- | --- |
-| 1 | [Track bodyweight loads](tasks/2026-12-28-track-bodyweight-loads.md) | Represent body weight and external load separately. Keep older Sessions and Exercise Data restorable. | None |
-| 2 | [Configure bodyweight exercises](tasks/2026-12-28-configure-bodyweight-exercises.md) | Edit the percentage or confirm conversion to ordinary weights when turning tracking off. | 1 |
-| 3 | [Log bodyweight sets](tasks/2026-12-28-log-bodyweight-sets.md) | Enter body weight, choose the adjustment and locate sets with negative effective loads. | 1, 2 |
-| 4 | [Simplify workout Templates](tasks/2026-12-28-plan-bodyweight-sets.md) | Keep exercise order, set count and side. Use workout history for weights and reps. | 1 |
-| 5 | [Prefill bodyweight sets](tasks/2026-12-28-prefill-bodyweight-sets.md) | Reuse body weight across exercises and match adjustments by exercise and side. | 3, 4 |
-| 6 | [Report bodyweight progress](tasks/2026-12-28-report-bodyweight-progress.md) | Calculate effective load the same way for reconstructed and new sets. | 1, 3 |
+| 1 | [Track bodyweight loads](specs/2026-12-28-track-bodyweight-loads.md) | Represent body weight and external load separately. Keep older Sessions and Exercise Data restorable. | None |
+| 2 | [Configure bodyweight exercises](specs/2026-12-28-configure-bodyweight-exercises.md) | Edit the percentage or confirm conversion to ordinary weights when turning tracking off. | 1 |
+| 3 | [Log bodyweight sets](specs/2026-12-28-log-bodyweight-sets.md) | Enter body weight, choose the adjustment and locate sets with negative effective loads. | 1, 2 |
+| 4 | [Simplify workout Templates](specs/2026-12-28-plan-bodyweight-sets.md) | Keep exercise order, set count and side. Use workout history for weights and reps. | 1 |
+| 5 | [Prefill bodyweight sets](specs/2026-12-28-prefill-bodyweight-sets.md) | Reuse body weight across exercises and match adjustments by exercise and side. | 3, 4 |
+| 6 | [Report bodyweight progress](specs/2026-12-28-report-bodyweight-progress.md) | Calculate effective load the same way for reconstructed and new sets. | 1, 3 |
 | 7 | [Reconstruct bodyweight history](tasks/2026-12-28-reconstruct-bodyweight-history.md) | Review the cleaned datasets case by case and rehearse a one-time local conversion on a copy. | Start with the inventory. Rehearsal needs 1 and 6. |
 
 The history inventory can begin independently of the app work. Logging new workouts and restoring Sessions and Exercise Data must work without reconstructing past workouts. Before releasing the new set editor, verify that saving, restoring and reporting preserve the meaning of each recorded set. Copies to Templates carry only the workout structure. Use synthetic records for development and keep personal files outside the repository.
