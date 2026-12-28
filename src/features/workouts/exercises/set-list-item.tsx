@@ -7,7 +7,7 @@ import type { IHistoryRow } from './set-history'
 import { effortTextClasses } from '../effort-styles'
 
 import { LoadWarning } from '@/components/load-warning'
-import { effectiveLoad } from '@/global/body-load'
+import { effectiveLoad, loadFormula } from '@/global/body-load'
 import { FeelsReadable, FeelColorRoles, SidesReadable } from '@/global/constants'
 import { getCompletedSetSeconds, getIntervalSeconds } from '@/global/helpers'
 import { loadIssues } from '@/global/load-issues'
@@ -25,7 +25,7 @@ interface ISetListItemProps {
 }
 
 export const SetListItem = ({ selected, row, isTimed, open, session, exerciseID }: ISetListItemProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { set, number, status, restSeconds } = row
   const liveSince = selected && status === 'details' ? undefined : row.liveSince
   const [now, setNow] = useState(() => new Date())
@@ -73,6 +73,11 @@ export const SetListItem = ({ selected, row, isTimed, open, session, exerciseID 
         <View className="flex-1">
           <Text className="text-content-primary text-base font-bold">{t(`workout.${status}`)}</Text>
           {!!metrics && <Text className="text-content-primary text-base tabular-nums">{metrics}</Text>}
+          {set.bodyLoad && (
+            <Text className="text-content-primary text-base tabular-nums">
+              {typeof rate === 'number' ? loadFormula(set.bodyLoad, rate, i18n.language) : t('bodyweight.unavailable')}
+            </Text>
+          )}
           <View className="flex-row flex-wrap gap-x-3">
             {set.feels !== undefined && <Text className={effortTextClasses[FeelColorRoles[set.feels]]}>{t(FeelsReadable.get(set.feels) ?? '')}</Text>}
             {rest !== undefined && rest >= 0 && (

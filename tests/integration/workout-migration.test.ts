@@ -1438,13 +1438,13 @@ describe('weekly targets in the profile index', () => {
 })
 
 describe('bodyweight conversion', () => {
-  const setup = async () => {
+  const setup = async (amount = 10) => {
     const { previewConversion } = await import('@/store/persistent-store/convert-loads')
     const a = seedFile(
       SESSIONS,
       raw(
         SESSIONS,
-        [{ id: 's', exercises: [{ id: 'e', title: 'Dip', sets: [{ id: 'm', bodyLoad: { kind: 'assisted', body: 80, amount: 10 } }] }] }],
+        [{ id: 's', exercises: [{ id: 'e', title: 'Dip', sets: [{ id: 'm', bodyLoad: { kind: 'assisted', body: 80, amount } }] }] }],
         WORKOUT_VERSION,
       ),
     )
@@ -1462,6 +1462,12 @@ describe('bodyweight conversion', () => {
     useSessionsStore.getState().editSession('s', { title: 'Later' })
     expect(preview.confirm()).toBe(false)
     expect(useExerciseDataStore.getState().exerciseData.Dip.bodyWeightRate).toBe(65)
+  })
+  test('preview identifies signed weights before their reporting behavior changes', async () => {
+    const { preview } = await setup(55)
+    expect(preview.excluded).toMatchObject([{ sessionID: 's', exerciseID: 'e', setID: 'm', kg: -3 }])
+    expect(preview.confirm()).toBe(true)
+    expect(useSessionsStore.getState().sessions[0].exercises?.[0].sets).toEqual([{ id: 'm', weight: -3 }])
   })
   test('confirmed conversion survives export and reload', async () => {
     const { preview } = await setup()

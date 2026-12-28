@@ -62,7 +62,11 @@ export const suggestSet = ({ sessions, sessionID, exerciseID, title, target, tim
   return suggestion
 }
 
+type THintSource = ISuggestion['source']
 interface IBodySuggestion {
+  bodySource?: THintSource
+  adjustmentSource?: THintSource
+  repsSource?: THintSource
   body?: string
   kind?: TAdjustment
   amount?: string
@@ -97,15 +101,24 @@ export const suggestBodySet = ({
         ) ?? [],
     )
     .sort((a, b) => Number(b.local) - Number(a.local) || b.end - a.end)
-  const body = candidates.find((x) => x.set.bodyLoad)?.set.bodyLoad?.body
-  const adjustment = candidates.find((x) => x.matches && x.set.bodyLoad)?.set.bodyLoad
-  const reps = candidates.find((x) => x.matches && Number.isFinite(x.set.reps))?.set.reps
+  const mass = candidates.find((x) => x.set.bodyLoad)
+  const adjustment = candidates.find((x) => x.matches && x.set.bodyLoad)
+  const repetitions = candidates.find((x) => x.matches && Number.isFinite(x.set.reps))
+  const source = (local: boolean): THintSource => (local ? 'sameSession' : 'previousSession')
   const values: IBodySuggestion = {}
-  if (!target.bodyLoad && body !== undefined) values.body = String(body)
-  if (!target.bodyLoad && adjustment) {
-    values.kind = adjustment.kind
-    if (adjustment.kind !== 'only') values.amount = String(adjustment.amount)
+  if (!target.bodyLoad && mass?.set.bodyLoad) {
+    values.body = String(mass.set.bodyLoad.body)
+    values.bodySource = source(mass.local)
   }
-  if (!timed && target.reps === undefined && typeof reps === 'number') values.reps = String(reps)
+  if (!target.bodyLoad && adjustment?.set.bodyLoad) {
+    const load = adjustment.set.bodyLoad
+    values.kind = load.kind
+    values.adjustmentSource = source(adjustment.local)
+    if (load.kind !== 'only') values.amount = String(load.amount)
+  }
+  if (!timed && target.reps === undefined && typeof repetitions?.set.reps === 'number') {
+    values.reps = String(repetitions.set.reps)
+    values.repsSource = source(repetitions.local)
+  }
   return Object.keys(values).length ? values : undefined
 }

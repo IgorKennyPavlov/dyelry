@@ -95,9 +95,23 @@ test('body measurements cross exercises while adjustments and reps respect the s
       ]),
     ],
   }
-  expect(suggestBodySet(options)).toEqual({ body: '81' })
-  expect(suggestBodySet({ ...options, side: 'Left' })).toEqual({ body: '81', kind: 'weighted', amount: '15', reps: '11' })
-  expect(suggestBodySet({ ...options, side: 'Right', timed: true })).toEqual({ body: '81', kind: 'assisted', amount: '10' })
+  expect(suggestBodySet(options)).toEqual({ bodySource: 'sameSession', body: '81' })
+  expect(suggestBodySet({ ...options, side: 'Left' })).toEqual({
+    bodySource: 'sameSession',
+    body: '81',
+    adjustmentSource: 'previousSession',
+    repsSource: 'previousSession',
+    kind: 'weighted',
+    amount: '15',
+    reps: '11',
+  })
+  expect(suggestBodySet({ ...options, side: 'Right', timed: true })).toEqual({
+    bodySource: 'sameSession',
+    body: '81',
+    adjustmentSource: 'previousSession',
+    kind: 'assisted',
+    amount: '10',
+  })
   expect(suggestBodySet({ ...options, side: 'Left', target: { ...target, weight: 90 } })).toBeUndefined()
 })
 test('only is explicit and overrides old adjustments, even when reps come from an earlier set', () => {
@@ -109,6 +123,18 @@ test('only is explicit and overrides old adjustments, even when reps come from a
       row(105, { weight: undefined, bodyLoad: { kind: 'only', body: 86 } }),
     ]),
   ]
-  expect(suggestBodySet({ ...request, sessions })).toEqual({ body: '84', kind: 'only', reps: '9' })
-  expect(suggestBodySet({ ...request, sessions, target: { ...target, reps: 12 } })).toEqual({ body: '84', kind: 'only' })
+  expect(suggestBodySet({ ...request, sessions })).toEqual({
+    bodySource: 'sameSession',
+    adjustmentSource: 'sameSession',
+    body: '84',
+    kind: 'only',
+    repsSource: 'sameSession',
+    reps: '9',
+  })
+  expect(suggestBodySet({ ...request, sessions, target: { ...target, reps: 12 } })).toEqual({
+    bodySource: 'sameSession',
+    adjustmentSource: 'sameSession',
+    body: '84',
+    kind: 'only',
+  })
 })

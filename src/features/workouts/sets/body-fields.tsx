@@ -1,5 +1,6 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { useTranslation } from 'react-i18next'
-import { Pressable, Text, View } from 'react-native'
+import { Alert, Pressable, Text, View } from 'react-native'
 
 import { MetricInput } from './metric-input'
 
@@ -49,12 +50,23 @@ export const BodyFields = ({ form, kind, change, body, amount, load, rate }: IBo
           required
         />
       )}
-      <Text accessibilityLiveRegion="polite" className="mt-3 text-lg font-semibold text-content-primary">
-        {typeof rate !== 'number'
-          ? t('bodyweight.unavailable')
-          : `${t('bodyweight.load')} (${rate}%) · ${kg === undefined ? '--' : t('workout.kg', { value: kg.toLocaleString(i18n.language, { maximumFractionDigits: 6 }) })}`}
-      </Text>
-      {kg !== undefined && kg < 0 && <Text className="mt-2 text-base text-content-primary">{t('bodyweight.negative')}</Text>}
+      <View className="mt-3 flex-row items-center">
+        <Text accessibilityLiveRegion="polite" className="flex-1 text-lg font-semibold text-content-primary">
+          {typeof rate !== 'number'
+            ? t('bodyweight.unavailable')
+            : `${t('bodyweight.load')} (${rate}%) · ${kg === undefined ? '--' : t('workout.kg', { value: kg.toLocaleString(i18n.language, { maximumFractionDigits: 6 }) })}`}
+        </Text>
+        {kg !== undefined && kg < 0 && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('bodyweight.warning')}
+            className="min-h-[48px] min-w-[48px] items-center justify-center"
+            onPress={() => Alert.alert(t('bodyweight.warning'), t('bodyweight.negative'))}
+          >
+            <Ionicons name="information-circle-outline" size={28} className="!text-action-danger" />
+          </Pressable>
+        )}
+      </View>
     </>
   )
 }

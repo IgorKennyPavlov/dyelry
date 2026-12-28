@@ -112,10 +112,17 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
   )
   const kind = draft.kind ?? bodyHint?.kind ?? 'only'
   const bodyLoad = usesBody ? readBodyDraft(kind, draft.body ?? bodyHint?.body, draft.amount ?? bodyHint?.amount) : undefined
-  const showHint =
-    (suggestion && (draft.weight === undefined || (!isTimed && draft.reps === undefined))) ||
-    (bodyHint &&
-      ((bodyHint.body && draft.body === undefined) || (bodyHint.kind && draft.kind === undefined) || (bodyHint.reps && draft.reps === undefined)))
+  const hints =
+    suggestion && (draft.weight === undefined || (!isTimed && draft.reps === undefined))
+      ? [t(`setEntry.${suggestion.source}`)]
+      : (['sameSession', 'previousSession'] as const).flatMap((source) => {
+          const fields = [
+            bodyHint?.bodySource === source && draft.body === undefined && t('bodyweight.body'),
+            bodyHint?.adjustmentSource === source && draft.kind === undefined && draft.amount === undefined && t('bodyweight.' + kind),
+            bodyHint?.repsSource === source && draft.reps === undefined && t('label.reps'),
+          ].filter(Boolean)
+          return fields.length ? [t(`setEntry.${source}`) + ' · ' + fields.join(', ')] : []
+        })
 
   const closeToExercise = useCallback(
     () =>
@@ -234,9 +241,9 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
             !isUnilateral && <Text className="mt-4 text-content-primary">{t('bodyweight.sideOnly')}</Text>
           ) : (
             <>
-              {showHint && (
+              {hints.length > 0 && (
                 <Text accessibilityLiveRegion="polite" className="mt-3 text-base text-content-primary">
-                  {suggestion ? t(`setEntry.${suggestion.source}`) : t('bodyweight.reused')}
+                  {hints.join('\n')}
                 </Text>
               )}
               {usesBody ? (

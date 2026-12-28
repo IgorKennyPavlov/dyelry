@@ -4,6 +4,7 @@ import { replaceLoadFiles } from './store-files'
 import { getActiveUsername, useUsersStore } from './users-store'
 
 import { convertBodyLoads } from '@/global/body-load'
+import { loadIssues } from '@/global/load-issues'
 import type { IExerciseDataProps } from '@/global/types'
 
 export const previewConversion = (title: string, changes: Partial<IExerciseDataProps>) => {
@@ -31,5 +32,6 @@ export const previewConversion = (title: string, changes: Partial<IExerciseDataP
     data.publish()
     return true
   }
-  return { count, affected, example, rate, confirm }
+  const excluded = loadIssues(source.sessions, settings.exerciseData, { title })
+  return { count, affected, example, rate, excluded, confirm }
 }

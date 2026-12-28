@@ -37,7 +37,7 @@ interface IExerciseDataEditorProps {
 
 export const ExerciseDataEditor = ({ exerciseTitle, fromProgress }: IExerciseDataEditorProps) => {
   const router = useRouter()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
   const { [EXERCISE_DATA]: exercises, addExerciseData, editExerciseData, deleteExerciseData } = useExerciseDataStore()
 
@@ -206,13 +206,25 @@ export const ExerciseDataEditor = ({ exerciseTitle, fromProgress }: IExerciseDat
       {preview && (
         <DestructiveDialog
           title={t('bodyweight.title')}
-          message={t('bodyweight.message', {
-            title: exerciseTitle,
-            count: preview.count,
-            sessions: preview.affected,
-            rate: preview.rate,
-            example: preview.example,
-          })}
+          message={[
+            t('bodyweight.message', {
+              title: exerciseTitle,
+              count: preview.count,
+              sessions: preview.affected,
+              rate: preview.rate,
+              example: preview.example,
+            }),
+            ...(preview.excluded.length
+              ? [
+                  t('bodyweight.conversionWarning'),
+                  ...preview.excluded.map(({ date, session, number, kg }) =>
+                    [date?.toLocaleDateString(i18n.language), session, '#' + number, t('workout.kg', { value: Number(kg.toPrecision(12)) })]
+                      .filter(Boolean)
+                      .join(' · '),
+                  ),
+                ]
+              : []),
+          ].join('\n')}
           action={t('bodyweight.confirm')}
           onCancel={() => setPreview(undefined)}
           onConfirm={() => {
