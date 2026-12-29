@@ -1,5 +1,6 @@
-import { TrainingRoot } from '@/components/training-root'
-import { ExerciseData } from '@/features/exercise-data/exercise-data'
+import { ExerciseData } from './exercise-data'
+
+import { TrainingRoot } from '@/app/components/training-root'
 
 export const ExercisesScreen = () => (
   <TrainingRoot titleKey="library" section="exercise-data">

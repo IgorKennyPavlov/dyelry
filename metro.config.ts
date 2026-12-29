@@ -9,4 +9,4 @@ const require = createRequire(import.meta.url)
 const withNativeWind: (config: MetroConfig, options: TNativeWindOptions) => MetroConfig = require('nativewind/metro').withNativeWind
 
 const config = getDefaultConfig(import.meta.dirname)
-export default withNativeWind(config, { input: './src/global/global.css' })
+export default withNativeWind(config, { input: './src/shared/styles/global.css' })

@@ -3,8 +3,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { ProgressScreen } from './progress-screen'
 import { ReviewSetScreen } from './review-set-screen'
 
-import { nestedStackScreenOptions } from '@/components/nested-stack-header'
-import { ExerciseDataEditor } from '@/features/exercise-data/exercise-data-editor'
+import { nestedStackScreenOptions } from '@/app/components/nested-stack-header'
+import { ExerciseDataEditor } from '@/app/exercise-data-editor/exercise-data-editor'
 
 export const ProgressStack = createNativeStackNavigator({
   screenOptions: nestedStackScreenOptions,

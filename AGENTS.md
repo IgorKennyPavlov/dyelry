@@ -4,10 +4,11 @@ Keep project contexts separate. Describe DYELry’s decisions and conventions on
 
 ## Native app conventions
 
-- Keep Expo Router routes and layouts in `src/app/`. Place feature-owned components and their private companions under the closest owner in `src/features/<feature>/`. Keep reusable UI shared across features in `src/components/` and use one component per module.
-- Keep NativeWind classes with the component that uses them. Put styles that multiple components share in `src/global/styles/`.
+- Declare React Navigation stacks and tabs beside their screens in `src/app/`. Keep a component's private children and helpers in its own directory. Place shared code at the nearest common owner. Sessions and Templates share `src/app/workouts/`. Use one component per module.
+- Keep cross-screen UI and utilities that do not depend on app screens in `src/shared/`. Use `src/store/` for state and persistence, `plugins/` for native configuration and `publishing/google-play/` for listing assets.
+- Keep NativeWind classes with the component that uses them. Put styles that multiple components share in `src/shared/styles/`.
 - Use TanStack Form for editable drafts. Validate with Zod at Save before writing to the store. Keep navigation state, modal visibility, and browse-only inputs with their existing owners.
-- Use kebab-case for regular source filenames. Follow Expo Router’s naming under `src/app/`, including `_layout.tsx`, route groups such as `(tabs)`, and dynamic segments such as `[sessionID]`.
+- Use kebab-case for source filenames, including screens and navigators.
 - Name project interfaces with `I` followed by PascalCase, such as `ISessionProps`, and type aliases with `T` followed by PascalCase, such as `TInterval`. If a specific declaration name is required, name the library and explain its requirement at that declaration. Scope any necessary ESLint suppression to the declaration.
 - In authored TypeScript under `src/`, declare object shapes in named interfaces or directly on the right-hand side of named type aliases. Give nested object shapes their own names.
 - Import values and types from their defining modules. Use `@/` across owners and for paths that would start with `../../`. Keep short relative imports within an owner. Keep initialization imports explicit and export only locally defined values and types.

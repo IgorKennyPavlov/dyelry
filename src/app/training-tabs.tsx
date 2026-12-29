@@ -9,7 +9,7 @@ import { LibraryTabs } from './library/library-tabs'
 import { ProgressStack } from './progress/progress-stack'
 import { SessionsStack } from './sessions/sessions-stack'
 
-import { useAppAppearance } from '@/global/appearance/appearance-provider'
+import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 
 const icons = { Sessions: 'calendar-outline', Library: 'library-outline', Progress: 'bar-chart-outline' } as const
 const titles = { Sessions: 'header.sessionList', Library: 'header.library', Progress: 'header.stats' } as const

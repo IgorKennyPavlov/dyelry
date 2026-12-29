@@ -1,5 +1,6 @@
-import { TrainingRoot } from '@/components/training-root'
-import { SessionList } from '@/features/workouts/session/session-list'
+import { SessionList } from './session-list/session-list'
+
+import { TrainingRoot } from '@/app/components/training-root'
 
 export const SessionsScreen = () => (
   <TrainingRoot titleKey="sessionList">

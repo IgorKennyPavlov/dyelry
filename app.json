@@ -32,7 +32,7 @@
     "plugins": [
       "expo-localization",
       "@react-native-community/datetimepicker",
-      "./src/global/appearance/with-android-appearance.ts",
+      "./plugins/with-android-appearance.ts",
       [
         "expo-splash-screen",
         {
@@ -41,7 +41,7 @@
           "backgroundColor": "#1e201f"
         }
       ],
-      "./src/global/with-android-offline-release.ts"
+      "./plugins/with-android-offline-release.ts"
     ],
     "extra": {
       "eas": {

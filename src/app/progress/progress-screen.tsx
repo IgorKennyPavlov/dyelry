@@ -3,17 +3,18 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AppState, View, Text, Pressable, Keyboard, BackHandler } from 'react-native'
 
-import { TrainingRoot } from '@/components/training-root'
-import { MuscleOverview } from '@/features/stats/muscle-overview'
-import { summarizeMuscles } from '@/features/stats/muscle-summary'
-import { getPeriodRange, isComparisonPeriod, midnight, selectSessions } from '@/features/stats/period'
-import type { TPeriod } from '@/features/stats/period'
-import { PeriodSelector } from '@/features/stats/period-selector'
-import { Reports } from '@/features/stats/reports'
-import { getReport } from '@/features/stats/weekly-stats'
+import { ExerciseOverview } from './exercises/exercise-overview'
+import { MuscleOverview } from './muscles/muscle-overview'
+import { summarizeMuscles } from './muscles/muscle-summary'
+import { getPeriodRange, isComparisonPeriod, midnight, selectSessions } from './period/period'
+import type { TPeriod } from './period/period'
+import { PeriodSelector } from './period/period-selector'
+import { getReport } from './report/workload'
+
+import { TrainingRoot } from '@/app/components/training-root'
+import { useExerciseDataStore } from '@/store/exercise-data-store'
 import { SESSIONS, EXERCISE_DATA } from '@/store/keys'
-import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-store'
-import { useSessionsStore } from '@/store/persistent-store/sessions-store'
+import { useSessionsStore } from '@/store/sessions-store'
 
 export const ProgressScreen = () => {
   const { t, i18n } = useTranslation()
@@ -93,7 +94,7 @@ export const ProgressScreen = () => {
         />
       </View>
       <View className={exercises ? 'flex-1' : 'hidden'}>
-        <Reports
+        <ExerciseOverview
           sessions={sessions}
           range={range}
           exerciseData={describedExercises}

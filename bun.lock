@@ -13,7 +13,6 @@
         "@react-navigation/elements": "2.9.49",
         "@react-navigation/native": "7.5.5",
         "@react-navigation/native-stack": "7.22.0",
-        "@react-navigation/routers": "7.6.6",
         "@tanstack/react-form": "1.33.6",
         "expo": "58.0.26",
         "expo-checkbox": "58.0.2",
@@ -47,6 +46,7 @@
       "devDependencies": {
         "@babel/core": "7.29.21",
         "@eslint/compat": "2.1.1",
+        "@react-navigation/routers": "7.6.6",
         "@types/react": "19.3.4",
         "@typescript-eslint/utils": "8.76.0",
         "bun-types": "1.5.0",

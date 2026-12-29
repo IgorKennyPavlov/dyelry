@@ -1,5 +1,6 @@
-import { TrainingRoot } from '@/components/training-root'
-import { TemplateList } from '@/features/workouts/template/template-list'
+import { TemplateList } from './template-list'
+
+import { TrainingRoot } from '@/app/components/training-root'
 
 export const TemplatesScreen = () => (
   <TrainingRoot titleKey="library" section="template">

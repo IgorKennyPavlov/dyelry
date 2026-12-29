@@ -1,9 +1,9 @@
 import { ScrollView } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { AppearanceSettings } from '@/features/settings/appearance-settings'
-import { LanguageSettings } from '@/features/settings/language-settings'
-import { PrefillSettings } from '@/features/settings/prefill-settings'
+import { AppearanceSettings } from './appearance-settings'
+import { LanguageSettings } from './language-settings'
+import { PrefillSettings } from './prefill-settings'
 
 export const SettingsScreen = () => {
   const { bottom } = useSafeAreaInsets()

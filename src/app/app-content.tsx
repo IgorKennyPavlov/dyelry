@@ -3,14 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { StatusBar, Text, View } from 'react-native'
 
 import { Navigation } from './root-stack'
+import { prefillReady } from './settings/prefill-preference'
 
-import { ActionButton } from '@/components/action-button'
-import { prefillReady } from '@/features/settings/prefill-preference'
-import { useAppAppearance } from '@/global/appearance/appearance-provider'
-import { useHydrated } from '@/global/hooks/use-hydrated'
-import { i18nReady } from '@/global/i18n/i18n'
+import { useAppAppearance } from '@/shared/appearance/appearance-provider'
+import { ActionButton } from '@/shared/components/action-button'
+import { useHydrated } from '@/shared/hooks/use-hydrated'
+import { i18nReady } from '@/shared/i18n/i18n'
 
-import '@/global/global.css'
+import '@/shared/styles/global.css'
 
 export const AppContent = () => {
   const { appearance, navigation } = useAppAppearance()
