@@ -12,7 +12,7 @@ from xml.etree import ElementTree
 
 PACKAGE = "com.ipdev.dyelry.e2e"
 AVD = "Fold7_DYELry_E2E"
-FLOWS = ("copy", "fresh", "cancel", "search", "bodyweight")
+FLOWS = ("copy", "fresh", "cancel", "search", "bodyweight", "draft", "progress")
 SOURCE = "Alpha"
 COPY = "Alpha(copy)"
 
@@ -92,11 +92,12 @@ class Device:
         self.shell("wm", "density", "420")
         self.shell("settings", "put", "system", "font_scale", "1" if width == "cover" else "1.3")
         self.shell("cmd", "uimode", "night", "yes" if width == "cover" else "no")
-        seed = bodyweight_fixture() if flow == "bodyweight" else fixture()
+        assisted = flow in ("bodyweight", "progress")
+        seed = bodyweight_fixture() if assisted else fixture()
         for name, entries in seed.items():
             key = name if name == "users" else name + "-QA"
             directory = f"files/dyelry/{key}"
-            payload = json.dumps({"version": 0 if name == "users" else (3 if flow == "bodyweight" else 2), "state": {name: entries}})
+            payload = json.dumps({"version": 0 if name == "users" else (3 if assisted else 2), "state": {name: entries}})
             self.shell("run-as", PACKAGE, "mkdir", "-p", directory)
             self.adb("shell", "-T", "run-as", PACKAGE, "sh", "-c",
                      f"'cat > {directory}/{key}.json'", data=payload.encode())
@@ -113,7 +114,12 @@ class Device:
         tree = ElementTree.fromstring(xml[xml.index("<?xml"):xml.index("</hierarchy>")+12])
         return [node.attrib for node in tree.iter("node") if node.get("package") == PACKAGE]
 
-    def wait(self, label, field=False, selected=False, checked=None):
+    def wait(self, label, field=False, selected=False, checked=None, exact=False):
+        def matches(value):
+            if exact:
+                return value.casefold() == label.casefold()
+            return value == label or value.startswith((label + " ", label + ","))
+
         self.step = f"expected {'selected ' if selected else ''}{label}"
         deadline = time.monotonic() + 15
         while time.monotonic() < deadline:
@@ -127,8 +133,7 @@ class Device:
                     continue
                 if checked is not None and n.get("checked") != str(checked).lower():
                     continue
-                if any(s == label or s.startswith(label + " ") or s.startswith(label + ",")
-                       for s in (n["text"], n["content-desc"])):
+                if matches(n["text"]) or matches(n["content-desc"]):
                     left, top, right, bottom = bounds(n)
                     if right > left and bottom > top:
                         return n
@@ -145,8 +150,8 @@ class Device:
                         break
         raise RuntimeError(f"{self.step}, found {self.last}")
 
-    def tap(self, label, field=False):
-        node = self.wait(label, field)
+    def tap(self, label, field=False, exact=False):
+        node = self.wait(label, field, exact=exact)
         x, y, right, bottom = bounds(node)
         self.shell("input", "tap", str((x+right)//2), str((y+bottom)//2))
 
@@ -200,7 +205,47 @@ class Device:
                 "Expected exactly one ordinary weight after confirmation")
         require("bodyWeightRate" not in self.read("exerciseData")["Bench"], "Stale percentage")
 
+    def draft(self):
+        self.tap("Edit Alpha,")
+        self.type(SOURCE, "Draft")
+        self.wait("AlphaDraft", field=True)
+        self.tap("Progress")
+        self.wait("Muscles")
+        self.shell("input", "keyevent", "BACK")
+        self.wait("AlphaDraft", field=True)
+        self.shell("input", "keyevent", "BACK")
+        self.wait("Discard unsaved changes?")
+        self.tap("Cancel", exact=True)
+        self.wait("AlphaDraft", field=True)
+        self.shell("input", "keyevent", "BACK")
+        self.tap("Discard", exact=True)
+        self.wait("Edit Alpha,")
+        require(self.read("sessions") == fixture()["sessions"], "Discard changed the saved Session")
+
+    def progress(self):
+        self.tap("Progress")
+        self.wait("Muscles")
+        self.tap("Volume")
+        self.tap("Incomplete weight results.")
+        self.tap("80 × 65% - 55 = -3 kg")
+        self.wait("Body weight (kg)")
+        self.shell("input", "keyevent", "BACK")
+        self.wait("Volume", selected=True)
+        self.tap("Exercises")
+        self.tap("Bench")
+        self.wait("Max weight")
+        self.shell("input", "keyevent", "BACK")
+        self.wait("Exercises", selected=True)
+        self.shell("input", "keyevent", "BACK")
+        self.wait("Edit Alpha,")
+
     def run(self, flow):
+        if flow == "draft":
+            self.draft()
+            return
+        if flow == "progress":
+            self.progress()
+            return
         if flow == "bodyweight":
             self.bodyweight()
             return

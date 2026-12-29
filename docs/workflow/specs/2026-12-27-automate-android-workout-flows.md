@@ -10,6 +10,9 @@ Before clearing QA storage, verify the explicit emulator serial, AVD name, boot 
 - Cancel deletion and compare the saved Session after a cold start. Search beyond the first ten Templates, open the matching row and return with Android Back.
 - Correct an assisted set from the warning list. Verify the persisted measurements, cancel conversion, then confirm it and check the ordinary weight after restart. Use a storage check while the rest timer is running. Scroll clipped controls into view before tapping.
 
+- Leave a dirty Session editor for Progress. Use Android Back to restore the draft. Check Cancel and Discard and verify the saved title.
+- Open a negative-load set from Progress and return to Volume. Inspect its exercise chart and use Android Back to return to the list, then Sessions.
+
 ## Verification
 
 On the Fold7 cover and a 320 dp display with enlarged text all five flows passed twice against the app source at [`acd184c`](https://github.com/IgorKennyPavlov/dyelry/commit/6417519a2a28c4516c8a7cfbb076e1fc3c061dc2 "Same files at 6417519a2a") (20 passes). The serial guard also rejected a non-emulator target before setup. The former navigation action failed on selected Exercises when Templates was expected. The corrected isolated copy and search flows passed. Bodyweight conversion passed on both widths. Touch comfort, appearance, TalkBack and iOS require separate checks.
