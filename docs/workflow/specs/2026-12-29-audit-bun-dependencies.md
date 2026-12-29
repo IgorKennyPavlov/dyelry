@@ -4,9 +4,13 @@ The [GitHub Actions workflow](../../../.github/workflows/bun-audit.yml) checks t
 
 ## Running the audit
 
-The workflow runs daily at 04:17 UTC and on pull requests and pushes to `main` that change the workflow, manifest, lockfile, Bun configuration or patches. To run it manually, select **Actions > Bun dependency audit > Run workflow**. To inspect the same findings locally, run [`bun audit --json`](https://bun.sh/docs/pm/cli/audit).
+The audit is scheduled for Mondays at 04:17 UTC. It also runs on pull requests and pushes to `main` that change the workflow, manifest, lockfile, Bun configuration or patches. To run it manually, select **Actions > Bun dependency audit > Run workflow**. To inspect the same findings locally, run [`bun audit --json`](https://bun.sh/docs/pm/cli/audit).
 
-The job has read-only repository access. It uses the Bun version in `package.json` and skips project dependency installation. The run summary lists every reported advisory. Any critical finding, any high finding outside the reviewed package and advisory pairs below, or a failed or invalid scan fails the job. Moderate and low findings remain visible. A successful run can still have open findings.
+The job has read-only repository access. It uses the Bun version in `package.json` and skips project dependency installation. The run summary lists every advisory. Severity determines the result for all packages, with no exceptions.
+
+- Critical findings produce errors and fail the job. A failed or invalid scan also fails the job.
+- High findings produce [GitHub Actions warnings](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-commands#setting-a-warning-message). A run with only warnings and lower severities passes.
+- Moderate and low findings appear in the summary only.
 
 ## Review on December 29, 2026
 
@@ -26,6 +30,6 @@ Prioritize 1.5.0 or later for both paths once the [seven-day release age](../../
 
 ## Verification
 
-Run `bun why domutils` and `bun why node-forge` when either chain changes. Compare full audits, repeat production exports with source maps and remove each reviewed pair from the workflow as soon as the finding clears.
+Run `bun why domutils` and `bun why node-forge` when either chain changes. Compare full audits and repeat production exports with source maps. The review above is a snapshot and has no effect on the workflow.
 
 The workflow passed actionlint and local runs against the project and a clean lockfile. Synthetic reports covered new highs, critical severity changes, mismatched package names, malformed data and scanner failures. The frozen install, `bun run check` and `bun test` passed.

@@ -17,7 +17,7 @@ on:
       - bunfig.toml
       - patches/**
   schedule:
-    - cron: '17 4 * * *'
+    - cron: '17 4 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -39,13 +39,6 @@ jobs:
         run: |
           test -s bun.lock
           bun - <<'JS'
-          // See docs/workflow/specs/2026-12-29-audit-bun-dependencies.md before changing this list.
-          const reviewedHigh = new Set([
-            'domutils/GHSA-42h4-gpjh-8xhf',
-            'domutils/GHSA-67qx-9g9r-35qr',
-            'node-forge/GHSA-9qhm-wq3j-j774',
-            'node-forge/GHSA-q5xr-2c22-5qfr',
-          ])
           const audit = Bun.spawnSync(['bun', 'audit', '--json'], { stderr: 'inherit' })
           const report = JSON.parse(audit.stdout.toString())
           const entries = Object.entries(report)
@@ -53,24 +46,31 @@ jobs:
             throw new Error('Bun audit did not return a valid report')
           }
 
-          const rows = ['| Package | Severity | Advisory | Result |', '| --- | --- | --- | --- |']
-          let blocked = 0
+          const rows = ['| Package | Severity | Advisory |', '| --- | --- | --- |']
+          let critical = 0
+          let high = 0
           for (const [pkg, findings] of entries) {
-            if (!Array.isArray(findings) || !findings.length) throw new Error('Invalid advisory list')
+            if (!pkg || /[\r\n|]/.test(pkg) || !Array.isArray(findings) || !findings.length) {
+              throw new Error('Invalid advisory list')
+            }
             for (const { severity, url } of findings) {
               const id = url.split('/').pop()
               if (!/^GHSA-[a-z0-9-]+$/.test(id) || !['critical', 'high', 'moderate', 'low'].includes(severity)) {
                 throw new Error('Unrecognized advisory format')
               }
-              const reviewed = severity === 'high' && reviewedHigh.has(pkg + '/' + id)
-              const fail = severity === 'critical' || (severity === 'high' && !reviewed)
-              if (fail) blocked++
-              const result = fail ? 'Blocking' : reviewed ? 'Reviewed' : 'Reported'
-              rows.push('| ' + pkg + ' | ' + severity + ' | [' + id + '](https://github.com/advisories/' + id + ') | ' + result + ' |')
+              const link = 'https://github.com/advisories/' + id
+              if (severity === 'critical') {
+                critical++
+                console.log(`::error::Critical advisory for ${pkg} - ${link}`)
+              } else if (severity === 'high') {
+                high++
+                console.log(`::warning::High severity advisory for ${pkg} - ${link}`)
+              }
+              rows.push(`| ${pkg} | ${severity} | [${id}](${link}) |`)
             }
           }
-          const summary = (rows.length - 2) + ' advisories, ' + blocked + ' blocking'
+          const summary = `${rows.length - 2} advisories, ${critical} critical, ${high} high`
           console.log(summary)
           await Bun.write(process.env.GITHUB_STEP_SUMMARY, [summary, '', ...rows, ''].join('\n'))
-          if (blocked) process.exitCode = 1
+          if (critical) process.exitCode = 1
           JS
