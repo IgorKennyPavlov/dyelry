@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable, View } from 'react-native'
@@ -7,6 +6,7 @@ import { achievedRate } from './achieved-rate'
 
 import { ActionIcon } from '@/components/action-icon'
 import { LoadWarning } from '@/components/load-warning'
+import { useWorkoutNavigation } from '@/features/workouts/use-workout-navigation'
 import { TrackingModes } from '@/global/constants'
 import { getIntervalSeconds } from '@/global/helpers'
 import { loadIssues } from '@/global/load-issues'
@@ -22,7 +22,7 @@ type TExerciseListItemProps = ListRenderItemInfo<IExerciseProps> & TExerciseList
 
 export const ExerciseListItem = (props: TExerciseListItemProps) => {
   const { item: targetExercise, sessionID, isTemplate, selected, inPane } = props
-  const router = useRouter()
+  const navigation = useWorkoutNavigation()
   const { t } = useTranslation()
   const { title } = targetExercise
   const settings = useExerciseDataStore((state) => state.exerciseData)
@@ -55,19 +55,16 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
 
   const openExercise = useCallback(() => {
     if (selected) return
-    const navigate = inPane ? router.replace : router.push
-    navigate({
-      pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/exercise/[exerciseID]`,
-      params: { sessionID, exerciseID: targetExercise.id },
-    })
-  }, [selected, inPane, router, targetExercise.id, isTemplate, sessionID])
+    const params = { sessionID, exerciseID: targetExercise.id }
+    if (inPane) navigation.replace('Exercise', params)
+    else navigation.push('Exercise', params)
+  }, [selected, inPane, navigation, targetExercise.id, sessionID])
 
   const editExercise = useCallback(() => {
-    router.push({
-      pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/editor`,
-      params: { sessionID, exerciseID: targetExercise.id },
-    })
-  }, [router, targetExercise.id, isTemplate, sessionID])
+    const params = { sessionID, exerciseID: targetExercise.id }
+    if (inPane) navigation.replace('EditExercise', params)
+    else navigation.push('EditExercise', params)
+  }, [inPane, navigation, targetExercise.id, sessionID])
 
   const summary = isTemplate
     ? t('workout.count', { count: targetExercise.sets?.length ?? 0 })

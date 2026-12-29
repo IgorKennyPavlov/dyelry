@@ -1,5 +1,4 @@
 import AntIcon from '@expo/vector-icons/AntDesign'
-import { useRouter } from 'expo-router'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -15,6 +14,7 @@ import {
 } from 'react-native'
 
 import { SessionListItem } from '../session-list-item'
+import { useWorkoutNavigation } from '../use-workout-navigation'
 import { useWorkoutBrowse } from '../workout-browse-provider'
 import { weekSwipeDirection } from './week-swipe'
 
@@ -31,7 +31,7 @@ import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 
 type TWeeklyProps = { selectedID?: string }
 export const SessionList = ({ selectedID }: TWeeklyProps) => {
-  const router = useRouter()
+  const navigation = useWorkoutNavigation()
   const { appearance, colors } = useAppAppearance()
   const { t } = useTranslation()
   const { [SESSIONS]: sessions } = useSessionsStore()
@@ -76,8 +76,8 @@ export const SessionList = ({ selectedID }: TWeeklyProps) => {
   }
 
   const addSession = useCallback(() => {
-    router.push(`/session/editor`)
-  }, [router])
+    navigation.push('EditWorkout', {})
+  }, [navigation])
 
   const targetWeek = useMemo(() => {
     const o: Intl.DateTimeFormatOptions = { day: '2-digit', month: '2-digit', year: 'numeric' }

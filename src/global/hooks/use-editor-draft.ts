@@ -1,17 +1,18 @@
+import { useNavigation, usePreventRemove } from '@react-navigation/native'
 import { evaluate, useForm, useStore } from '@tanstack/react-form'
-import { usePreventRemove } from 'expo-router'
-import { useCallback, useState } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert } from 'react-native'
 
 export const useEditorDraft = <T>(defaultValues: T) => {
   const { t } = useTranslation()
   const [initialValues] = useState(() => defaultValues)
-  const [isLeaving, setIsLeaving] = useState(false)
+  const navigation = useNavigation()
+  const [pendingExit, setPendingExit] = useState<() => void>()
   const form = useForm({ defaultValues: initialValues })
   const hasChanges = useStore(form.store, ({ values }) => !evaluate(values, initialValues))
 
-  const disablePrevention = usePreventRemove(hasChanges && !isLeaving, ({ repeat }) => {
+  usePreventRemove(hasChanges && !pendingExit, ({ data }) => {
     Alert.alert(
       t('alert.discardChanges.title'),
       t('alert.discardChanges.text'),
@@ -20,24 +21,18 @@ export const useEditorDraft = <T>(defaultValues: T) => {
         {
           text: t('action.discard'),
           style: 'destructive',
-          onPress: () => {
-            setIsLeaving(true)
-            repeat()
-          },
+          onPress: () => navigation.dispatch(data.action),
         },
       ],
       { cancelable: true },
     )
   })
 
-  const closeAfterWrite = useCallback(
-    (close: () => void) => {
-      setIsLeaving(true)
-      disablePrevention()
-      close()
-    },
-    [disablePrevention],
-  )
+  // Wait until the saved draft no longer blocks removal before dispatching.
+  const closeAfterWrite = useCallback((close: () => void) => setPendingExit(() => close), [])
+  useEffect(() => {
+    pendingExit?.()
+  }, [pendingExit])
 
   return { form, closeAfterWrite }
 }

@@ -1,5 +1,4 @@
-import { useNavigation } from 'expo-router'
-import { TabActions } from 'expo-router/react-navigation'
+import { useNavigation, TabActions } from '@react-navigation/native'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
@@ -41,7 +40,7 @@ export const TrainingRoot = ({ children, titleKey, section }: ITrainingRootProps
                   accessibilityRole="tab"
                   accessibilityState={{ selected }}
                   onPress={() => {
-                    if (!selected) navigation.dispatch(TabActions.jumpTo(name))
+                    if (!selected) navigation.dispatch(TabActions.jumpTo(name === 'template' ? 'Templates' : 'Exercises'))
                   }}
                   className={`min-h-[48px] flex-1 items-center justify-center rounded-xl px-1 ${selected ? 'bg-action-primary' : ''}`}
                 >

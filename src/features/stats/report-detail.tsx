@@ -1,4 +1,4 @@
-import { HeaderBackButton } from 'expo-router/react-navigation'
+import { HeaderBackButton } from '@react-navigation/elements'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Keyboard, ScrollView, Text, View } from 'react-native'

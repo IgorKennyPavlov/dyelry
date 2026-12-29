@@ -1,6 +1,6 @@
+import type { StaticScreenProps } from '@react-navigation/native'
+import { TabActions } from '@react-navigation/native'
 import { uuid } from 'expo-modules-core'
-import { Stack, useNavigation, useRouter } from 'expo-router'
-import { TabActions } from 'expo-router/react-navigation'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, ScrollView } from 'react-native'
@@ -8,27 +8,28 @@ import { View, ScrollView } from 'react-native'
 import { copyNavigation } from './copy-navigation'
 import { copyToTemplate } from './copy-to-template'
 
+import { useScreenTitle } from '@/app/use-screen-title'
+import { useTrainingTabs } from '@/app/use-training-tabs'
 import { ActionButton } from '@/components/action-button'
 import { DeleteButton } from '@/components/delete-button'
 import { Input } from '@/components/forms/input'
+import { useWorkoutNavigation } from '@/features/workouts/use-workout-navigation'
+import { useIsTemplate } from '@/features/workouts/workout-browse-provider'
 import { getSessionTitle } from '@/global/helpers'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
-import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { sessionFormSchema } from '@/global/schemas'
 import type { ISessionProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
-interface ISessionEditorProps {
-  isTemplate?: boolean
-  sessionID?: string
-}
-
-export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) => {
-  const router = useRouter()
+type TEditWorkoutParams = { sessionID?: string }
+export const SessionEditor = ({ route }: StaticScreenProps<TEditWorkoutParams>) => {
+  const { sessionID } = route.params
+  const isTemplate = useIsTemplate()
+  const navigation = useWorkoutNavigation()
   const { t } = useTranslation()
-  const tabs = useNavigation('/(tabs)')
+  const tabs = useTrainingTabs()
 
   const { addSession: addTemplateSession } = useTemplatesStore()
 
@@ -48,10 +49,7 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
     comment: targetSession?.comment ?? '',
   })
 
-  const listPath = isTemplate ? '/template' : '/session'
-  const closeToList = useCallback(() => router.dismissTo(listPath), [router, listPath])
-  const headerLeft = useOwnerBack(closeToList, { name: 'index' })
-
+  const closeToList = navigation.goBack
   const saveSession = useCallback(() => {
     const result = sessionFormSchema.safeParse(form.state.values)
     if (!result.success) {
@@ -74,12 +72,9 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
     const id = uuid.v4()
     if (addSession({ id, comment: comment.trim(), title: title.trim() }) !== 'success') return
     closeAfterWrite(() => {
-      router.replace({
-        pathname: `${listPath}/[sessionID]`,
-        params: { sessionID: id },
-      })
+      navigation.replace('Workout', { sessionID: id })
     })
-  }, [router, addSession, closeAfterWrite, closeToList, editSession, form, sessionID, listPath, t, targetSession])
+  }, [navigation, addSession, closeAfterWrite, closeToList, editSession, form, sessionID, t, targetSession])
 
   const remove = () => {
     if (!sessionID) return
@@ -95,14 +90,13 @@ export const SessionEditor = ({ sessionID, isTemplate }: ISessionEditorProps) =>
       return
     }
 
-    const libraryKey = tabs.getState()?.routes.find((route) => route.name === '(library)')?.state?.key
+    const libraryKey = tabs.getState()?.routes.find((route) => route.name === 'Library')?.state?.key
     copyNavigation(result, 'template', libraryKey).forEach(({ name, target }) => tabs.dispatch({ ...TabActions.jumpTo(name), target }))
   }, [addTemplateSession, closeToList, isTemplate, tabs, targetSession, t])
 
+  useScreenTitle(title)
   return (
     <>
-      <Stack.Screen options={{ title, headerLeft }} />
-
       <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerClassName="px-4 pb-4">
         <Input form={form} name="title" className="mt-5" label={t('label.title')} />
         <Input form={form} name="comment" className="mt-5" label={t('label.comment')} />

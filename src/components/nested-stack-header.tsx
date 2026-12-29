@@ -1,11 +1,10 @@
-import type { Stack } from 'expo-router'
-import { Header, getHeaderTitle } from 'expo-router/react-navigation'
-import type { ComponentProps } from 'react'
+import { Header, getHeaderTitle } from '@react-navigation/elements'
+import type { NativeStackNavigationOptions } from '@react-navigation/native-stack'
 import { Platform } from 'react-native'
 
 // Each stack owns the status bar inset on detail screens.
 // Keep the native iOS header opaque so form content starts below it.
-export const nestedStackScreenOptions: ComponentProps<typeof Stack>['screenOptions'] =
+export const nestedStackScreenOptions: NativeStackNavigationOptions =
   Platform.OS === 'android'
     ? {
         header: ({ back, options, route }) => (

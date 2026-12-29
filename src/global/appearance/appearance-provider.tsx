@@ -1,4 +1,4 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router/react-navigation'
+import { DarkTheme, DefaultTheme } from '@react-navigation/native'
 import { vars } from 'nativewind'
 import { createContext, use, useRef, useState, type PropsWithChildren } from 'react'
 import { useColorScheme, View } from 'react-native'
@@ -49,6 +49,7 @@ interface IAppearanceSelection {
 
 interface IAppearanceContext extends IAppearanceSelection {
   appearance: TAppearance
+  navigation: typeof DefaultTheme
   colors: (typeof themes)[TAppearance]['palette']
   changeAppearance: (selection: TAppearancePreference) => Promise<void>
 }
@@ -89,12 +90,10 @@ export const AppearanceProvider = ({ children }: PropsWithChildren) => {
   }
 
   return (
-    <AppearanceContext value={{ ...selection, appearance, colors: palette, changeAppearance }}>
-      <ThemeProvider value={navigation}>
-        <View className="flex-1 bg-surface-app" style={variables}>
-          {children}
-        </View>
-      </ThemeProvider>
+    <AppearanceContext value={{ ...selection, appearance, colors: palette, navigation, changeAppearance }}>
+      <View className="flex-1 bg-surface-app" style={variables}>
+        {children}
+      </View>
     </AppearanceContext>
   )
 }

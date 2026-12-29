@@ -1,6 +1,6 @@
-import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 
+import { useWorkoutNavigation } from '../use-workout-navigation'
 import { TemplateRow } from './template-row'
 
 import { ActionButton } from '@/components/action-button'
@@ -11,7 +11,7 @@ import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-sto
 import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
 export const TemplateList = () => {
-  const router = useRouter()
+  const navigation = useWorkoutNavigation()
   const { t } = useTranslation()
   const templates = useTemplatesStore((state) => state[TEMPLATES])
   const data = useExerciseDataStore((state) => state[EXERCISE_DATA])
@@ -23,7 +23,7 @@ export const TemplateList = () => {
         keyExtractor={(item) => item.template.id}
         renderItem={({ item }) => <TemplateRow {...item} />}
       />
-      <ActionButton icon="add" title={t('action.addTemplate')} onPress={() => router.push('/template/editor')} />
+      <ActionButton icon="add" title={t('action.addTemplate')} onPress={() => navigation.push('EditWorkout', {})} />
     </>
   )
 }

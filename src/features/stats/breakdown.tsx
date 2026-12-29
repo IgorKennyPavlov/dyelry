@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
 
@@ -6,6 +5,7 @@ import { matches } from './report'
 import { ReportSection } from './report-section'
 import type { IMovement, IWeeklyMuscleStats } from './weekly-stats'
 
+import { useProgressNavigation } from '@/app/progress/use-progress-navigation'
 import { ActionIcon } from '@/components/action-icon'
 import { SearchField } from '@/components/search-field'
 import { MusclesReadable } from '@/global/constants'
@@ -19,7 +19,7 @@ interface IBreakdownProps {
 
 export const Breakdown = ({ selected, movements, query, onChange }: IBreakdownProps) => {
   const { t } = useTranslation()
-  const router = useRouter()
+  const navigation = useProgressNavigation()
   const showName = 'muscle' in selected
   const exerciseRow = (exerciseTitle: string, details: string) => (
     <Pressable
@@ -28,7 +28,7 @@ export const Breakdown = ({ selected, movements, query, onChange }: IBreakdownPr
       accessibilityLabel={`${exerciseTitle}, ${details}`}
       accessibilityHint={t('progress.edit')}
       className="min-h-[48px] flex-row items-center gap-3 py-2 active:opacity-70"
-      onPress={() => router.push({ pathname: '/stats/[exerciseTitle]', params: { exerciseTitle } })}
+      onPress={() => navigation.push('ExerciseData', { exerciseTitle })}
     >
       <View className="flex-1 gap-1">
         {showName && <Text className="text-base font-semibold text-content-primary">{exerciseTitle}</Text>}

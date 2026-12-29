@@ -1,33 +1,30 @@
+import type { StaticScreenProps } from '@react-navigation/native'
 import { uuid } from 'expo-modules-core'
-import { Stack, useRouter } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, ScrollView } from 'react-native'
 
-import { WORKOUT_DETAIL_ROUTE } from '../workout-routes'
-
+import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/components/action-button'
 import { DeleteButton } from '@/components/delete-button'
 import { Input } from '@/components/forms/input'
+import { useWorkoutNavigation } from '@/features/workouts/use-workout-navigation'
+import { useIsTemplate } from '@/features/workouts/workout-browse-provider'
 import { getUniqueExerciseTitles } from '@/global/helpers'
 import { useAllSessionData } from '@/global/hooks/use-all-session-data'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
-import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { exerciseFormSchema } from '@/global/schemas'
 import type { IExerciseProps, ISessionProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
-interface IExerciseEditorProps {
-  isTemplate?: boolean
-  sessionID: string
-  exerciseID?: string
-}
-
-export const ExerciseEditor = ({ sessionID, exerciseID, isTemplate }: IExerciseEditorProps) => {
-  const router = useRouter()
+type TEditExerciseParams = { sessionID: string; exerciseID?: string }
+export const ExerciseEditor = ({ route }: StaticScreenProps<TEditExerciseParams>) => {
+  const { sessionID, exerciseID } = route.params
+  const isTemplate = useIsTemplate()
+  const navigation = useWorkoutNavigation()
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
   const allSessions = useAllSessionData()
@@ -48,13 +45,7 @@ export const ExerciseEditor = ({ sessionID, exerciseID, isTemplate }: IExerciseE
     comment: targetExercise?.comment ?? '',
   })
 
-  const sessionPath = isTemplate ? '/template' : '/session'
-  const closeToSession = useCallback(
-    () => router.dismissTo({ pathname: `${sessionPath}/[sessionID]`, params: { sessionID } }),
-    [router, sessionID, sessionPath],
-  )
-  const headerLeft = useOwnerBack(closeToSession, { name: WORKOUT_DETAIL_ROUTE, params: { sessionID } })
-
+  const closeToSession = navigation.goBack
   const saveExercise = useCallback(() => {
     if (!sessionID) return
 
@@ -81,12 +72,9 @@ export const ExerciseEditor = ({ sessionID, exerciseID, isTemplate }: IExerciseE
     const id = uuid.v4()
     if (addExercise(sessionID, { id, title: title.trim(), comment: comment.trim() }) !== 'success') return
     closeAfterWrite(() => {
-      router.replace({
-        pathname: `${sessionPath}/[sessionID]/exercise/[exerciseID]`,
-        params: { sessionID, exerciseID: id },
-      })
+      navigation.replace('Exercise', { sessionID, exerciseID: id })
     })
-  }, [router, addExercise, closeAfterWrite, closeToSession, editExercise, form, exerciseID, sessionID, sessionPath, t, targetExercise])
+  }, [navigation, addExercise, closeAfterWrite, closeToSession, editExercise, form, exerciseID, sessionID, t, targetExercise])
 
   const remove = () => {
     if (!sessionID || !exerciseID) return
@@ -105,10 +93,9 @@ export const ExerciseEditor = ({ sessionID, exerciseID, isTemplate }: IExerciseE
 
   const uniqueExerciseTitles = useMemo(() => getUniqueExerciseTitles(allSessions), [allSessions])
 
+  useScreenTitle(title)
   return (
     <>
-      <Stack.Screen options={{ title, headerLeft }} />
-
       <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerClassName="px-4 pb-4">
         <Input form={form} name="title" className="mt-5" label={t('label.title')} autocomplete={uniqueExerciseTitles} required />
         <Input form={form} name="comment" className="mt-5" label={t('label.comment')} />

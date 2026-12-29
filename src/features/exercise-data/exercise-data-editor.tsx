@@ -1,11 +1,12 @@
 import AntDesign from '@expo/vector-icons/AntDesign'
-import { Stack, useRouter } from 'expo-router'
+import { useNavigation, type StaticScreenProps } from '@react-navigation/native'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, View, Pressable, Text } from 'react-native'
 
 import { MusclePicker } from './muscle-picker'
 
+import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/components/action-button'
 import { DeleteButton } from '@/components/delete-button'
 import { DestructiveDialog } from '@/components/destructive-dialog'
@@ -18,7 +19,6 @@ import { getDefaultTensionPercentage, MusclesReadable, TrackingModes } from '@/g
 import type { TMuscle } from '@/global/constants'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
-import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { bodyWeightRateSchema, exerciseDataFormSchema } from '@/global/schemas'
 import type { IExerciseDataProps } from '@/global/types'
 import { EXERCISE_DATA } from '@/store/keys'
@@ -30,13 +30,10 @@ interface ILoadingDistributionItem {
   value: string
 }
 
-interface IExerciseDataEditorProps {
-  fromProgress?: boolean
-  exerciseTitle: string
-}
-
-export const ExerciseDataEditor = ({ exerciseTitle, fromProgress }: IExerciseDataEditorProps) => {
-  const router = useRouter()
+type TExerciseDataParams = { exerciseTitle: string }
+export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataParams>) => {
+  const { exerciseTitle } = route.params
+  const navigation = useNavigation()
   const { t, i18n } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
   const { [EXERCISE_DATA]: exercises, addExerciseData, editExerciseData, deleteExerciseData } = useExerciseDataStore()
@@ -52,8 +49,8 @@ export const ExerciseDataEditor = ({ exerciseTitle, fromProgress }: IExerciseDat
     })
   }, [targetExerciseData])
   const [isEditing] = useState(() => !!targetExerciseData)
-  const closeToExerciseData = useCallback(() => router.dismissTo(fromProgress ? '/stats' : '/exercise-data'), [router, fromProgress])
-  const headerLeft = useOwnerBack(closeToExerciseData, { name: 'index' })
+  const closeToExerciseData = navigation.goBack
+  useScreenTitle(t('header.exerciseData'))
   const trackingMode = targetExerciseData?.trackingMode ?? TrackingModes.Reps
 
   const savedRate = targetExerciseData?.bodyWeightRate
@@ -132,8 +129,6 @@ export const ExerciseDataEditor = ({ exerciseTitle, fromProgress }: IExerciseDat
 
   return (
     <>
-      <Stack.Screen options={{ title: t('header.exerciseData'), headerLeft }} />
-
       <EditorScrollView>
         <Text accessibilityRole="header" className="text-2xl font-bold text-content-primary">
           {exerciseTitle}

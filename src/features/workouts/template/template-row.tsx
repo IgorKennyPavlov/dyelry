@@ -1,13 +1,14 @@
+import { TabActions } from '@react-navigation/native'
 import { uuid } from 'expo-modules-core'
-import { useNavigation, useRouter } from 'expo-router'
-import { TabActions } from 'expo-router/react-navigation'
 import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
 
 import { copyNavigation } from '../copy-navigation'
 import { copyTemplateToSession } from '../copy-template-to-session'
 import { copyToTemplate } from '../copy-to-template'
+import { useWorkoutNavigation } from '../use-workout-navigation'
 
+import { useTrainingTabs } from '@/app/use-training-tabs'
 import { ActionIcon } from '@/components/action-icon'
 import type { ISessionProps } from '@/global/types'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
@@ -19,15 +20,15 @@ interface ITemplateRowProps {
 }
 
 export const TemplateRow = ({ template, sets }: ITemplateRowProps) => {
-  const router = useRouter()
+  const navigation = useWorkoutNavigation()
   const { t } = useTranslation()
-  const tabs = useNavigation('/(tabs)')
+  const tabs = useTrainingTabs()
   const addSession = useSessionsStore((state) => state.addSession)
   const addTemplate = useTemplatesStore((state) => state.addSession)
   const title = template.title || t('library.untitled')
   const duplicate = () => {
     const copy = copyToTemplate(template, uuid.v4, t('copy'))
-    if (addTemplate(copy) === 'success') router.push({ pathname: '/template/editor', params: { sessionID: copy.id } })
+    if (addTemplate(copy) === 'success') navigation.push('EditWorkout', { sessionID: copy.id })
   }
   const create = () => {
     const result = addSession(copyTemplateToSession(template, uuid.v4))
@@ -49,7 +50,7 @@ export const TemplateRow = ({ template, sets }: ITemplateRowProps) => {
       <Pressable
         accessibilityRole="button"
         className="min-h-[48px] p-3 active:bg-action-disabled"
-        onPress={() => router.push({ pathname: '/template/[sessionID]', params: { sessionID: template.id } })}
+        onPress={() => navigation.push('Workout', { sessionID: template.id })}
       >
         <Text className="text-lg font-bold text-content-primary">{title}</Text>
         <Text className="text-content-primary">
@@ -57,7 +58,7 @@ export const TemplateRow = ({ template, sets }: ITemplateRowProps) => {
         </Text>
       </Pressable>
       <View className="flex-row flex-wrap border-t border-outline-separator">
-        {action('edit', t('action.edit'), () => router.push({ pathname: '/template/editor', params: { sessionID: template.id } }))}
+        {action('edit', t('action.edit'), () => navigation.push('EditWorkout', { sessionID: template.id }))}
         {action('copy-outline', t('library.duplicate'), duplicate)}
         {action('add', t('library.create'), create)}
       </View>

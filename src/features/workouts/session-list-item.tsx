@@ -1,10 +1,10 @@
-import { useRouter } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, Text, type ListRenderItemInfo, Pressable, type GestureResponderEvent } from 'react-native'
 
 import { ActionIcon } from '@/components/action-icon'
 import { LoadWarning } from '@/components/load-warning'
+import { useWorkoutNavigation } from '@/features/workouts/use-workout-navigation'
 import { getIntervalSeconds, getSessionInterval } from '@/global/helpers'
 import { loadIssues } from '@/global/load-issues'
 import { listItemClasses } from '@/global/styles/list-item-common-styles'
@@ -14,7 +14,7 @@ import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-sto
 type TSessionRow = ListRenderItemInfo<ISessionProps> & TSelection
 type TSelection = { selected: boolean; inPane: boolean }
 export const SessionListItem = ({ item: targetSession, selected, inPane }: TSessionRow) => {
-  const router = useRouter()
+  const navigation = useWorkoutNavigation()
   const settings = useExerciseDataStore((state) => state.exerciseData)
   const issues = useMemo(() => loadIssues([targetSession], settings), [targetSession, settings])
   const { t } = useTranslation()
@@ -30,22 +30,19 @@ export const SessionListItem = ({ item: targetSession, selected, inPane }: TSess
 
   const openSession = useCallback(() => {
     if (selected) return
-    const navigate = inPane ? router.replace : router.push
-    navigate({
-      pathname: '/session/[sessionID]',
-      params: { sessionID: targetSession.id },
-    })
-  }, [selected, inPane, router, targetSession.id])
+    const params = { sessionID: targetSession.id }
+    if (inPane) navigation.replace('Workout', params)
+    else navigation.push('Workout', params)
+  }, [selected, inPane, navigation, targetSession.id])
 
   const editSession = useCallback(
     (event: GestureResponderEvent) => {
       event.stopPropagation()
-      router.push({
-        pathname: '/session/editor',
-        params: { sessionID: targetSession.id },
-      })
+      const params = { sessionID: targetSession.id }
+      if (inPane) navigation.replace('EditWorkout', params)
+      else navigation.push('EditWorkout', params)
     },
-    [router, targetSession.id],
+    [inPane, navigation, targetSession.id],
   )
 
   const targetSessionInterval = useMemo(() => getSessionInterval(targetSession), [targetSession])

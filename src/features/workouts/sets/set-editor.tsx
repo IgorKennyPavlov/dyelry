@@ -1,5 +1,5 @@
+import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import { useStore as useFormState } from '@tanstack/react-form'
-import { Stack, useFocusEffect, useRouter } from 'expo-router'
 import { useCallback, useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, View, useWindowDimensions } from 'react-native'
@@ -13,18 +13,18 @@ import { SideField } from './side-field'
 import { Exercise } from '../exercises/exercise'
 import { setHistory } from '../exercises/set-history'
 import { WorkoutPanes } from '../workout-panes'
-import { EXERCISE_DETAIL_ROUTE } from '../workout-routes'
 
+import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/components/action-button'
 import { DeleteButton } from '@/components/delete-button'
 import { EditorScrollView } from '@/components/forms/editor-scroll-view'
 import { Input } from '@/components/forms/input'
 import { usePrefillPreference } from '@/features/settings/prefill-preference'
+import type { TSetParams } from '@/features/workouts/sets/set-params'
 import { Feels, TrackingModes } from '@/global/constants'
 import { getCompletedSetSeconds, getIntervalSeconds } from '@/global/helpers'
 import { useEditorDraft } from '@/global/hooks/use-editor-draft'
 import { useKeyboard } from '@/global/hooks/use-keyboard'
-import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import { templateSideSchema, setFormSchema, timedSetFormSchema } from '@/global/schemas'
 import type { ISessionProps, IExerciseProps } from '@/global/types'
 import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '@/store/keys'
@@ -32,16 +32,13 @@ import { useExerciseDataStore } from '@/store/persistent-store/exercise-data-sto
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
-interface ISetEditorProps {
-  fromProgress?: boolean
+interface ISetEditorProps extends TSetParams {
   isTemplate?: boolean
-  sessionID: string
-  exerciseID: string
-  setID: string
+  fromProgress?: boolean
 }
 
 export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgress }: ISetEditorProps) => {
-  const router = useRouter()
+  const navigation = useNavigation()
   const { fontScale } = useWindowDimensions()
   const checkWidth = 22 * fontScale
   const { t } = useTranslation()
@@ -124,17 +121,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
           return fields.length ? [t(`setEntry.${source}`) + ' · ' + fields.join(', ')] : []
         })
 
-  const closeToExercise = useCallback(
-    () =>
-      fromProgress
-        ? router.back()
-        : router.dismissTo({
-            pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/exercise/[exerciseID]`,
-            params: { sessionID, exerciseID },
-          }),
-    [router, sessionID, exerciseID, isTemplate, fromProgress],
-  )
-  const headerLeft = useOwnerBack(closeToExercise, { name: EXERCISE_DETAIL_ROUTE, params: { sessionID, exerciseID } }, !fromProgress)
+  const closeToExercise = navigation.goBack
 
   useFocusEffect(
     useCallback(() => {
@@ -216,11 +203,10 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
   const number = (targetExercise?.sets?.findIndex((set) => set.id === setID) ?? -1) + 1
   const title = t('setEntry.title', { number })
 
+  useScreenTitle(title)
   return (
     <>
-      <Stack.Screen options={{ title, headerLeft }} />
-
-      <WorkoutPanes parent={!fromProgress && <Exercise isTemplate={isTemplate} selectedID={setID} />}>
+      <WorkoutPanes parent={!fromProgress && <Exercise sessionID={sessionID} exerciseID={exerciseID} isTemplate={isTemplate} selectedID={setID} />}>
         <EditorScrollView>
           <Text className="text-xl font-bold text-content-primary">{targetExercise?.title}</Text>
           {!isTemplate && (

@@ -1,4 +1,4 @@
-import { useFocusEffect, useNavigation } from 'expo-router'
+import { useFocusEffect, useNavigation } from '@react-navigation/native'
 import { useCallback, useRef, createContext, useContext, useState, type PropsWithChildren } from 'react'
 import type { FlatList, NativeSyntheticEvent, NativeScrollEvent } from 'react-native'
 import { createStore, useStore } from 'zustand'
@@ -6,16 +6,23 @@ import { createStore, useStore } from 'zustand'
 import { getLastMonday } from '@/global/hooks/weekly-sessions'
 
 interface IBrowseState {
+  isTemplate: boolean
   date: Date
   queries: Record<string, string>
   offsets: Map<string, number>
 }
 
-const createBrowseStore = () => createStore<IBrowseState>(() => ({ date: getLastMonday(new Date()), queries: {}, offsets: new Map() }))
+const createBrowseStore = (isTemplate: boolean) =>
+  createStore<IBrowseState>(() => ({ isTemplate, date: getLastMonday(new Date()), queries: {}, offsets: new Map() }))
 const BrowseContext = createContext<ReturnType<typeof createBrowseStore> | null>(null)
 
-export const WorkoutBrowseProvider = ({ children }: PropsWithChildren) => {
-  const [store] = useState(createBrowseStore)
+interface IBrowseProviderProps extends PropsWithChildren {
+  isTemplate?: boolean
+}
+
+export const useIsTemplate = () => useContext(BrowseContext)!.getState().isTemplate
+export const WorkoutBrowseProvider = ({ children, isTemplate = false }: IBrowseProviderProps) => {
+  const [store] = useState(() => createBrowseStore(isTemplate))
   return <BrowseContext.Provider value={store}>{children}</BrowseContext.Provider>
 }
 

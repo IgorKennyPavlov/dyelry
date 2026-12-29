@@ -1,8 +1,5 @@
-import { useLocalSearchParams } from 'expo-router'
+import type { StaticScreenProps } from '@react-navigation/native'
 
 import { TimerAttempt, type TTimerParams } from './timer-attempt'
 
-export const Timer = () => {
-  const params = useLocalSearchParams<TTimerParams>()
-  return <TimerAttempt key={JSON.stringify([params.sessionID, params.exerciseID, params.setID])} {...params} />
-}
+export const Timer = ({ route }: StaticScreenProps<TTimerParams>) => <TimerAttempt {...route.params} />

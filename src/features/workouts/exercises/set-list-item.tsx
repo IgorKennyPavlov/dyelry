@@ -1,4 +1,4 @@
-import { useFocusEffect } from 'expo-router'
+import { useFocusEffect } from '@react-navigation/native'
 import { useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, Pressable, View } from 'react-native'

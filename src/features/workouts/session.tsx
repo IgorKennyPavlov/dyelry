@@ -1,31 +1,30 @@
-import { useLocalSearchParams, useRouter, Stack } from 'expo-router'
 import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, FlatList, type ListRenderItemInfo } from 'react-native'
 
 import { ExerciseListItem } from './exercises/exercise-list-item'
 import { SessionList } from './session/session-list'
+import { useWorkoutNavigation } from './use-workout-navigation'
 import { useWorkoutBrowse } from './workout-browse-provider'
 import { WorkoutPanes } from './workout-panes'
 import { WorkoutSearch } from './workout-search'
 
+import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/components/action-button'
 import { getSessionTitle } from '@/global/helpers'
-import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import type { ISessionProps, IExerciseProps } from '@/global/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
 import { useTemplatesStore } from '@/store/persistent-store/templates-store'
 
 interface ISessionViewProps {
+  sessionID: string
   isTemplate?: boolean
   selectedID?: string
 }
 
-type TSessionParams = { sessionID: string }
-
-export const Session = ({ isTemplate, selectedID }: ISessionViewProps) => {
-  const router = useRouter()
+export const Session = ({ sessionID, isTemplate, selectedID }: ISessionViewProps) => {
+  const navigation = useWorkoutNavigation()
   const { t } = useTranslation()
   const storeKey = isTemplate ? TEMPLATES : SESSIONS
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore
@@ -33,24 +32,13 @@ export const Session = ({ isTemplate, selectedID }: ISessionViewProps) => {
   const store = useStore()
   const sessions = (store as unknown as Record<string, unknown>)[storeKey] as ISessionProps[]
 
-  const params = useLocalSearchParams<TSessionParams>()
-  const { sessionID } = params
-
   const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])
 
-  const listPath = isTemplate ? '/template' : '/session'
-  const closeToList = useCallback(() => router.dismissTo(listPath), [router, listPath])
-  const headerLeft = useOwnerBack(closeToList, { name: 'index' }, !selectedID)
-
-  const addExercise = useCallback(() => {
-    router.push({
-      pathname: `/${isTemplate ? 'template' : 'session'}/[sessionID]/editor`,
-      params: { sessionID },
-    })
-  }, [router, sessionID, isTemplate])
+  const addExercise = useCallback(() => navigation.push('EditExercise', { sessionID }), [navigation, sessionID])
 
   const title = useMemo(() => getSessionTitle(targetSession, isTemplate), [targetSession, isTemplate])
 
+  useScreenTitle(selectedID ? undefined : title)
   const { query, setQuery, listProps } = useWorkoutBrowse<IExerciseProps>(sessionID)
   const exercises = targetSession?.exercises ?? []
   const matching = exercises.filter((item) => item.title.toLowerCase().includes(query.trim().toLowerCase()))
@@ -75,7 +63,6 @@ export const Session = ({ isTemplate, selectedID }: ISessionViewProps) => {
   if (selectedID) return content
   return (
     <>
-      <Stack.Screen options={{ title, headerLeft }} />
       <WorkoutPanes parent={!isTemplate && <SessionList selectedID={sessionID} />}>{content}</WorkoutPanes>
     </>
   )

@@ -1,5 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { useFocusEffect, useRouter } from 'expo-router'
+import { useFocusEffect } from '@react-navigation/native'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
@@ -7,11 +7,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { formatProfileName } from './profile-name'
 
+import { useRootNavigation } from '@/app/use-root-navigation'
 import { getActiveUsername, useUsersStore } from '@/store/persistent-store/users-store'
 
 export const ProfileMenu = () => {
   const { t } = useTranslation()
-  const router = useRouter()
+  const navigation = useRootNavigation()
   const insets = useSafeAreaInsets()
   const [buttonBottom, setButtonBottom] = useState(0)
   const username = useUsersStore(getActiveUsername)
@@ -63,7 +64,7 @@ export const ProfileMenu = () => {
               className="min-h-[48px] flex-row items-center gap-3 px-3"
               onPress={() => {
                 close()
-                router.push('/settings')
+                navigation.navigate('Settings')
               }}
             >
               <Ionicons name="settings-outline" size={20} className="!text-icon-affordance" />
@@ -75,7 +76,7 @@ export const ProfileMenu = () => {
               className="min-h-[48px] flex-row items-center gap-3 px-3"
               onPress={() => {
                 close()
-                router.push('/impex')
+                navigation.navigate('ImportExport')
               }}
             >
               <Ionicons name="swap-vertical-outline" size={20} className="!text-icon-affordance" />

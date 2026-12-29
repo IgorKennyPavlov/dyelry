@@ -1,18 +1,17 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
+import { HeaderBackButton } from '@react-navigation/elements'
+import { useFocusEffect } from '@react-navigation/native'
 import { uuid } from 'expo-modules-core'
-import { useFocusEffect, useRouter, useNavigation, Stack } from 'expo-router'
-import { HeaderBackButton } from 'expo-router/react-navigation'
 import { useCallback, useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, View, Alert, AppState, Pressable, ScrollView, useWindowDimensions } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { EXERCISE_DETAIL_ROUTE } from '../workout-routes'
+import { useSessionNavigation } from '../use-workout-navigation'
 import { timerState, formatElapsed } from './timer-state'
 
 import { useAppAppearance } from '@/global/appearance/appearance-provider'
 import { getIntervalSeconds } from '@/global/helpers'
-import { useOwnerBack } from '@/global/hooks/use-owner-back'
 import type { ISessionProps } from '@/global/types'
 import { SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/persistent-store/sessions-store'
@@ -28,13 +27,8 @@ const elapsed = (start?: Date) => (start ? Math.max(0, getIntervalSeconds(new Da
 export const TimerAttempt = ({ sessionID, exerciseID, setID }: TTimerParams) => {
   const { t } = useTranslation()
   const { colors } = useAppAppearance()
-  const router = useRouter()
-  const navigation = useNavigation()
-  const closeToExercise = useCallback(
-    () => router.dismissTo({ pathname: '/session/[sessionID]/exercise/[exerciseID]', params: { sessionID, exerciseID } }),
-    [router, sessionID, exerciseID],
-  )
-  useOwnerBack(closeToExercise, { name: EXERCISE_DETAIL_ROUTE, params: { sessionID, exerciseID } })
+  const navigation = useSessionNavigation()
+  const closeToExercise = navigation.goBack
 
   const [id, setIDAfterStart] = useState(setID)
   const findExercise = (sessions: ISessionProps[]) =>
@@ -91,10 +85,7 @@ export const TimerAttempt = ({ sessionID, exerciseID, setID }: TTimerParams) => 
     cancel()
     if (!navigation.isFocused() || !id || !start || Number(currentTarget()?.start) !== Number(start)) return
     if (useSessionsStore.getState().editSet(sessionID, exerciseID, id, { end: new Date() }) !== 'success') return
-    router.replace({
-      pathname: '/session/[sessionID]/exercise/[exerciseID]/set/[setID]',
-      params: { sessionID, exerciseID, setID: id },
-    })
+    navigation.replace('EditSet', { sessionID, exerciseID, setID: id })
   }
   const stop = () => {
     if (pending.current || !navigation.isFocused() || !start || Number(currentTarget()?.start) !== Number(start)) return
@@ -115,7 +106,6 @@ export const TimerAttempt = ({ sessionID, exerciseID, setID }: TTimerParams) => 
   const action = start ? t('action.stop') : t('action.start')
   return (
     <>
-      <Stack.Screen options={{ headerShown: false }} />
       <SafeAreaView className="flex-1 bg-surface-app">
         <View className="flex-row items-center pr-4 py-2">
           <HeaderBackButton

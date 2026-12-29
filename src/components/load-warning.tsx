@@ -1,10 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { useProgressNavigation } from '@/app/progress/use-progress-navigation'
+import { setHistoryRoutes } from '@/features/workouts/set-history-routes'
+import { useSessionNavigation } from '@/features/workouts/use-workout-navigation'
 import { loadFormula } from '@/global/body-load'
 import { SidesReadable } from '@/global/constants'
 import type { ILoadIssue } from '@/global/load-issues'
@@ -16,7 +18,8 @@ interface IWarningProps {
 
 export const LoadWarning = ({ issues, progress }: IWarningProps) => {
   const { t, i18n } = useTranslation()
-  const router = useRouter()
+  const sessions = useSessionNavigation()
+  const reports = useProgressNavigation()
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
   const close = () => {
@@ -86,8 +89,11 @@ export const LoadWarning = ({ issues, progress }: IWarningProps) => {
                         className="min-h-[56px] justify-center py-2"
                         onPress={() => {
                           close()
-                          if (progress) router.push({ pathname: '/stats/review/[setID]', params })
-                          else router.push({ pathname: '/session/[sessionID]/exercise/[exerciseID]/set/[setID]', params })
+                          if (progress) reports.push('ReviewSet', params)
+                          else {
+                            const routes = setHistoryRoutes(sessions.getState().routes, params)
+                            sessions.reset({ index: routes.length - 1, routes: [...routes] })
+                          }
                         }}
                       >
                         <Text className="font-semibold text-base text-content-primary">{description} ›</Text>
@@ -101,7 +107,7 @@ export const LoadWarning = ({ issues, progress }: IWarningProps) => {
                           accessibilityRole="button"
                           onPress={() => {
                             close()
-                            router.push({ pathname: '/stats/[exerciseTitle]', params: { exerciseTitle: title } })
+                            reports.push('ExerciseData', { exerciseTitle: title })
                           }}
                         >
                           <Text className="text-base font-bold text-content-primary">{t('bodyweight.data')} ›</Text>
