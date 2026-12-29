@@ -74,4 +74,4 @@ expo-env.d.ts
 # Keep local tooling, Git history and store assets out of build uploads.
 /.claude
 .git
-/store
+/publishing
