@@ -14,6 +14,14 @@ Center the original path at (17.5, 12) without stretching it or drawing a device
 
 Keep the [appearance plugin](../../../src/global/appearance/with-android-appearance.ts) before `expo-splash-screen` in the plugin list. Expo runs the Android style modifications in reverse order. The splash plugin creates the theme, then the appearance plugin adds light status icons. Reversing the entries drops that setting.
 
+## Google Play listing
+
+Keep the approved [Google Play listing](../../../store/google-play/) in Git. Use the shared `icon.png` and `feature.png` for both languages. Edit the feature graphic in `feature.svg` with Arial Black and export it at 1024 x 500 px.
+
+Each locale has `short.txt`, `full.txt` and five numbered screenshots in display order. Refresh screenshots with fictional workouts. Replace files in place so Git keeps the history. Leave drafts, review galleries and ZIP files outside the repository.
+
+[.easignore](../../../.easignore) excludes the store directory and Git history from build uploads. Keep its shared rules in sync with [.gitignore](../../../.gitignore).
+
 ## Verification
 
 - Two clean Android prebuilds produced identical resources, manifest and activity code. The launcher foreground and monochrome layer fit the 66 dp safe circle at all five densities from mdpi to xxxhdpi.
