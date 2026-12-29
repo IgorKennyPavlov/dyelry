@@ -32,8 +32,35 @@ yarn-error.*
 .DS_Store
 *.pem
 
-# local env files
-.env*.local
+# Local configuration and attachments (keep .gitignore and .easignore in sync)
+.env*
+!.env.example
+.npmrc
+/.claude/settings.local.json
+/.codex-attachments
+
+# Local signing credentials, Play service accounts and build output
+credentials.json
+/credentials
+*.keystore
+keystore.properties
+key.properties
+*service-account*.json
+*serviceAccount*.json
+*.aab
+*.apk
+*.ipa
+
+# DYELry profile data and workout exports
+users.json
+sessions.json
+sessions-*.json
+templates.json
+templates-*.json
+exerciseData.json
+exerciseData-*.json
+*.pending
+*.previous
 
 # typescript
 *.tsbuildinfo
