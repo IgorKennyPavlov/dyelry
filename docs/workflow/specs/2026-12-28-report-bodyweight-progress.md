@@ -1,6 +1,6 @@
 # Report bodyweight progress
 
-[Exercise trends](../../../src/app/progress/exercises/exercise-trend-chart/exercise-trends.ts), [muscle totals](../../../src/app/progress/report/workload.ts) and [kg per minute](../../../src/app/workouts/workout-detail/achieved-rate.ts) use the same [effective kg](2026-12-28-track-bodyweight-loads.md#calculation). Rep volume multiplies kg by reps. Exposure multiplies kg by credited tension seconds. Timed exercises retain weight, longest hold and total time. Muscle shares apply after adjustments. Historical single weights retain the old multiplier in muscle reports only.
+[Exercise trends](../../../src/app/progress/exercises/exercise-detail/exercise-trend-chart/exercise-trends.ts), [muscle totals](../../../src/app/progress/report/workload.ts) and [kg per minute](../../../src/app/workouts/workout-detail/achieved-rate.ts) use the same [effective kg](2026-12-28-track-bodyweight-loads.md#calculation). Rep volume multiplies kg by reps. Exposure multiplies kg by credited tension seconds. Timed exercises retain weight, longest hold and total time. Muscle shares apply after adjustments. Historical single weights retain the old multiplier in muscle reports only.
 
 ## Review excluded sets
 

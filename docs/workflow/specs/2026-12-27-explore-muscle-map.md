@@ -4,7 +4,7 @@
 
 The [geometry](../../../src/app/progress/muscles/muscle-map/muscle-geometry.ts) follows the [approved SVG](../assets/progress-muscles.svg). The [map](../../../src/app/progress/muscles/muscle-map/muscle-map.tsx) mirrors each half, placing anatomical left on the viewer's right in front and left in back. Theme tokens provide weekly target fills. Guides, striations and selection outlines pass touches through.
 
-Every region opens the same [detail](../../../src/app/progress/muscles/muscle-overview.tsx) as its labeled list row, even when search hides that row. The list provides accessible selection for all 19 groups. Back restores the filtered list and scroll position, with the selected muscle outlined on the overview map.
+Every region opens the same [detail](../../../src/app/progress/muscles/muscle-detail/muscle-detail-screen.tsx) as its labeled list row, even when search hides that row. The list provides accessible selection for all 19 groups. Back restores the filtered list and scroll position, with the selected muscle outlined on the overview map.
 
 ## Verification
 

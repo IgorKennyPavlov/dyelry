@@ -1,6 +1,6 @@
 # Chart exercise progress
 
-[Exercise detail](../../../src/app/progress/exercises/exercise-overview.tsx) shows one [chart](../../../src/app/progress/exercises/exercise-trend-chart/exercise-trend-chart.tsx) above the searchable Session breakdown. It uses the active profile, shared period, exact exercise title and current tracking mode from the [exercise series](2026-12-27-calculate-exercise-trends.md). The exercise assignment shortcut stays available. Chart selection is local and read-only.
+[Exercise detail](../../../src/app/progress/exercises/exercise-detail/exercise-detail-screen.tsx) shows one [chart](../../../src/app/progress/exercises/exercise-detail/exercise-trend-chart/exercise-trend-chart.tsx) above the searchable Session breakdown. It uses the active profile, shared period, exact exercise title and current tracking mode from the [exercise series](2026-12-27-calculate-exercise-trends.md). The exercise assignment shortcut stays available. Chart selection is local and read-only.
 
 ## Measures and selection
 

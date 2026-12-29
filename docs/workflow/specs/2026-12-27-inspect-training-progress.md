@@ -6,7 +6,7 @@ The [search field](../../../src/shared/components/search-field.tsx) and [sort bu
 
 Select a row to open its focused detail. A focused [breakdown](../../../src/app/progress/report/breakdown.tsx) shows contributing exercises, shares and [side metrics](2026-12-07-track-tension-time.md#progress-metrics) for a muscle, or contributing Sessions for an exercise. Breakdowns with more than ten rows offer search.
 
-Unassigned exercises appear in the exercise report and missing coverage list. Tap a contributing exercise row or the muscle assignment row in an exercise breakdown to edit that exact title. Session rows remain read-only. The [Progress route](../../../src/app/progress/progress-stack.ts) opens the [shared Exercise Data editor](2026-12-27-redesign-exercise-data.md). Returning preserves the period, search, sort and valid selection. Resolving the last missing assignment opens the Exercises list.
+Unassigned exercises appear in the exercise report and missing coverage list. Tap a contributing exercise row or the muscle assignment row in an exercise breakdown to edit that exact title. Session rows remain read-only. The [Progress route](../../../src/app/progress/progress-stack.tsx) opens the [shared Exercise Data editor](2026-12-27-redesign-exercise-data.md). Returning preserves the period, search, sort and valid selection. Resolving the last missing assignment opens the Exercises list.
 
 ## Verification
 

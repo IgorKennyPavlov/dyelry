@@ -1,6 +1,6 @@
 # Calculate exercise trends
 
-[Exercise trends](../../../src/app/progress/exercises/exercise-trend-chart/exercise-trends.ts) computes one point per matching Session without writing workout data. The caller supplies the active profile's Sessions, exact exercise title, current tracking mode (default Reps) and optional [period](../../../src/app/progress/period/period.ts).
+[Exercise trends](../../../src/app/progress/exercises/exercise-detail/exercise-trend-chart/exercise-trends.ts) computes one point per matching Session without writing workout data. The caller supplies the active profile's Sessions, exact exercise title, current tracking mode (default Reps) and optional [period](../../../src/app/progress/period/period.ts).
 
 ## Points and readings
 
@@ -11,7 +11,7 @@
 
 ## Verification
 
-[Focused tests](../../../tests/unit/app/progress/exercises/exercise-trend-chart/exercise-trends.test.ts) cover repeated slots, same-date Sessions, side comparisons, signed loads, overflow, ties, missing values and mode changes. The volume example totals 1670 kg x reps with a maximum of 750. Holds of 24, 42 and 58 seconds total 124 seconds.
+[Focused tests](../../../tests/unit/app/progress/exercises/exercise-detail/exercise-trend-chart/exercise-trends.test.ts) cover repeated slots, same-date Sessions, side comparisons, signed loads, overflow, ties, missing values and mode changes. The volume example totals 1670 kg x reps with a maximum of 750. Holds of 24, 42 and 58 seconds total 124 seconds.
 
 The focused suite, full Bun suite, `bun run check`, `git diff --check` and documentation link check passed. Native presentation and chart interaction belong to the dependent chart item.
 

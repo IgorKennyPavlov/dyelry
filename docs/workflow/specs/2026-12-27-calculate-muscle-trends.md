@@ -1,6 +1,6 @@
 # Calculate muscle trends
 
-[getMuscleTrends](../../../src/app/progress/muscles/muscle-trend-chart/muscle-trends.ts) takes profile Sessions, current exercise definitions, one muscle and an optional [range](../../../src/app/progress/period/period.ts). Dates include local midnight at the start and exclude the end boundary.
+[getMuscleTrends](../../../src/app/progress/muscles/muscle-detail/muscle-trend-chart/muscle-trends.ts) takes profile Sessions, current exercise definitions, one muscle and an optional [range](../../../src/app/progress/period/period.ts). Dates include local midnight at the start and exclude the end boundary.
 
 - One to six dates use days. Exactly seven dates return undefined for the weekly comparison. Eight through 90 dates use Monday to Sunday weeks. Longer ranges use calendar months.
 - All time uses months from the first dated Session through the last dated Session across the profile. Empty All time returns undefined. A bounded range keeps its quiet intervals even when the muscle has no history.
@@ -10,4 +10,4 @@ Session start determines placement. Each contributing Session supplies its ID, s
 
 ## Verification
 
-[Focused tests](../../../tests/unit/app/progress/muscles/muscle-trend-chart/muscle-trends.test.ts) passed in America/New_York and Europe/Berlin, including daylight saving, leap day, sparse history and report reconciliation. All 246 tests, project checks, diff checks and local links passed. Android presentation belongs to the [muscle chart](../README.md#progression-charts).
+[Focused tests](../../../tests/unit/app/progress/muscles/muscle-detail/muscle-trend-chart/muscle-trends.test.ts) passed in America/New_York and Europe/Berlin, including daylight saving, leap day, sparse history and report reconciliation. All 246 tests, project checks, diff checks and local links passed. Android presentation belongs to the [muscle chart](../README.md#progression-charts).
