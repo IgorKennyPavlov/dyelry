@@ -6,7 +6,7 @@ When I reinstall DYELry or change phones, I want to restore my weekly targets wi
 
 Add Profile preferences to [Import & export](../../specs/2026-12-06-share-impex-backup-controls.md). The first version covers all [weekly targets](../../specs/2026-12-27-edit-weekly-muscle-targets.md) for the selected profile. Keep Sessions, Templates and Exercise Data independently restorable with their existing formats.
 
-Export only the active profile's preferences. Exclude the profile list, sign-in state, other profiles, workouts and app-wide settings such as [language](../../../../src/global/i18n/i18n.ts), [appearance](../../specs/2026-12-07-add-appearance-preference.md) and [prefill](../../specs/2026-12-27-prefill-set-details.md).
+Export only the active profile's preferences. Exclude the profile list, sign-in state, other profiles, workouts and app-wide settings such as [language](../../../../src/shared/i18n/i18n.ts), [appearance](../../specs/2026-12-07-add-appearance-preference.md) and [prefill](../../specs/2026-12-27-prefill-set-details.md).
 
 ## Acceptance
 

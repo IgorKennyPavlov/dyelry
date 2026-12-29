@@ -8,7 +8,7 @@ Give object shapes names beside the component, route, or module that owns the co
 
 ## Type contracts
 
-Route parameter aliases stay beside their consumers and preserve the required path IDs and optional editor and timer parameters. List item props retain their React Native render item types. `TResult<T>` keeps its `ok` discriminant, generic success value, and `unknown` failure error. Workout persistence keeps the distinct loaded account, session, and exercise shapes used during loading and validation. [Timer params](../../../src/features/workouts/session/timer.tsx) · [Set list item](../../../src/features/workouts/exercises/set-list-item.tsx) · [Attempt result](../../../src/global/attempt.ts) · [Workout store](../../../src/store/persistent-store/create-workout-store.ts) · [Workout decoder](../../../src/store/persistent-store/workout-json.ts)
+Route parameter aliases stay beside their consumers and preserve the required path IDs and optional editor and timer parameters. List item props retain their React Native render item types. `TResult<T>` keeps its `ok` discriminant, generic success value, and `unknown` failure error. Workout persistence keeps the distinct loaded account, session, and exercise shapes used during loading and validation. [Timer params](../../../src/app/sessions/set-timer/set-timer-screen.tsx) · [Set list item](../../../src/app/workouts/exercise-detail/set-list-item.tsx) · [Attempt result](../../../src/shared/attempt.ts) · [Workout store](../../../src/store/create-workout-store.ts) · [Workout decoder](../../../src/store/workout-json.ts)
 
 ## Verification
 

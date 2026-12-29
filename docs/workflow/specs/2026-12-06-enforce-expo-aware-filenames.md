@@ -1,14 +1,8 @@
-# Enforce Expo-aware source filenames
+# Enforce kebab-case source filenames
 
 `bun run lint` reports a non-fixable `dyelry/filename-kebab-case` error for an invalid authored filename under `src/`. It covers `.js`, `.jsx`, `.cjs`, `.mjs`, `.ts`, `.tsx`, `.cts`, and `.mts`. An ordinary basename uses lowercase letters and digits with single hyphens between segments. The rule checks the name before the language extension, an optional `.android`, `.ios`, `.native`, or `.web` platform suffix, and a TypeScript declaration suffix where applicable. [Contributor conventions](../../../AGENTS.md) · [ESLint configuration](../../../eslint.config.ts) · [Filename rule](../../../eslint-rules/filename-kebab-case.ts)
 
-## Expo Router filenames
-
-The rule uses the physical filename to apply route exceptions to `.js`, `.jsx`, `.ts`, and `.tsx` files in the actual `src/app/` tree. Ordinary route names still use kebab-case. Route group directories and parameter names follow Expo Router’s conventions. [Expo Router notation](https://docs.expo.dev/router/basics/notation/)
-
-- Layouts, not-found screens, and complete dynamic or catch-all segments use names such as `_layout.tsx`, `+not-found.tsx`, `[sessionID].tsx`, and `[...slug].tsx`. The rule recognizes their platform variants. Expo Router requires the corresponding file without a platform suffix. [Platform-specific routes](https://docs.expo.dev/router/advanced/platform-specific-modules/)
-- The route root permits `+html`, `+middleware`, `+native-intent`, and the `_sitemap` override. HTML, middleware, and native-intent files use the exact reserved name before the language extension. [HTML document](https://docs.expo.dev/router/web/server-rendering/) · [Middleware](https://docs.expo.dev/router/web/middleware/) · [Native intent](https://docs.expo.dev/router/advanced/native-intent/) · [Reserved paths](https://docs.expo.dev/router/reference/reserved-paths/)
-- API routes put `+api` after a kebab-case static name or a complete dynamic or catch-all segment. Static API route stems can use dot-separated kebab-case segments for URL suffixes, as in `favicon.ico+api.ts`. The rule rejects platform suffixes before or after `+api`, PascalCase static stems, and arbitrary `+` prefixes. [API routes](https://docs.expo.dev/router/web/api-routes/)
+Screens and navigators use the ordinary rule, including under `src/app/`. The [filename tests](../../../eslint-rules/filename-kebab-case.test.ts) exercise both valid names and the former routing exceptions.
 
 ## Verification
 

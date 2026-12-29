@@ -4,13 +4,13 @@ On phones, a Session or Template opens its exercise list. Each exercise opens it
 
 ## Exercises
 
-[Workout detail](../../../src/features/workouts/session.tsx) offers title search above ten exercises. [Rows](../../../src/features/workouts/exercises/exercise-list-item.tsx) show Session duration and applicable kg/min from completed work or the Template's planned set count. The pencil opens the [editor](../../../src/features/workouts/exercises/exercise-editor.tsx) for that entry alone.
+[Workout detail](../../../src/app/workouts/workout-detail/workout-detail.tsx) offers title search above ten exercises. [Rows](../../../src/app/workouts/workout-detail/exercise-list-item.tsx) show Session duration and applicable kg/min from completed work or the Template's planned set count. The pencil opens the [editor](../../../src/app/workouts/exercise-editor/exercise-editor-screen.tsx) for that entry alone.
 
-Users type a title or choose a [suggestion](../../../src/global/hooks/use-all-session-data.ts) from Sessions and Templates. Comments are optional. Save rejects blank titles. Comment edits preserve the original title. Successful creation opens the exercise, an update returns to the workout and deletion requires confirmation. Failed writes keep the draft open.
+Users type a title or choose a [suggestion](../../../src/app/workouts/exercise-editor/use-all-session-data.ts) from Sessions and Templates. Comments are optional. Save rejects blank titles. Comment edits preserve the original title. Successful creation opens the exercise, an update returns to the workout and deletion requires confirmation. Failed writes keep the draft open.
 
 ## Sets
 
-[Exercise detail](../../../src/features/workouts/exercises/exercise.tsx) offers number or status filtering above ten sets. [Rows](../../../src/features/workouts/exercises/set-list-item.tsx) show the original number, load, applicable reps, duration, side, rest and color-coded effort when available. [Set history](../../../src/features/workouts/exercises/set-history.ts) calculates rest before filtering from the end to the next chronological start across exercises in the same Session. Only the latest recorded activity across Sessions can show live rest. Unstarted copies do not interrupt it.
+[Exercise detail](../../../src/app/workouts/exercise-detail/exercise-detail.tsx) offers number or status filtering above ten sets. [Rows](../../../src/app/workouts/exercise-detail/set-list-item.tsx) show the original number, load, applicable reps, duration, side, rest and color-coded effort when available. [Set history](../../../src/app/workouts/exercise-detail/set-history.ts) calculates rest before filtering from the end to the next chronological start across exercises in the same Session. Only the latest recorded activity across Sessions can show live rest. Unstarted copies do not interrupt it.
 
 The main action prioritizes a running set, then missing details, then a planned set, even through filters. A stopped set needs details until weight and applicable reps are defined. Imported nulls count as defined. New Session sets open the idle timer. Planned and running rows open their timer by ID. Finished rows and Template sets open details directly.
 

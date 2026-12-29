@@ -1,10 +1,10 @@
 # Organize Progress navigation
 
-[Progress](../../../src/features/stats/stats.tsx) opens on Muscles and Last 7 days. Muscles and Exercises share one [period](2026-12-27-choose-progress-period.md). Changing dates keeps the focused muscle ID or exact exercise title even when its sets disappear. Changing profiles resets browsing state.
+[Progress](../../../src/app/progress/progress-screen.tsx) opens on Muscles and Last 7 days. Muscles and Exercises share one [period](2026-12-27-choose-progress-period.md). Changing dates keeps the focused muscle ID or exact exercise title even when its sets disappear. Changing profiles resets browsing state.
 
-- [Muscles](../../../src/features/stats/muscle-overview.tsx) retains metric selection, totals, applicable weekly averages, weekly target editing, load exposure and contributing exercises. Only seven local dates enable the [map and comparisons](2026-12-27-compare-muscle-targets.md). Map and list open the same detail.
-- [Exercises](../../../src/features/stats/reports.tsx) groups exact titles and shows Session and set counts, coverage and a missing assignment filter. Details show assignments and contributing Sessions. Both views retain [breakdowns and editor shortcuts](2026-12-27-inspect-training-progress.md).
-- Each list keeps its search, sort and position behind the [focused detail](../../../src/features/stats/report-detail.tsx). The same Back arrow as the workout header returns to the list from either report. Its accessible name is localized. The underlying list stays mounted and hidden from accessibility while the detail is open. Period dialogs and target drafts handle Back first.
+- [Muscles](../../../src/app/progress/muscles/muscle-overview.tsx) retains metric selection, totals, applicable weekly averages, weekly target editing, load exposure and contributing exercises. Only seven local dates enable the [map and comparisons](2026-12-27-compare-muscle-targets.md). Map and list open the same detail.
+- [Exercises](../../../src/app/progress/exercises/exercise-overview.tsx) groups exact titles and shows Session and set counts, coverage and a missing assignment filter. Details show assignments and contributing Sessions. Both views retain [breakdowns and editor shortcuts](2026-12-27-inspect-training-progress.md).
+- Each list keeps its search, sort and position behind the [focused detail](../../../src/app/progress/report/report-detail.tsx). The same Back arrow as the workout header returns to the list from either report. Its accessible name is localized. The underlying list stays mounted and hidden from accessibility while the detail is open. Period dialogs and target drafts handle Back first.
 
 Navigation uses the existing workload calculations. Historical series and charts belong to separate items.
 

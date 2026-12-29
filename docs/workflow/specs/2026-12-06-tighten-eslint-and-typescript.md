@@ -11,7 +11,7 @@ DYELry extends the Universe native ESLint preset and reports these rules as erro
 
 TypeScript enables `noUnusedLocals` and `noUnusedParameters`. The compiler reports unused parameters and accepts underscore-prefixed placeholders. [TypeScript configuration](../../../tsconfig.json)
 
-The two-argument session JSON reviver names its unused key `_key`. The session store persists `start` and `end` with the existing `revivingType: 'data'` wrapper and restores them as `Date` objects when reading. [Session store](../../../src/store/persistent-store/sessions-store.ts)
+The two-argument session JSON reviver names its unused key `_key`. The session store persists `start` and `end` with the existing `revivingType: 'data'` wrapper and restores them as `Date` objects when reading. [Session store](../../../src/store/sessions-store.ts)
 
 ## Verification
 
