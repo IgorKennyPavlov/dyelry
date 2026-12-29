@@ -1,5 +1,4 @@
 import type { IMuscleSummary } from '@/app/progress/muscles/muscle-summary'
-
 import { countDates, midnight, selectSessions } from '@/app/progress/period/period'
 import type { IRange } from '@/app/progress/period/period'
 import { getReport } from '@/app/progress/report/workload'

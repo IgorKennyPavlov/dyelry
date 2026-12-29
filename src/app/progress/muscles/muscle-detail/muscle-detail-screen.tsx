@@ -5,8 +5,8 @@ import { Text, View } from 'react-native'
 
 import { LoadExposure } from './load-exposure'
 import { MuscleDetail } from './muscle-detail'
-import { MuscleTrendChart } from './muscle-trend-chart/muscle-trend-chart'
 import { MuscleMetricSelector } from '../muscle-metric-selector'
+import { MuscleTrendChart } from './muscle-trend-chart/muscle-trend-chart'
 
 import { LoadWarning } from '@/app/components/load-warning'
 import { useProgress } from '@/app/progress/progress-provider'
