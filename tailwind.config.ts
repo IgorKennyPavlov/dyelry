@@ -1,8 +1,8 @@
-import type { lightColors as lightPalette } from './src/global/styles/light-colors'
-import type { paletteVariableName as variableName } from './src/global/styles/palette-variables'
+import type { lightColors as lightPalette } from './src/shared/styles/light-colors'
+import type { paletteVariableName as variableName } from './src/shared/styles/palette-variables'
 
-const { lightColors }: { lightColors: typeof lightPalette } = require('./src/global/styles/light-colors.ts')
-const { paletteVariableName }: { paletteVariableName: typeof variableName } = require('./src/global/styles/palette-variables.ts')
+const { lightColors }: { lightColors: typeof lightPalette } = require('./src/shared/styles/light-colors.ts')
+const { paletteVariableName }: { paletteVariableName: typeof variableName } = require('./src/shared/styles/palette-variables.ts')
 
 const colors = Object.fromEntries(
   Object.entries(lightColors).map(([group, roles]) => [
@@ -13,7 +13,7 @@ const colors = Object.fromEntries(
 
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  content: ['./src/**/*.{ts,tsx}', '!./src/global/styles/*-colors.ts'],
+  content: ['./src/**/*.{ts,tsx}', '!./src/shared/styles/*-colors.ts'],
   darkMode: 'class',
   presets: [require('nativewind/preset')],
   theme: {

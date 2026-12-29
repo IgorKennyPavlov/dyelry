@@ -1,11 +1,11 @@
 # Share ImpEx backup controls
 
-ImpEx renders Sessions, Templates, and Exercise Data through one feature-owned section. Each section uses the same Clear, Export, Import order, button styling, and spacing between collections. The screen supplies the translated button labels and binds each operation to its collection and profile. [ImpEx screen](../../../src/features/impex/impex.tsx) [Shared section](../../../src/features/impex/backup-section.tsx)
+ImpEx renders Sessions, Templates, and Exercise Data through one feature-owned section. Each section uses the same Clear, Export, Import order, button styling, and spacing between collections. The screen supplies the translated button labels and binds each operation to its collection and profile. [ImpEx screen](../../../src/app/impex/impex-screen.tsx) [Shared section](../../../src/app/impex/backup-section.tsx)
 
 ## Backup actions
 
-- **Clear** opens a localized confirmation. Confirming clears the collection only if the profile captured for the prompt is still active. Canceling or dismissing the prompt leaves the collection intact. [Clear confirmation](../../../src/features/impex/backup-section.tsx)
-- **Export** immediately opens the native share chooser with the collection’s backup for the captured profile, or the default collection when no profile is selected. [File operations](../../../src/store/persistent-store/file-system.ts) [Profile routing](../../../src/store/persistent-store/create-workout-store.ts)
+- **Clear** opens a localized confirmation. Confirming clears the collection only if the profile captured for the prompt is still active. Canceling or dismissing the prompt leaves the collection intact. [Clear confirmation](../../../src/app/impex/backup-section.tsx)
+- **Export** immediately opens the native share chooser with the collection’s backup for the captured profile, or the default collection when no profile is selected. [File operations](../../../src/store/file-system.ts) [Profile routing](../../../src/store/create-workout-store.ts)
 - **Import** captures the destination when tapped and opens the native document picker. After a valid selection, it asks the user to confirm the displayed filename, localized collection, and captured profile before replacing the saved data. [Import confirmation and profile handling](2026-12-06-confirm-selected-backup.md)
 
 ## Verification

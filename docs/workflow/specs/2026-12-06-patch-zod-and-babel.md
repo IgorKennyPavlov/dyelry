@@ -1,6 +1,6 @@
 # Patch Zod and Babel security advisories
 
-DYELry uses Zod for form and workout backup validation and Babel 7 for the Expo SDK 58 compiler. Each package has an exact direct pin and one resolved copy in the Bun lockfile. [Package manifest](../../../package.json) [Lockfile](../../../bun.lock) [Form schemas](../../../src/global/schemas.ts) [Workout backup contract](2026-12-06-migrate-persisted-enums.md#validation-and-recovery)
+DYELry uses Zod for form and workout backup validation and Babel 7 for the Expo SDK 58 compiler. Each package has an exact direct pin and one resolved copy in the Bun lockfile. [Package manifest](../../../package.json) [Lockfile](../../../bun.lock) [Form schemas](../../../src/shared/schemas.ts) [Workout backup contract](2026-12-06-migrate-persisted-enums.md#validation-and-recovery)
 
 | Package | Exact pin | Patched floor | Pin published (UTC) |
 | --- | --- | --- | --- |

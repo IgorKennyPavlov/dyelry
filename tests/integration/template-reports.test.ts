@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test'
 
-import { getWeeklyStats } from '@/features/stats/weekly-stats'
-import { copyTemplateToSession } from '@/features/workouts/copy-template-to-session'
-import { TrackingModes } from '@/global/constants'
-import { getSessionInterval } from '@/global/helpers'
-import type { IExerciseDataProps } from '@/global/types'
+import { getWeeklyStats } from '@/app/progress/report/workload'
+import { copyTemplateToSession } from '@/app/workouts/copy-template-to-session'
+import { TrackingModes } from '@/shared/constants'
+import { getSessionInterval } from '@/shared/helpers'
+import type { IExerciseDataProps } from '@/shared/types'
 
 const now = new Date('2026-12-06T16:00:00Z')
 const start = new Date('2026-12-06T12:00:00Z')

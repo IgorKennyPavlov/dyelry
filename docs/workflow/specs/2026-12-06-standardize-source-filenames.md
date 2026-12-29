@@ -1,8 +1,8 @@
 # Standardize regular source filenames
 
-Regular source filenames use kebab-case. The five shared hook modules are `use-all-session-data.ts`, `use-hydrated.ts`, `use-keyboard.ts`, `use-selected-week.ts`, and `use-swipe.ts`. Their exported hook names stay in camelCase. [Contributor conventions](../../../AGENTS.md) [Shared hooks](../../../src/global/hooks)
+Regular source filenames use kebab-case. Screens, navigators and shared hooks use the same convention. Exported hook names stay in camelCase. [Contributor conventions](../../../AGENTS.md) [Shared hooks](../../../src/shared/hooks)
 
-Consumers import hooks directly from their kebab-case module paths. Files under `src/app/` follow Expo Router conventions for layouts, route groups, and dynamic segments. [Exercise data](../../../src/features/exercise-data/exercise-data.tsx) [Exercise editor](../../../src/features/workouts/exercises/exercise-editor.tsx) [App routes](../../../src/app)
+Consumers import hooks directly from their kebab-case module paths. [Exercise data](../../../src/app/library/exercises/exercise-data.tsx) [Exercise editor](../../../src/app/workouts/exercise-editor/exercise-editor-screen.tsx) [App routes](../../../src/app)
 
 ## Verification
 

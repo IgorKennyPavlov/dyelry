@@ -1,10 +1,10 @@
 import { expect, test } from 'bun:test'
 
-import { getExerciseTrends } from '@/features/stats/exercise-trends'
-import { getReport } from '@/features/stats/weekly-stats'
-import { achievedRate } from '@/features/workouts/exercises/achieved-rate'
-import { loadIssues } from '@/global/load-issues'
-import type { IExerciseDataProps, ISessionProps, ISetProps } from '@/global/types'
+import { getExerciseTrends } from '@/app/progress/exercises/exercise-detail/exercise-trend-chart/exercise-trends'
+import { getReport } from '@/app/progress/report/workload'
+import { achievedRate } from '@/app/workouts/workout-detail/achieved-rate'
+import { loadIssues } from '@/shared/load-issues'
+import type { IExerciseDataProps, ISessionProps, ISetProps } from '@/shared/types'
 
 const start = new Date(1000)
 const end = new Date(31000)

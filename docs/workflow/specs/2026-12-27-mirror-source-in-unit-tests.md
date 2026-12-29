@@ -4,7 +4,7 @@ Place a single-owner Bun suite under `tests/unit/` at the matching path below `s
 
 ## Copy navigation
 
-[Copy navigation](../../../src/features/workouts/copy-navigation.ts) selects the destination after a successful write. The [tests](../../../tests/unit/features/workouts/copy-navigation.test.ts) exercise the nested navigator, including Library already on Exercises. Opening the outer Library tab alone would leave the wrong list selected. [Copy data](../../../tests/unit/features/workouts/copy-to-template.test.ts) has its own assertions.
+[Copy navigation](../../../src/app/workouts/copy-navigation.ts) selects the destination after a successful write. The [tests](../../../tests/unit/app/workouts/copy-navigation.test.ts) exercise the nested navigator, including Library already on Exercises. Opening the outer Library tab alone would leave the wrong list selected. [Copy data](../../../tests/unit/app/workouts/copy-to-template.test.ts) has its own assertions.
 
 ## Verification
 

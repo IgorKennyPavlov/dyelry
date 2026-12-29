@@ -1,6 +1,6 @@
 # Standardize interface and type names
 
-DYELry interfaces use `I` followed by a PascalCase name, such as `ISessionProps`. Type aliases use `T` followed by a PascalCase name, such as `TInterval`. The name after the prefix starts with a letter. ESLint reports violations as errors in `.ts` and `.tsx` files through the `interface` and `typeAlias` selectors of `@typescript-eslint/naming-convention`. [ESLint configuration](../../../eslint.config.ts) [Shared interfaces](../../../src/global/types.ts) [Helper types](../../../src/global/helpers.ts)
+DYELry interfaces use `I` followed by a PascalCase name, such as `ISessionProps`. Type aliases use `T` followed by a PascalCase name, such as `TInterval`. The name after the prefix starts with a letter. ESLint reports violations as errors in `.ts` and `.tsx` files through the `interface` and `typeAlias` selectors of `@typescript-eslint/naming-convention`. [ESLint configuration](../../../eslint.config.ts) [Shared interfaces](../../../src/shared/types.ts) [Helper types](../../../src/shared/helpers.ts)
 
 The rule applies to project interface and type alias declarations. Library types can be imported under their published names. If a library requires a specific local declaration name, identify the library and explain the requirement at the declaration. Scope any necessary ESLint suppression to that declaration. [Contributor guidance](../../../AGENTS.md)
 

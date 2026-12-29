@@ -2,15 +2,15 @@
 
 ## Component ownership
 
-Expo Router routes and layouts live in `src/app/` and own their default exports. The existing route groups and dynamic parameters `sessionID`, `exerciseID`, `setID`, and `exerciseTitle` identify the same screens. [Route tree](../../../src/app)
+[Root Stack](../../../src/app/root-stack.tsx) selects the profile picker or [training tabs](../../../src/app/training-tabs.tsx). Each tab registers its screens in the same directory as the UI. For example, [Progress](../../../src/app/progress/progress-screen.tsx) renders [Muscle Overview](../../../src/app/progress/muscles/muscle-overview.tsx), which owns the [map and geometry](../../../src/app/progress/muscles/muscle-map/).
 
-Feature-owned components and their private companions live under their closest shared owner in `src/features/`, with one component per module. The workout feature owns the components used by both session and template routes. Each list belongs to its own flow. The session flow owns the timer, and both set routes use the shared workout set editor. [Workout feature](../../../src/features/workouts) · [Session timer](../../../src/features/workouts/session/timer.tsx) · [Set editor](../../../src/features/workouts/sets/set-editor.tsx)
+Feature-owned components and their private companions live under their closest shared owner in `src/app/`, with one component per module. The workout feature owns the components used by both session and template routes. Each list belongs to its own flow. The session flow owns the timer, and both set routes use the shared workout set editor. [Workout feature](../../../src/app/workouts) · [Session timer](../../../src/app/sessions/set-timer/set-timer-screen.tsx) · [Set editor](../../../src/app/workouts/set-editor/set-editor.tsx)
 
-Reusable UI lives in `src/components/`. The Session and Template Set editors use the shared form input. The workout and Exercise Data stacks use the shared Android screen header. [Form input](../../../src/components/forms/input.tsx) · [Shared header](../../../src/components/nested-stack-header.tsx)
+Reusable UI lives in `src/shared/components/`. The Session and Template Set editors use the shared form input. The workout and Exercise Data stacks use the shared Android screen header. [Form input](../../../src/shared/components/forms/input.tsx) · [Shared header](../../../src/app/components/nested-stack-header.tsx)
 
 ## Import paths
 
-TypeScript maps `@/*` to `./src/*`, and Expo Metro uses that mapping. Use the alias between owners and whenever a path would begin with `../../`. Keep short relative paths within an owner and import values and types from their defining modules. The root layout explicitly imports the stylesheet and i18n initialization. [Contributor guidance](../../../AGENTS.md) · [TypeScript config](../../../tsconfig.json) · [Root layout](../../../src/app/_layout.tsx)
+TypeScript maps `@/*` to `./src/*`, and Expo Metro uses that mapping. Use the alias between owners and whenever a path would begin with `../../`. Keep short relative paths within an owner and import values and types from their defining modules. The app content module explicitly imports the stylesheet and i18n initialization. [Contributor guidance](../../../AGENTS.md) · [TypeScript config](../../../tsconfig.json) · [App content](../../../src/app/app-content.tsx)
 
 ESLint reports paths starting with `../../` as errors in `.js`, `.jsx`, `.ts`, and `.tsx` under `src/`. The rule covers static imports, including type and side-effect imports, literal `import()` and `require()`, and TypeScript import types and external import aliases. The enum and re-export bans also apply. [ESLint config](../../../eslint.config.ts) · [Rule implementation](../../../eslint-rules/no-chained-parent-imports.ts) · [Direct import spec](2026-12-06-prefer-direct-imports.md)
 

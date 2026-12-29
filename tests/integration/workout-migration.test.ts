@@ -4,13 +4,13 @@ import type { DirectoryCreateOptions } from 'expo-file-system'
 import assert from 'node:assert/strict'
 import { ZodError } from 'zod'
 
-import { getWeeklyStats } from '@/features/stats/weekly-stats'
-import { TrackingModes } from '@/global/constants'
-import { setFormSchema } from '@/global/schemas'
-import type { ISetProps } from '@/global/types'
+import { getWeeklyStats } from '@/app/progress/report/workload'
+import { TrackingModes } from '@/shared/constants'
+import { setFormSchema } from '@/shared/schemas'
+import type { ISetProps } from '@/shared/types'
 import { EXERCISE_DATA, SESSIONS, TEMPLATES, USERS, WORKOUT_STORES, getWorkoutStoreKey } from '@/store/keys'
 import type { TWorkoutStore } from '@/store/keys'
-import { decodeWorkout, WORKOUT_VERSION } from '@/store/persistent-store/workout-json'
+import { decodeWorkout, WORKOUT_VERSION } from '@/store/workout-json'
 
 type TCollection = TWorkoutStore | typeof USERS
 type TPathPart = string | MockDirectory | MockFile
@@ -165,11 +165,11 @@ mock.module('expo-sharing', () => ({ shareAsync: async (uri: string) => shared.p
 
 globalThis.alert = alertUser
 
-const { useExerciseDataStore } = await import('@/store/persistent-store/exercise-data-store')
-const { useSessionsStore } = await import('@/store/persistent-store/sessions-store')
-const { useTemplatesStore } = await import('@/store/persistent-store/templates-store')
-const { getActiveUsername, useUsersStore } = await import('@/store/persistent-store/users-store')
-const { relocateLegacyStores, replaceStoreFile, resolveStoreFile } = await import('@/store/persistent-store/store-files')
+const { useExerciseDataStore } = await import('@/store/exercise-data-store')
+const { useSessionsStore } = await import('@/store/sessions-store')
+const { useTemplatesStore } = await import('@/store/templates-store')
+const { getActiveUsername, useUsersStore } = await import('@/store/users-store')
+const { relocateLegacyStores, replaceStoreFile, resolveStoreFile } = await import('@/store/store-files')
 
 const stores = { [SESSIONS]: useSessionsStore, [TEMPLATES]: useTemplatesStore, [EXERCISE_DATA]: useExerciseDataStore }
 const start: ISerializedDate = { revivingType: 'data', value: '2026-12-05T06:15:00.000Z' }
@@ -1439,7 +1439,7 @@ describe('weekly targets in the profile index', () => {
 
 describe('bodyweight conversion', () => {
   const setup = async (amount = 10) => {
-    const { previewConversion } = await import('@/store/persistent-store/convert-loads')
+    const { previewConversion } = await import('@/store/convert-loads')
     const a = seedFile(
       SESSIONS,
       raw(

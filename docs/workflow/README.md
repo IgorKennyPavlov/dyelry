@@ -21,6 +21,10 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 - [Explore gamification](ideas/2026-12-29-explore-gamification.md) asks whether experience points and levels would make it more rewarding to keep training.
 - [Explore fitness tracker integration](ideas/2026-12-29-explore-fitness-tracker-integration.md) looks at what a tracker and DYELry could share to save duplicate entry.
 
+## Navigation prototype
+
+[React Navigation comparison](specs/2026-12-29-prototype-react-navigation.md) records this branch's screen ownership, measured code and bundle size, Android checks and incoming link limitations. Earlier verification sections describe their original builds, including the Expo Router paths on main.
+
 ## Active stories
 
 - [Back up profile preferences in ImpEx](stories/2026-12-28-back-up-profile-preferences/README.md) lets you transfer one profile's weekly targets independently of workout data.
@@ -142,7 +146,7 @@ All nine migration work items are recorded as specs. The table records their ori
 
 - [Include tooling and tests in lint and formatting checks](specs/2026-12-06-check-tooling-and-tests.md) brings root configs, local rules, and tests into the standard checks.
 - [Convert local rules and tests to TypeScript](specs/2026-12-06-convert-rules-and-tests-to-typescript.md) brings local rules and tests into type checking through a separate tooling project.
-- [Enforce Expo-aware source filenames](specs/2026-12-06-enforce-expo-aware-filenames.md) checks kebab-case filenames and recognizes Expo Router’s route naming conventions.
+- [Enforce kebab-case source filenames](specs/2026-12-06-enforce-expo-aware-filenames.md) applies the same rule to screens, navigators and other source files.
 - [Use `attempt` helpers for app errors](specs/2026-12-06-use-attempt-for-app-errors.md) defines typed error results, `prefer-attempt` enforcement, and cleanup after failed operations.
 - [Prefer functional iteration](specs/2026-12-06-prefer-functional-iteration.md) defines the ESLint ban on all forms of `for` in authored app source and the traversal behavior it preserves.
 - [Enforce named object types](specs/2026-12-07-enforce-named-object-types.md) defines where authored TypeScript requires named object types.

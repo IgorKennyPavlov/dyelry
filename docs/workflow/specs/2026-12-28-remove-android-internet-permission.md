@@ -1,14 +1,14 @@
 # Remove unnecessary Android release permissions
 
-Android preview and production builds use the release variant. The [Expo config](../../../app.json) runs the [release manifest plugin](../../../src/global/with-android-offline-release.ts) during prebuild. It adds [removal rules](https://developer.android.com/build/manage-manifests#node_markers) to `app/src/release/AndroidManifest.xml` for permissions requested by the Expo template or its libraries.
+Android preview and production builds use the release variant. The [Expo config](../../../app.json) runs the [release manifest plugin](../../../plugins/with-android-offline-release.ts) during prebuild. It adds [removal rules](https://developer.android.com/build/manage-manifests#node_markers) to `app/src/release/AndroidManifest.xml` for permissions requested by the Expo template or its libraries.
 
 | Removed permission | Reason |
 | --- | --- |
 | `INTERNET` | The app bundles its assets and works offline. |
 | `SYSTEM_ALERT_WINDOW` | The app has no overlays over other apps. |
 | `VIBRATE` | The app never requests vibration. |
-| `READ_EXTERNAL_STORAGE` | [Import](../../../src/store/persistent-store/file-system.ts) uses the system document picker and reads a cache copy of the selected file. |
-| `WRITE_EXTERNAL_STORAGE` | The app [stores workouts privately](../../../src/store/persistent-store/store-files.ts). Export grants the chosen recipient temporary read access to one file. |
+| `READ_EXTERNAL_STORAGE` | [Import](../../../src/store/file-system.ts) uses the system document picker and reads a cache copy of the selected file. |
+| `WRITE_EXTERNAL_STORAGE` | The app [stores workouts privately](../../../src/store/store-files.ts). Export grants the chosen recipient temporary read access to one file. |
 
 Keep AndroidX's app-specific `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` for protected broadcasts. Debug builds retain access to Metro and developer overlays. Android backup settings are unchanged.
 

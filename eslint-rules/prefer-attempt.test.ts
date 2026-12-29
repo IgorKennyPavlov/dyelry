@@ -7,7 +7,7 @@ const eslint = new ESLint({ cwd: path.resolve(import.meta.dirname, '..') })
 const ruleId = 'dyelry/prefer-attempt'
 
 // Use real app paths so the parser checks the in-memory fixtures with the app's TypeScript project.
-async function check(source: string, filePath = 'src/global/helpers.ts') {
+async function check(source: string, filePath = 'src/shared/helpers.ts') {
   const [{ messages }] = await eslint.lintText(`${source}\n`, { filePath })
   assert.deepEqual(
     messages.filter(({ fatal }) => fatal),
@@ -35,7 +35,7 @@ Promise.resolve(1).catch(recover)
 pending?.catch(recover)
 new File('file:///backup.json').text()['catch'](recover)
 extended[key](recover)`,
-    'src/features/settings/settings-option.tsx',
+    'src/app/settings/settings-option.tsx',
   )
   assert.deepEqual(reports, Array(5).fill('promiseCatch'))
 })
@@ -55,7 +55,7 @@ globalThis.Promise.resolve(1).finally(() => undefined)`),
 })
 
 test('allows the helpers and leaves tooling, tests, JavaScript and generated Expo types outside the rule', async () => {
-  const [{ messages }] = await eslint.lintFiles(['src/global/attempt.ts'])
+  const [{ messages }] = await eslint.lintFiles(['src/shared/attempt.ts'])
   assert.deepEqual(messages, [])
 
   const outside = ['eslint.config.ts', 'eslint-rules/prefer-attempt.ts', 'tests/attempt.test.ts', 'src/example.js', '.expo/types/router.d.ts']

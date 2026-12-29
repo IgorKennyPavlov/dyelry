@@ -1,6 +1,6 @@
 # Launch artwork
 
-The [tab header](../../../src/components/training-root.tsx) defines the barbell path. The launcher and native splash use the same mark in orange (#ff662c) on graphite (#1e201f). The [app palette](../../../src/global/styles/dark-colors.ts) supplies both colors. The launch screen stays graphite in either system theme. The app takes over with the saved appearance.
+The [tab header](../../../src/app/components/training-root.tsx) defines the barbell path. The launcher and native splash use the same mark in orange (#ff662c) on graphite (#1e201f). The [app palette](../../../src/shared/styles/dark-colors.ts) supplies both colors. The launch screen stays graphite in either system theme. The app takes over with the saved appearance.
 
 ## Exports
 
@@ -12,11 +12,11 @@ Center the original path at (17.5, 12) without stretching it or drawing a device
 
 ## Native configuration
 
-Keep the [appearance plugin](../../../src/global/appearance/with-android-appearance.ts) before `expo-splash-screen` in the plugin list. Expo runs the Android style modifications in reverse order. The splash plugin creates the theme, then the appearance plugin adds light status icons. Reversing the entries drops that setting.
+Keep the [appearance plugin](../../../plugins/with-android-appearance.ts) before `expo-splash-screen` in the plugin list. Expo runs the Android style modifications in reverse order. The splash plugin creates the theme, then the appearance plugin adds light status icons. Reversing the entries drops that setting.
 
 ## Google Play listing
 
-Keep the approved [Google Play listing](../../../store/google-play/) in Git. Use the shared `icon.png` and `feature.png` for both languages. Edit the feature graphic in `feature.svg` with Arial Black and export it at 1024 x 500 px.
+Keep the approved [Google Play listing](../../../publishing/google-play/) in Git. Use the shared `icon.png` and `feature.png` for both languages. Edit the feature graphic in `feature.svg` with Arial Black and export it at 1024 x 500 px.
 
 Each locale has `short.txt`, `full.txt` and five numbered screenshots in display order. Refresh screenshots with fictional workouts. Replace files in place so Git keeps the history. Leave drafts, review galleries and ZIP files outside the repository.
 

@@ -1,0 +1,181 @@
+import assert from 'node:assert/strict'
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+import { fixtures, QA_AVD, QA_PACKAGE, type IFixtures, type TFixture } from './fixtures'
+
+export type TWidth = 'cover' | 'narrow'
+type TNode = Bun.XML.Node['attributes']
+interface ISelector {
+  field?: boolean
+  exact?: boolean
+  selected?: boolean
+  checked?: boolean
+  scrollDown?: boolean
+}
+
+const bounds = (node: TNode) => {
+  const coords = node.bounds.match(/-?\d+/g)?.map(Number)
+  assert(coords?.length === 4, `Invalid bounds ${node.bounds}`)
+  const [left, top, right, bottom] = coords
+  return { x: Math.floor((left + right) / 2), y: Math.floor((top + bottom) / 2), top, bottom, visible: right > left && bottom > top }
+}
+
+const hierarchy = (dump: string) => {
+  const start = dump.indexOf('<hierarchy')
+  const end = dump.indexOf('</hierarchy>')
+  return start >= 0 && end > start ? dump.slice(start, end + '</hierarchy>'.length) : ''
+}
+
+const collectNodes = (element: Bun.XML.Node, nodes: TNode[]) => {
+  if (element.name === 'node' && element.attributes.package === QA_PACKAGE) nodes.push(element.attributes)
+  for (const child of element.children) {
+    if (typeof child === 'object' && 'name' in child) collectNodes(child, nodes)
+  }
+}
+
+export class Device {
+  step = 'verify target'
+  last: string[] = []
+
+  constructor(private readonly serial: string) {
+    assert.match(serial, /^emulator-\d+$/, 'Pass one explicit Android emulator serial')
+  }
+
+  private adb(args: string[], stdin?: Buffer) {
+    const result = Bun.spawnSync(['adb', '-s', this.serial, ...args], { stdin, timeout: 25_000 })
+    if (!result.success) throw Error(`adb ${args.join(' ')} failed (${result.exitCode}): ${result.stderr.toString().trim()}`)
+    return result.stdout
+  }
+
+  private shell(...args: string[]) {
+    return this.adb(['shell', ...args])
+      .toString()
+      .trim()
+  }
+
+  verify(apk: string) {
+    assert.equal(this.adb(['get-state']).toString().trim(), 'device', 'Emulator offline')
+    assert.equal(this.adb(['emu', 'avd', 'name']).toString().split(/\r?\n/)[0], QA_AVD, 'Unexpected AVD')
+    assert.equal(this.shell('getprop', 'ro.kernel.qemu'), '1', 'Expected an emulator')
+    assert.equal(this.shell('getprop', 'sys.boot_completed'), '1', 'Boot incomplete')
+    const locale = this.shell('getprop', 'persist.sys.locale') || this.shell('getprop', 'ro.product.locale')
+    assert(locale.startsWith('en'), 'Use an English AVD')
+    const installed = this.shell('pm', 'path', QA_PACKAGE)
+    assert.match(installed, /^package:\/\S+\.apk$/, 'Expected one installed QA package')
+    const digest = Bun.SHA256.hash(readFileSync(apk), 'hex')
+    assert.equal(this.shell('sha256sum', installed.slice('package:'.length)).split(' ')[0], digest, 'Installed APK differs from --apk')
+    assert(this.shell('run-as', QA_PACKAGE, 'pwd').endsWith('/' + QA_PACKAGE), 'Expected a debuggable QA build')
+    return digest
+  }
+
+  private launch() {
+    this.shell('am', 'start', '-W', '-n', QA_PACKAGE + '/.MainActivity')
+    this.wait('Edit Alpha,')
+  }
+
+  restart() {
+    this.shell('am', 'force-stop', QA_PACKAGE)
+    this.launch()
+  }
+
+  reset(width: TWidth, kind: TFixture) {
+    this.step = 'reset QA fixtures'
+    this.last = []
+    assert.equal(this.shell('pm', 'clear', QA_PACKAGE), 'Success', 'Could not reset QA package')
+    this.shell('wm', 'size', width === 'cover' ? '1080x2520' : '840x1600')
+    this.shell('wm', 'density', '420')
+    this.shell('settings', 'put', 'system', 'font_scale', width === 'cover' ? '1' : '1.3')
+    this.shell('cmd', 'uimode', 'night', width === 'cover' ? 'yes' : 'no')
+    for (const [name, entries] of Object.entries(fixtures(kind))) {
+      const key = name === 'users' ? name : name + '-QA'
+      const directory = `files/dyelry/${key}`
+      const version = name === 'users' ? 0 : kind === 'assisted' ? 3 : 2
+      const payload = JSON.stringify({ version, state: { [name]: entries } })
+      this.shell('run-as', QA_PACKAGE, 'mkdir', '-p', directory)
+      this.adb(['shell', '-T', 'run-as', QA_PACKAGE, 'sh', '-c', `'cat > ${directory}/${key}.json'`], Buffer.from(payload))
+    }
+    this.launch()
+  }
+
+  read<K extends Exclude<keyof IFixtures, 'users'>>(name: K): IFixtures[K] {
+    const key = name + '-QA'
+    return JSON.parse(this.shell('run-as', QA_PACKAGE, 'cat', `files/dyelry/${key}/${key}.json`)).state[name]
+  }
+
+  private nodes() {
+    const xml = hierarchy(this.adb(['exec-out', 'uiautomator', 'dump', '/dev/tty']).toString())
+    const nodes: TNode[] = []
+    if (xml) collectNodes(Bun.XML.parse(xml, { compact: false }), nodes)
+    return nodes
+  }
+
+  wait(label: string, { field, selected, checked, exact, scrollDown }: ISelector = {}) {
+    const matches = (value: string) =>
+      exact ? value.toLowerCase() === label.toLowerCase() : value === label || value.startsWith(label + ' ') || value.startsWith(label + ',')
+    this.step = `expected ${selected ? 'selected ' : ''}${label}`
+    const deadline = performance.now() + 15_000
+    while (performance.now() < deadline) {
+      const nodes = this.nodes()
+      this.last = nodes
+        .filter((n) => n.text || n['content-desc'])
+        .map((n) => (n.selected === 'true' ? 'selected ' : '') + (n['content-desc'] || n.text))
+      const node = nodes.find(
+        (n) =>
+          (!field || n.class.endsWith('EditText')) &&
+          (!selected || n.selected === 'true') &&
+          (checked === undefined || n.checked === String(checked)) &&
+          (matches(n.text) || matches(n['content-desc'])),
+      )
+      const position = node && bounds(node)
+      if (position?.visible) return position
+      // Foldable accessibility trees can omit offscreen rows or expose inverted bounds over the fixed footer.
+      if (!position && !scrollDown) continue
+      const scroll = nodes.find((n) => n.class.endsWith('ScrollView') && n.scrollable === 'true')
+      if (!scroll) continue
+      const { x, top, bottom } = bounds(scroll)
+      const inset = Math.floor((bottom - top) / 5)
+      const [start, finish] = position && position.bottom <= top ? [top + inset, bottom - inset] : [bottom - inset, top + inset]
+      this.shell('input', 'swipe', String(x), String(start), String(x), String(finish), '350')
+    }
+    throw Error(`${this.step}, found ${JSON.stringify(this.last)}`)
+  }
+
+  tap(label: string, options?: ISelector) {
+    const { x, y } = this.wait(label, options)
+    this.shell('input', 'tap', String(x), String(y))
+  }
+
+  back() {
+    this.shell('input', 'keyevent', 'BACK')
+  }
+
+  type(label: string, text: string) {
+    this.tap(label, { field: true })
+    this.shell('input', 'keyevent', 'KEYCODE_MOVE_END')
+    this.shell('input', 'text', text)
+    if (this.shell('dumpsys', 'input_method').includes('mInputShown=true')) this.back()
+  }
+
+  evidence(context: object, error: unknown) {
+    const dest = mkdtempSync(join(tmpdir(), 'dyelry-e2e-'))
+    const failure = { ...context, serial: this.serial, avd: QA_AVD, step: this.step, observed: this.last, error: String(error) }
+    writeFileSync(join(dest, 'failure.json'), JSON.stringify(failure, null, 2))
+    console.error(`Failure evidence in ${dest}`)
+    const captures = {
+      'screen.png': ['screencap', '-p'],
+      'tree.xml': ['uiautomator', 'dump', '/dev/tty'],
+      'app.log': ['logcat', '-d', '-t', '300', 'ReactNativeJS:I', 'AndroidRuntime:E', '*:S'],
+    }
+    for (const [name, args] of Object.entries(captures)) {
+      try {
+        const data = this.adb(['exec-out', ...args])
+        const start = name === 'screen.png' ? data.indexOf(Buffer.from([0x89, 0x50, 0x4e, 0x47])) : 0
+        writeFileSync(join(dest, name), name === 'tree.xml' ? hierarchy(data.toString()) || data : data.subarray(Math.max(0, start)))
+      } catch (captureError) {
+        console.warn(`Could not capture ${name}`, captureError)
+      }
+    }
+  }
+}

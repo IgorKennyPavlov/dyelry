@@ -1,6 +1,6 @@
 # Upgrade the ESLint toolchain
 
-DYELry pins ESLint `10.17.0`, Universe `16.1.2`, React Hooks `7.1.1`, and `@eslint/compat` `2.1.1`. All 312 effective rules for `src/app/_layout.tsx` matched the previous configuration on December 28 with Node.js `26.14.0`. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Release-age policy](../../../bunfig.toml) [Local Node.js version](../../../README.md#build)
+DYELry pins ESLint `10.17.0`, Universe `16.1.2`, React Hooks `7.1.1`, and `@eslint/compat` `2.1.1`. All 312 effective rules for `src/app/root-stack.tsx` matched the previous configuration on December 28 with Node.js `26.14.0`. [Manifest](../../../package.json) [Lockfile](../../../bun.lock) [Release-age policy](../../../bunfig.toml) [Local Node.js version](../../../README.md#build)
 
 ## Effective lint scope
 

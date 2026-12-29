@@ -26,18 +26,23 @@ const extensions = ['js', 'jsx', 'cjs', 'mjs', 'ts', 'tsx', 'cts', 'mts']
 test('checks ordinary source names across all authored extensions', async () => {
   await Promise.all(
     extensions.flatMap((extension) => [
-      checkFilename(`src/features/workout-editor-v2.${extension}`, true),
-      checkFilename(`src/features/WorkoutEditor.${extension}`, false),
+      checkFilename(`src/app/workout-editor-v2.${extension}`, true),
+      checkFilename(`src/app/WorkoutEditor.${extension}`, false),
     ]),
   )
 })
 
 const validNames = [
-  'src/global/settings.ios.ts',
-  'src/global/module-shims.d.cts',
-  'src/global/module-shims.d.mts',
-  'src/global/platform-types.web.d.ts',
+  'src/shared/settings.ios.ts',
+  'src/shared/module-shims.d.cts',
+  'src/shared/module-shims.d.mts',
+  'src/shared/platform-types.web.d.ts',
   'src/app/session-editor.tsx',
+  'eslint-rules/OutsideScope.ts',
+  'tests/OutsideScope.ts',
+]
+
+const invalidNames = [
   'src/app/(tabs)/_layout.web.tsx',
   'src/app/(tabs)/[sessionID].tsx',
   'src/app/(tabs)/[...slug].native.tsx',
@@ -52,21 +57,16 @@ const validNames = [
   'src/app/endpoints/[...slug]+api.ts',
   'src/app/endpoints/sitemap-index.xml+api.ts',
   'src/app/favicon.ico+api.ts',
-  'eslint-rules/OutsideScope.ts',
-  'tests/OutsideScope.ts',
-]
-
-const invalidNames = [
-  'src/global/_layout.tsx',
-  'src/global/[sessionID].tsx',
-  'src/global/+not-found.tsx',
-  'src/global/catalog+api.ts',
-  'src/global/workout_editor.ts',
-  'src/global/workout--editor.ts',
-  'src/global/ModuleShims.d.mts',
-  'src/global/catalog.json.ts',
-  'src/features/app/_layout.tsx',
-  'src/features/src/app/[sessionID].tsx',
+  'src/shared/_layout.tsx',
+  'src/shared/[sessionID].tsx',
+  'src/shared/+not-found.tsx',
+  'src/shared/catalog+api.ts',
+  'src/shared/workout_editor.ts',
+  'src/shared/workout--editor.ts',
+  'src/shared/ModuleShims.d.mts',
+  'src/shared/catalog.json.ts',
+  'src/app/library/_layout.tsx',
+  'src/app/sessions/[sessionID].tsx',
   'src/application/+html.tsx',
   'src/app/(tabs)/+html.tsx',
   'src/app/(tabs)/+middleware.ts',
