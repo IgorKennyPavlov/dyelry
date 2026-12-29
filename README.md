@@ -20,6 +20,10 @@ The EAS build profiles select Node.js 26.14.0 and use Bun 1.5.0 to install from 
 | `bun run build:android` | `preview` |
 | `bun run build:prod:android` | `production` |
 
+## Source layout
+
+Start at the [root stack](src/app/root-stack.tsx) and [training tabs](src/app/training-tabs.tsx). Each tab owns its screens. For example, [Progress](src/app/progress/progress-screen.tsx) opens the [muscle overview](src/app/progress/muscles/muscle-overview.tsx), with the [body map and geometry](src/app/progress/muscles/muscle-map/) next to each other. See the [prototype comparison](docs/workflow/specs/2026-12-29-prototype-react-navigation.md) for the measured tradeoffs.
+
 ## Development workflow
 
 Run `bun run check` to check types, lint, and formatting without changing files.

@@ -21,9 +21,9 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 - [Explore gamification](ideas/2026-12-29-explore-gamification.md) asks whether experience points and levels would make it more rewarding to keep training.
 - [Explore fitness tracker integration](ideas/2026-12-29-explore-fitness-tracker-integration.md) looks at what a tracker and DYELry could share to save duplicate entry.
 
-## Active tasks
+## Navigation prototype
 
-- [Prototype React Navigation](tasks/2026-12-29-prototype-react-navigation.md) compares explicit navigation and screen ownership on Android.
+[React Navigation comparison](specs/2026-12-29-prototype-react-navigation.md) records this branch's screen ownership, measured code and bundle size, Android checks and incoming link limitations. Earlier verification sections describe their original builds, including the Expo Router paths on main.
 
 ## Active stories
 
