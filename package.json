@@ -1,6 +1,6 @@
 {
   "name": "dyelry",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "main": "index.ts",
   "packageManager": "bun@1.5.0",
   "license": "DYELry License",
