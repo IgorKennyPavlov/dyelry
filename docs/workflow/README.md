@@ -21,6 +21,10 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 - [Explore gamification](ideas/2026-12-29-explore-gamification.md) asks whether experience points and levels would make it more rewarding to keep training.
 - [Explore fitness tracker integration](ideas/2026-12-29-explore-fitness-tracker-integration.md) looks at what a tracker and DYELry could share to save duplicate entry.
 
+## Active tasks
+
+- [Prototype React Navigation](tasks/2026-12-29-prototype-react-navigation.md) compares explicit navigation and screen ownership on Android.
+
 ## Active stories
 
 - [Back up profile preferences in ImpEx](stories/2026-12-28-back-up-profile-preferences/README.md) lets you transfer one profile's weekly targets independently of workout data.
