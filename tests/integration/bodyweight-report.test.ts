@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { getExerciseTrends } from '@/app/progress/exercises/exercise-trend-chart/exercise-trends'
+import { getExerciseTrends } from '@/app/progress/exercises/exercise-detail/exercise-trend-chart/exercise-trends'
 import { getReport } from '@/app/progress/report/workload'
 import { achievedRate } from '@/app/workouts/workout-detail/achieved-rate'
 import { loadIssues } from '@/shared/load-issues'

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 
-import { customRange, getPeriodRange, midnight, shiftRange } from './period'
+import { customRange, midnight, shiftRange } from './period'
+import { useProgress } from '../progress-provider'
 import type { IRange, TPeriod } from './period'
 
 import { ActionButton } from '@/shared/components/action-button'
@@ -15,22 +16,16 @@ const formatRange = ({ from, until }: IRange) => {
   return start === end ? start : `${start} - ${end}`
 }
 
-interface IPeriodSelectorProps {
-  period: TPeriod
-  today: Date
-  onChange: (value: TPeriod) => void
-}
-
-export const PeriodSelector = ({ period, today, onChange }: IPeriodSelectorProps) => {
+export const PeriodSelector = () => {
+  const { period, today, setPeriod, range } = useProgress()
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [start, setStart] = useState(today)
   const [end, setEnd] = useState(today)
-  const range = getPeriodRange(period, today)
   const draft = customRange(start, end, today)
   const close = () => setOpen(false)
   const apply = (value: TPeriod) => {
-    onChange(value)
+    setPeriod(value)
     close()
   }
   const label = typeof period === 'object' ? formatRange(period) : t('list.stats.period.' + period)

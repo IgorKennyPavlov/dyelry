@@ -1,8 +1,11 @@
+import { useIsFocused } from '@react-navigation/native'
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react'
 import type { FlatList, View } from 'react-native'
 import { Keyboard, TextInput } from 'react-native'
 
-export const useReportKeyboard = <T>(enabled = true) => {
+export const useReportKeyboard = <T>(visible: boolean) => {
+  const focused = useIsFocused()
+  const enabled = visible && focused
   const viewport = useRef<ComponentRef<typeof View>>(null)
   const list = useRef<FlatList<T>>(null)
   const offset = useRef(0)

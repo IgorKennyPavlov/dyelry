@@ -1,7 +1,7 @@
 import { test, expect } from 'bun:test'
 
-import { contributorRows, intervalSelection, muscleBars, readings } from '@/app/progress/muscles/muscle-trend-chart/muscle-bars'
-import { getMuscleTrends } from '@/app/progress/muscles/muscle-trend-chart/muscle-trends'
+import { contributorRows, intervalSelection, muscleBars, readings } from '@/app/progress/muscles/muscle-detail/muscle-trend-chart/muscle-bars'
+import { getMuscleTrends } from '@/app/progress/muscles/muscle-detail/muscle-trend-chart/muscle-trends'
 import { midnight } from '@/app/progress/period/period'
 import { plotWidth } from '@/app/progress/trends/trend'
 import { Sides } from '@/shared/constants'

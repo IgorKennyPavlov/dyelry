@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { getExerciseTrends } from '@/app/progress/exercises/exercise-trend-chart/exercise-trends'
+import { getExerciseTrends } from '@/app/progress/exercises/exercise-detail/exercise-trend-chart/exercise-trends'
 import { Sides, TrackingModes } from '@/shared/constants'
 import type { ISetProps } from '@/shared/types'
 

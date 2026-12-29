@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { getMuscleTrends } from '@/app/progress/muscles/muscle-trend-chart/muscle-trends'
+import { getMuscleTrends } from '@/app/progress/muscles/muscle-detail/muscle-trend-chart/muscle-trends'
 import { midnight, selectSessions } from '@/app/progress/period/period'
 import { getReport } from '@/app/progress/report/workload'
 import { Sides, TrackingModes } from '@/shared/constants'

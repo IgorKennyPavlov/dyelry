@@ -1,58 +1,16 @@
-import { useFocusEffect } from '@react-navigation/native'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AppState, View, Text, Pressable, Keyboard, BackHandler } from 'react-native'
+import { View, Text, Pressable, Keyboard } from 'react-native'
 
 import { ExerciseOverview } from './exercises/exercise-overview'
 import { MuscleOverview } from './muscles/muscle-overview'
-import { summarizeMuscles } from './muscles/muscle-summary'
-import { getPeriodRange, isComparisonPeriod, midnight, selectSessions } from './period/period'
-import type { TPeriod } from './period/period'
 import { PeriodSelector } from './period/period-selector'
-import { getReport } from './report/workload'
 
 import { TrainingRoot } from '@/app/components/training-root'
-import { useExerciseDataStore } from '@/store/exercise-data-store'
-import { SESSIONS, EXERCISE_DATA } from '@/store/keys'
-import { useSessionsStore } from '@/store/sessions-store'
 
 export const ProgressScreen = () => {
-  const { t, i18n } = useTranslation()
-  const sessions = useSessionsStore(({ [SESSIONS]: sessions }) => sessions)
-  const describedExercises = useExerciseDataStore(({ [EXERCISE_DATA]: exercises }) => exercises)
-  const [period, setPeriod] = useState<TPeriod>(7)
-  const [today, setToday] = useState(() => midnight(new Date()))
-  useEffect(() => {
-    const refresh = () => setToday(midnight(new Date()))
-    const timer = setTimeout(refresh, Math.max(0, midnight(today, 1).getTime() - Date.now()))
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') refresh()
-    })
-    return () => {
-      clearTimeout(timer)
-      subscription.remove()
-    }
-  }, [today])
-  const range = useMemo(() => getPeriodRange(period, today), [period, today])
-  const report = useMemo(
-    () => getReport(selectSessions(sessions, range), describedExercises, i18n.language),
-    [sessions, range, describedExercises, i18n.language],
-  )
-
-  const summaries = useMemo(() => summarizeMuscles(report, range), [report, range])
+  const { t } = useTranslation()
   const [exercises, setExercises] = useState(false)
-  const [detail, setDetail] = useState(false)
-  useFocusEffect(
-    useCallback(() => {
-      if (!detail) return
-      const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-        setDetail(false)
-        return true
-      })
-      return () => sub.remove()
-    }, [detail]),
-  )
-  const selector = <PeriodSelector today={today} period={period} onChange={setPeriod} />
   const header = (
     <>
       <View className="flex-row gap-1">
@@ -74,36 +32,16 @@ export const ProgressScreen = () => {
           )
         })}
       </View>
-      {selector}
+      <PeriodSelector />
     </>
   )
   return (
     <TrainingRoot titleKey="stats">
       <View className={exercises ? 'hidden' : 'flex-1'}>
-        <MuscleOverview
-          showMap={isComparisonPeriod(range)}
-          range={range}
-          sessions={sessions}
-          exerciseData={describedExercises}
-          summaries={summaries}
-          selector={exercises ? null : header}
-          periodControl={selector}
-          report={report}
-          detail={!exercises && detail}
-          onDetail={setDetail}
-        />
+        <MuscleOverview header={exercises ? null : header} />
       </View>
       <View className={exercises ? 'flex-1' : 'hidden'}>
-        <ExerciseOverview
-          sessions={sessions}
-          range={range}
-          exerciseData={describedExercises}
-          periodControl={selector}
-          report={report}
-          header={exercises ? header : null}
-          detail={exercises && detail}
-          onDetail={setDetail}
-        />
+        <ExerciseOverview header={exercises ? header : null} />
       </View>
     </TrainingRoot>
   )
