@@ -1,0 +1,213 @@
+import assert from 'node:assert/strict'
+
+import type { Device } from './device'
+import { fixtures, SOURCE, type TFixture } from './fixtures'
+
+const COPY = 'Alpha(copy)'
+
+function copy(device: Device) {
+  device.tap('Edit Alpha,')
+  device.type(SOURCE, 'Draft')
+  device.wait('AlphaDraft', { field: true })
+  device.tap('To templates')
+  device.wait('Templates', { selected: true })
+  device.type('Template or movement', 'Alpha')
+  device.wait('Create session, ' + COPY)
+  const copies = device.read('templates').filter((row) => row.title === COPY)
+  assert.equal(copies.length, 1, 'Expected one saved Template')
+  const plan = copies[0].exercises?.[0].sets
+  assert.equal(plan?.length, 1)
+  assert.deepEqual(Object.keys(plan[0]), ['id'], 'Template retained a measurement')
+  device.tap('Create session, ' + COPY)
+  device.wait('AlphaDraft', { field: true })
+  const sessions = device.read('sessions')
+  assert.deepEqual(
+    sessions.map((row) => row.title),
+    [SOURCE, COPY],
+    'Expected the saved source and exactly one copy',
+  )
+  const exercise = sessions[1].exercises?.[0]
+  assert.equal(exercise?.title, 'Bench')
+  assert.equal(exercise.sets?.length, 1)
+  const [set] = exercise.sets
+  assert.equal(set.planned, true)
+  assert.deepEqual(Object.keys(set).sort(), ['id', 'planned'], 'Planned set retained a measurement')
+}
+
+function copyAfterLibraryVisit(device: Device) {
+  device.tap('Library')
+  device.tap('Exercises')
+  device.wait('Exercise or muscle')
+  device.tap('Sessions')
+  copy(device)
+}
+
+function cancel(device: Device) {
+  device.tap('Edit Alpha,')
+  device.tap('Delete session')
+  device.tap('Cancel')
+  device.wait('To templates')
+  device.restart()
+  assert.deepEqual(device.read('sessions'), fixtures('base').sessions, 'Cancel changed the original')
+}
+
+function search(device: Device) {
+  device.tap('Library')
+  device.type('Template or movement', 'Plan11')
+  device.tap('Plan11, Exercises')
+  device.wait('Movement11')
+  device.back()
+  device.wait('Edit, Plan11')
+}
+
+function bodyweight(device: Device) {
+  device.tap('Review negative load')
+  device.wait('Check these sets')
+  device.tap('80 × 65% - 55 = -3 kg')
+  device.wait('Body weight (kg)')
+  device.tap('Decrease Assistance (kg)')
+  device.tap('Decrease Assistance (kg)')
+  device.wait('Effective load (65%) · 2 kg')
+  device.tap('Save set')
+  const readSet = () => {
+    const set = device.read('sessions')[0].exercises?.[0].sets?.[0]
+    assert(set, 'Missing Bench set')
+    return set
+  }
+  // The live rest timer prevents UI Automator from reaching idle. Wait for the write itself.
+  device.step = 'wait for the corrected measurement to persist'
+  const deadline = performance.now() + 10_000
+  while (true) {
+    const load = readSet().bodyLoad
+    if (load?.kind === 'assisted' && load.amount === 50) break
+    assert(performance.now() < deadline, device.step)
+    Bun.sleepSync(200)
+  }
+  device.restart()
+  const saved = readSet()
+  assert.deepEqual(saved.bodyLoad, { kind: 'assisted', body: 80, amount: 50 })
+  assert(!('weight' in saved), 'Expected measured inputs without derived weight')
+  assert(!device.last.includes('Review negative load'), 'Warning persisted after correction')
+  device.tap('Library')
+  device.tap('Exercises')
+  device.tap('Bench, Reps')
+  device.wait('Bodyweight exercise', { checked: true })
+  device.tap('Bodyweight exercise')
+  device.wait('Bodyweight exercise', { checked: false })
+  device.tap('Save')
+  device.wait('Convert to weight?')
+  device.tap('Cancel')
+  assert('bodyLoad' in readSet(), 'Cancel converted the measurement')
+  device.tap('Save')
+  device.tap('Convert to weight')
+  device.wait('Exercise or muscle')
+  device.restart()
+  const converted = readSet()
+  assert(converted.weight === 2 && !('bodyLoad' in converted), 'Expected exactly one ordinary weight after confirmation')
+  assert(!('bodyWeightRate' in device.read('exerciseData').Bench), 'Stale percentage')
+}
+
+function draft(device: Device) {
+  device.tap('Edit Alpha,')
+  device.type(SOURCE, 'Draft')
+  device.wait('AlphaDraft', { field: true })
+  device.tap('Progress')
+  device.wait('Muscles')
+  device.back()
+  device.wait('AlphaDraft', { field: true })
+  device.back()
+  device.wait('Discard unsaved changes?')
+  device.tap('Cancel', { exact: true })
+  device.wait('AlphaDraft', { field: true })
+  device.back()
+  device.tap('Discard', { exact: true })
+  device.wait('Edit Alpha,')
+  assert.deepEqual(device.read('sessions'), fixtures('base').sessions, 'Discard changed the saved Session')
+}
+
+function progress(device: Device) {
+  device.tap('Progress')
+  device.wait('Muscles')
+  device.tap('Volume')
+  device.tap('Incomplete weight results.')
+  device.tap('80 × 65% - 55 = -3 kg')
+  device.wait('Body weight (kg)')
+  device.back()
+  device.wait('Volume', { selected: true })
+  device.tap('Exercises')
+  device.tap('Bench')
+  device.wait('Max weight')
+  device.back()
+  device.wait('Exercises', { selected: true })
+  device.back()
+  device.wait('Edit Alpha,')
+}
+
+function details(device: Device) {
+  device.tap('Progress')
+  device.tap('Reporting period')
+  device.tap('Last 30 days', { exact: true })
+  device.tap('Pecs')
+  device.wait('Back', { exact: true })
+  device.wait('Sets', { selected: true })
+  assert(!device.last.includes('Muscles'), 'Overview controls are accessible behind muscle detail')
+  device.tap('Volume', { exact: true })
+  device.tap('Reporting period')
+  device.tap('Last 90 days', { exact: true })
+  device.wait('Volume', { selected: true })
+  device.tap('Back', { exact: true })
+  device.wait('Muscles', { selected: true })
+  device.wait('Reporting period, Last 90 days')
+  device.wait('Volume', { selected: true })
+  device.wait('Pecs', { selected: true })
+
+  device.tap('Exercises', { exact: true })
+  device.type('Search', 'Ben')
+  device.tap('Bench')
+  device.wait('Max weight', { selected: true })
+  assert(!device.last.includes('Muscles'), 'Overview controls are accessible behind exercise detail')
+  device.tap('Previous period')
+  device.wait('No sets in this period')
+  device.wait('Bench', { exact: true })
+  device.tap('Next period')
+  device.wait('Max weight', { selected: true })
+  device.back()
+  device.wait('Exercises', { selected: true })
+  device.wait('Ben', { field: true })
+  device.wait('Bench', { selected: true })
+}
+
+function assignment(device: Device) {
+  device.tap('Progress')
+  device.tap('Exercises', { exact: true })
+  device.tap('Review unassigned')
+  device.tap('Bench')
+  device.wait('Max weight', { selected: true })
+  device.tap('Bench, Unassigned', { scrollDown: true })
+  device.wait('Exercise Data', { exact: true })
+  device.back()
+  device.tap('Bench, Unassigned', { scrollDown: true })
+  device.tap('Add muscle group', { scrollDown: true })
+  device.tap('+ Pecs', { scrollDown: true })
+  device.tap('Save', { exact: true })
+  device.wait('Exercises', { selected: true })
+  device.wait('Muscle data for 1 of 1 sets')
+  assert(!device.last.includes('Review unassigned'), 'Last assignment left the missing list open')
+}
+
+interface IFlow {
+  fixture: TFixture
+  run: (device: Device) => void
+}
+
+export const flows = {
+  copy: { fixture: 'base', run: copyAfterLibraryVisit },
+  fresh: { fixture: 'base', run: copy },
+  cancel: { fixture: 'base', run: cancel },
+  search: { fixture: 'base', run: search },
+  bodyweight: { fixture: 'assisted', run: bodyweight },
+  draft: { fixture: 'base', run: draft },
+  progress: { fixture: 'assisted', run: progress },
+  details: { fixture: 'completed', run: details },
+  assignment: { fixture: 'unassigned', run: assignment },
+} satisfies Record<string, IFlow>

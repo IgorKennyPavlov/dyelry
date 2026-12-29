@@ -6,7 +6,8 @@
   "license": "DYELry License",
   "scripts": {
     "start": "expo start",
-    "test:android": "python3 -B tests/e2e/android.py",
+    "build:android:e2e": "bun tests/e2e/build.ts",
+    "test:android": "bun tests/e2e/android.ts",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",

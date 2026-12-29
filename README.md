@@ -47,7 +47,7 @@ Mirror each source path under `tests/unit/`. Run one suite with `bun test tests/
 
 ### Android checks
 
-Use a fresh, disposable English Fold7 AVD named `Fold7_DYELry_E2E` with the API 36 ARM64 Android image. Do not load personal data. Use Python 3, Android SDK tools on PATH, a JDK, and the dependencies from the checkout. Run `sh tests/e2e/build.sh` from a clean checkout. It builds HEAD in a temporary directory with a separate application ID and debugging enabled for fixture installation. Keep this APK local. Never distribute it.
+Use a fresh, disposable English Fold7 AVD named `Fold7_DYELry_E2E` with the API 36 ARM64 Android image. Do not load personal data. Use Bun 1.5.0, Android SDK tools on PATH, a JDK, and the dependencies from the checkout. Run `bun run build:android:e2e` from a clean checkout. It builds HEAD in a temporary directory with a separate application ID and debugging enabled for fixture installation. Keep this APK local. Never distribute it.
 
 After starting that AVD, check its serial with `adb devices` and confirm the name with `adb -s "$SERIAL" emu avd name`. Set APK to the printed path and REV to the printed revision. Install with `adb -s "$SERIAL" install -r "$APK"`. Run both widths with the following command.
 
@@ -55,6 +55,6 @@ After starting that AVD, check its serial with `adb devices` and confirm the nam
 bun run test:android --serial "$SERIAL" --apk "$APK" --revision "$REV"
 ```
 
-Use `--flow copy`, `fresh`, `cancel`, `search`, `bodyweight`, `draft`, `progress`, `details` or `assignment` and optionally `--width cover` or `narrow` for one case. The runner verifies the installed APK hash, serial, AVD and package before clearing only the QA app. It sets the disposable display to 411 dp dark or 320 dp light with larger text. Each case seeds a synthetic profile. Inspect the printed temporary failure directory for the screenshot, hierarchy, step, app log and build details. Run `python3 -B tests/e2e/android.py --help` and `sh -n tests/e2e/build.sh` for device-free checks. Review appearance, touch comfort and spoken feedback separately.
+Use `--flow copy`, `fresh`, `cancel`, `search`, `bodyweight`, `draft`, `progress`, `details` or `assignment` and optionally `--width cover` or `narrow` for one case. The runner verifies the installed APK hash, serial, AVD and package before clearing only the QA app. It sets the disposable display to 411 dp dark or 320 dp light with larger text. Each case seeds a synthetic profile. Inspect the printed temporary failure directory for the screenshot, hierarchy, step, app log and build details. Run `bun run test:android --help` for options. `bun run check` covers the TypeScript runner and builder without a device. Review appearance, touch comfort and spoken feedback separately.
 
 On completion or interruption, close the named AVD, delete that disposable AVD in Device Manager and remove the printed temporary build and evidence directories when no longer needed.

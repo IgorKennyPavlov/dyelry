@@ -8,6 +8,6 @@ Save preserves measurements even when the calculated load is negative. Zero is v
 
 ## Verification
 
-[Android checks](../../../tests/e2e/android.py) open a -3 kg result from the Session warning, lower assistance from 55 to 50 kg, verify 2 kg and check the saved inputs after a restart. [Reporting checks](../../../tests/integration/bodyweight-report.test.ts) cover corrections, sides and exclusions.
+[Android checks](../../../tests/e2e/android.ts) open a -3 kg result from the Session warning, lower assistance from 55 to 50 kg, verify 2 kg and check the saved inputs after a restart. [Reporting checks](../../../tests/integration/bodyweight-report.test.ts) cover corrections, sides and exclusions.
 
 On Android, changing Assisted to Weighted cleared the amount. Adding 2.5 kg to 80 kg at 65% showed 54.5 kg. Returning to Bodyweight only showed 52 kg. Discarding that draft left the recorded assistance intact.
