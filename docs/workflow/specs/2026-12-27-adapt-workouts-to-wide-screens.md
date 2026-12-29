@@ -13,7 +13,7 @@
 - A filtered week, workout changes, exercise and set selection and Android Back retain context. Set 12 stays visible after selection. Back restores the scroll offset and the list scrolls freely.
 - Session and Template drafts survive folding with the keyboard open. Switching rows prompts for discard. Cancel keeps edits and Save updates only the intended record.
 - Native split screen at 1.3x text shows one level. Rotation preserves the running clock and open Stop confirmation. Storage comparisons show one start and no end until confirmation.
-- On [`9055daa`](https://github.com/IgorKennyPavlov/dyelry/commit/f1f70129499f406ab31fd86984150a0f4b59c7e3 "Same files at f1f7012949"), a 69.5 kg draft survives folding and unfolding. The cover shows the full editor after the Android transition. At 420 dpi, 1710 px shows one level and 1750 px shows two. Resizing produces no writes.
+- On [`9055daa`](https://github.com/IgorKennyPavlov/dyelry/commit/6cd42003c12f7458ca6dfa78458986ed9b7a0262 "Same files at 6cd42003c1"), a 69.5 kg draft survives folding and unfolding. The cover shows the full editor after the Android transition. At 420 dpi, 1710 px shows one level and 1750 px shows two. Resizing produces no writes.
 
 iOS and TalkBack audio remain unverified.
 

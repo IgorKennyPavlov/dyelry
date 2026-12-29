@@ -10,7 +10,7 @@ Classification uses totals before display rounding, with Tension in seconds. The
 
 ## Verification
 
-[Tests](../../../tests/unit/features/stats/comparison.test.ts) cover endpoints, fractional shares, localized markers, unavailable sides, mirroring, symbols and period eligibility. All 242 tests and local checks passed at [`3896766`](https://github.com/IgorKennyPavlov/dyelry/commit/76385f4c1a8475bbf748eca4a8bffb4ec2b3d658 "Same files at 76385f4c1a").
+[Tests](../../../tests/unit/features/stats/comparison.test.ts) cover endpoints, fractional shares, localized markers, unavailable sides, mirroring, symbols and period eligibility. All 242 tests and local checks passed at [`3896766`](https://github.com/IgorKennyPavlov/dyelry/commit/66580c84cf5789eb55256155659fcecfc2e6cf3d "Same files at 66580c84cf").
 
 Android 36 Fold7 cover captures covered English Light and Dark and Russian Dark at 320 dp with 1.3x text. In both views Lats Volume of 60 left and 120 right against 80-100 showed blue left and orange right. Tension of 45 and 30 seconds against 35-40 reversed the colors. Row and region selection agreed. Checks included accessibility labels, striations, repeated taps, an empty profile, timed-only volume, a shifted week and hidden comparisons for 30 days and All time.
 
