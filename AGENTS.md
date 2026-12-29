@@ -18,3 +18,11 @@ Follow the [development workflow](docs/workflow/README.md). Run `bun run check` 
 ## Branch names
 
 Use `type/task-id`. For workflow items, use the dated story directory or document stem as the task ID, such as `chore/2026-12-06-unify-local-checks`. Use `feat` for product features, `fix` for fixes, `chore` for maintenance, and `docs` for documentation-only work.
+
+## Commit messages
+
+Use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) for every authored commit. Write the subject as `type(scope): description` or `type: description` when the change spans several areas.
+
+- Choose the type for the individual change, even on a feature branch. Use `feat` for new behavior, `fix` for corrections, `docs` for documentation, `refactor` for restructuring, `test` for tests and `chore` for maintenance.
+- Use a short lowercase scope for the affected area, such as `progress`, `workouts` or `library`.
+- Start the description with a lowercase imperative verb and omit the final period. For example, `fix(library): separate search, filters and results` or `docs: document the development workflow`.
