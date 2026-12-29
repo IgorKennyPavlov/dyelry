@@ -12,7 +12,7 @@ from xml.etree import ElementTree
 
 PACKAGE = "com.ipdev.dyelry.e2e"
 AVD = "Fold7_DYELry_E2E"
-FLOWS = ("copy", "fresh", "cancel", "search", "bodyweight", "draft", "progress")
+FLOWS = ("copy", "fresh", "cancel", "search", "bodyweight", "draft", "progress", "details", "assignment")
 SOURCE = "Alpha"
 COPY = "Alpha(copy)"
 
@@ -38,16 +38,18 @@ def fixture():
     }
 
 
-def bodyweight_fixture():
+def completed_fixture(assisted=False):
     entries = fixture()
     entries["templates"] = []
-    # Anchor one completed exercise to the emulator's current local date.
     start = dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=60)
-    load = dict(kind="assisted", body=80, amount=55)
-    entry = dict(id="trial", reps=8, bodyLoad=load, start=start.isoformat(timespec="milliseconds"),
+    entry = dict(id="trial", reps=8, start=start.isoformat(timespec="milliseconds"),
                  end=(start + dt.timedelta(seconds=30)).isoformat(timespec="milliseconds"))
+    if assisted:
+        entry["bodyLoad"] = dict(kind="assisted", body=80, amount=55)
+        entries["exerciseData"]["Bench"]["bodyWeightRate"] = 65
+    else:
+        entry["weight"] = 60
     entries["sessions"][0]["exercises"][0]["sets"] = [entry]
-    entries["exerciseData"]["Bench"]["bodyWeightRate"] = 65
     return entries
 
 
@@ -93,7 +95,9 @@ class Device:
         self.shell("settings", "put", "system", "font_scale", "1" if width == "cover" else "1.3")
         self.shell("cmd", "uimode", "night", "yes" if width == "cover" else "no")
         assisted = flow in ("bodyweight", "progress")
-        seed = bodyweight_fixture() if assisted else fixture()
+        seed = completed_fixture(assisted) if assisted or flow in ("details", "assignment") else fixture()
+        if flow == "assignment":
+            seed["exerciseData"] = {}
         for name, entries in seed.items():
             key = name if name == "users" else name + "-QA"
             directory = f"files/dyelry/{key}"
@@ -114,7 +118,7 @@ class Device:
         tree = ElementTree.fromstring(xml[xml.index("<?xml"):xml.index("</hierarchy>")+12])
         return [node.attrib for node in tree.iter("node") if node.get("package") == PACKAGE]
 
-    def wait(self, label, field=False, selected=False, checked=None, exact=False):
+    def wait(self, label, field=False, selected=False, checked=None, exact=False, scroll_down=False):
         def matches(value):
             if exact:
                 return value.casefold() == label.casefold()
@@ -126,6 +130,7 @@ class Device:
             nodes = self.nodes()
             self.last = [("selected " if n.get("selected") == "true" else "") +
                          (n["content-desc"] or n["text"]) for n in nodes if n["text"] or n["content-desc"]]
+            clipped_bottom = None
             for n in nodes:
                 if field and not n["class"].endswith("EditText"):
                     continue
@@ -139,19 +144,22 @@ class Device:
                         return n
                     # Foldable accessibility trees may expose clipped children with inverted
                     # bounds. A tap at their midpoint can hit the fixed footer instead.
-                    scroll = next((v for v in nodes if v["class"].endswith("ScrollView") and v["scrollable"] == "true"), None)
-                    if scroll:
-                        x, y, end, base = bounds(scroll)
-                        center = str((x + end) // 2)
-                        start, finish = str(base - (base-y)//5), str(y + (base-y)//5)
-                        if bottom <= y:
-                            start, finish = finish, start
-                        self.shell("input", "swipe", center, start, center, finish, "350")
-                        break
+                    clipped_bottom = bottom
+                    break
+            # Android can also omit offscreen rows entirely. Search down only when requested.
+            if scroll_down or clipped_bottom is not None:
+                scroll = next((v for v in nodes if v["class"].endswith("ScrollView") and v["scrollable"] == "true"), None)
+                if scroll:
+                    x, y, end, base = bounds(scroll)
+                    center = str((x + end) // 2)
+                    start, finish = str(base - (base-y)//5), str(y + (base-y)//5)
+                    if clipped_bottom is not None and clipped_bottom <= y:
+                        start, finish = finish, start
+                    self.shell("input", "swipe", center, start, center, finish, "350")
         raise RuntimeError(f"{self.step}, found {self.last}")
 
-    def tap(self, label, field=False, exact=False):
-        node = self.wait(label, field, exact=exact)
+    def tap(self, label, field=False, exact=False, scroll_down=False):
+        node = self.wait(label, field, exact=exact, scroll_down=scroll_down)
         x, y, right, bottom = bounds(node)
         self.shell("input", "tap", str((x+right)//2), str((y+bottom)//2))
 
@@ -239,7 +247,63 @@ class Device:
         self.shell("input", "keyevent", "BACK")
         self.wait("Edit Alpha,")
 
+    def details(self):
+        self.tap("Progress")
+        self.tap("Reporting period")
+        self.tap("Last 30 days", exact=True)
+        self.tap("Pecs")
+        self.wait("Back", exact=True)
+        self.wait("Sets", selected=True)
+        require("Muscles" not in self.last, "Overview controls are accessible behind muscle detail")
+        self.tap("Volume", exact=True)
+        self.tap("Reporting period")
+        self.tap("Last 90 days", exact=True)
+        self.wait("Volume", selected=True)
+        self.tap("Back", exact=True)
+        self.wait("Muscles", selected=True)
+        self.wait("Reporting period, Last 90 days")
+        self.wait("Volume", selected=True)
+        self.wait("Pecs", selected=True)
+
+        self.tap("Exercises", exact=True)
+        self.type("Search", "Ben")
+        self.tap("Bench")
+        self.wait("Max weight", selected=True)
+        require("Muscles" not in self.last, "Overview controls are accessible behind exercise detail")
+        self.tap("Previous period")
+        self.wait("No sets in this period")
+        self.wait("Bench", exact=True)
+        self.tap("Next period")
+        self.wait("Max weight", selected=True)
+        self.shell("input", "keyevent", "BACK")
+        self.wait("Exercises", selected=True)
+        self.wait("Ben", field=True)
+        self.wait("Bench", selected=True)
+
+    def assignment(self):
+        self.tap("Progress")
+        self.tap("Exercises", exact=True)
+        self.tap("Review unassigned")
+        self.tap("Bench")
+        self.wait("Max weight", selected=True)
+        self.tap("Bench, Unassigned", scroll_down=True)
+        self.wait("Exercise Data", exact=True)
+        self.shell("input", "keyevent", "BACK")
+        self.tap("Bench, Unassigned", scroll_down=True)
+        self.tap("Add muscle group", scroll_down=True)
+        self.tap("+ Pecs", scroll_down=True)
+        self.tap("Save", exact=True)
+        self.wait("Exercises", selected=True)
+        self.wait("Muscle data for 1 of 1 sets")
+        require("Review unassigned" not in self.last, "Last assignment left the missing list open")
+
     def run(self, flow):
+        if flow == "assignment":
+            self.assignment()
+            return
+        if flow == "details":
+            self.details()
+            return
         if flow == "draft":
             self.draft()
             return
