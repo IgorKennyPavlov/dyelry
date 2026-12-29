@@ -159,6 +159,8 @@ All nine migration work items are recorded as specs. The table records their ori
 
 ## Dependency updates
 
+The [Bun dependency audit](specs/2026-12-29-audit-bun-dependencies.md) checks the lockfile in GitHub Actions. Review the four documented findings when updating Expo, EAS or the SVG dependency chain.
+
 Recheck release ages, peer ranges and current advisories before implementation. Use exact direct pins, respect the [seven-day release age](../../bunfig.toml) and review lockfile changes. Run a frozen-lockfile install, `bun run check` and `bun test` for each implementation. For security work, compare the unfiltered audit before and after the update.
 
 The [December 28 review](specs/2026-12-28-refresh-project-dependencies.md) covers Bun, security fixes and application and development dependencies. Recheck the Expo SDK 58 package group separately from December 30. Verify native compatibility before adopting framework, styling and toolchain changes.

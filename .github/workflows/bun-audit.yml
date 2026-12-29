@@ -1,0 +1,76 @@
+name: Bun dependency audit
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/bun-audit.yml
+      - package.json
+      - bun.lock
+      - bunfig.toml
+      - patches/**
+  pull_request:
+    paths:
+      - .github/workflows/bun-audit.yml
+      - package.json
+      - bun.lock
+      - bunfig.toml
+      - patches/**
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+          no-cache: true
+      - name: Check all locked dependencies
+        run: |
+          test -s bun.lock
+          bun - <<'JS'
+          // See docs/workflow/specs/2026-12-29-audit-bun-dependencies.md before changing this list.
+          const reviewedHigh = new Set([
+            'domutils/GHSA-42h4-gpjh-8xhf',
+            'domutils/GHSA-67qx-9g9r-35qr',
+            'node-forge/GHSA-9qhm-wq3j-j774',
+            'node-forge/GHSA-q5xr-2c22-5qfr',
+          ])
+          const audit = Bun.spawnSync(['bun', 'audit', '--json'], { stderr: 'inherit' })
+          const report = JSON.parse(audit.stdout.toString())
+          const entries = Object.entries(report)
+          if (typeof report !== 'object' || Array.isArray(report) || audit.exitCode !== (entries.length ? 1 : 0)) {
+            throw new Error('Bun audit did not return a valid report')
+          }
+
+          const rows = ['| Package | Severity | Advisory | Result |', '| --- | --- | --- | --- |']
+          let blocked = 0
+          for (const [pkg, findings] of entries) {
+            if (!Array.isArray(findings) || !findings.length) throw new Error('Invalid advisory list')
+            for (const { severity, url } of findings) {
+              const id = url.split('/').pop()
+              if (!/^GHSA-[a-z0-9-]+$/.test(id) || !['critical', 'high', 'moderate', 'low'].includes(severity)) {
+                throw new Error('Unrecognized advisory format')
+              }
+              const reviewed = severity === 'high' && reviewedHigh.has(pkg + '/' + id)
+              const fail = severity === 'critical' || (severity === 'high' && !reviewed)
+              if (fail) blocked++
+              const result = fail ? 'Blocking' : reviewed ? 'Reviewed' : 'Reported'
+              rows.push('| ' + pkg + ' | ' + severity + ' | [' + id + '](https://github.com/advisories/' + id + ') | ' + result + ' |')
+            }
+          }
+          const summary = (rows.length - 2) + ' advisories, ' + blocked + ' blocking'
+          console.log(summary)
+          await Bun.write(process.env.GITHUB_STEP_SUMMARY, [summary, '', ...rows, ''].join('\n'))
+          if (blocked) process.exitCode = 1
+          JS
