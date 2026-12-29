@@ -7,12 +7,7 @@
     "icon": "./assets/icon.png",
     "scheme": "dyelry-app-scheme",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#1c357f",
-    "splash": {
-      "image": "./assets/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#1c357f"
-    },
+    "backgroundColor": "#1e201f",
     "assetBundlePatterns": [
       "**/*"
     ],
@@ -25,8 +20,9 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/mark.png",
+        "monochromeImage": "./assets/mark.png",
+        "backgroundColor": "#1e201f"
       },
       "package": "com.ipdev.dyelry"
     },
@@ -38,6 +34,14 @@
       "expo-localization",
       "@react-native-community/datetimepicker",
       "./src/global/appearance/with-android-appearance.ts",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/mark.png",
+          "imageWidth": 224,
+          "backgroundColor": "#1e201f"
+        }
+      ],
       "./src/global/with-android-offline-release.ts"
     ],
     "experiments": {

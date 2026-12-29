@@ -1,19 +1,11 @@
 import { AndroidConfig, CodeGenerator, withAndroidStyles, withMainActivity, type ConfigPlugin } from 'expo/config-plugins'
 
-const withLaunchColors: ConfigPlugin = (config) =>
+const withLaunchStatusBar: ConfigPlugin = (config) =>
   withAndroidStyles(config, (config) => {
-    const parent = { name: 'Theme.App.SplashScreen', parent: 'AppTheme' }
-    // Android 12+ draws the starting window before AsyncStorage and React are available.
-    if (config.backgroundColor !== undefined) {
-      config.modResults = AndroidConfig.Styles.setStylesItem({
-        xml: config.modResults,
-        parent,
-        item: { $: { name: 'android:windowSplashScreenBackground' }, _: config.backgroundColor },
-      })
-    }
+    // Keep the status icons legible on the graphite launch screen in both device themes.
     config.modResults = AndroidConfig.Styles.setStylesItem({
       xml: config.modResults,
-      parent,
+      parent: { name: 'Theme.App.SplashScreen', parent: 'Theme.SplashScreen' },
       item: { $: { name: 'android:windowLightStatusBar' }, _: 'false' },
     })
     return config
@@ -49,6 +41,6 @@ const withNavigationBarAppearance: ConfigPlugin = (config) =>
     return config
   })
 
-const withAndroidAppearance: ConfigPlugin = (config) => withNavigationBarAppearance(withLaunchColors(config))
+const withAndroidAppearance: ConfigPlugin = (config) => withNavigationBarAppearance(withLaunchStatusBar(config))
 
 export default withAndroidAppearance

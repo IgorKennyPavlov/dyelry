@@ -129,6 +129,7 @@ All nine migration work items are recorded as specs. The table records their ori
 
 ## Settings and appearance
 
+- [Launch artwork](specs/2026-12-29-refresh-launch-artwork.md) covers the shared barbell mark, icon masks and native startup theme.
 - [Add a profile menu and Settings screen](specs/2026-12-07-add-profile-menu-and-settings.md) defines the profile controls, shared Settings, and signed-out navigation.
 - [Centralize theme-sensitive UI colors](specs/2026-12-07-centralize-ui-colors.md) defines the shared light palette and records Android pixel parity.
 - [Add Light, Dark, and System appearance settings](specs/2026-12-07-add-appearance-preference.md) defines the app-wide preference, theme palettes, and native appearance behavior.
