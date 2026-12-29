@@ -8,7 +8,7 @@ Prettier `3.10.1` was published on November 12, 2026 and was the newest stable 3
 
 ## Verification
 
-- Both full formatting passes left the 83 tracked TS and TSX files byte-identical to base revision `8a0005e`. Fresh Prettier `3.10.1` output from that revision matched the worktree for all 83 files. The upgrade produced zero source changes.
+- Both full formatting passes left the 83 tracked TS and TSX files byte-identical to base revision [`8a0005e`](https://github.com/IgorKennyPavlov/dyelry/commit/3a615abe9f0a7cc21029328842abf64a0c1d7b84 "Same files at 3a615abe9f"). Fresh Prettier `3.10.1` output from that revision matched the worktree for all 83 files. The upgrade produced zero source changes.
 - The CLI rejected a deliberately misformatted TSX fixture and ESLint reported four `prettier/prettier` warnings. ESLint’s dry-run fix matched the CLI output byte-for-byte. Both checks accepted the result, including the inline type comment and no-semicolon style.
 - The frozen install passed with Bun `1.4.2`. With Node.js `26.14.0` on PATH, `bun run check` passed with zero lint warnings, and all 89 Bun tests passed. The whitespace check passed.
 - The base and updated lockfiles returned the same 37 advisory records from `bun audit --json`. Prettier had zero findings.

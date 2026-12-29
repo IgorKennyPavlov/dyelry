@@ -27,7 +27,7 @@ Resolving from the original app lockfile preserved the installed versions on the
 
 `bun audit --json` on December 6–7, 2026 reported these counts by distinct GitHub advisory ID. The EAS-scoped graph cleared the five IDs listed above from the CLI graph and retained the same critical and high IDs as the base.
 
-| Severity | Base `98449ef` | Published EAS pins | Scoped EAS overrides |
+| Severity | Base [`98449ef`](https://github.com/IgorKennyPavlov/dyelry/commit/adf1894b89ff67349429f8ab6e17bb36f48302c4 "Same files at adf1894b89") | Published EAS pins | Scoped EAS overrides |
 | --- | ---: | ---: | ---: |
 | Critical | 1 | 1 | 1 |
 | High | 23 | 28 | 23 |

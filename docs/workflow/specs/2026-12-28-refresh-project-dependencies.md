@@ -1,6 +1,6 @@
 # Refresh project dependencies
 
-The [manifest](../../../package.json) and [EAS profiles](../../../eas.json) pin Bun `1.5.0`. The [lockfile](../../../bun.lock) keeps the Expo SDK 58 and React Native versions from `0b976f9`. All 66 newly resolved package versions matched npm integrity metadata and met the [seven-day minimum](../../../bunfig.toml).
+The [manifest](../../../package.json) and [EAS profiles](../../../eas.json) pin Bun `1.5.0`. The [lockfile](../../../bun.lock) keeps the Expo SDK 58 and React Native versions from [`0b976f9`](https://github.com/IgorKennyPavlov/dyelry/commit/7d37e8931d3dc7d6f50ff36f96c9fb16cc5238dd "Same files at 7d37e8931d"). All 66 newly resolved package versions matched npm integrity metadata and met the [seven-day minimum](../../../bunfig.toml).
 
 ## Security fixes
 

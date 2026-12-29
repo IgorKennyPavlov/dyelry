@@ -13,6 +13,8 @@ Check for an existing item before adding one. Resolve or explicitly discard mate
 
 Use Bun for dependency management and project commands where supported. For tooling that requires Node, choose the newest Node LTS release supported by the framework and build environment.
 
+Verification notes keep the original commit IDs used for builds and tests. Each linked ID opens the commit with identical files in the history normalized on 2026-12-29.
+
 ## Ideas
 
 - [Share and follow training programs](ideas/2026-12-28-share-training-programs.md) explores an open file format and how to follow the same workouts on a calendar or at your own pace.

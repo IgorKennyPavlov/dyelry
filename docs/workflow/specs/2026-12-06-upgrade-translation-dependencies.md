@@ -12,7 +12,7 @@ Local Expo and EAS CLI tooling use Node `26.14.0` LTS. The `development`, `devel
 
 ## Dependency audit
 
-On December 7, 2026, `bun audit --json` went from 37 distinct advisories on base `e88661f` to 36 with the upgraded lockfile. The moderate i18next advisory was the sole removal. The updated audit reported 1 critical, 23 high, 10 moderate, and 2 low findings. A clean frozen install, `bun run check`, and all 89 Bun tests passed. [i18next advisory](https://github.com/advisories/GHSA-6jcc-5g8w-32mx)
+On December 7, 2026, `bun audit --json` went from 37 distinct advisories on base [`e88661f`](https://github.com/IgorKennyPavlov/dyelry/commit/df2f7c6c6b29337b06d19fe05d6b26604210edf0 "Same files at df2f7c6c6b") to 36 with the upgraded lockfile. The moderate i18next advisory was the sole removal. The updated audit reported 1 critical, 23 high, 10 moderate, and 2 low findings. A clean frozen install, `bun run check`, and all 89 Bun tests passed. [i18next advisory](https://github.com/advisories/GHSA-6jcc-5g8w-32mx)
 
 ## Startup diagnosis
 
