@@ -19,6 +19,9 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 
 - [Explore gamification](ideas/2026-12-29-explore-gamification.md) asks whether experience points and levels would make it more rewarding to keep training.
 - [Explore fitness tracker integration](ideas/2026-12-29-explore-fitness-tracker-integration.md) looks at what a tracker and DYELry could share to save duplicate entry.
+- [Copy set values from history](ideas/2026-12-30-copy-set-values-from-history.md) lets a lifter review the previous workout for a movement and tap a set to reuse its values in the current draft.
+- [Compare program targets and results](ideas/2026-12-30-compare-program-targets-and-results.md) asks whether a report across Sessions would help lifters review a program.
+- [Share selected training history](ideas/2026-12-31-share-selected-training-history.md) explores sending a coach selected Sessions or exercises with optional notes and prescribed targets.
 
 ## Navigation prototype
 
@@ -26,7 +29,11 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 
 ## Active stories
 
-- [Share and follow training programs](stories/2026-12-28-share-training-programs/README.md) covers an open program format, calendar and self-paced training, and out-of-order workouts. [Open questions](stories/2026-12-28-share-training-programs/questions.md)
+- [Record drop sets](stories/2026-12-31-record-drop-sets/README.md) explores recording successive loads and reps for one exercise without filling out a form between drops. [Open questions](stories/2026-12-31-record-drop-sets/questions.md)
+- [Alternate exercises in supersets](stories/2026-12-31-alternate-exercises-in-supersets/README.md) explores switching between exercises during a Session while keeping each set in its own exercise history. [Open questions](stories/2026-12-31-alternate-exercises-in-supersets/questions.md)
+- [Explain the set effort scale](stories/2026-12-31-explain-set-effort/README.md) adds an optional guide beside Feels with examples for reps, heavy singles and doubles, and timed holds.
+- [Rename and merge exercises](stories/2026-12-31-rename-and-merge-exercises/README.md) covers profile-wide title changes and the Exercise Data comparison needed for program import. [Open questions](stories/2026-12-31-rename-and-merge-exercises/questions.md)
+- [Share and follow training programs](stories/2026-12-28-share-training-programs/README.md) covers a portable program format, self-paced steps in Library, creating Sessions and keeping prescriptions alongside results. [Implementation plan](stories/2026-12-28-share-training-programs/plan/implementation.md)
 - [Control the set timer by voice](stories/2026-12-07-control-set-timer-by-voice/README.md) covers hands-free GO and STOP, stop timing, and gym testing.
 
 ## Profile storage and ImpEx
