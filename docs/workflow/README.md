@@ -37,7 +37,7 @@ Implement the stories as three successive pull requests. Each should build and w
 
 1. [Isolate profile storage by UUID](specs/2026-12-30-isolate-profile-storage.md). Each profile has its own directory. Shared settings live in `settings.json`.
 2. [Redesign ImpEx and back up profile preferences](specs/2026-12-28-back-up-profile-preferences.md). Export one portable file, restore selected collections together and move cleanup to Settings.
-3. [Export a raw copy of unreadable workout data](stories/2026-12-30-recover-unreadable-workout-files/README.md). Offer recovery for the four profile collections on load and export errors.
+3. [Export a raw copy of unreadable workout data](tasks/2026-12-30-recover-unreadable-workout-files.md). Offer recovery for the four profile collections on load and export errors.
 
 For each PR, add focused tests, run `bun run check`, `bun test` and `git diff --check`, and verify local links. Run the [full Android suite](../../README.md#android-checks) on the disposable Fold7 at both widths with synthetic data. Follow the [redesign checks](#redesign-checks) for changed screens and record iOS results when available.
 
