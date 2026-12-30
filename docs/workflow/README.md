@@ -35,7 +35,7 @@ This is a breaking change to local storage. Closed testers start fresh. The app 
 
 Implement the stories as three successive pull requests. Each should build and work on its own.
 
-1. [Isolate profile storage by UUID](stories/2026-12-30-isolate-profile-storage/README.md). Give each new profile its own directory, store app settings in `settings.json` and remove AsyncStorage. Keep the current backup controls working.
+1. [Isolate profile storage by UUID](tasks/2026-12-30-isolate-profile-storage.md). Give each new profile its own directory, store app settings in `settings.json` and remove AsyncStorage. Keep the current backup controls working.
 2. [Redesign ImpEx and back up profile preferences](stories/2026-12-28-back-up-profile-preferences/README.md). Export one portable file, restore selected collections together and move cleanup to Settings.
 3. [Export a raw copy of unreadable workout data](stories/2026-12-30-recover-unreadable-workout-files/README.md). Offer recovery for the four profile collections on load and export errors.
 

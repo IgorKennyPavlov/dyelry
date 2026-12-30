@@ -2,7 +2,7 @@
 
 When DYELry cannot open my workout history, I want to save the original file so I can inspect or repair it on another device before resetting the app.
 
-Implement recovery separately after [UUID profile storage](../2026-12-30-isolate-profile-storage/README.md) and the [ImpEx redesign](../2026-12-28-back-up-profile-preferences/README.md).
+Implement recovery separately after [UUID profile storage](../../tasks/2026-12-30-isolate-profile-storage.md) and the [ImpEx redesign](../2026-12-28-back-up-profile-preferences/README.md).
 
 ## Why this matters
 
