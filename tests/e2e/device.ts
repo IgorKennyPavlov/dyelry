@@ -119,6 +119,18 @@ export class Device {
     return JSON.parse(this.contents(`${base}/${profile}/${key}.json`)).state[name]
   }
 
+  damageProfile() {
+    const source = `${base}/${profile}`
+    const payload = JSON.stringify({
+      version: 3,
+      state: { sessions: [{ id: 'bad', exercises: [{ id: 'ex', title: 'Bench', sets: [{ id: 'set', side: '' }] }] }] },
+    })
+    const path = source + '/sessions.json'
+    this.adb(['shell', '-T', 'run-as', QA_PACKAGE, 'sh', '-c', `'cat > ${path}'`], Buffer.from(payload))
+    this.seed(source + '/preferences.json', { version: 1, weeklyTargets: { Pecs: { sets: [9, 2] } } })
+    return { path, payload }
+  }
+
   sharedCopy(prefix: string) {
     const paths = this.shell('run-as', QA_PACKAGE, 'find', 'cache/dyelry-shares', '-type', 'f').split('\n')
     const path = paths.find((p) => p.split('/').at(-1)?.startsWith(prefix))

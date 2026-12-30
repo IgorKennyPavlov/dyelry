@@ -282,12 +282,44 @@ function backup(device: Device) {
   assert.deepEqual(device.read('sessions'), fixtures('base').sessions)
 }
 
+function recovery(device: Device) {
+  const { path, payload } = device.damageProfile()
+  const title = 'Could not load data for QA'
+  device.restart(title)
+  device.wait('Save original file, Profile preferences', { scrollDown: true })
+  device.tap('Retry', { scrollDown: true })
+  device.wait(title)
+  device.tap('Save original file, Sessions', { scrollDown: true })
+  Bun.sleepSync(1100)
+  const copy = device.sharedCopy('DYELry-sessions-original')
+  assert.deepEqual(copy, Buffer.from(payload))
+  device.back()
+  device.tap('Cancel', { scrollDown: true })
+  device.tap('QA')
+  device.tap('Export', { exact: true })
+  device.wait(title)
+  device.tap('Save original file, Profile preferences', { scrollDown: true })
+  Bun.sleepSync(1100)
+  assert.deepEqual(JSON.parse(device.sharedCopy('DYELry-preferences-original').toString()).weeklyTargets.Pecs.sets, [9, 2])
+  device.back()
+  device.tap('Cancel', { scrollDown: true })
+  device.wait('Export selected')
+  device.back()
+  const file = device.pickJSON(copy)
+  device.wait('Sessions', { checked: false })
+  assert(device.last.some((label) => label.includes('Unreadable')))
+  device.removeFixture(file)
+  device.restart(title)
+  assert.equal(device.contents(path), payload)
+}
+
 interface IFlow {
   fixture: TFixture
   run: (device: Device) => void
 }
 
 export const flows = {
+  recovery: { fixture: 'completed', run: recovery },
   backup: { fixture: 'base', run: backup },
   copy: { fixture: 'base', run: copyAfterLibraryVisit },
   fresh: { fixture: 'base', run: copy },
