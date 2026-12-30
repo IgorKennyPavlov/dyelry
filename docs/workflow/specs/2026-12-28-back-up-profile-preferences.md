@@ -44,7 +44,7 @@ The [preview](../../../src/app/impex/import-screen.tsx) shows the filename, expo
 
 The [restore operation](../../../src/store/restore.ts) checks the captured UUID again, prepares live values from the validated preview, then stages and verifies the selected files in one [transaction](2026-12-30-isolate-profile-storage.md#first-launch-and-recovery). A failed or interrupted batch restores previous files and removes newly created ones. Only a committed batch updates live workout stores, targets and shared settings. A new profile with the same name has a different ID.
 
-Manage data shows the four profile collections. Each trash button requests confirmation for that name and collection. Cancel or a profile change prevents deletion. App settings stay intact. [Raw recovery](../tasks/2026-12-30-recover-unreadable-workout-files.md) is separate from portable backups.
+Manage data shows the four profile collections. Each trash button requests confirmation for that name and collection. Cancel or a profile change prevents deletion. App settings stay intact. [Raw recovery](2026-12-30-recover-unreadable-workout-files.md) is separate from portable backups.
 
 ## Verification
 

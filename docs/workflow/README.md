@@ -29,19 +29,17 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 
 - [Control the set timer by voice](stories/2026-12-07-control-set-timer-by-voice/README.md) covers hands-free GO and STOP, stop timing, and gym testing.
 
-### Profile storage and ImpEx
+## Profile storage and ImpEx
 
-This is a breaking change to local storage. Closed testers start fresh. The app leaves old internal files untouched and starts with an empty profile list and default settings. Import accepts only portable DYELry backups with current collection formats.
+The first launch with UUID storage starts with an empty profile list and default settings. Closed testers start fresh. Old internal files stay untouched. Import accepts only portable DYELry backups with current collection formats.
 
-Implement the stories as three successive pull requests. Each should build and work on its own.
+1. [Profile storage](specs/2026-12-30-isolate-profile-storage.md) keeps each profile's workouts and weekly targets under its own UUID. Shared settings live in `settings.json`.
+2. [Selective backup and restore](specs/2026-12-28-back-up-profile-preferences.md) covers the portable format, preview, atomic replacement and Settings > Manage data.
+3. [Original file recovery](specs/2026-12-30-recover-unreadable-workout-files.md) lets a user save unreadable profile files from a load or export error.
 
-1. [Isolate profile storage by UUID](specs/2026-12-30-isolate-profile-storage.md). Each profile has its own directory. Shared settings live in `settings.json`.
-2. [Redesign ImpEx and back up profile preferences](specs/2026-12-28-back-up-profile-preferences.md). Export one portable file, restore selected collections together and move cleanup to Settings.
-3. [Export a raw copy of unreadable workout data](tasks/2026-12-30-recover-unreadable-workout-files.md). Offer recovery for the four profile collections on load and export errors.
+The three specs record local checks and the [full Android suite](../../README.md#android-checks) at both Fold7 widths with synthetic data. Follow the [redesign checks](#redesign-checks) for screen changes.
 
-For each PR, add focused tests, run `bun run check`, `bun test` and `git diff --check`, and verify local links. Run the [full Android suite](../../README.md#android-checks) on the disposable Fold7 at both widths with synthetic data. Follow the [redesign checks](#redesign-checks) for changed screens and record iOS results when available.
-
-#### One-time personal restore
+### One-time personal restore
 
 Keep this work outside the app and Git. Closed testers have no migration steps.
 
