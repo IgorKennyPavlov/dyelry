@@ -29,8 +29,8 @@
     "sideOnly": "This template stores the set position only."
   },
   "setEntry": {
-    "prefill": "Prefill new sets",
-    "saveFailed": "Could not save the prefill setting",
+    "prefill": "Prefill from history",
+    "saveFailed": "Could not save the history prefill setting",
     "sameSession": "From this session",
     "previousSession": "From a previous session",
     "title": "Set #{{number}}",
@@ -392,8 +392,8 @@
     "targets": "Weekly targets",
     "settings": "App settings",
     "shared": "Applies to all profiles on this device.",
-    "prefillOn": "Prefill on",
-    "prefillOff": "Prefill off",
+    "prefillOn": "Prefill from history (on)",
+    "prefillOff": "Prefill from history (off)",
     "current": "Current",
     "file": "Backup",
     "missing": "Missing",

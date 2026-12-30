@@ -197,8 +197,8 @@ function assignment(device: Device) {
 
 function profiles(device: Device) {
   device.tap('Settings')
-  device.tap('Prefill new sets', { scrollDown: true, checked: true })
-  device.wait('Prefill new sets', { checked: false })
+  device.tap('Prefill from history', { scrollDown: true, checked: true })
+  device.wait('Prefill from history', { checked: false })
   device.back()
   device.type('New profile', 'Alex%sB')
   device.tap('Add profile')
@@ -229,7 +229,7 @@ function profiles(device: Device) {
   device.restart('Edit Trial1,')
   device.tap(second.name)
   device.tap('Settings')
-  device.wait('Prefill new sets', { checked: false, scrollDown: true })
+  device.wait('Prefill from history', { checked: false, scrollDown: true })
   assert.equal(index().activeId, second.id)
   assert.deepEqual(JSON.parse(device.contents(base + second.id + '/preferences.json')).weeklyTargets.Pecs.sets, [1, 5])
   assert.equal(device.contents('files/dyelry/users/users.json'), JSON.stringify({ version: 0, state: { users: { Legacy: true } } }))

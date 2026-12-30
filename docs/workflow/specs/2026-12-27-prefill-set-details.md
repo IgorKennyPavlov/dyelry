@@ -4,7 +4,7 @@
 
 ## Preference
 
-The [Settings row](../../../src/app/settings/prefill-settings.tsx) toggles "Prefill new sets" across profiles. The [shared setting](2026-12-30-isolate-profile-storage.md) defaults to on. A failed save leaves the previous value in effect.
+The [Settings row](../../../src/app/settings/prefill-settings.tsx) toggles "Prefill from history" across profiles. The [shared setting](2026-12-30-isolate-profile-storage.md) keeps the `prefillNewSets` key and defaults to on. A failed save leaves the previous value in effect.
 
 ## Matching and editing
 

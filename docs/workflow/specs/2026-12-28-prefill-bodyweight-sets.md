@@ -1,6 +1,6 @@
 # Prefill bodyweight sets
 
-The global [Prefill new sets](2026-12-27-prefill-set-details.md) preference also governs [bodyweight drafts](../../../src/app/workouts/set-editor/set-editor.tsx). A [lookup](../../../src/app/workouts/set-editor/set-prefill.ts) considers completed, non-planned sets that ended by the target start and excludes the target's scoped identity. Prefer this Session, then the latest eligible result in the profile.
+The global [Prefill from history](2026-12-27-prefill-set-details.md) preference also governs [bodyweight drafts](../../../src/app/workouts/set-editor/set-editor.tsx). A [lookup](../../../src/app/workouts/set-editor/set-prefill.ts) considers completed, non-planned sets that ended by the target start and excludes the target's scoped identity. Prefer this Session, then the latest eligible result in the profile.
 
 - Body weight can come from any exercise or side with a structured measurement.
 - Adjustment kind and amount come together from the exact title and applicable side. Bodyweight only replaces an earlier adjustment.
