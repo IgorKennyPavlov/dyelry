@@ -4,7 +4,7 @@
 
 ## Preference
 
-The [Settings row](../../../src/app/settings/prefill-settings.tsx) toggles "Prefill new sets" across profiles. The [preference](../../../src/app/settings/prefill-preference.ts) defaults to on and lives outside workout files and exports. Startup waits for the read and falls back to on if it fails. The row disables during writes. Failure retains the previous value and shows an alert. Turning prefill off preserves explicit plans.
+The [Settings row](../../../src/app/settings/prefill-settings.tsx) toggles "Prefill new sets" across profiles. The [shared setting](2026-12-30-isolate-profile-storage.md) defaults to on. A failed save leaves the previous value in effect.
 
 ## Matching and editing
 

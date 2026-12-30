@@ -2,7 +2,7 @@
 
 When I change phones, I want to take one file with me. If I only need my weekly targets, I want to restore them without touching my workouts.
 
-Implement after [isolating profile storage by UUID](../../tasks/2026-12-30-isolate-profile-storage.md). A backup can travel between profiles with different names and IDs. Only the receiving device selects the destination. The [one-time personal restore](../../README.md#one-time-personal-restore) uses this same Import flow.
+Implement after [isolating profile storage by UUID](../../specs/2026-12-30-isolate-profile-storage.md). A backup can travel between profiles with different names and IDs. Only the receiving device selects the destination. The [one-time personal restore](../../README.md#one-time-personal-restore) uses this same Import flow.
 
 ## Export
 

@@ -4,7 +4,7 @@
 
 The signed-out profile picker and the signed-in profile menu open the same Settings route. Appearance offers one checked choice in English and Russian. Light and Dark select a fixed app appearance. System follows device appearance changes while the app is open. The choice applies across profiles and survives a process restart. [Settings route](../../../src/app/settings/settings-screen.tsx) · [Appearance controls](../../../src/app/settings/appearance-settings.tsx) · [Settings and Back behavior](2026-12-07-add-profile-menu-and-settings.md)
 
-AsyncStorage stores `light`, `dark`, or `system` under the app-wide `appearance` key. Missing, invalid, or unreadable values resolve to System. The root provider reads the setting before mounting themed screens and applies explicit choices through React Native Appearance. It updates the app immediately when a user selects a choice, allows one pending write across Settings visits, and restores the previous visible and native appearance if the write fails. Settings shows a localized save error and lets the user retry. [Preference storage](../../../src/shared/appearance/appearance-preference.ts) · [Root provider](../../../src/shared/appearance/appearance-provider.tsx)
+[Shared settings](2026-12-30-isolate-profile-storage.md) persist `light`, `dark` or `system`. The root provider applies a saved choice before mounting themed screens. A failed save keeps the last saved choice. Missing settings use System. Unreadable settings surface a warning.
 
 ## Palettes and native surfaces
 

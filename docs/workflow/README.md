@@ -35,7 +35,7 @@ This is a breaking change to local storage. Closed testers start fresh. The app 
 
 Implement the stories as three successive pull requests. Each should build and work on its own.
 
-1. [Isolate profile storage by UUID](tasks/2026-12-30-isolate-profile-storage.md). Give each new profile its own directory, store app settings in `settings.json` and remove AsyncStorage. Keep the current backup controls working.
+1. [Isolate profile storage by UUID](specs/2026-12-30-isolate-profile-storage.md). Each profile has its own directory. Shared settings live in `settings.json`.
 2. [Redesign ImpEx and back up profile preferences](stories/2026-12-28-back-up-profile-preferences/README.md). Export one portable file, restore selected collections together and move cleanup to Settings.
 3. [Export a raw copy of unreadable workout data](stories/2026-12-30-recover-unreadable-workout-files/README.md). Offer recovery for the four profile collections on load and export errors.
 
@@ -172,7 +172,7 @@ All nine migration work items are recorded as specs. The table records their ori
 
 ## Persistent storage
 
-[Move workout data to persistent storage](specs/2026-12-06-move-workout-data-to-documents.md) defines the authoritative document stores and records the verified legacy upgrade path. Use its [Android build and startup harness](specs/2026-12-06-move-workout-data-to-documents.md#android-build-and-startup-harness) for SDK 54 maintenance verification.
+[Move workout data to persistent storage](specs/2026-12-06-move-workout-data-to-documents.md) records the retired name-based layout. [UUID profile storage](specs/2026-12-30-isolate-profile-storage.md) defines the current paths. Use its [Android build and startup harness](specs/2026-12-06-move-workout-data-to-documents.md#android-build-and-startup-harness) for SDK 54 maintenance verification.
 
 ## Workout stores and backups
 
