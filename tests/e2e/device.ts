@@ -72,14 +72,14 @@ export class Device {
     return digest
   }
 
-  private launch() {
+  private launch(label = 'Edit Alpha,') {
     this.shell('am', 'start', '-W', '-n', QA_PACKAGE + '/.MainActivity')
-    this.wait('Edit Alpha,')
+    this.wait(label)
   }
 
-  restart() {
+  restart(label?: string) {
     this.shell('am', 'force-stop', QA_PACKAGE)
-    this.launch()
+    this.launch(label)
   }
 
   reset(width: TWidth, kind: TFixture) {
@@ -90,21 +90,33 @@ export class Device {
     this.shell('wm', 'density', '420')
     this.shell('settings', 'put', 'system', 'font_scale', width === 'cover' ? '1' : '1.3')
     this.shell('cmd', 'uimode', 'night', width === 'cover' ? 'yes' : 'no')
+
+    if (kind === 'legacy') {
+      this.seed('files/dyelry/users/users.json', { version: 0, state: { users: { Legacy: true } } })
+      this.seed('cache/sessions-Legacy/sessions-Legacy.json', { version: 2, state: { sessions: [] } })
+      this.launch('New profile')
+      return
+    }
+    this.seed(base + '/index.json', { version: 1, activeId: profile, profiles: [{ id: profile, name: 'QA' }] })
     for (const [name, entries] of Object.entries(fixtures(kind))) {
-      const key = name === 'users' ? 'index' : name === 'exerciseData' ? 'exercise-data' : name
-      const directory = name === 'users' ? base : base + '/' + profile
-      const payload = JSON.stringify(
-        name === 'users' ? { version: 1, activeId: profile, profiles: [{ id: profile, name: 'QA' }] } : { version: 3, state: { [name]: entries } },
-      )
-      this.shell('run-as', QA_PACKAGE, 'mkdir', '-p', directory)
-      this.adb(['shell', '-T', 'run-as', QA_PACKAGE, 'sh', '-c', `'cat > ${directory}/${key}.json'`], Buffer.from(payload))
+      const key = name === 'exerciseData' ? 'exercise-data' : name
+      this.seed(`${base}/${profile}/${key}.json`, { version: 3, state: { [name]: entries } })
     }
     this.launch()
   }
 
-  read<K extends Exclude<keyof IFixtures, 'users'>>(name: K): IFixtures[K] {
+  seed(path: string, value: unknown) {
+    assert.match(path, /^(files\/dyelry|cache)\/[a-zA-Z0-9/-]+\.json$/)
+    this.shell('run-as', QA_PACKAGE, 'mkdir', '-p', path.slice(0, path.lastIndexOf('/')))
+    this.adb(['shell', '-T', 'run-as', QA_PACKAGE, 'sh', '-c', `'cat > ${path}'`], Buffer.from(JSON.stringify(value)))
+  }
+  contents(path: string) {
+    assert.match(path, /^(files\/dyelry|cache)\/[a-zA-Z0-9/-]+\.json$/)
+    return this.shell('run-as', QA_PACKAGE, 'cat', path)
+  }
+  read<K extends keyof IFixtures>(name: K): IFixtures[K] {
     const key = name === 'exerciseData' ? 'exercise-data' : name
-    return JSON.parse(this.shell('run-as', QA_PACKAGE, 'cat', `${base}/${profile}/${key}.json`)).state[name]
+    return JSON.parse(this.contents(`${base}/${profile}/${key}.json`)).state[name]
   }
 
   private nodes() {

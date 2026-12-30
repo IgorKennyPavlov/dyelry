@@ -195,6 +195,47 @@ function assignment(device: Device) {
   assert(!device.last.includes('Review unassigned'), 'Last assignment left the missing list open')
 }
 
+function profiles(device: Device) {
+  device.tap('Settings')
+  device.tap('Prefill new sets', { scrollDown: true, checked: true })
+  device.wait('Prefill new sets', { checked: false })
+  device.back()
+  device.type('New profile', 'Alex%sB')
+  device.tap('Add profile')
+  device.wait('Alex B')
+  device.type('New profile', 'Alex_B')
+  device.tap('Add profile')
+  device.wait('Alex_B')
+  const base = 'files/dyelry/profiles/'
+  const index = () => JSON.parse(device.contents(base + 'index.json'))
+  const [first, second] = index().profiles
+  assert.equal(first.name, 'Alex B')
+  assert.equal(second.name, 'Alex_B')
+  assert.notEqual(first.id, second.id)
+  for (const [i, user] of [first, second].entries()) {
+    device.seed(base + user.id + '/sessions.json', { version: 3, state: { sessions: [{ id: 'test', title: 'Trial' + i }] } })
+    device.seed(base + user.id + '/preferences.json', { version: 1, weeklyTargets: { Pecs: { sets: [i, 5] } } })
+  }
+  device.tap(first.name)
+  device.wait('Edit Trial0,')
+  device.tap(first.name)
+  device.tap('Sign out')
+  device.tap('Deleting user Alex B')
+  device.tap('Delete', { exact: true })
+  device.wait('Alex_B')
+  assert.deepEqual(index().profiles, [second])
+  device.tap(second.name)
+  device.wait('Edit Trial1,')
+  device.restart('Edit Trial1,')
+  device.tap(second.name)
+  device.tap('Settings')
+  device.wait('Prefill new sets', { checked: false, scrollDown: true })
+  assert.equal(index().activeId, second.id)
+  assert.deepEqual(JSON.parse(device.contents(base + second.id + '/preferences.json')).weeklyTargets.Pecs.sets, [1, 5])
+  assert.equal(device.contents('files/dyelry/users/users.json'), JSON.stringify({ version: 0, state: { users: { Legacy: true } } }))
+  assert.equal(device.contents('cache/sessions-Legacy/sessions-Legacy.json'), JSON.stringify({ version: 2, state: { sessions: [] } }))
+}
+
 interface IFlow {
   fixture: TFixture
   run: (device: Device) => void
@@ -209,5 +250,6 @@ export const flows = {
   draft: { fixture: 'base', run: draft },
   progress: { fixture: 'assisted', run: progress },
   details: { fixture: 'completed', run: details },
+  profiles: { fixture: 'legacy', run: profiles },
   assignment: { fixture: 'unassigned', run: assignment },
 } satisfies Record<string, IFlow>
