@@ -1184,3 +1184,75 @@ describe('portable backups', () => {
     })
   }
 })
+
+describe('original file recovery', () => {
+  const source = (key: string, ext = 'json') => '/documents/dyelry/profiles/' + owner + '/' + key + '.' + ext
+  const invalid = raw(SESSIONS, workout([{ id: 'bad', side: '' }]), 3)
+  const capture = async (key: 'sessions' | 'templates' | 'preferences' | 'exerciseData' = SESSIONS) => {
+    const { captureFailure } = await import('@/store/recovery')
+    const issue = captureFailure(owner, key)
+    assert(issue?.status === 'available')
+    return issue
+  }
+  test('captures all four failures, shares the exact selected bytes and removes the temporary file', async () => {
+    const { shareOriginal } = await import('@/store/recovery')
+    const failures = [
+      [SESSIONS, 'sessions', invalid],
+      [TEMPLATES, 'templates', '{\n  '],
+      [EXERCISE_DATA, 'exercise-data', '{"version":44}'],
+      ['preferences', 'preferences', '{"version":1,"weeklyTargets":{"Pecs":{"sets":[6,2]}}}'],
+    ] as const
+    for (const [key, name, text] of failures) {
+      files.set(source(name), text)
+      const problem = await capture(key)
+      expect(problem.previous).toBe(false)
+      const count = shared.length
+      await shareOriginal(problem)
+      expect(sharedText(count)).toBe(text)
+      expect(readFile(source(name))).toBe(text)
+      expect(files.has(shared[count].uri)).toBe(false)
+      expect(shared[count].uri).not.toContain(owner)
+    }
+  })
+  test('never substitutes pending or previous bytes and detects changes even at the same path', async () => {
+    const { shareOriginal, captureFailure } = await import('@/store/recovery')
+    files.set(source('sessions', 'pending'), 'draft')
+    expect(captureFailure(owner, SESSIONS)).toMatchObject({ status: 'unavailable' })
+    files.set(source('sessions', 'previous'), 'previous')
+    const previous = await capture()
+    expect(previous.previous).toBe(true)
+    await shareOriginal(previous)
+    expect(sharedText(0)).toBe('previous')
+    files.set(source('sessions'), invalid)
+    await expect(shareOriginal(previous)).rejects.toThrow()
+    const current = await capture()
+    expect(current.previous).toBe(false)
+    files.set(source('sessions'), 'changed')
+    await expect(shareOriginal(current)).rejects.toThrow()
+    files.delete(source('sessions'))
+    await expect(shareOriginal(current)).rejects.toThrow()
+    expect(shared).toHaveLength(1)
+    expect(readFile(source('sessions', 'pending'))).toBe('draft')
+  })
+  test('blocks stale profiles, healthy data, interrupted transactions and copy failures', async () => {
+    const { shareOriginal, captureFailure } = await import('@/store/recovery')
+    files.set(source('sessions'), raw(SESSIONS, [], 3))
+    expect(captureFailure(owner, SESSIONS)).toBeUndefined()
+    files.set(source('sessions'), invalid)
+    const issue = await capture()
+    expect(shared).toHaveLength(0)
+    interceptCopy = (target) => files.set(target, 'truncated')
+    await expect(shareOriginal(issue)).rejects.toThrow()
+    expect([...files.keys()].some((key) => key.startsWith('/cache/'))).toBe(false)
+    interceptCopy = undefined
+    files.set('/documents/dyelry/transaction.json', '[]')
+    await expect(shareOriginal(issue)).rejects.toThrow()
+    files.delete('/documents/dyelry/transaction.json')
+    useUsersStore.getState().selectUser(other)
+    await expect(shareOriginal(issue)).rejects.toThrow()
+    expect(readFile(source('sessions'))).toBe(invalid)
+    useUsersStore.getState().deleteUser(owner)
+    await expect(shareOriginal(issue)).rejects.toThrow()
+    expect(shared).toHaveLength(0)
+  })
+})

@@ -9,8 +9,11 @@ import { useRootNavigation } from '@/app/use-root-navigation'
 import { attempt, attemptAsync } from '@/shared/attempt'
 import { ActionButton } from '@/shared/components/action-button'
 import { DestructiveDialog } from '@/shared/components/destructive-dialog'
+import { RecoveryDialog } from '@/shared/components/recovery-dialog'
 import { collections, defaultSelection, erasesData, type TCollection } from '@/store/backup'
 import { shareBackup, type IImportPreview } from '@/store/file-system'
+import { PROFILE_STORES } from '@/store/keys'
+import { captureFailure } from '@/store/recovery'
 import { currentEntries, restore } from '@/store/restore'
 import { getActiveUsername, useUsersStore } from '@/store/users-store'
 
@@ -24,7 +27,13 @@ export const BackupSelection = ({ id, preview }: IBackupSelectionProps) => {
   const { bottom } = useSafeAreaInsets()
   const navigation = useRootNavigation()
   const name = useUsersStore(getActiveUsername)
-  const [local] = useState(() => currentEntries(id))
+  const inspect = () => {
+    const local = currentEntries(id)
+    const issues = preview ? [] : PROFILE_STORES.flatMap((key) => (local[key]?.status === 'invalid' ? (captureFailure(id, key) ?? []) : []))
+    return { local, issues }
+  }
+  const [{ local, issues }, refresh] = useState(inspect)
+  const [recovering, setRecovering] = useState(true)
   const [selected, setSelected] = useState(() => (preview ? defaultSelection(preview.entries, local) : defaultSelection(local)))
   const [confirming, setConfirming] = useState(false)
   const [sharing, setSharing] = useState(false)
@@ -78,7 +87,19 @@ export const BackupSelection = ({ id, preview }: IBackupSelectionProps) => {
             onPress={() => toggle(key)}
           />
         ))}
+        {issues.length > 0 && <ActionButton rounded tone="secondary" title={t('recovery.open')} onPress={() => setRecovering(true)} />}
       </ScrollView>
+      {recovering && issues.length > 0 && (
+        <RecoveryDialog
+          issues={issues}
+          onCancel={() => setRecovering(false)}
+          onRetry={() => {
+            const next = inspect()
+            refresh(next)
+            setSelected((current) => current.filter((k) => next.local[k]?.status === 'valid'))
+          }}
+        />
+      )}
       <ActionButton
         disabled={sharing || selected.length === 0}
         title={t(preview ? 'backup.importSelected' : 'backup.exportSelected')}

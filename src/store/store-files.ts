@@ -116,3 +116,12 @@ export const saveUserIndex = (index: TProfileIndex, deleted?: string) => {
   replaceStoreFiles([...PROFILE_STORES.map((store) => ({ key: getWorkoutStoreKey(store, deleted), text: null })), { key: USERS, text }])
   if (directory.exists) attempt(() => directory.delete())
 }
+
+// Recovery is read-only. Leave interrupted transactions to the normal loader.
+export const committedSource = (key: string) => {
+  if (marker().exists) throw Error('Storage recovery pending')
+  const { current, previous } = files(key)
+  if (current.exists) return { file: current, previous: false }
+  if (previous.exists) return { file: previous, previous: true }
+  throw Error('Original unavailable')
+}

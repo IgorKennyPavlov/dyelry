@@ -5,7 +5,8 @@ import { Alert } from 'react-native'
 import { attempt } from '@/shared/attempt'
 import { useAppSettings, reloadSettings } from '@/store/app-settings'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
-import { EXERCISE_DATA, getWorkoutStoreKey, SESSIONS, TEMPLATES } from '@/store/keys'
+import { EXERCISE_DATA, PREFERENCES, SESSIONS, TEMPLATES } from '@/store/keys'
+import { captureFailure, type TFailure } from '@/store/recovery'
 import { useSessionsStore } from '@/store/sessions-store'
 import { useTemplatesStore } from '@/store/templates-store'
 import { getActiveProfileId, useUsersStore } from '@/store/users-store'
@@ -28,6 +29,7 @@ interface ILoadedStartup {
 export const useHydrated = () => {
   const { i18n } = useTranslation()
   const [startup, setStartup] = useState<IStartup>()
+  const [issues, setIssues] = useState<TFailure[]>([])
   const [loaded, setLoaded] = useState<ILoadedStartup>()
   const profileId = useUsersStore(getActiveProfileId)
 
@@ -45,30 +47,40 @@ export const useHydrated = () => {
   useEffect(() => {
     if (!startup || startup.usersError) return
 
-    const errors = new Map<string, string>()
-    if (useAppSettings.getState().failed) errors.set('settings', i18n.t('alert.settingsFailed'))
-    if (profileId && !useUsersStore.getState().targets) errors.set('preferences', i18n.t('alert.preferencesFailed'))
-    if (profileId)
+    const errors: string[] = []
+    const failed: TFailure[] = []
+    if (useAppSettings.getState().failed) errors.push(i18n.t('alert.settingsFailed'))
+    if (profileId) {
+      if (!useUsersStore.getState().targets) {
+        const issue = captureFailure(profileId, PREFERENCES)
+        if (issue) failed.push(issue)
+        else errors.push(i18n.t('alert.preferencesFailed'))
+      }
       workoutStores.forEach(([collection, store]) => {
-        const key = getWorkoutStoreKey(collection, profileId)
         const result = attempt(() => store.load(profileId))
-        if (result.ok) {
-          errors.delete(key)
-        } else {
-          const { error } = result
-          errors.set(key, error instanceof Error ? error.message : String(error))
-        }
+        if (result.ok) return
+        const issue = captureFailure(profileId, collection)
+        if (issue) failed.push(issue)
+        else errors.push(String(result.error))
       })
+    }
+    setIssues(failed)
     setLoaded({ profileId, startup })
 
-    if (errors.size) {
+    if (errors.length) {
       const t = i18n.t
-      Alert.alert(t('alert.workoutLoadFailed'), [...errors.values()].join('\n\n'), [
+      Alert.alert(t('alert.workoutLoadFailed'), errors.join('\n\n'), [
         { text: t('action.cancel'), style: 'cancel' },
         { text: t('action.retry'), onPress: retry },
       ])
     }
   }, [startup, profileId, retry, i18n])
 
-  return { hydrated: !!loaded && loaded.startup === startup && loaded.profileId === profileId, usersError: startup?.usersError, retry }
+  return {
+    issues,
+    dismiss: () => setIssues([]),
+    hydrated: !!loaded && loaded.startup === startup && loaded.profileId === profileId,
+    usersError: startup?.usersError,
+    retry,
+  }
 }

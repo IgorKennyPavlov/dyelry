@@ -6,6 +6,7 @@ import { Navigation } from './root-stack'
 
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 import { ActionButton } from '@/shared/components/action-button'
+import { RecoveryDialog } from '@/shared/components/recovery-dialog'
 import { useHydrated } from '@/shared/hooks/use-hydrated'
 import { i18nReady } from '@/shared/i18n/i18n'
 
@@ -15,7 +16,7 @@ export const AppContent = () => {
   const { appearance, navigation } = useAppAppearance()
   use(i18nReady)
   const { t } = useTranslation()
-  const { hydrated, usersError, retry } = useHydrated()
+  const { hydrated, usersError, retry, issues, dismiss } = useHydrated()
 
   if (usersError) {
     return (
@@ -37,5 +38,10 @@ export const AppContent = () => {
     )
   }
 
-  return <Navigation theme={navigation} />
+  return (
+    <>
+      <Navigation theme={navigation} />
+      {issues.length > 0 && <RecoveryDialog issues={issues} onCancel={dismiss} onRetry={retry} />}
+    </>
+  )
 }
