@@ -16,10 +16,9 @@ export const effectiveLoad = (load: TBodyLoad, rate?: number | null) => {
   return Number.isFinite(result) ? result : undefined
 }
 
-// Legacy single weights historically used a multiplier in muscle reports only.
-export const reportWeight = (set: ISetProps, rate?: number | null, muscle = false) => {
+export const reportWeight = (set: ISetProps, rate?: number | null) => {
   if (set.planned) return
-  if (!set.bodyLoad) return set.weight === null || set.weight === undefined ? undefined : muscle ? set.weight * ((rate ?? 100) / 100) : set.weight
+  if (!set.bodyLoad) return set.weight ?? undefined
   const load = effectiveLoad(set.bodyLoad, rate)
   return load !== undefined && load >= 0 ? load : undefined
 }
