@@ -1,16 +1,10 @@
 # Share ImpEx backup controls
 
-ImpEx renders Sessions, Templates, and Exercise Data through one feature-owned section. Each section uses the same Clear, Export, Import order, button styling, and spacing between collections. The screen supplies the translated button labels and binds each operation to its collection and profile. [ImpEx screen](../../../src/app/impex/impex-screen.tsx) [Shared section](../../../src/app/impex/backup-section.tsx)
+[Selective backup and restore](2026-12-28-back-up-profile-preferences.md) replaces the original per-collection screen. The [shared row](../../../src/app/impex/collection-row.tsx) displays the collection state in Export and Import. [Manage data](../../../src/app/settings/manage-data-screen.tsx) owns the destructive actions.
 
-## Backup actions
+## Historical verification
 
-- **Clear** opens a localized confirmation. Confirming clears the collection only if the profile captured for the prompt is still active. Canceling or dismissing the prompt leaves the collection intact. [Clear confirmation](../../../src/app/impex/backup-section.tsx)
-- **Export** immediately opens the native share chooser with the collection’s backup for the captured profile, or the default collection when no profile is selected. [File operations](../../../src/store/file-system.ts) [Profile routing](../../../src/store/create-workout-store.ts)
-- **Import** captures the destination when tapped and opens the native document picker. After a valid selection, it asks the user to confirm the displayed filename, localized collection, and captured profile before replacing the saved data. [Import confirmation and profile handling](2026-12-06-confirm-selected-backup.md)
-
-## Verification
-
-These checks were recorded for the shared-controls refactor, when Import prompted before opening the picker. [Verification of the current import flow](2026-12-06-confirm-selected-backup.md#verification)
+These checks were recorded for the shared-controls refactor, when Import prompted before opening the picker. [Verification of selective import](2026-12-28-back-up-profile-preferences.md#verification)
 
 - `bun run check`, all 93 tests in `bun test`, and `git diff --check` passed. The component comparison matched the baseline’s nine labels, colors, action bindings, and dialog settings. Each captured Clear callback suppressed the action after a profile switch and dispatched it with the original profile active.
 - On a disposable Android API 36 Fold7, the standalone Expo SDK 58 APK matched the baseline’s nine button bounds and rendered the control area pixel for pixel. All three exports opened the native chooser and delivered the expected filenames and exact stored bytes to a local share receiver.

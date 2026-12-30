@@ -31,7 +31,7 @@ const hierarchy = (dump: string) => {
 }
 
 const collectNodes = (element: Bun.XML.Node, nodes: TNode[]) => {
-  if (element.name === 'node' && element.attributes.package === QA_PACKAGE) nodes.push(element.attributes)
+  if (element.name === 'node' && [QA_PACKAGE, 'com.android.documentsui'].includes(element.attributes.package)) nodes.push(element.attributes)
   for (const child of element.children) {
     if (typeof child === 'object' && 'name' in child) collectNodes(child, nodes)
   }
@@ -117,6 +117,31 @@ export class Device {
   read<K extends keyof IFixtures>(name: K): IFixtures[K] {
     const key = name === 'exerciseData' ? 'exercise-data' : name
     return JSON.parse(this.contents(`${base}/${profile}/${key}.json`)).state[name]
+  }
+
+  sharedCopy(prefix: string) {
+    const paths = this.shell('run-as', QA_PACKAGE, 'find', 'cache/dyelry-shares', '-type', 'f').split('\n')
+    const path = paths.find((p) => p.split('/').at(-1)?.startsWith(prefix))
+    assert(path, 'Missing shared copy ' + prefix)
+    assert.match(path, /^cache\/dyelry-shares\/[a-f0-9-]+\/[A-Za-z0-9_-]+\.json$/)
+    return this.adb(['exec-out', 'run-as', QA_PACKAGE, 'cat', path])
+  }
+
+  pickJSON(data: Buffer) {
+    // The app stays on the system picker. Only this synthetic document is staged by the test.
+    const name = 'QA-' + crypto.randomUUID().slice(0, 8) + '.json'
+    const file = '/sdcard/Download/' + name
+    this.adb(['shell', '-T', 'cat > ' + file], data)
+    this.shell('am', 'broadcast', '-a', 'android.intent.action.MEDIA_SCANNER_SCAN_FILE', '-d', 'file://' + file)
+    this.tap('QA')
+    this.tap('Import', { exact: true })
+    this.tap(name, { exact: true })
+    return file
+  }
+
+  removeFixture(file: string) {
+    assert.match(file, /^\/sdcard\/Download\/QA-[0-9a-f]{8}\.json$/)
+    this.shell('rm', file)
   }
 
   private nodes() {

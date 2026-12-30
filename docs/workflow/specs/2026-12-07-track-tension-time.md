@@ -13,9 +13,8 @@
 
 ## Workout file version 2
 
-- [Version 3](2026-12-28-track-bodyweight-loads.md) retains the version 2 timer fields and is the current format for local Sessions, Templates, and Exercise Data and their ImpEx exports. The envelope contains `version: 3` and `state.sessions`, `state.templates`, or `state.exerciseData`. A backup must contain its expected collection, including when the collection is empty. An empty version 0 local placeholder still initializes an empty collection. [Workout decoder](../../../src/store/workout-json.ts)
-- Local loads and imports accept versions 0, 1, 2 and 3. Version 0 still uses the legacy numeric enum migration. The decoder validates the migrated collection before publishing it. Local upgrades use the existing recoverable replacement path. ImpEx leaves the selected source intact and exports the document-backed version 3 file, including for a store that has never been edited. [Legacy mappings and validation](2026-12-06-migrate-persisted-enums.md) · [Local workout files](../../../src/store/workout-files.ts) · [Import and export](../../../src/store/file-system.ts)
-- Version 2 requires a finite numeric `tensionPercentage` between 0 and 100 on each Exercise Data entry. A `trackingMode` may be `Reps` or `Time`. An omitted mode resolves to Reps. Migration writes Reps where an older entry has no mode and fills a missing percentage with the mode's default. Valid explicit percentages, including 0%, survive, as do timestamps, workout records, and unrelated fields. New copied Session sets use `planned: true` until their start is recorded. [Workout types](../../../src/shared/types.ts) · [Workout decoder](../../../src/store/workout-json.ts)
+- [Version 3](2026-12-28-track-bodyweight-loads.md) retains the version 2 timer fields. [Local reads](../../../src/store/workout-files.ts) and [portable backups](2026-12-28-back-up-profile-preferences.md) accept only version 3 workout collections.
+- Exercise Data requires a finite numeric `tensionPercentage` between 0 and 100 on each entry. A `trackingMode` may be `Reps` or `Time`. An omitted mode resolves to Reps. A missing percentage fails validation. An explicit 0% is valid. New copied Session sets use `planned: true` until their start is recorded. [Workout types](../../../src/shared/types.ts) · [Workout decoder](../../../src/store/workout-json.ts)
 
 ## Progress metrics
 

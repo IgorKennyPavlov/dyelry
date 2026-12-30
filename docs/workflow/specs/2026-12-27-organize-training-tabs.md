@@ -6,7 +6,7 @@
 
 A successful [To templates](../../../src/app/workouts/workout-editor/workout-editor-screen.tsx) selects Library and then Templates even when an exercise detail is active. [Creating a session from a template](../../../src/app/library/templates/template-row.tsx) returns to Sessions. Both actions preserve the destination stack and switch only after a successful write.
 
-The [profile menu](../../../src/app/profiles/profile-menu.tsx) exposes the full username, Settings, Import & export and Sign out. Settings remains available from the signed-out picker. The [root stack](../../../src/app/root-stack.tsx) guards [Import & export](../../../src/app/impex/impex-screen.tsx) by active profile. Back restores the opening context. Sign out clears private navigation. Sessions, templates and exercise data retain [backup validation, destination capture and replacement confirmation](2026-12-06-confirm-selected-backup.md).
+The [profile menu](../../../src/app/profiles/profile-menu.tsx) shows the full name, Settings, Export, Import and Sign out. Settings is also available while signed out. The [root stack](../../../src/app/root-stack.tsx) guards [backup and cleanup](2026-12-28-back-up-profile-preferences.md) by active profile. Back restores the opening context. Sign out clears private navigation.
 
 ## Verification
 

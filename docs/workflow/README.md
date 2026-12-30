@@ -31,12 +31,12 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 
 ### Profile storage and ImpEx
 
-This is a breaking change to local storage. Closed testers start fresh. The app leaves old internal files untouched and starts with an empty profile list and default settings. Users can still import supported backup files they explicitly select.
+This is a breaking change to local storage. Closed testers start fresh. The app leaves old internal files untouched and starts with an empty profile list and default settings. Import accepts only portable DYELry backups with current collection formats.
 
 Implement the stories as three successive pull requests. Each should build and work on its own.
 
 1. [Isolate profile storage by UUID](specs/2026-12-30-isolate-profile-storage.md). Each profile has its own directory. Shared settings live in `settings.json`.
-2. [Redesign ImpEx and back up profile preferences](stories/2026-12-28-back-up-profile-preferences/README.md). Export one portable file, restore selected collections together and move cleanup to Settings.
+2. [Redesign ImpEx and back up profile preferences](specs/2026-12-28-back-up-profile-preferences.md). Export one portable file, restore selected collections together and move cleanup to Settings.
 3. [Export a raw copy of unreadable workout data](stories/2026-12-30-recover-unreadable-workout-files/README.md). Offer recovery for the four profile collections on load and export errors.
 
 For each PR, add focused tests, run `bun run check`, `bun test` and `git diff --check`, and verify local links. Run the [full Android suite](../../README.md#android-checks) on the disposable Fold7 at both widths with synthetic data. Follow the [redesign checks](#redesign-checks) for changed screens and record iOS results when available.
@@ -45,9 +45,9 @@ For each PR, add focused tests, run `bun run check`, `bun test` and `git diff --
 
 Keep this work outside the app and Git. Closed testers have no migration steps.
 
-1. Before the first build using the new layout reaches the personal phone, export the latest Sessions, Templates and Exercise Data with the current app. Record weekly targets separately because the current exports omit them. Note any app settings to keep. Retain the originals privately.
-2. Once the new backup format is available, assemble one portable backup from copies outside the app. Verify it on a separate private emulator through normal Import. Compare workouts, targets and settings after a cold restart. Keep personal files out of automated fixtures and test evidence.
-3. Check for changes since export before updating the phone. Refresh and verify the backup if needed. Create a profile on the new build, import the verified backup and compare it with the originals after restart.
+1. Use private copies of the reviewed workout data. Check for any later workouts, edits, weekly targets or settings to retain. Keep the originals intact.
+2. Assemble a [portable backup](specs/2026-12-28-back-up-profile-preferences.md#portable-file) outside the app. Convert any outdated payloads to the current schema before wrapping them. Verify Import on a separate private emulator and compare the result after a cold restart. Keep personal files out of automated fixtures and test evidence.
+3. Before updating the phone, check for changes since verification. Refresh and verify the backup if needed. Create a profile on the new build, import the verified backup and compare it with the originals after restart.
 
 ## Test organization
 
@@ -60,7 +60,7 @@ Keep ordinary weight entry simple. For a bodyweight set, apply the current exerc
 
 | Order | Item | Outcome | Requires |
 | --- | --- | --- | --- |
-| 1 | [Track bodyweight loads](specs/2026-12-28-track-bodyweight-loads.md) | Represent body weight and external load separately. Keep older Sessions and Exercise Data restorable. | None |
+| 1 | [Track bodyweight loads](specs/2026-12-28-track-bodyweight-loads.md) | Represent body weight and external load separately. Validate version 3 Sessions and Exercise Data independently. | None |
 | 2 | [Configure bodyweight exercises](specs/2026-12-28-configure-bodyweight-exercises.md) | Edit the percentage or confirm conversion to ordinary weights when turning tracking off. | 1 |
 | 3 | [Log bodyweight sets](specs/2026-12-28-log-bodyweight-sets.md) | Enter body weight, choose the adjustment and locate sets with negative effective loads. | 1, 2 |
 | 4 | [Simplify workout Templates](specs/2026-12-28-plan-bodyweight-sets.md) | Keep exercise order, set count and side. Use workout history for weights and reps. | 1 |
@@ -178,7 +178,7 @@ All nine migration work items are recorded as specs. The table records their ori
 
 - [Track tension time](specs/2026-12-07-track-tension-time.md) defines timed sets, weekly tension time, estimated load exposure, and the version 2 workout format.
 - [Share session and template store actions](specs/2026-12-06-share-session-and-template-store-actions.md) gives both workout editors one implementation for their store mutations.
-- [Share ImpEx backup controls](specs/2026-12-06-share-impex-backup-controls.md) defines the common layout and backup actions for the three collections.
+- [Share ImpEx backup controls](specs/2026-12-06-share-impex-backup-controls.md) records the original controls, superseded by [selective backup and restore](specs/2026-12-28-back-up-profile-preferences.md).
 - [Confirm the selected backup before replacing data](specs/2026-12-06-confirm-selected-backup.md) defines the post-selection confirmation and destination handling.
 - [Remove the custom storage JSON parser](specs/2026-12-07-remove-store-json-parser.md) records standard JSON parsing in the workout and profile decoders.
 

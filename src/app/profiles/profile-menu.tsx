@@ -2,13 +2,15 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { useFocusEffect } from '@react-navigation/native'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
+import { Alert, Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { formatProfileName } from './profile-name'
 
 import { useRootNavigation } from '@/app/use-root-navigation'
-import { getActiveUsername, useUsersStore } from '@/store/users-store'
+import { attemptAsync } from '@/shared/attempt'
+import { pickBackup } from '@/store/file-system'
+import { getActiveProfileId, getActiveUsername, useUsersStore } from '@/store/users-store'
 
 export const ProfileMenu = () => {
   const { t } = useTranslation()
@@ -17,12 +19,20 @@ export const ProfileMenu = () => {
   const [buttonBottom, setButtonBottom] = useState(0)
   const username = useUsersStore(getActiveUsername)
   const signOut = useUsersStore((state) => state.signOut)
+  const id = useUsersStore(getActiveProfileId)
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
 
   useFocusEffect(useCallback(() => close, [close]))
 
-  if (!username) return null
+  if (!username || !id) return null
+  const startImport = async () => {
+    close()
+    const result = await attemptAsync(() => pickBackup(id))
+    if (getActiveProfileId(useUsersStore.getState()) !== id) return
+    if (!result.ok) return Alert.alert(t('backup.badFile'), t('backup.fileHelp'))
+    if (result.value) navigation.navigate('Import', { preview: result.value })
+  }
 
   const { initials } = formatProfileName(username)
 
@@ -72,15 +82,24 @@ export const ProfileMenu = () => {
             </Pressable>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={t('header.impex')}
+              accessibilityLabel={t('backup.export')}
               className="min-h-[48px] flex-row items-center gap-3 px-3"
               onPress={() => {
                 close()
-                navigation.navigate('ImportExport')
+                navigation.navigate('Export')
               }}
             >
-              <Ionicons name="swap-vertical-outline" size={20} className="!text-icon-affordance" />
-              <Text className="text-content-primary shrink text-base">{t('header.impex')}</Text>
+              <Ionicons name="share-outline" size={20} className="!text-icon-affordance" />
+              <Text className="text-content-primary shrink text-base">{t('backup.export')}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('backup.import')}
+              className="min-h-[48px] flex-row items-center gap-3 px-3"
+              onPress={startImport}
+            >
+              <Ionicons name="download-outline" size={20} className="!text-icon-affordance" />
+              <Text className="text-content-primary shrink text-base">{t('backup.import')}</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"

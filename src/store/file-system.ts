@@ -1,49 +1,48 @@
+import { uuid } from 'expo'
 import * as DocumentPicker from 'expo-document-picker'
-import { File } from 'expo-file-system'
+import { Directory, File, Paths } from 'expo-file-system'
 import * as Sharing from 'expo-sharing'
-import { t } from 'i18next'
 
-import type { TWorkoutStore } from './keys'
-import { loadWorkoutFile } from './workout-files'
-import { decodeWorkout } from './workout-json'
-import type { IWorkoutEnvelope } from './workout-json'
+import { decodeBackup, encodeBackup, type TCollection, type TEntries, type IBackup } from './backup'
+import { requireOwner } from './restore'
+import { ensureDirectory } from './staged-file'
 
-import { attemptAsync } from '@/shared/attempt'
-
-export type TConfirmBackupImport = (filename: string) => Promise<boolean>
-
-export const exportStoreAsync = async (collection: TWorkoutStore, key: string) => {
-  const exported = await attemptAsync(async () => {
-    const { uri } = loadWorkoutFile(collection, key)
-    await Sharing.shareAsync(uri)
-  })
-  if (!exported.ok) {
-    alert(`${t('alert.workoutExportFailed')}
-${key}: ${String(exported.error)}`)
-  }
+export interface IImportPreview extends IBackup {
+  id: string
+  filename: string
 }
 
-export const importStoreAsync = async (
-  collection: TWorkoutStore,
-  key: string,
-  confirm: TConfirmBackupImport,
-  replace: (envelope: IWorkoutEnvelope) => void,
-) => {
-  const imported = await attemptAsync(async () => {
-    const result = await DocumentPicker.getDocumentAsync({ type: 'application/json', copyToCacheDirectory: true })
-    if (result.canceled) return
+export const pickBackup = async (id: string): Promise<IImportPreview | undefined> => {
+  requireOwner(id)
+  const result = await DocumentPicker.getDocumentAsync({ type: 'application/json', copyToCacheDirectory: true })
+  if (result.canceled) return
+  const [asset] = result.assets
+  if (!asset?.uri) return
+  const text = await new File(asset.uri).text()
+  requireOwner(id)
+  return { ...decodeBackup(text), id, filename: asset.name }
+}
 
-    const asset = result.assets[0]
-    if (!asset?.uri) return
+export const shareFile = (name: string, write: (file: File) => void) => {
+  // A unique cache directory keeps the suggested name stable and avoids replacing a file still being shared.
+  const directory = new Directory(Paths.cache, 'dyelry-shares', uuid.v4())
+  ensureDirectory(directory)
+  const file = new File(directory, name)
+  write(file)
+  return Sharing.shareAsync(file.uri, { mimeType: 'application/json', UTI: 'public.json' })
+}
 
-    const importedFile = new File(asset.uri)
-    const text = await importedFile.text()
-    const { envelope } = decodeWorkout(text, collection, `Import ${collection}`)
-    if (await confirm(asset.name)) replace(envelope)
+export const shareBackup = (id: string, entries: TEntries, selection: TCollection[]) => {
+  const { name } = requireOwner(id)
+  const safe = Array.from(name.replace(/[^\p{L}\p{N} _-]/gu, '_'))
+    .slice(0, 40)
+    .join('')
+  const now = new Date()
+  const date = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-')
+  const text = encodeBackup(entries, selection, now)
+  return shareFile(`DYELry-${safe}-${date}.json`, (file) => {
+    file.create()
+    file.writeSync(text)
+    if (file.textSync() !== text) throw Error('Incomplete export')
   })
-  if (!imported.ok) {
-    const { error } = imported
-    alert(`${t('alert.workoutImportFailed')} (${key})
-${error instanceof Error ? error.message : String(error)}`)
-  }
 }

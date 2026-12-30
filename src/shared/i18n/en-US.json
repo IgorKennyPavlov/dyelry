@@ -42,7 +42,6 @@
     "days": "{{days}} d {{hours}} h",
     "hours": "{{hours}} h {{minutes}} min",
     "minutes": "{{minutes}} min {{seconds}} s",
-
     "find": "Find exercise",
     "filter": "Number or status",
     "none": "No matches",
@@ -76,7 +75,6 @@
     "templates": "Templates",
     "exerciseData": "Exercise Data",
     "stats": "Progress",
-    "impex": "Import & export",
     "activityTimer": "Activity timer",
     "session": "Session",
     "newSession": "New Session",
@@ -241,15 +239,6 @@
     "retry": "Retry",
     "stop": "Stop",
     "start": "Start",
-    "clearSessions": "Clear sessions",
-    "exportSessions": "Export sessions",
-    "importSessions": "Import sessions",
-    "clearTemplates": "Clear templates",
-    "exportTemplates": "Export templates",
-    "importTemplates": "Import templates",
-    "clearExerciseData": "Clear exercise data",
-    "exportExerciseData": "Export exercise data",
-    "importExerciseData": "Import exercise data",
     "addMuscleGroup": "Add muscle group",
     "addSession": "Add session",
     "addTemplate": "Create template",
@@ -284,26 +273,11 @@
     "deleteUserFailed": "Could not delete profile {{username}}",
     "workoutLoadFailed": "Could not load workout data",
     "workoutSaveFailed": "Could not save workout data",
-    "workoutExportFailed": "Could not export workout data",
-    "workoutImportFailed": "Could not import workout data",
     "fillRequired": "Fill the required fields!",
     "selectSideForUnilateral": "The exercise is unilateral! Select the trained side!",
     "confirmDeleteUser": {
       "title": "Deleting user {{username}}",
       "text": "All the training data of this user will also be permanently removed. Make sure you've exported all the necessary data.\n\nDo you really want to continue?"
-    },
-    "cleanStorageConfirm": {
-      "text": "Are you REALLY sure?"
-    },
-    "importStorageConfirm": {
-      "title": "Replace saved data?",
-      "text": "Replace the saved collection “{{- collection}}” in profile “{{- profile}}” with the backup “{{- filename}}”?",
-      "defaultProfile": "Default",
-      "collections": {
-        "sessions": "Sessions",
-        "templates": "Templates",
-        "exerciseData": "Exercise Data"
-      }
     },
     "finishingSet": {
       "title": "Finishing set"
@@ -377,7 +351,6 @@
     "invalidTime": "Use whole minutes and 0-59 seconds. Min must be at most Max. Max must be positive.",
     "writeFailed": "Could not save target. Try again.",
     "readFailed": "Could not read weekly targets.",
-
     "sets": "Sets",
     "volume": "Volume",
     "tension": "Tension",
@@ -407,5 +380,39 @@
     "movements": "Exercises",
     "unknown": "Unassigned",
     "share": "Load share"
+  },
+  "backup": {
+    "import": "Import",
+    "export": "Export",
+    "manage": "Manage data",
+    "sessions": "Sessions",
+    "exerciseData": "Exercise Data",
+    "templates": "Templates",
+    "preferences": "Profile preferences",
+    "targets": "Weekly targets",
+    "settings": "App settings",
+    "shared": "Applies to all profiles on this device.",
+    "prefillOn": "Prefill on",
+    "prefillOff": "Prefill off",
+    "current": "Current",
+    "file": "Backup",
+    "missing": "Missing",
+    "unreadable": "Unreadable",
+    "erase": "Clears saved data",
+    "exported": "Exported {{date}}",
+    "importSelected": "Import selected",
+    "exportSelected": "Export selected",
+    "replaceAction": "Replace selected",
+    "confirm": "Replace saved data?",
+    "replace": "Replace the following data for {{- name}} with the contents of {{- filename}}?",
+    "replaceTargets": "Any weekly targets missing from the backup will be removed.",
+    "restored": "Import complete",
+    "exportFailed": "Could not share the backup",
+    "badFile": "Could not open the backup",
+    "fileHelp": "Choose a portable JSON backup made with DYELry Export. Individual data files cannot be imported directly.",
+    "restoreFailed": "Could not restore the selection",
+    "clear": "Clear {{label}}",
+    "clearConfirm": "Permanently delete {{label}} for {{- name}}?",
+    "clearFailed": "Could not clear the collection"
   }
 }
