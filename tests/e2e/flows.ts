@@ -236,12 +236,54 @@ function profiles(device: Device) {
   assert.equal(device.contents('cache/sessions-Legacy/sessions-Legacy.json'), JSON.stringify({ version: 2, state: { sessions: [] } }))
 }
 
+function backup(device: Device) {
+  const original = device.read('templates')
+  device.tap('QA')
+  device.tap('Export', { exact: true })
+  device.wait('Sessions', { checked: true })
+  device.tap('Sessions', { checked: true })
+  device.tap('Export selected')
+  Bun.sleepSync(1100)
+  const copy = device.sharedCopy('DYELry-QA-')
+  const data = JSON.parse(copy.toString())
+  assert.deepEqual(Object.keys(data.collections), ['templates', 'exerciseData', 'preferences', 'settings'])
+  device.back()
+  device.wait('Export selected')
+  device.back()
+  device.tap('QA')
+  device.tap('Settings')
+  device.tap('Manage data', { scrollDown: true })
+  device.tap('Clear Templates')
+  device.tap('Cancel')
+  assert.deepEqual(device.read('templates'), original)
+  device.tap('Clear Templates')
+  device.tap('Delete', { exact: true })
+  device.wait('Manage data')
+  assert.deepEqual(device.read('templates'), [])
+  device.back()
+  device.wait('Settings')
+  device.back()
+  const file = device.pickJSON(copy)
+  device.wait('Templates', { checked: true })
+  device.tap('Import selected')
+  device.tap('Cancel')
+  assert.deepEqual(device.read('templates'), [])
+  device.tap('Import selected')
+  device.tap('Replace selected', { scrollDown: true })
+  device.wait('Import complete')
+  device.removeFixture(file)
+  device.restart()
+  assert.deepEqual(device.read('templates'), original)
+  assert.deepEqual(device.read('sessions'), fixtures('base').sessions)
+}
+
 interface IFlow {
   fixture: TFixture
   run: (device: Device) => void
 }
 
 export const flows = {
+  backup: { fixture: 'base', run: backup },
   copy: { fixture: 'base', run: copyAfterLibraryVisit },
   fresh: { fixture: 'base', run: copy },
   cancel: { fixture: 'base', run: cancel },
