@@ -8,7 +8,7 @@ A measured set has either a single `weight` or a [bodyLoad](../../../src/shared/
 
 ## Calculation
 
-Multiply body kg by the current percentage for this exact exercise and profile, then add resistance or subtract assistance in full. Apply muscle shares afterwards. Store only the inputs. For 80 kg at 65%, the result is 52 kg, 62 kg with 10 kg added, or 42 kg with 10 kg assistance. Round for display. Without matching settings the inputs survive and the result is unavailable. An existing single weight preserves its legacy meaning until separately reviewed.
+Multiply body kg by the current percentage for this exact exercise and profile, then add resistance or subtract assistance in full. Apply muscle shares afterwards. Store only the inputs. For 80 kg at 65%, the result is 52 kg, 62 kg with 10 kg added, or 42 kg with 10 kg assistance. Round for display. Without matching settings the inputs survive and the result is unavailable. A set recorded with a single `weight` already contains the load in kg. Changing the bodyweight percentage leaves that load unchanged.
 
 ## Verification
 

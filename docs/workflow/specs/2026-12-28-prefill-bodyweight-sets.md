@@ -4,7 +4,7 @@ The global [Prefill new sets](2026-12-27-prefill-set-details.md) preference also
 
 - Body weight can come from any exercise or side with a structured measurement.
 - Adjustment kind and amount come together from the exact title and applicable side. Bodyweight only replaces an earlier adjustment.
-- Reps use the last eligible reps for that movement and side. Time omits reps. A legacy single weight supplies no body weight or adjustment.
+- Reps use the last eligible reps for that movement and side. Time omits reps. A recorded weight alone supplies no body weight or adjustment.
 - Suggestions identify their source Session category. Saved inputs, manual edits and explicit clears take priority. Changing sides refreshes untouched suggestions. Save validates the resulting draft.
 
 ## Verification
