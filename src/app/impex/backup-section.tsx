@@ -6,7 +6,7 @@ import { ActionButton } from '@/shared/components/action-button'
 import { DeleteButton } from '@/shared/components/delete-button'
 import { DestructiveDialog } from '@/shared/components/destructive-dialog'
 import type { TConfirmBackupImport } from '@/store/file-system'
-import { getActiveUsername, useUsersStore } from '@/store/users-store'
+import { getActiveUsername, getActiveProfileId, useUsersStore } from '@/store/users-store'
 
 interface IBackupSectionProps {
   activeUser: string | undefined
@@ -54,7 +54,7 @@ export const BackupSection = ({
   }
 
   const importBackup = () => {
-    const profile = getActiveUsername(useUsersStore.getState())
+    const profile = getActiveProfileId(useUsersStore.getState())
     if (!profile || profile !== activeUser) return
     return onImport(
       profile,
@@ -62,7 +62,9 @@ export const BackupSection = ({
         new Promise((resolve) => {
           if (!mounted.current || pending.current) return resolve(false)
           pending.current = resolve
-          setReplacement(t('alert.importStorageConfirm.text', { filename, collection: collectionLabel, profile }))
+          setReplacement(
+            t('alert.importStorageConfirm.text', { filename, collection: collectionLabel, profile: getActiveUsername(useUsersStore.getState()) }),
+          )
         }),
     )
   }
@@ -77,7 +79,7 @@ export const BackupSection = ({
         title={exportLabel}
         tone="secondary"
         onPress={() => {
-          if (activeUser && getActiveUsername(useUsersStore.getState()) === activeUser) return onExport()
+          if (activeUser && getActiveProfileId(useUsersStore.getState()) === activeUser) return onExport()
         }}
       />
       <ActionButton rounded title={importLabel} tone="secondary" onPress={importBackup} />
@@ -87,7 +89,7 @@ export const BackupSection = ({
         title={clearLabel}
         message={t('alert.cleanStorageConfirm.text')}
         onConfirm={() => {
-          if (activeUser && getActiveUsername(useUsersStore.getState()) === activeUser) onClear()
+          if (activeUser && getActiveProfileId(useUsersStore.getState()) === activeUser) onClear()
         }}
       />
       {replacement && (

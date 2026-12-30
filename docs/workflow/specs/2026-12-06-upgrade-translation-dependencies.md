@@ -4,7 +4,7 @@ DYELry pins i18next `27.2.16` and react-i18next `18.0.4`. The December 28 check 
 
 ## Locale startup and selection
 
-The root layout waits for i18next to initialize before mounting translated screens. Startup reads the existing AsyncStorage `language` key. With no saved value, it uses and saves the first device locale if DYELry bundles it, or English otherwise. If reading the preference fails, startup uses English. If saving the initial default fails, that locale still applies for the current run. Settings saves an explicit language choice to the same key before applying it. The English bundle supplies missing translations, and interpolation uses the bundled strings with escaping enabled. [Root layout](../../../src/app/root-stack.tsx) [Translation initialization](../../../src/shared/i18n/i18n.ts) [Language Settings](../../../src/app/settings/language-settings.tsx) [English bundle](../../../src/shared/i18n/en-US.json) [Russian bundle](../../../src/shared/i18n/ru-RU.json)
+The root waits for i18next before mounting translated screens. [Shared settings](2026-12-30-isolate-profile-storage.md) supply the saved language or the supported device locale, falling back to English. Saving a new language updates the shared snapshot and i18next.
 
 ## Build tooling
 

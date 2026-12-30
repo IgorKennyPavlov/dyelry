@@ -1,14 +1,14 @@
 import { useExerciseDataStore } from './exercise-data-store'
 import { useSessionsStore } from './sessions-store'
-import { replaceLoadFiles } from './store-files'
-import { getActiveUsername, useUsersStore } from './users-store'
+import { replaceStoreFiles } from './store-files'
+import { getActiveProfileId, useUsersStore } from './users-store'
 
 import { convertBodyLoads } from '@/shared/body-load'
 import { loadIssues } from '@/shared/load-issues'
 import type { IExerciseDataProps } from '@/shared/types'
 
 export const previewConversion = (title: string, changes: Partial<IExerciseDataProps>) => {
-  const user = getActiveUsername(useUsersStore.getState())
+  const user = getActiveProfileId(useUsersStore.getState())
   const source = useSessionsStore.getState()
   const settings = useExerciseDataStore.getState()
   const original = settings.exerciseData[title]
@@ -17,7 +17,7 @@ export const previewConversion = (title: string, changes: Partial<IExerciseDataP
   const { converted, count, affected, example } = convertBodyLoads(source.sessions, title, rate)
   const confirm = () => {
     if (
-      getActiveUsername(useUsersStore.getState()) !== user ||
+      getActiveProfileId(useUsersStore.getState()) !== user ||
       source !== useSessionsStore.getState() ||
       settings !== useExerciseDataStore.getState()
     )
@@ -27,7 +27,7 @@ export const previewConversion = (title: string, changes: Partial<IExerciseDataP
       ...settings.exerciseData,
       [title]: { ...original, ...changes, bodyWeightRate: undefined },
     })
-    replaceLoadFiles(sessions, data)
+    replaceStoreFiles([sessions, data])
     sessions.publish()
     data.publish()
     return true

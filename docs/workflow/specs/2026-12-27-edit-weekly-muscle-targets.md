@@ -10,9 +10,9 @@ Cancel and Android Back discard the draft. Invalid entries and failed writes kee
 
 ## Profile storage
 
-The [version 0 profile index](../../../src/store/users-json.ts) keeps the boolean map in `state.users`. Optional `state.weeklyTargets` maps `profile:<exact name>` to stable muscle IDs, then `sets`, `volume` or `tension` to inclusive pairs of integers. Tension uses seconds. Legacy profiles without this field start empty. The three workout backups exclude these local preferences. A [separate backup](../stories/2026-12-28-back-up-profile-preferences/README.md) is planned.
+[Profile preferences](2026-12-30-isolate-profile-storage.md) store `weeklyTargets` by stable muscle ID, then `sets`, `volume` or `tension` as inclusive pairs of integers. Tension uses seconds. Missing preferences start empty.
 
-The [profile store](../../../src/store/users-store.ts) checks the active name and original target snapshot before writing. It publishes changes only after [index replacement](../../../src/store/store-files.ts) succeeds. Sign-out preserves ranges. Profile deletion removes them in the same index write, so a reused name starts fresh. Unreadable target preferences block editing for the affected profile while workout data remains available.
+The [profile store](../../../src/store/users-store.ts) checks the active UUID and original target snapshot before writing. A failed write leaves the current ranges intact. Sign-out preserves targets. Profile deletion removes them. Unreadable target preferences block editing for the affected profile while workout data remains available.
 
 ## Verification
 

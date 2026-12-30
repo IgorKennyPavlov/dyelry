@@ -1,20 +1,21 @@
 import { useTranslation } from 'react-i18next'
 import { Alert } from 'react-native'
 
-import { savePrefill, usePrefillPreference } from './prefill-preference'
+import { savePrefill } from './prefill-preference'
 import { SettingsOption } from './settings-option'
+
+import { useAppSettings } from '@/store/app-settings'
 
 export const PrefillSettings = () => {
   const { t } = useTranslation()
-  const { enabled, saving } = usePrefillPreference()
+  const enabled = useAppSettings((state) => state.settings.prefillNewSets)
   return (
     <SettingsOption
       role="switch"
       label={t('setEntry.prefill')}
       checked={enabled}
-      disabled={saving}
-      onPress={async () => {
-        if (!(await savePrefill(!enabled))) Alert.alert(t('setEntry.saveFailed'))
+      onPress={() => {
+        if (!savePrefill(!enabled)) Alert.alert(t('setEntry.saveFailed'))
       }}
     />
   )

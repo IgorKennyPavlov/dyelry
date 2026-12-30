@@ -7,11 +7,11 @@ import { BackupSection } from './backup-section'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
 import { useSessionsStore } from '@/store/sessions-store'
 import { useTemplatesStore } from '@/store/templates-store'
-import { getActiveUsername, useUsersStore } from '@/store/users-store'
+import { getActiveProfileId, useUsersStore } from '@/store/users-store'
 
 export const ImpexScreen = () => {
   const { t } = useTranslation()
-  const activeUser = useUsersStore(getActiveUsername)
+  const activeUser = useUsersStore(getActiveProfileId)
 
   const clearSessions = useSessionsStore((state) => state.clearSessions)
   const clearTemplates = useTemplatesStore((state) => state.clearSessions)

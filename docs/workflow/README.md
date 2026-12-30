@@ -27,8 +27,27 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 
 ## Active stories
 
-- [Back up profile preferences in ImpEx](stories/2026-12-28-back-up-profile-preferences/README.md) lets you transfer one profile's weekly targets independently of workout data.
 - [Control the set timer by voice](stories/2026-12-07-control-set-timer-by-voice/README.md) covers hands-free GO and STOP, stop timing, and gym testing.
+
+### Profile storage and ImpEx
+
+This is a breaking change to local storage. Closed testers start fresh. The app leaves old internal files untouched and starts with an empty profile list and default settings. Users can still import supported backup files they explicitly select.
+
+Implement the stories as three successive pull requests. Each should build and work on its own.
+
+1. [Isolate profile storage by UUID](specs/2026-12-30-isolate-profile-storage.md). Each profile has its own directory. Shared settings live in `settings.json`.
+2. [Redesign ImpEx and back up profile preferences](stories/2026-12-28-back-up-profile-preferences/README.md). Export one portable file, restore selected collections together and move cleanup to Settings.
+3. [Export a raw copy of unreadable workout data](stories/2026-12-30-recover-unreadable-workout-files/README.md). Offer recovery for the four profile collections on load and export errors.
+
+For each PR, add focused tests, run `bun run check`, `bun test` and `git diff --check`, and verify local links. Run the [full Android suite](../../README.md#android-checks) on the disposable Fold7 at both widths with synthetic data. Follow the [redesign checks](#redesign-checks) for changed screens and record iOS results when available.
+
+#### One-time personal restore
+
+Keep this work outside the app and Git. Closed testers have no migration steps.
+
+1. Before the first build using the new layout reaches the personal phone, export the latest Sessions, Templates and Exercise Data with the current app. Record weekly targets separately because the current exports omit them. Note any app settings to keep. Retain the originals privately.
+2. Once the new backup format is available, assemble one portable backup from copies outside the app. Verify it on a separate private emulator through normal Import. Compare workouts, targets and settings after a cold restart. Keep personal files out of automated fixtures and test evidence.
+3. Check for changes since export before updating the phone. Refresh and verify the backup if needed. Create a profile on the new build, import the verified backup and compare it with the originals after restart.
 
 ## Test organization
 
@@ -153,7 +172,7 @@ All nine migration work items are recorded as specs. The table records their ori
 
 ## Persistent storage
 
-[Move workout data to persistent storage](specs/2026-12-06-move-workout-data-to-documents.md) defines the authoritative document stores and records the verified legacy upgrade path. Use its [Android build and startup harness](specs/2026-12-06-move-workout-data-to-documents.md#android-build-and-startup-harness) for SDK 54 maintenance verification.
+[Move workout data to persistent storage](specs/2026-12-06-move-workout-data-to-documents.md) records the retired name-based layout. [UUID profile storage](specs/2026-12-30-isolate-profile-storage.md) defines the current paths. Use its [Android build and startup harness](specs/2026-12-06-move-workout-data-to-documents.md#android-build-and-startup-harness) for SDK 54 maintenance verification.
 
 ## Workout stores and backups
 

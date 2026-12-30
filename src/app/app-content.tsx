@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { StatusBar, Text, View } from 'react-native'
 
 import { Navigation } from './root-stack'
-import { prefillReady } from './settings/prefill-preference'
 
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 import { ActionButton } from '@/shared/components/action-button'
@@ -15,7 +14,6 @@ import '@/shared/styles/global.css'
 export const AppContent = () => {
   const { appearance, navigation } = useAppAppearance()
   use(i18nReady)
-  use(prefillReady)
   const { t } = useTranslation()
   const { hydrated, usersError, retry } = useHydrated()
 

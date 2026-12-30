@@ -11,14 +11,14 @@ import { useRootNavigation } from '@/app/use-root-navigation'
 import { ActionButton } from '@/shared/components/action-button'
 import { Input } from '@/shared/components/forms/input'
 import { userFormSchema } from '@/shared/schemas'
-import { USERS } from '@/store/keys'
+import type { TProfile } from '@/store/users-json'
 import { useUsersStore } from '@/store/users-store'
 
 export const ProfilePickerScreen = () => {
   const { t } = useTranslation()
   const { bottom } = useSafeAreaInsets()
   const navigation = useRootNavigation()
-  const { [USERS]: users, addUser } = useUsersStore()
+  const { profiles: users, addUser } = useUsersStore()
 
   const form = useForm({
     defaultValues: {
@@ -42,7 +42,7 @@ export const ProfilePickerScreen = () => {
       return
     }
 
-    if (users[newUser] !== undefined) {
+    if (users.some((p) => p.name === newUser)) {
       alert(t('alert.userExists', { newUser }))
       return
     }
@@ -80,9 +80,9 @@ export const ProfilePickerScreen = () => {
           <ActionButton rounded icon="add" title={t('action.addProfile')} onPress={addNewUser} />
         </View>
       }
-      keyExtractor={(username) => username}
-      data={Object.keys(users).sort()}
-      renderItem={(props: ListRenderItemInfo<string>) => <UserListItem {...props} />}
+      keyExtractor={(p) => p.id}
+      data={[...users].sort((a, b) => a.name.localeCompare(b.name))}
+      renderItem={(props: ListRenderItemInfo<TProfile>) => <UserListItem {...props} />}
     />
   )
 }

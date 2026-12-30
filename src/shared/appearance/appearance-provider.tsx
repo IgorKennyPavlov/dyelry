@@ -1,14 +1,13 @@
 import { DarkTheme, DefaultTheme } from '@react-navigation/native'
 import { vars } from 'nativewind'
-import { createContext, use, useRef, useState, type PropsWithChildren } from 'react'
+import { createContext, use, type PropsWithChildren } from 'react'
 import { useColorScheme, View } from 'react-native'
 
-import { appearanceReady, applyNativeAppearance, saveAppearance, type TAppearancePreference } from './appearance-preference'
-
-import { attempt, attemptAsync } from '@/shared/attempt'
+import './appearance-preference'
 import { darkColors } from '@/shared/styles/dark-colors'
 import { lightColors } from '@/shared/styles/light-colors'
 import { paletteVariableName } from '@/shared/styles/palette-variables'
+import { updateSettings, useAppSettings, type TAppearancePreference } from '@/store/app-settings'
 
 type TAppearance = 'light' | 'dark'
 
@@ -44,7 +43,6 @@ const appThemes = { light: makeTheme('light'), dark: makeTheme('dark') }
 
 interface IAppearanceSelection {
   preference: TAppearancePreference
-  saving: boolean
 }
 
 interface IAppearanceContext extends IAppearanceSelection {
@@ -63,34 +61,14 @@ export const useAppAppearance = () => {
 }
 
 export const AppearanceProvider = ({ children }: PropsWithChildren) => {
-  const initialPreference = use(appearanceReady)
-  const [selection, setSelection] = useState<IAppearanceSelection>({ preference: initialPreference, saving: false })
-  const current = useRef(selection)
-  const { preference } = selection
+  const preference = useAppSettings((state) => state.settings.appearance)
   const nativeAppearance = useColorScheme()
   const appearance = preference === 'system' ? (nativeAppearance ?? 'light') : preference
   const { palette, variables, navigation } = appThemes[appearance]
 
-  const changeAppearance = async (next: TAppearancePreference) => {
-    const previous = current.current
-    if (previous.saving || next === previous.preference) return
-
-    current.current = { preference: next, saving: true }
-    setSelection(current.current)
-    const saved = await attemptAsync(() => {
-      applyNativeAppearance(next)
-      return saveAppearance(next)
-    })
-    const restored = saved.ok ? undefined : attempt(() => applyNativeAppearance(previous.preference))
-
-    current.current = { preference: saved.ok ? next : previous.preference, saving: false }
-    setSelection(current.current)
-    if (restored?.ok === false) throw restored.error
-    if (!saved.ok) throw saved.error
-  }
-
+  const changeAppearance = async (next: TAppearancePreference) => updateSettings({ appearance: next })
   return (
-    <AppearanceContext value={{ ...selection, appearance, colors: palette, navigation, changeAppearance }}>
+    <AppearanceContext value={{ preference, appearance, colors: palette, navigation, changeAppearance }}>
       <View className="flex-1 bg-surface-app" style={variables}>
         {children}
       </View>

@@ -5,10 +5,10 @@ import type { StoreApi } from 'zustand'
 
 import { exportStoreAsync, importStoreAsync } from './file-system'
 import type { TConfirmBackupImport } from './file-system'
-import { getWorkoutStoreKey, USERS } from './keys'
+import { getWorkoutStoreKey } from './keys'
 import type { TWorkoutStore } from './keys'
 import { resolveStoreFile } from './store-files'
-import { getActiveUsername, useUsersStore } from './users-store'
+import { getActiveProfileId, useUsersStore } from './users-store'
 import { loadWorkoutFile, replaceWorkoutFile } from './workout-files'
 import { encodeWorkoutCollection, reviveWorkoutCollection } from './workout-json'
 import type { IWorkoutEnvelope } from './workout-json'
@@ -20,7 +20,7 @@ export type TWorkoutMutationOutcome = 'success' | 'failure'
 type TWorkoutMutation<T> = (recipe: (draft: T) => void | false) => TWorkoutMutationOutcome
 
 interface ILoadedWorkoutAccount {
-  username: string | undefined
+  profileId: string
   envelope?: IWorkoutEnvelope
 }
 
@@ -30,23 +30,24 @@ export const createWorkoutStore =
     let loaded: ILoadedWorkoutAccount | undefined
     let updateLive: StoreApi<T>['setState']
 
-    const isActive = (username?: string) => getActiveUsername(useUsersStore.getState()) === username
-    const accountExists = (username?: string) => username === undefined || Object.hasOwn(useUsersStore.getState()[USERS], username)
+    const isActive = (profileId?: string) => getActiveProfileId(useUsersStore.getState()) === profileId
+    const active = () => getActiveProfileId(useUsersStore.getState())
 
     const useStore = create<T>()((set, get, api) => {
       updateLive = set
       const write = (update: (current: T) => T | Partial<T> | undefined, replace?: boolean): TWorkoutMutationOutcome => {
         const account = loaded
-        const key = getWorkoutStoreKey(collection, account?.username)
+
         const reject = (context: string): TWorkoutMutationOutcome => {
           alert(`${t('alert.workoutSaveFailed')}\n${context}`)
           return 'failure'
         }
-        if (!account || !isActive(account.username) || !account.envelope) return reject(key)
+        if (!account || !isActive(account.profileId) || !account.envelope) return reject(collection)
+        const key = getWorkoutStoreKey(collection, account.profileId)
 
         const current = get()
         const next = update(current)
-        if (!next || !isActive(account.username) || loaded !== account) return reject(key)
+        if (!next || !isActive(account.profileId) || loaded !== account) return reject(key)
         if (Object.is(current, next)) return 'success'
         if (!Object.hasOwn(next, collection)) return reject(key)
 
@@ -82,53 +83,52 @@ export const createWorkoutStore =
       )
     })
 
-    const apply = (username: string | undefined, envelope: IWorkoutEnvelope) => {
-      if (!isActive(username)) return
+    const apply = (profileId: string, envelope: IWorkoutEnvelope) => {
+      if (!isActive(profileId)) return
       const value = reviveWorkoutCollection(collection, envelope)
-      loaded = { username, envelope }
+      loaded = { profileId, envelope }
       updateLive({ [collection]: value } as Partial<T>)
     }
 
     return Object.assign(useStore, {
       prepareReplacement: (expected: T, value: T[typeof collection]) => {
         const account = loaded
-        if (!account?.envelope || !isActive(account.username) || expected !== useStore.getState()) throw Error('Workout changed')
+        if (!account?.envelope || !isActive(account.profileId) || expected !== useStore.getState()) throw Error('Workout changed')
         const envelope = encodeWorkoutCollection(collection, account.envelope, value)
         return {
-          key: getWorkoutStoreKey(collection, account.username),
+          key: getWorkoutStoreKey(collection, account.profileId),
           text: JSON.stringify(envelope),
-          publish: () => apply(account.username, envelope),
+          publish: () => apply(account.profileId, envelope),
         }
       },
-      load: (username?: string) => {
-        if (!isActive(username)) return
-        const key = getWorkoutStoreKey(collection, username)
+      load: (profileId = active()) => {
+        if (!profileId || !isActive(profileId)) return
+        const key = getWorkoutStoreKey(collection, profileId)
         const result = attempt(() => {
           const { envelope } = loadWorkoutFile(collection, key)
-          apply(username, envelope)
+          apply(profileId, envelope)
         })
         if (!result.ok) {
-          if (isActive(username)) {
-            const sameAccount = loaded?.username === username
-            loaded = { username }
+          if (isActive(profileId)) {
+            const sameAccount = loaded?.profileId === profileId
+            loaded = { profileId }
             if (!sameAccount) updateLive({ [collection]: useStore.getInitialState()[collection] } as Partial<T>)
           }
           const { error } = result
           throw new Error(`${key}: ${error instanceof Error ? error.message : String(error)}`)
         }
       },
-      importBackup: (username: string | undefined, confirm: TConfirmBackupImport) => {
-        const key = getWorkoutStoreKey(collection, username)
-        let profileExists = accountExists(username)
-        const unsubscribe = useUsersStore.subscribe(() => {
-          profileExists &&= accountExists(username)
-        })
-        return importStoreAsync(collection, key, confirm, (envelope) => {
-          if (!profileExists) return
+      importBackup: async (profileId = active(), confirm: TConfirmBackupImport) => {
+        if (!profileId || !isActive(profileId)) return
+        const key = getWorkoutStoreKey(collection, profileId)
+        await importStoreAsync(collection, key, confirm, (envelope) => {
+          if (!isActive(profileId)) return
           replaceWorkoutFile(key, envelope)
-          apply(username, envelope)
-        }).finally(unsubscribe)
+          apply(profileId, envelope)
+        })
       },
-      exportBackup: (username?: string) => exportStoreAsync(collection, getWorkoutStoreKey(collection, username)),
+      exportBackup: async (profileId = active()) => {
+        if (profileId && isActive(profileId)) await exportStoreAsync(collection, getWorkoutStoreKey(collection, profileId))
+      },
     })
   }

@@ -38,7 +38,7 @@ export const importStoreAsync = async (
 
     const importedFile = new File(asset.uri)
     const text = await importedFile.text()
-    const { envelope } = decodeWorkout(text, collection, `Import ${key}`)
+    const { envelope } = decodeWorkout(text, collection, `Import ${collection}`)
     if (await confirm(asset.name)) replace(envelope)
   })
   if (!imported.ok) {

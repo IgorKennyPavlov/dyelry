@@ -1,104 +1,77 @@
+import { uuid } from 'expo'
 import { t } from 'i18next'
-import { produce } from 'immer'
 import { create } from 'zustand'
 
-import { USERS } from './keys'
-import { recoverProfileDeletion, replaceStoreFile, resolveStoreFile, saveUserIndex } from './store-files'
-import { decodeIndex, encodeUsers } from './users-json'
-import type { TUsers } from './users-json'
-import { readTargets, updateTargets } from './weekly-targets'
-import type { TTargets } from './weekly-targets'
+import { getWorkoutStoreKey, PREFERENCES, USERS } from './keys'
+import { replaceStoreFile, resolveStoreFile, saveUserIndex } from './store-files'
+import { profileIndex, type TProfileIndex } from './users-json'
+import { preferencesSchema, type TTargets } from './weekly-targets'
 
 import { attempt } from '@/shared/attempt'
 
-interface IUsersStore {
-  [USERS]: TUsers
+interface IUsersStore extends TProfileIndex {
   targets: TTargets | null
   saveTargets: (owner: string, original: TTargets, next: TTargets) => boolean
   load: () => void
+  reloadTargets: () => void
   addUser: (name: string) => boolean
-  selectUser: (name: string) => void
-  deleteUser: (name: string) => void
+  selectUser: (id: string) => void
+  deleteUser: (id: string) => void
   signOut: () => void
+}
+export const getActiveProfileId = (state: IUsersStore) => state.activeId ?? undefined
+export const getActiveUsername = (state: IUsersStore) => state.profiles.find((p) => p.id === state.activeId)?.name
+
+const empty: TProfileIndex = { version: 1, profiles: [], activeId: null }
+const loadTargets = (id: string | null) => {
+  if (!id) return null
+  const result = attempt(() => {
+    const file = resolveStoreFile(getWorkoutStoreKey(PREFERENCES, id))
+    return file.exists ? preferencesSchema.parse(JSON.parse(file.textSync())).weeklyTargets : {}
+  })
+  return result.ok ? result.value : null
 }
 
 export const useUsersStore = create<IUsersStore>()((set, get) => {
   let loaded = false
-  let preferences: unknown
-
-  const publish = (users: TUsers) => {
-    const owner = activeName(users)
-    set({ [USERS]: users, targets: owner ? readTargets(preferences, owner) : null })
-  }
-
-  const save = (edit: (users: TUsers) => void, deleteName?: string) => {
+  const save = (index: TProfileIndex, deleted?: string) => {
     const saved = attempt(() => {
-      if (!loaded) throw new Error(t('alert.usersLoadFailed'))
-      const current = get()[USERS]
-      const users = produce(current, edit)
-      if (current === users) return
-
-      const next = deleteName ? updateTargets(preferences, deleteName) : preferences
-      saveUserIndex(users, deleteName, next)
-      preferences = next
-      publish(users)
+      if (!loaded) throw Error(t('alert.usersLoadFailed'))
+      saveUserIndex(index, deleted)
+      set({ ...index, targets: index.activeId === get().activeId ? get().targets : loadTargets(index.activeId) })
     })
     if (saved.ok) return true
-
-    const message = deleteName === undefined ? t('alert.usersSaveFailed') : t('alert.deleteUserFailed', { username: deleteName })
+    const username = get().profiles.find((p) => p.id === deleted)?.name
+    const message = deleted ? t('alert.deleteUserFailed', { username }) : t('alert.usersSaveFailed')
     alert(`${message}\n${String(saved.error)}`)
     return false
   }
-
   return {
-    [USERS]: {},
+    ...empty,
     targets: null,
-    saveTargets: (owner, original, next) => {
-      const state = get()
-      if (!loaded || owner !== getActiveUsername(state) || original !== state.targets) return false
+    reloadTargets: () => set({ targets: loadTargets(get().activeId) }),
+    saveTargets: (id, original, next) => {
+      if (!loaded || id !== get().activeId || original !== get().targets) return false
       return attempt(() => {
-        const updated = updateTargets(preferences, owner, next)
-        saveUserIndex(state.users, undefined, updated)
-        preferences = updated
-        publish(state.users)
+        const value = preferencesSchema.parse({ version: 1, weeklyTargets: next })
+        replaceStoreFile(getWorkoutStoreKey(PREFERENCES, id), JSON.stringify(value))
+        set({ targets: value.weeklyTargets })
       }).ok
     },
     load: () => {
       loaded = false
-      recoverProfileDeletion()
       const file = resolveStoreFile(USERS)
-      const { users, weeklyTargets } = file.exists ? decodeIndex(file.textSync()) : { users: {}, weeklyTargets: undefined }
-      preferences = weeklyTargets
-      if (!file.exists) replaceStoreFile(USERS, encodeUsers(users))
+      const index = file.exists ? profileIndex.parse(JSON.parse(file.textSync())) : empty
       loaded = true
-      publish(users)
+      set({ ...index, targets: loadTargets(index.activeId) })
     },
-    addUser: (name) =>
-      save((users) => {
-        users[name] = false
-      }),
-    selectUser: (name) => {
-      save((users) => {
-        Object.keys(users).forEach((user) => {
-          users[user] = false
-        })
-        users[name] = true
-      })
+    addUser: (name) => save({ version: 1, profiles: [...get().profiles, { id: uuid.v4(), name }], activeId: get().activeId }),
+    selectUser: (id) => save({ version: 1, profiles: get().profiles, activeId: id }),
+    deleteUser: (id) => {
+      const { profiles, activeId } = get()
+      if (profiles.some((p) => p.id === id))
+        save({ version: 1, profiles: profiles.filter((p) => p.id !== id), activeId: id === activeId ? null : activeId }, id)
     },
-    deleteUser: (name) => {
-      save((users) => {
-        delete users[name]
-      }, name)
-    },
-    signOut: () => {
-      save((users) => {
-        Object.keys(users).forEach((user) => {
-          users[user] = false
-        })
-      })
-    },
+    signOut: () => save({ version: 1, profiles: get().profiles, activeId: null }),
   }
 })
-
-const activeName = (users: TUsers) => Object.keys(users).find((name) => users[name])
-export const getActiveUsername = (state: IUsersStore) => activeName(state[USERS])

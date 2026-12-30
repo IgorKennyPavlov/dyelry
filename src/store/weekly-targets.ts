@@ -15,24 +15,7 @@ const targets = z.partialRecord(
 )
 export type TTargets = z.infer<typeof targets>
 
-export const readTargets = (index: unknown, owner: string) => {
-  if (index === undefined) return {}
-  if (!isIndex(index)) return null
-  const key = 'profile:' + owner
-  const parsed = targets.safeParse(Object.hasOwn(index, key) ? index[key] : {})
-  return parsed.success ? parsed.data : null
-}
-
-const isIndex = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
-
-export const updateTargets = (index: unknown, owner: string, value?: TTargets) => {
-  if (index !== undefined && !isIndex(index)) throw new Error('Invalid target preferences')
-  const next = { ...index }
-  const key = 'profile:' + owner
-  if (value && Object.keys(value).length) next[key] = targets.parse(value)
-  else delete next[key]
-  return Object.keys(next).length ? next : undefined
-}
+export const preferencesSchema = z.strictObject({ version: z.literal(1), weeklyTargets: targets })
 
 export const editTarget = (original: TTargets, muscle: TMuscle, metric: keyof NonNullable<TTargets[TMuscle]>, value?: TRange) => {
   const next = { ...original }

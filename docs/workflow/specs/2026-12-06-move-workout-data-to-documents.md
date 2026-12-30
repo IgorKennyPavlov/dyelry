@@ -1,5 +1,9 @@
 # Move workout data to persistent storage
 
+This historical upgrade describes the retired name-based layout. [UUID profile storage](2026-12-30-isolate-profile-storage.md) replaces the paths, cache discovery and deletion procedure below.
+
+## Historical layout
+
 The user index, saved sessions, templates, and Exercise Data survive app upgrades and cache-only clears. DYELry stores them at `Paths.document/dyelry/<key>/<key>.json`. The user index uses `users`, the default workout stores use their collection names, and per-profile keys append the username with spaces replaced by underscores. Each operation stays bound to its original key. [Store keys](../../../src/store/keys.ts) [Storage adapter](../../../src/store/store-files.ts)
 
 ## Upgrade and recovery
