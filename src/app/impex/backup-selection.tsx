@@ -62,11 +62,9 @@ export const BackupSelection = ({ id, preview }: IBackupSelectionProps) => {
         {preview && (
           <View className="gap-1">
             <Text className="text-base text-content-primary">{preview.filename}</Text>
-            {preview.exportedAt && (
-              <Text className="text-base text-content-primary">
-                {t('backup.exported', { date: new Date(preview.exportedAt).toLocaleDateString(i18n.language) })}
-              </Text>
-            )}
+            <Text className="text-base text-content-primary">
+              {t('backup.exported', { date: new Date(preview.exportedAt).toLocaleDateString(i18n.language) })}
+            </Text>
           </View>
         )}
         {collections.map((key) => (

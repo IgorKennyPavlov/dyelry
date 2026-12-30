@@ -409,7 +409,7 @@
     "restored": "Import complete",
     "exportFailed": "Could not share the backup",
     "badFile": "Could not open the backup",
-    "fileHelp": "Select a readable DYELry JSON backup with a supported version.",
+    "fileHelp": "Choose a portable JSON backup made with DYELry Export. Individual data files cannot be imported directly.",
     "restoreFailed": "Could not restore the selection",
     "clear": "Clear {{label}}",
     "clearConfirm": "Permanently delete {{label}} for {{- name}}?",

@@ -43,7 +43,7 @@ export const restore = (id: string, entries: TEntries, selection: readonly TColl
         const { weeklyTargets } = preferencesSchema.parse(JSON.parse(value.text))
         return () => useUsersStore.setState({ targets: weeklyTargets })
       }
-      return stores[key].prepareImport(id, decodeWorkout(value.text, key, key).envelope)
+      return stores[key].prepareImport(id, decodeWorkout(value.text, key, key))
     }
     const publish = prepare()
     return { key: key === SETTINGS ? key : getWorkoutStoreKey(key, id), text: value.text, publish }

@@ -7,13 +7,8 @@ export const replaceWorkoutFile = (key: string, envelope: IWorkoutEnvelope) => r
 
 export const loadWorkoutFile = (collection: TWorkoutStore, key: string) => {
   const file = resolveStoreFile(key)
-  if (!file.exists) {
-    const envelope = emptyWorkoutEnvelope(collection)
-    replaceWorkoutFile(key, envelope)
-    return { envelope, uri: file.uri }
-  }
-
-  const { envelope, migrated } = decodeWorkout(file.textSync(), collection, key, true)
-  if (migrated) replaceWorkoutFile(key, envelope)
-  return { envelope, uri: file.uri }
+  if (file.exists) return decodeWorkout(file.textSync(), collection, key)
+  const envelope = emptyWorkoutEnvelope(collection)
+  replaceWorkoutFile(key, envelope)
+  return envelope
 }

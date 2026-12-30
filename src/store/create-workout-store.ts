@@ -106,7 +106,7 @@ export const createWorkoutStore =
         if (!profileId || !isActive(profileId)) return
         const key = getWorkoutStoreKey(collection, profileId)
         const result = attempt(() => {
-          const { envelope } = loadWorkoutFile(collection, key)
+          const envelope = loadWorkoutFile(collection, key)
           prepareImport(profileId, envelope)()
         })
         if (!result.ok) {
