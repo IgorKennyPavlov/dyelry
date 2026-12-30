@@ -17,7 +17,6 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 
 ## Ideas
 
-- [Share and follow training programs](ideas/2026-12-28-share-training-programs.md) explores an open file format and how to follow the same workouts on a calendar or at your own pace.
 - [Explore gamification](ideas/2026-12-29-explore-gamification.md) asks whether experience points and levels would make it more rewarding to keep training.
 - [Explore fitness tracker integration](ideas/2026-12-29-explore-fitness-tracker-integration.md) looks at what a tracker and DYELry could share to save duplicate entry.
 
@@ -27,6 +26,7 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 
 ## Active stories
 
+- [Share and follow training programs](stories/2026-12-28-share-training-programs/README.md) covers an open program format, calendar and self-paced training, and out-of-order workouts. [Open questions](stories/2026-12-28-share-training-programs/questions.md)
 - [Control the set timer by voice](stories/2026-12-07-control-set-timer-by-voice/README.md) covers hands-free GO and STOP, stop timing, and gym testing.
 
 ## Profile storage and ImpEx
