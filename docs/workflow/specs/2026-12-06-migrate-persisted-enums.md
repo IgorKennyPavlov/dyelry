@@ -1,6 +1,6 @@
 # Replace workout enums and migrate saved data
 
-The enum migration introduced stable string values in version 1 for Sessions, Templates, and Exercise Data. Version 2 retains those values and applies the same numeric mappings when loading or importing version 0 data. The current file, import, and export rules live in the version 3 contract. [Workout file version 3](2026-12-28-track-bodyweight-loads.md#workout-file-version-3) [Workout decoder](../../../src/store/workout-json.ts)
+This historical spec records how numeric fields became stable strings. DYELry now validates only version 3 workout collections. The mappings below are for reference when repairing old data outside the app. [Workout file version 3](2026-12-28-track-bodyweight-loads.md#workout-file-version-3) [Workout decoder](../../../src/store/workout-json.ts)
 
 ## Version 1 contract
 
@@ -22,7 +22,7 @@ The current stats spec defines side credit and how unavailable metrics affect re
 
 The same decoder checks local files, imports, and exports. It uses `JSON.parse`, which keeps the last value for each repeated object key. Each file must use the representation for its declared version. The decoder rejects invalid JSON syntax, malformed envelopes, invalid collection shapes, unsupported versions, and unknown feel, side, or muscle values. Rejection identifies the affected store or import and preserves the source file and any previously loaded data for that key. A failed local load blocks ordinary saves for that store key until a successful reload or a valid replacement import. [Workout decoder](../../../src/store/workout-json.ts) [Store persistence](../../../src/store/create-workout-store.ts)
 
-[UUID profile storage](2026-12-30-isolate-profile-storage.md) binds reads and writes to the local profile ID. Explicit imports retain the legacy workout decoder.
+[UUID profile storage](2026-12-30-isolate-profile-storage.md) binds reads and writes to the local profile ID. [Portable imports](2026-12-28-back-up-profile-preferences.md) use the same validation as local reads.
 
 Replacement writes and verifies a sibling `<key>.pending` file, moves the current file to `<key>.previous`, then installs the staged file at the vacant destination. This sequence uses Expo’s move behavior without requiring overwrite support. When the current file is absent after an interruption, the next read uses the previous file. A failed install attempts immediate restoration and leaves the previous file available if restoration fails. [File replacement](../../../src/store/store-files.ts)
 
