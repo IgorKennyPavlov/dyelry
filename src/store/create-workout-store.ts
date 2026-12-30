@@ -3,8 +3,6 @@ import { produce } from 'immer'
 import { create } from 'zustand'
 import type { StoreApi } from 'zustand'
 
-import { exportStoreAsync, importStoreAsync } from './file-system'
-import type { TConfirmBackupImport } from './file-system'
 import { getWorkoutStoreKey } from './keys'
 import type { TWorkoutStore } from './keys'
 import { resolveStoreFile } from './store-files'
@@ -83,14 +81,17 @@ export const createWorkoutStore =
       )
     })
 
-    const apply = (profileId: string, envelope: IWorkoutEnvelope) => {
-      if (!isActive(profileId)) return
+    const prepareImport = (profileId: string, envelope: IWorkoutEnvelope) => {
       const value = reviveWorkoutCollection(collection, envelope)
-      loaded = { profileId, envelope }
-      updateLive({ [collection]: value } as Partial<T>)
+      return () => {
+        if (!isActive(profileId)) return
+        loaded = { profileId, envelope }
+        updateLive({ [collection]: value } as Partial<T>)
+      }
     }
 
     return Object.assign(useStore, {
+      prepareImport,
       prepareReplacement: (expected: T, value: T[typeof collection]) => {
         const account = loaded
         if (!account?.envelope || !isActive(account.profileId) || expected !== useStore.getState()) throw Error('Workout changed')
@@ -98,7 +99,7 @@ export const createWorkoutStore =
         return {
           key: getWorkoutStoreKey(collection, account.profileId),
           text: JSON.stringify(envelope),
-          publish: () => apply(account.profileId, envelope),
+          publish: prepareImport(account.profileId, envelope),
         }
       },
       load: (profileId = active()) => {
@@ -106,7 +107,7 @@ export const createWorkoutStore =
         const key = getWorkoutStoreKey(collection, profileId)
         const result = attempt(() => {
           const { envelope } = loadWorkoutFile(collection, key)
-          apply(profileId, envelope)
+          prepareImport(profileId, envelope)()
         })
         if (!result.ok) {
           if (isActive(profileId)) {
@@ -117,18 +118,6 @@ export const createWorkoutStore =
           const { error } = result
           throw new Error(`${key}: ${error instanceof Error ? error.message : String(error)}`)
         }
-      },
-      importBackup: async (profileId = active(), confirm: TConfirmBackupImport) => {
-        if (!profileId || !isActive(profileId)) return
-        const key = getWorkoutStoreKey(collection, profileId)
-        await importStoreAsync(collection, key, confirm, (envelope) => {
-          if (!isActive(profileId)) return
-          replaceWorkoutFile(key, envelope)
-          apply(profileId, envelope)
-        })
-      },
-      exportBackup: async (profileId = active()) => {
-        if (profileId && isActive(profileId)) await exportStoreAsync(collection, getWorkoutStoreKey(collection, profileId))
       },
     })
   }

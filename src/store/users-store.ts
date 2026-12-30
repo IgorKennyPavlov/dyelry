@@ -13,7 +13,6 @@ interface IUsersStore extends TProfileIndex {
   targets: TTargets | null
   saveTargets: (owner: string, original: TTargets, next: TTargets) => boolean
   load: () => void
-  reloadTargets: () => void
   addUser: (name: string) => boolean
   selectUser: (id: string) => void
   deleteUser: (id: string) => void
@@ -49,7 +48,6 @@ export const useUsersStore = create<IUsersStore>()((set, get) => {
   return {
     ...empty,
     targets: null,
-    reloadTargets: () => set({ targets: loadTargets(get().activeId) }),
     saveTargets: (id, original, next) => {
       if (!loaded || id !== get().activeId || original !== get().targets) return false
       return attempt(() => {
