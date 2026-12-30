@@ -1181,6 +1181,20 @@ describe('portable backups', () => {
     },
   }
   const decode = (data: unknown) => decodeBackup(JSON.stringify(data))
+  test('accepts individual workout files without treating broken portable backups as standalone files', () => {
+    for (const key of WORKOUT_STORES) {
+      const entry = backup.collections[key]
+      const { entries } = decode(entry)
+      expect(defaultSelection(entries)).toEqual([key])
+      expect(entries[key]).toEqual(decode(backup).entries[key])
+    }
+    const single = backup.collections.sessions
+    expect(() => decode({ ...single, version: WORKOUT_VERSION + 1 })).toThrow()
+    expect(() => decode({ ...single, state: { ...single.state, templates: [] } })).toThrow()
+    expect(() => decode({ ...single, format: 'DYELry' })).toThrow()
+    expect(() => decode({ ...single, collections: {} })).toThrow()
+  })
+
   test('exports one portable document for all or any subset, without device identity', async () => {
     const { entries } = decode(backup)
     restore(owner, entries, collections)

@@ -10,7 +10,8 @@ import { tensionPercentageSchema } from '@/shared/schemas'
 
 export const WORKOUT_VERSION = 3
 
-// TODO: Remove version 0 support once existing workout stores and retained backups have migrated to a supported newer format.
+// TODO: Recheck v0-v2 when the personal restore is verified and before bumping WORKOUT_VERSION.
+// Retain these readers until older exports have been converted or their import support is explicitly retired.
 // Legacy values are fixed independently of the order used in the pickers.
 const legacyFeels = new Map<unknown, string>([
   [1, Feels.LikeNothing],
@@ -50,7 +51,7 @@ const record = z.custom<Record<string, unknown>>(
   'Expected an object',
 )
 const workoutVersion = z.literal([0, 1, 2, WORKOUT_VERSION])
-const envelopeSchema = z.object({ state: record, version: workoutVersion })
+export const workoutEnvelopeSchema = z.object({ state: record, version: workoutVersion })
 
 const dateString = z.string().refine((value) => Number.isFinite(Date.parse(value)), 'Invalid date')
 const datePayload = z.union([dateString, z.object({ revivingType: z.literal('data'), value: dateString.optional() })]).optional()
@@ -189,7 +190,7 @@ export const decodeWorkout = (text: string, collection: TWorkoutStore, context: 
     if (raw && typeof raw === 'object' && 'version' in raw && !workoutVersion.safeParse(raw.version).success) {
       throw new Error(`Unsupported version ${JSON.stringify(raw.version)}`)
     }
-    const { version, state } = envelopeSchema.parse(raw)
+    const { version, state } = workoutEnvelopeSchema.parse(raw)
     const fields = raw as Record<string, unknown>
     if (!Object.hasOwn(state, collection)) {
       if (allowLocalPlaceholder && version === 0 && Object.keys(state).length === 0) {
