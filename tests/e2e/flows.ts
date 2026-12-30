@@ -282,12 +282,63 @@ function backup(device: Device) {
   assert.deepEqual(device.read('sessions'), fixtures('base').sessions)
 }
 
+function recovery(device: Device) {
+  const { path, payload } = device.damageProfile()
+  const title = 'Could not load data for QA'
+  device.restart(title)
+  device.wait('Save original file, Profile preferences', { scrollDown: true })
+  device.tap('Retry', { scrollDown: true })
+  device.wait(title)
+  device.tap('Save original file, Sessions', { scrollDown: true })
+  Bun.sleepSync(1100)
+  const copy = device.sharedCopy('DYELry-sessions-original')
+  assert.deepEqual(copy, Buffer.from(payload))
+  device.back()
+  device.tap('Cancel', { scrollDown: true })
+  device.tap('QA')
+  device.tap('Export', { exact: true })
+  device.wait(title)
+  device.tap('Save original file, Profile preferences', { scrollDown: true })
+  Bun.sleepSync(1100)
+  const preferences = JSON.parse(device.sharedCopy('DYELry-preferences-original').toString())
+  assert.deepEqual(preferences.weeklyTargets.Pecs.sets, [9, 2])
+  device.back()
+  device.tap('Cancel', { scrollDown: true })
+  device.wait('Export selected')
+  device.back()
+  const file = device.pickJSON(copy)
+  device.wait('Could not open the backup')
+  device.tap('OK', { exact: true })
+  device.removeFixture(file)
+  device.restart(title)
+  assert.equal(device.contents(path), payload)
+  device.tap('Cancel', { scrollDown: true })
+
+  // Repair both copies externally and import them together in a portable backup.
+  const sessions = JSON.parse(copy.toString())
+  const session = sessions.state.sessions[0]
+  session.title = 'Repaired'
+  session.exercises[0].sets[0].side = 'Left'
+  preferences.weeklyTargets.Pecs.sets = [2, 9]
+  const backup = { format: 'DYELry', version: 1, exportedAt: new Date().toISOString(), collections: { sessions, preferences } }
+  const repaired = device.pickJSON(Buffer.from(JSON.stringify(backup)))
+  device.wait('Sessions', { checked: true })
+  device.tap('Import selected')
+  device.tap('Replace selected', { scrollDown: true })
+  device.wait('Import complete')
+  device.removeFixture(repaired)
+  device.restart('Edit Repaired,')
+  assert.deepEqual(device.read('sessions'), sessions.state.sessions)
+  assert.deepEqual(JSON.parse(device.contents(path.replace('sessions.json', 'preferences.json'))), preferences)
+}
+
 interface IFlow {
   fixture: TFixture
   run: (device: Device) => void
 }
 
 export const flows = {
+  recovery: { fixture: 'completed', run: recovery },
   backup: { fixture: 'base', run: backup },
   copy: { fixture: 'base', run: copyAfterLibraryVisit },
   fresh: { fixture: 'base', run: copy },

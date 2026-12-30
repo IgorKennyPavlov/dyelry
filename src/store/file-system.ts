@@ -7,6 +7,8 @@ import { decodeBackup, encodeBackup, type TCollection, type TEntries, type IBack
 import { requireOwner } from './restore'
 import { ensureDirectory } from './staged-file'
 
+import { attempt, attemptAsync } from '@/shared/attempt'
+
 export interface IImportPreview extends IBackup {
   id: string
   filename: string
@@ -23,13 +25,18 @@ export const pickBackup = async (id: string): Promise<IImportPreview | undefined
   return { ...decodeBackup(text), id, filename: asset.name }
 }
 
-export const shareFile = (name: string, write: (file: File) => void) => {
+export const shareFile = async (name: string, write: (file: File) => void) => {
   // A unique cache directory keeps the suggested name stable and avoids replacing a file still being shared.
   const directory = new Directory(Paths.cache, 'dyelry-shares', uuid.v4())
   ensureDirectory(directory)
   const file = new File(directory, name)
-  write(file)
-  return Sharing.shareAsync(file.uri, { mimeType: 'application/json', UTI: 'public.json' })
+  const result = await attemptAsync(async () => {
+    write(file)
+    await Sharing.shareAsync(file.uri, { mimeType: 'application/json', UTI: 'public.json' })
+  })
+  const cleanup = attempt(() => directory.delete())
+  if (!cleanup.ok) console.warn('Could not remove temporary share', cleanup.error)
+  if (!result.ok) throw result.error
 }
 
 export const shareBackup = (id: string, entries: TEntries, selection: TCollection[]) => {

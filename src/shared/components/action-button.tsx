@@ -12,18 +12,19 @@ const tones = {
 }
 
 interface IActionButtonProps extends Pick<ButtonProps, 'title' | 'onPress' | 'disabled'> {
+  accessibilityLabel?: string
   rounded?: boolean
   fillRow?: boolean
   icon?: ComponentProps<typeof ActionIcon>['name']
   tone?: Exclude<keyof typeof tones, 'disabled'>
 }
 
-export const ActionButton = ({ title, onPress, tone = 'primary', rounded, fillRow, disabled, icon }: IActionButtonProps) => {
+export const ActionButton = ({ title, accessibilityLabel, onPress, tone = 'primary', rounded, fillRow, disabled, icon }: IActionButtonProps) => {
   const [background, foreground, iconColor] = tones[disabled ? 'disabled' : tone]
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={title}
+      accessibilityLabel={accessibilityLabel ?? title}
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}

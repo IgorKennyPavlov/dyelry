@@ -414,5 +414,15 @@
     "clear": "Clear {{label}}",
     "clearConfirm": "Permanently delete {{label}} for {{- name}}?",
     "clearFailed": "Could not clear the collection"
+  },
+  "recovery": {
+    "title": "Could not load data for {{- name}}",
+    "help": "Save the original files and repair them outside DYELry. To import them, put the repaired data in a portable DYELry backup.",
+    "previous": "Only the previous saved version is available.",
+    "missing": "The original file is missing or cannot be read.",
+    "failed": "Could not save the original file",
+    "retryHelp": "The file may have changed or become unavailable. Retry loading it.",
+    "save": "Save original file",
+    "open": "Review unreadable files"
   }
 }
