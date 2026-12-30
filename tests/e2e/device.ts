@@ -144,7 +144,9 @@ export class Device {
           (matches(n.text) || matches(n['content-desc'])),
       )
       const position = node && bounds(node)
-      if (position?.visible) return position
+      // Edge-to-edge screens can expose a row underneath Android's 48 dp navigation bar.
+      const obscured = scrollDown && position && position.y >= bounds(nodes[0]).bottom - 126
+      if (position?.visible && !obscured) return position
       // Foldable accessibility trees can omit offscreen rows or expose inverted bounds over the fixed footer.
       if (!position && !scrollDown) continue
       const scroll = nodes.find((n) => n.class.endsWith('ScrollView') && n.scrollable === 'true')
