@@ -3,6 +3,7 @@ import { expect, test } from 'bun:test'
 import { getExerciseTrends } from '@/app/progress/exercises/exercise-detail/exercise-trend-chart/exercise-trends'
 import { getReport } from '@/app/progress/report/workload'
 import { achievedRate } from '@/app/workouts/workout-detail/achieved-rate'
+import { convertBodyLoads } from '@/shared/body-load'
 import { loadIssues } from '@/shared/load-issues'
 import type { IExerciseDataProps, ISessionProps, ISetProps } from '@/shared/types'
 
@@ -18,6 +19,29 @@ const set = (id: string, amount: number): ISetProps => ({
 const session = (sets: ISetProps[]): ISessionProps => ({ id: 's', exercises: [{ id: 'e', title: 'Dip', sets }] })
 const exercise: IExerciseDataProps = { trackingMode: 'Reps', tensionPercentage: 100, bodyWeightRate: 65, loadingDistribution: { Pecs: 50 } }
 const data = { Dip: exercise }
+
+test('enabling bodyweight keeps ordinary weights consistent across reports', () => {
+  const sets = [{ id: 'a', start, end, weight: 80, reps: 10 }]
+  const sessions = [session(sets)]
+  const dip = { ...exercise, loadingDistribution: { Pecs: 100 } }
+  const [point] = getExerciseTrends(sessions, 'Dip', 'Reps', undefined, dip.bodyWeightRate)
+  expect(point.totalVolume[0].value).toBe(800)
+  expect(achievedRate(sets, 2, dip.bodyWeightRate)).toBe(400)
+  expect(getReport(sessions, { Dip: dip }).muscles[0]).toMatchObject({ volume: [800, 800], exposure: [2400, 2400] })
+})
+
+test('re-enabling bodyweight applies the new rate only to structured sets', () => {
+  const { converted } = convertBodyLoads([session([set('first', 10)])], 'Dip', 65)
+  const sets = converted[0].exercises![0].sets!
+  expect(sets[0].weight).toBe(62)
+  sets.push(set('second', 10))
+  const [point] = getExerciseTrends(converted, 'Dip', 'Reps', undefined, 70)
+  expect(point.sets.map((entry) => entry.weight)).toEqual([62, 66])
+  expect(point.totalVolume[0].value).toBe(1024)
+  const report = getReport(converted, { Dip: { ...exercise, bodyWeightRate: 70 } })
+  expect(report.muscles[0]).toMatchObject({ volume: [512, 512], exposure: [1920, 1920] })
+})
+
 test('weekly muscle share follows effective weight while the exercise shows full kg', () => {
   const sessions = [session([set('a', 10)])]
   const [point] = getExerciseTrends(sessions, 'Dip', 'Reps', undefined, 65)

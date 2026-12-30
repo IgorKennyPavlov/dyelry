@@ -41,7 +41,7 @@ test('calculates the logged squat and hang in a mixed week using current Exercis
   expect(getWeeklyStats(sessions, exerciseData, end(8 * 86400))).toBeUndefined()
 })
 
-test('recalculates the same sets after editing tension, muscle share, body-weight rate and tracking mode', () => {
+test('recalculates a recorded hold for tension, muscle share and tracking mode only', () => {
   const hang = exerciseData.Hang
   const getForearms = (changes: Partial<IExerciseDataProps>) =>
     getWeeklyStats(sessions, { Hang: { ...hang, ...changes } }, now)?.find(({ muscle }) => muscle === 'Forearms')
@@ -49,7 +49,7 @@ test('recalculates the same sets after editing tension, muscle share, body-weigh
   expect(getForearms({ tensionPercentage: 50 })).toMatchObject({ tension: [15, 15], exposure: [1455, 1455] })
   expect(getForearms({ tensionPercentage: 0 })).toMatchObject({ tension: [0, 0], exposure: [0, 0] })
   expect(getForearms({ loadingDistribution: { Forearms: 50 } })).toMatchObject({ tension: [15, 15], exposure: [1455, 1455] })
-  expect(getForearms({ bodyWeightRate: 50 })).toMatchObject({ tension: [30, 30], exposure: [1455, 1455] })
+  expect(getForearms({ bodyWeightRate: 50 })).toMatchObject({ tension: [30, 30], exposure: [2910, 2910] })
   expect(getForearms({ trackingMode: TrackingModes.Reps })).toMatchObject({
     tension: [30, 30],
     exposure: [2910, 2910],

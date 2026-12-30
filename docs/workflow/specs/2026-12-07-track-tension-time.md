@@ -18,7 +18,7 @@
 
 ## Progress metrics
 
-The [Progress period](2026-12-27-choose-progress-period.md) selects whole Sessions by their local start date. Stats calculate from logged sets and the current Exercise Data for each exact title. Editing the mode, tension percentage, muscle shares, or body-weight rate recalculates sets already inside the reporting window. Pending Template copies become eligible when started.
+The [Progress period](2026-12-27-choose-progress-period.md) selects whole Sessions by their local start date. Stats calculate from logged sets and the current Exercise Data for each exact title. Editing the mode, tension percentage or muscle shares recalculates sets already inside the reporting window. Editing the body-weight rate affects only sets with a separate body weight. Pending Template copies become eligible when started.
 
 | Metric                              | Calculation per set                                          |
 | ----------------------------------- | ------------------------------------------------------------ |
@@ -28,9 +28,9 @@ The [Progress period](2026-12-27-choose-progress-period.md) selects whole Sessio
 | Estimated load exposure per muscle  | Credited tension seconds × effective kg      |
 | Rep volume per muscle               | Effective kg × reps × muscle share, for Reps |
 
-Each percentage is divided by 100. A single weight uses its configured multiplier or 1. A [structured load](2026-12-28-report-bodyweight-progress.md) applies the rate to body kg once, then counts the full external adjustment. Missing rates and negative calculated loads leave weight contributions unavailable. A set without a valid completed interval keeps its set count and applicable rep volume. A set with a completed interval and missing weight contributes tension time, with exposure unavailable. An unavailable weight or rep count contributes zero to rep volume. Sided sets credit the recorded side. An unsided bilateral hold counts as one set, credits the same interval to both sides, and displays a shared value when the side totals match. Values are summed before rounding for display in seconds, kg·s, and kg·reps. [Weekly calculation](../../../src/app/progress/report/workload.ts) · [Stats row](../../../src/app/progress/muscles/muscle-detail/load-exposure.tsx)
+Each percentage is divided by 100. A recorded weight already gives the effective kg. A [structured load](2026-12-28-report-bodyweight-progress.md) applies the rate to body kg once, then counts the full external adjustment. For these sets, a missing rate or a negative result leaves the weight contribution unavailable. A set without a valid completed interval keeps its set count and applicable rep volume. A set with a completed interval and missing weight contributes tension time, with exposure unavailable. An unavailable weight or rep count contributes zero to rep volume. Sided sets credit the recorded side. An unsided bilateral hold counts as one set, credits the same interval to both sides, and displays a shared value when the side totals match. Values are summed before rounding for display in seconds, kg·s, and kg·reps. [Weekly calculation](../../../src/app/progress/report/workload.ts) · [Stats row](../../../src/app/progress/muscles/muscle-detail/load-exposure.tsx)
 
-At a 100% body-weight rate, a 45-second squat at 100 kg with 60% tension and 85% quad credit contributes 22.95 s and 2,295 kg·s to the quads. A 30-second bilateral hold of `Вис на перекладине` at 97 kg with 100% tension and 100% forearm credit contributes 30 s and 2,910 kg·s to the forearms.
+A 45-second squat recorded at 100 kg with 60% tension and 85% quad credit contributes 22.95 s and 2,295 kg·s to the quads. A 30-second bilateral hold of `Вис на перекладине` at 97 kg with 100% tension and 100% forearm credit contributes 30 s and 2,910 kg·s to the forearms.
 
 ## Verification
 

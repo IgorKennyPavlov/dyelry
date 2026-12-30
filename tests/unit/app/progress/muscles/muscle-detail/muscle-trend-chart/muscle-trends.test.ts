@@ -53,7 +53,7 @@ test('reconciles selected Sessions with the report and keeps chronological contr
   const series = getMuscleTrends(sessions, data, 'Pecs', range)!
   expect(series.unit).toBe('week')
   expect(series.at(0)?.sessions.map((s) => s.id)).toEqual(['a', 'b'])
-  expect(series.at(0)?.total).toEqual({ sets: 2, volume: [7.5, 7.5], tension: [2.5, 2.5] })
+  expect(series.at(0)?.total).toEqual({ sets: 2, volume: [15, 15], tension: [2.5, 2.5] })
   const buckets = Array.from({ length: series.length }, (_, i) => series.at(i)!)
   const [report] = getReport(selectSessions(sessions, range), data).muscles
   expect(buckets.reduce((sum, b) => sum + b.total.sets, 0)).toBe(report.sets)

@@ -69,7 +69,7 @@ export const getReport = (sessions: ISessionProps[], exerciseData: Record<string
       if (movement.shares.size) covered += eligible.length
       eligible.forEach((set) => {
         const seconds = getCompletedSetSeconds(set)
-        const load = reportWeight(set, bodyWeightRate, true)
+        const load = reportWeight(set, bodyWeightRate)
         const volume = (load ?? 0) * (set.reps ?? 0)
 
         movement.shares.forEach((share, muscle) => {

@@ -4,7 +4,7 @@ The shared [Exercise Data editor](../../../src/app/exercise-data-editor/exercise
 
 ## Turning off bodyweight tracking
 
-On Save, [preview conversion](../../../src/store/convert-loads.ts) for the active profile and exact title using the last saved percentage. The dialog names the exercise, affected set and Session counts, an example and the permanent loss of body weight and adjustments. It lists negative results that would count as signed ordinary weights. Cancel keeps the records intact. Re-enabling cannot restore individual inputs.
+On Save, [preview conversion](../../../src/store/convert-loads.ts) for the active profile and exact title using the last saved percentage. The dialog names the exercise, affected set and Session counts, an example and the permanent loss of body weight and adjustments. It lists negative results that would count as signed ordinary weights. Cancel keeps the records intact. Re-enabling bodyweight tracking leaves the converted kg unchanged and cannot restore individual inputs.
 
 Confirmation checks that the profile and both stores still match the preview. Convert only structured loads to single full-precision weights. Preserve other fields and clear the rate. [Staged writes and recovery](../../../src/store/store-files.ts) protect both files together. Reading a backup or opening an editor never authorizes a conversion.
 

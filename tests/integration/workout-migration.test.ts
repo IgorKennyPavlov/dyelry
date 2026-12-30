@@ -928,12 +928,12 @@ test('weekly totals assign left and right sets separately and unsided sets to bo
   useExerciseDataStore.load()
   const stats = getWeeklyStats(useSessionsStore.getState().sessions, useExerciseDataStore.getState().exerciseData, new Date('2026-12-06'))
   expect(stats).toEqual([
-    { muscle: 'Pecs', sets: 3, volume: [25, 20], tension: [22.5, null], exposure: [225, null] },
-    { muscle: 'Calves', sets: 3, volume: [12.5, 10], tension: [11.25, null], exposure: [112.5, null] },
+    { muscle: 'Pecs', sets: 3, volume: [50, 40], tension: [22.5, null], exposure: [450, null] },
+    { muscle: 'Calves', sets: 3, volume: [25, 20], tension: [11.25, null], exposure: [225, null] },
   ])
 })
 
-test('weekly totals handle unavailable metrics and distinguish a zero rate from a missing rate', () => {
+test('weekly totals handle unavailable metrics and ignore bodyweight rates for recorded weights', () => {
   seedFile(
     SESSIONS,
     raw(
@@ -948,14 +948,10 @@ test('weekly totals handle unavailable metrics and distinguish a zero rate from 
   useSessionsStore.load()
   const sessions = useSessionsStore.getState().sessions
   const now = new Date('2026-12-06')
-  for (const [bodyWeightRate, expectedLeft] of [
-    [undefined, 40],
-    [null, 40],
-    [0, 0],
-  ] as const) {
+  for (const bodyWeightRate of [undefined, null, 0]) {
     const stats = getWeeklyStats(sessions, { Press: { ...repDefaults, bodyWeightRate, loadingDistribution: { Pecs: 100, Calves: null } } }, now)
     expect(stats).toEqual([
-      { muscle: 'Pecs', sets: 3, volume: [expectedLeft, 0], tension: [22.5, null], exposure: [bodyWeightRate === 0 ? 0 : 450, null] },
+      { muscle: 'Pecs', sets: 3, volume: [40, 0], tension: [22.5, null], exposure: [450, null] },
       { muscle: 'Calves', sets: 3, volume: [0, 0], tension: [0, null], exposure: [0, null] },
     ])
   }
