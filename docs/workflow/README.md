@@ -36,7 +36,7 @@ This is a breaking change to local storage. Closed testers start fresh. The app 
 Implement the stories as three successive pull requests. Each should build and work on its own.
 
 1. [Isolate profile storage by UUID](specs/2026-12-30-isolate-profile-storage.md). Each profile has its own directory. Shared settings live in `settings.json`.
-2. [Redesign ImpEx and back up profile preferences](tasks/2026-12-28-back-up-profile-preferences.md). Export one portable file, restore selected collections together and move cleanup to Settings.
+2. [Redesign ImpEx and back up profile preferences](specs/2026-12-28-back-up-profile-preferences.md). Export one portable file, restore selected collections together and move cleanup to Settings.
 3. [Export a raw copy of unreadable workout data](stories/2026-12-30-recover-unreadable-workout-files/README.md). Offer recovery for the four profile collections on load and export errors.
 
 For each PR, add focused tests, run `bun run check`, `bun test` and `git diff --check`, and verify local links. Run the [full Android suite](../../README.md#android-checks) on the disposable Fold7 at both widths with synthetic data. Follow the [redesign checks](#redesign-checks) for changed screens and record iOS results when available.
@@ -178,7 +178,7 @@ All nine migration work items are recorded as specs. The table records their ori
 
 - [Track tension time](specs/2026-12-07-track-tension-time.md) defines timed sets, weekly tension time, estimated load exposure, and the version 2 workout format.
 - [Share session and template store actions](specs/2026-12-06-share-session-and-template-store-actions.md) gives both workout editors one implementation for their store mutations.
-- [Share ImpEx backup controls](specs/2026-12-06-share-impex-backup-controls.md) defines the common layout and backup actions for the three collections.
+- [Share ImpEx backup controls](specs/2026-12-06-share-impex-backup-controls.md) records the original controls, superseded by [selective backup and restore](specs/2026-12-28-back-up-profile-preferences.md).
 - [Confirm the selected backup before replacing data](specs/2026-12-06-confirm-selected-backup.md) defines the post-selection confirmation and destination handling.
 - [Remove the custom storage JSON parser](specs/2026-12-07-remove-store-json-parser.md) records standard JSON parsing in the workout and profile decoders.
 
