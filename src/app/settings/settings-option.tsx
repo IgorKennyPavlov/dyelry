@@ -6,11 +6,11 @@ interface ISettingsOptionProps extends PropsWithChildren {
   role?: 'radio' | 'switch'
   label: string
   checked: boolean
-  disabled: boolean
+  disabled?: boolean
   onPress: () => void
 }
 
-export const SettingsOption = ({ role = 'radio', label, checked, disabled, onPress, children }: ISettingsOptionProps) => {
+export const SettingsOption = ({ role = 'radio', label, checked, disabled = false, onPress, children }: ISettingsOptionProps) => {
   return (
     <Pressable
       accessibilityRole={role}

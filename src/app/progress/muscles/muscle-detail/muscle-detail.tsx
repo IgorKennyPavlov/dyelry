@@ -13,7 +13,7 @@ import { ReportSection } from '@/app/progress/report/report-section'
 import { ActionIcon } from '@/shared/components/action-icon'
 import type { TMuscle } from '@/shared/constants'
 import { useKeyboardOverlap } from '@/shared/hooks/use-keyboard-overlap'
-import { getActiveUsername, useUsersStore } from '@/store/users-store'
+import { getActiveProfileId, useUsersStore } from '@/store/users-store'
 
 interface IDetailProps {
   muscle: TMuscle
@@ -27,7 +27,7 @@ interface IDetailProps {
 export const MuscleDetail = ({ muscle, name, summary, weekly, volumeWarning, children }: IDetailProps) => {
   const { t, i18n } = useTranslation()
   const { viewport, overlap, updateInset } = useKeyboardOverlap()
-  const owner = useUsersStore(getActiveUsername)
+  const owner = useUsersStore(getActiveProfileId)
   const targets = useUsersStore((state) => state.targets)
   const [editing, setEditing] = useState<TMetric>()
   const cancel = () => setEditing(undefined)

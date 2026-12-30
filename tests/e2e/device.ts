@@ -15,6 +15,8 @@ interface ISelector {
   scrollDown?: boolean
 }
 
+const profile = 'ffdbf759-fa04-4363-ac72-041c0d67a74d'
+const base = 'files/dyelry/profiles'
 const bounds = (node: TNode) => {
   const coords = node.bounds.match(/-?\d+/g)?.map(Number)
   assert(coords?.length === 4, `Invalid bounds ${node.bounds}`)
@@ -89,10 +91,11 @@ export class Device {
     this.shell('settings', 'put', 'system', 'font_scale', width === 'cover' ? '1' : '1.3')
     this.shell('cmd', 'uimode', 'night', width === 'cover' ? 'yes' : 'no')
     for (const [name, entries] of Object.entries(fixtures(kind))) {
-      const key = name === 'users' ? name : name + '-QA'
-      const directory = `files/dyelry/${key}`
-      const version = name === 'users' ? 0 : kind === 'assisted' ? 3 : 2
-      const payload = JSON.stringify({ version, state: { [name]: entries } })
+      const key = name === 'users' ? 'index' : name === 'exerciseData' ? 'exercise-data' : name
+      const directory = name === 'users' ? base : base + '/' + profile
+      const payload = JSON.stringify(
+        name === 'users' ? { version: 1, activeId: profile, profiles: [{ id: profile, name: 'QA' }] } : { version: 3, state: { [name]: entries } },
+      )
       this.shell('run-as', QA_PACKAGE, 'mkdir', '-p', directory)
       this.adb(['shell', '-T', 'run-as', QA_PACKAGE, 'sh', '-c', `'cat > ${directory}/${key}.json'`], Buffer.from(payload))
     }
@@ -100,8 +103,8 @@ export class Device {
   }
 
   read<K extends Exclude<keyof IFixtures, 'users'>>(name: K): IFixtures[K] {
-    const key = name + '-QA'
-    return JSON.parse(this.shell('run-as', QA_PACKAGE, 'cat', `files/dyelry/${key}/${key}.json`)).state[name]
+    const key = name === 'exerciseData' ? 'exercise-data' : name
+    return JSON.parse(this.shell('run-as', QA_PACKAGE, 'cat', `${base}/${profile}/${key}.json`)).state[name]
   }
 
   private nodes() {

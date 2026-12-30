@@ -4,11 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable, View } from 'react-native'
 
 import { DestructiveDialog } from '@/shared/components/destructive-dialog'
+import type { TProfile } from '@/store/users-json'
 import { useUsersStore } from '@/store/users-store'
 
-export const UserListItem = (props: ListRenderItemInfo<string>) => {
+export const UserListItem = (props: ListRenderItemInfo<TProfile>) => {
   const { t } = useTranslation()
-  const username = props.item
+  const { name: username, id } = props.item
 
   const { selectUser, deleteUser } = useUsersStore()
 
@@ -20,7 +21,7 @@ export const UserListItem = (props: ListRenderItemInfo<string>) => {
       <Pressable
         accessibilityRole="button"
         className="flex-1 min-h-[60px] self-stretch justify-center p-3 active:bg-action-disabled"
-        onPress={() => selectUser(username)}
+        onPress={() => selectUser(id)}
       >
         <Text className="text-lg font-semibold text-content-primary">{username}</Text>
       </Pressable>
@@ -40,7 +41,7 @@ export const UserListItem = (props: ListRenderItemInfo<string>) => {
           onCancel={() => setConfirming(false)}
           onConfirm={() => {
             setConfirming(false)
-            deleteUser(username)
+            deleteUser(id)
           }}
         />
       )}

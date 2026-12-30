@@ -1,24 +1,23 @@
 import { z } from 'zod'
 
-import { USERS } from './keys'
-
-export type TUsers = Record<string, boolean>
-
-const users = z.custom<TUsers>(
-  (value) => value !== null && typeof value === 'object' && !Array.isArray(value) && Object.values(value).every((user) => typeof user === 'boolean'),
-  'Expected a map of profile names to booleans',
-)
-const usersSchema = z.object({
-  version: z.literal(0),
-  state: z.union([z.object({ [USERS]: users }), z.strictObject({})]),
+export const profileId = z.uuidv4().regex(/^[a-f0-9-]+$/)
+const profile = z.strictObject({
+  id: profileId,
+  name: z
+    .string()
+    .min(1)
+    .refine((name) => name.trim() === name),
 })
+export type TProfile = z.infer<typeof profile>
 
-export const decodeIndex = (text: string) => {
-  const data = JSON.parse(text)
-  const { state } = usersSchema.parse(data)
-  const weeklyTargets: unknown = data.state.weeklyTargets
-  return { users: USERS in state ? state[USERS] : {}, weeklyTargets }
-}
-
-export const decodeUsers = (text: string) => decodeIndex(text).users
-export const encodeUsers = (users: TUsers, weeklyTargets?: unknown) => JSON.stringify({ state: { [USERS]: users, weeklyTargets }, version: 0 })
+export const profileIndex = z
+  .strictObject({
+    version: z.literal(1),
+    profiles: z.array(profile),
+    activeId: profileId.nullable(),
+  })
+  .refine(({ profiles, activeId }) => {
+    const ids = new Set(profiles.map((p) => p.id))
+    return ids.size === profiles.length && new Set(profiles.map((p) => p.name)).size === profiles.length && (activeId === null || ids.has(activeId))
+  }, 'Invalid profile index')
+export type TProfileIndex = z.infer<typeof profileIndex>

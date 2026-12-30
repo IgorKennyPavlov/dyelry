@@ -3,13 +3,13 @@ import { Alert, Text, View } from 'react-native'
 
 import { SettingsOption } from './settings-option'
 
-import { appearancePreferences, type TAppearancePreference } from '@/shared/appearance/appearance-preference'
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 import { attemptAsync } from '@/shared/attempt'
+import { appearancePreferences, type TAppearancePreference } from '@/store/app-settings'
 
 export const AppearanceSettings = () => {
   const { t } = useTranslation()
-  const { preference, saving, changeAppearance } = useAppAppearance()
+  const { preference, changeAppearance } = useAppAppearance()
 
   const selectAppearance = async (selection: TAppearancePreference) => {
     const saved = await attemptAsync(() => changeAppearance(selection))
@@ -26,7 +26,6 @@ export const AppearanceSettings = () => {
           key={selection}
           label={t(`appearance.${selection}`)}
           checked={selection === preference}
-          disabled={saving}
           onPress={() => selectAppearance(selection)}
         />
       ))}

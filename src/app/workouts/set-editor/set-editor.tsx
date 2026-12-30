@@ -15,7 +15,6 @@ import { setHistory } from '../exercise-detail/set-history'
 import { WorkoutPanes } from '../workout-panes'
 import type { TSetParams } from './set-params'
 
-import { usePrefillPreference } from '@/app/settings/prefill-preference'
 import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/shared/components/action-button'
 import { DeleteButton } from '@/shared/components/delete-button'
@@ -27,6 +26,7 @@ import { useEditorDraft } from '@/shared/hooks/use-editor-draft'
 import { useKeyboard } from '@/shared/hooks/use-keyboard'
 import { templateSideSchema, setFormSchema, timedSetFormSchema } from '@/shared/schemas'
 import type { ISessionProps, IExerciseProps } from '@/shared/types'
+import { useAppSettings } from '@/store/app-settings'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
 import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/sessions-store'
@@ -73,7 +73,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
   const saved = targetSet?.bodyLoad
   const usesBody = !!saved || (targetSet?.weight === undefined && typeof rate === 'number')
   const [history] = useState(() =>
-    !isTemplate && usePrefillPreference.getState().enabled && targetExercise && targetSet
+    !isTemplate && useAppSettings.getState().settings.prefillNewSets && targetExercise && targetSet
       ? {
           sessions,
           sessionID,
