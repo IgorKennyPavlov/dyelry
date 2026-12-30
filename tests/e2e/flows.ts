@@ -300,17 +300,36 @@ function recovery(device: Device) {
   device.wait(title)
   device.tap('Save original file, Profile preferences', { scrollDown: true })
   Bun.sleepSync(1100)
-  assert.deepEqual(JSON.parse(device.sharedCopy('DYELry-preferences-original').toString()).weeklyTargets.Pecs.sets, [9, 2])
+  const preferences = JSON.parse(device.sharedCopy('DYELry-preferences-original').toString())
+  assert.deepEqual(preferences.weeklyTargets.Pecs.sets, [9, 2])
   device.back()
   device.tap('Cancel', { scrollDown: true })
   device.wait('Export selected')
   device.back()
   const file = device.pickJSON(copy)
-  device.wait('Sessions', { checked: false })
-  assert(device.last.some((label) => label.includes('Unreadable')))
+  device.wait('Could not open the backup')
+  device.tap('OK', { exact: true })
   device.removeFixture(file)
   device.restart(title)
   assert.equal(device.contents(path), payload)
+  device.tap('Cancel', { scrollDown: true })
+
+  // Repair both copies externally and import them together in a portable backup.
+  const sessions = JSON.parse(copy.toString())
+  const session = sessions.state.sessions[0]
+  session.title = 'Repaired'
+  session.exercises[0].sets[0].side = 'Left'
+  preferences.weeklyTargets.Pecs.sets = [2, 9]
+  const backup = { format: 'DYELry', version: 1, exportedAt: new Date().toISOString(), collections: { sessions, preferences } }
+  const repaired = device.pickJSON(Buffer.from(JSON.stringify(backup)))
+  device.wait('Sessions', { checked: true })
+  device.tap('Import selected')
+  device.tap('Replace selected', { scrollDown: true })
+  device.wait('Import complete')
+  device.removeFixture(repaired)
+  device.restart('Edit Repaired,')
+  assert.deepEqual(device.read('sessions'), sessions.state.sessions)
+  assert.deepEqual(JSON.parse(device.contents(path.replace('sessions.json', 'preferences.json'))), preferences)
 }
 
 interface IFlow {

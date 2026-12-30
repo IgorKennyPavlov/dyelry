@@ -1198,6 +1198,7 @@ describe('original file recovery', () => {
     const { shareOriginal } = await import('@/store/recovery')
     const failures = [
       [SESSIONS, 'sessions', invalid],
+      [SESSIONS, 'sessions', raw(SESSIONS, workout(currentSets), 2)],
       [TEMPLATES, 'templates', '{\n  '],
       [EXERCISE_DATA, 'exercise-data', '{"version":44}'],
       ['preferences', 'preferences', '{"version":1,"weeklyTargets":{"Pecs":{"sets":[6,2]}}}'],
