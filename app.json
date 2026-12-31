@@ -33,6 +33,7 @@
       "expo-localization",
       "@react-native-community/datetimepicker",
       "./plugins/with-android-appearance.ts",
+      "./plugins/with-android-cues.ts",
       [
         "expo-splash-screen",
         {

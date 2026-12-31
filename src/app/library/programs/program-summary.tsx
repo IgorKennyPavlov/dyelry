@@ -12,7 +12,10 @@ interface IProps {
 export const ProgramSummary = ({ program: p, compact, hideTitle }: IProps) => {
   const { t } = useTranslation()
   const days = estimateDays(p.steps)
-  const details = [p.author, p.revision, ...(!compact ? [p.description, p.comment, p.source, p.license] : [])].filter(Boolean)
+  const details = [
+    [p.author, p.revision && t('program.fields.revision') + ' ' + p.revision].filter(Boolean).join(' · '),
+    ...(!compact ? [p.description, p.comment, p.source, p.license] : []),
+  ].filter(Boolean)
   return (
     <View className="gap-1">
       {!hideTitle && (

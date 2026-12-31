@@ -14,6 +14,7 @@ export const settingsSchema = z.strictObject({
   appearance: z.enum(appearancePreferences),
   prefillNewSets: z.boolean(),
   confirmStop: z.boolean().optional(),
+  audibleCues: z.boolean().optional(),
 })
 export type TSettings = z.infer<typeof settingsSchema>
 export type TAppearancePreference = TSettings['appearance']

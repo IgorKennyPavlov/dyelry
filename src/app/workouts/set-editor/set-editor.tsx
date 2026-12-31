@@ -12,6 +12,7 @@ import { readBodyDraft } from './body-draft'
 import { BodyFields } from './body-fields'
 import { EffortField } from './effort-field'
 import { MetricInput } from './metric-input'
+import { ResultTimes } from './result-times'
 import { ExerciseDetail } from '../exercise-detail/exercise-detail'
 import { setHistory } from '../exercise-detail/set-history'
 import { WorkoutPanes } from '../workout-panes'
@@ -244,17 +245,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, guided, fromProgress }
         <EditorScrollView>
           {!fromProgress && review && <ResultNavigation review={review} sessionID={sessionID} guided={guided} />}
           <Text className="text-xl font-bold text-content-primary">{targetExercise?.title}</Text>
-          <View className="flex-row flex-wrap gap-x-5 mt-2">
-            <Text className="text-lg text-content-primary tabular-nums">
-              {t('label.duration')}{' '}
-              {duration === undefined ? '--' : t('units.seconds', { value: isTimed ? Math.round(duration) : Math.floor(duration) })}
-            </Text>
-            {!!liveSince && (
-              <Text className="text-lg tabular-nums text-timer-rest">
-                {t('workout.rest')} {t('units.seconds', { value: timer })}
-              </Text>
-            )}
-          </View>
+          <ResultTimes duration={duration} isTimed={isTimed} timer={liveSince ? timer : undefined} restAfter={plan?.restAfter} />
           <PrescriptionText value={plan} />
           {targetExercise && targetSet?.end && (
             <RecentResults title={targetExercise.title} target={historyTarget} timed={isTimed} body={usesBody} copy={applyHistory} />

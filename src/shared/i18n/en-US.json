@@ -651,6 +651,10 @@
       "revision": "Revision",
       "source": "Source URL",
       "license": "License"
-    }
+    },
+    "maxTime": "Maximum duration",
+    "amrap": "AMRAP",
+    "sound": "Timed set and rest cues",
+    "find": "Search steps"
   }
 }

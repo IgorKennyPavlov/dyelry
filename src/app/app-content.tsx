@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { StatusBar, Text, View } from 'react-native'
 
 import { Navigation } from './root-stack'
+import { useWorkoutCues } from './workouts/use-workout-cues'
 
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 import { ActionButton } from '@/shared/components/action-button'
@@ -17,6 +18,7 @@ export const AppContent = () => {
   use(i18nReady)
   const { t } = useTranslation()
   const { hydrated, usersError, retry, issues, dismiss } = useHydrated()
+  useWorkoutCues(hydrated && !usersError)
 
   if (usersError) {
     return (

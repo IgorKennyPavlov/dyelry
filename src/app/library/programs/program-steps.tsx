@@ -21,6 +21,8 @@ export const ProgramSteps = ({ route }: StaticScreenProps<TProgramParams>) => {
   const root = useRootNavigation()
   const [query, search] = useState('')
   const [filter, select] = useState<'allFilter' | 'taken' | 'untaken'>('allFilter')
+  const [about, detail] = useState(false)
+  const [filters, filtering] = useState(false)
   const [open, show] = useState(false)
   const list = useRef<ComponentRef<typeof ScrollView>>(null)
   const y = useRef(new Map<number, number>())
@@ -57,15 +59,47 @@ export const ProgramSteps = ({ route }: StaticScreenProps<TProgramParams>) => {
         </Pressable>
       </View>
       <ScrollView ref={list} onContentSizeChange={scroll} keyboardShouldPersistTaps="handled" contentContainerClassName="px-4 pb-5 gap-3">
-        <ProgramSummary program={p} hideTitle />
-        <SearchField label={t('program.stepsSearch')} value={query} onChange={search} />
-        <Choice
-          choices={['allFilter', 'taken', 'untaken'] as const}
-          value={filter}
-          text={(k) => t('program.' + k)}
-          label={t('program.filter')}
-          onChange={select}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: about }}
+          className="min-h-[48px] flex-row items-center gap-3"
+          onPress={() => detail(!about)}
+        >
+          <View className="flex-1">
+            <ProgramSummary program={p} hideTitle compact={!about} />
+          </View>
+          <ActionIcon name={about ? 'chevron-up' : 'chevron-down'} size={20} />
+        </Pressable>
+        <SearchField
+          label={t('program.stepsSearch')}
+          placeholder={t('program.find')}
+          action={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: filters }}
+              accessibilityLabel={t('program.filter') + ', ' + t('program.' + filter)}
+              className="items-center justify-center min-w-[48px] rounded-xl bg-action-secondary px-2"
+              onPress={() => filtering(!filters)}
+            >
+              <ActionIcon name="options-outline" size={24} />
+              {filter !== 'allFilter' && <Text className="text-content-primary">{t('program.' + filter)}</Text>}
+            </Pressable>
+          }
+          value={query}
+          onChange={search}
         />
+        {filters && (
+          <Choice
+            choices={['allFilter', 'taken', 'untaken'] as const}
+            value={filter}
+            text={(k) => t('program.' + k)}
+            label={t('program.filter')}
+            onChange={(v) => {
+              select(v)
+              filtering(false)
+            }}
+          />
+        )}
         {!visible.length && <Text className="text-base text-content-primary">{t('program.none')}</Text>}
         {visible.map(({ step: s, index: i }) => (
           <View

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { ScrollView } from 'react-native'
+import { NativeModules, ScrollView } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AppearanceSettings } from './appearance-settings'
@@ -15,6 +15,7 @@ import { useUsersStore, getActiveProfileId } from '@/store/users-store'
 
 export const SettingsScreen = () => {
   const { t } = useTranslation()
+  const sounds = useAppSettings((s) => s.settings.audibleCues === true)
   const confirm = useAppSettings((s) => s.settings.confirmStop !== false)
   const id = useUsersStore(getActiveProfileId)
   const navigation = useRootNavigation()
@@ -32,6 +33,16 @@ export const SettingsScreen = () => {
           if (!attempt(() => updateSettings({ confirmStop: !confirm })).ok) alert(t('setEntry.saveFailed'))
         }}
       />
+      {!!NativeModules.WorkoutCues && (
+        <SettingsOption
+          role="switch"
+          label={t('program.sound')}
+          checked={sounds}
+          onPress={() => {
+            if (!attempt(() => updateSettings({ audibleCues: !sounds })).ok) alert(t('setEntry.saveFailed'))
+          }}
+        />
+      )}
       {id && (
         <ActionButton
           rounded
