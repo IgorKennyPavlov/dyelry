@@ -105,6 +105,16 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
           {isTemplate && (
             <ActionButton
               rounded
+              title={t('superset.add')}
+              onPress={() => {
+                close()
+                navigation.push('SupersetEditor', { sessionID })
+              }}
+            />
+          )}
+          {isTemplate && (
+            <ActionButton
+              rounded
               title={t('sequence.new')}
               onPress={() => {
                 close()

@@ -574,5 +574,16 @@
     "stage": "Add stage",
     "remove": "Remove stage",
     "help": "Enter all results after the last stage. Targets are optional."
+  },
+  "superset": {
+    "add": "Add superset",
+    "title": "Superset",
+    "rounds": "Rounds",
+    "movement": "Movement",
+    "remove": "Remove",
+    "help": "Plan one round. Enter results at the end of each round.",
+    "invalid": "Enter a name, a whole number of rounds and at least two positions. Check the targets.",
+    "position": "Position",
+    "row": "Add position"
   }
 }
