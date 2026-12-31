@@ -24,7 +24,7 @@ After the first three ordinary sets, use **Add drop set** to append the three st
 
 Stop each stage, change the weight during rest and start the next stage explicitly. Enter the actual results together after the last Stop. The usual confirmation preference applies. A single timed interval cannot supply three measured durations.
 
-Show one expandable drop set after the three ordinary sets in history. Keep the individual times and results inside it. Progress and weekly targets count all six performed sets using the usual rules. [Supersets](../stories/2026-12-31-alternate-exercises-in-supersets/README.md) can reuse the sequence across Exercises.
+Show one expandable drop set after the three ordinary sets in history. Keep the individual times and results inside it. Progress and weekly targets count all six performed sets using the usual rules. [Supersets](2026-12-31-alternate-exercises-in-supersets.md) can reuse the sequence across Exercises.
 
 ## Entering and correcting results
 

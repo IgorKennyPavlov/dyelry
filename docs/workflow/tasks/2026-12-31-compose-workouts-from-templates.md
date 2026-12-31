@@ -45,7 +45,7 @@ Open the constructor from a Template when preparing a sequence. The same set lis
 | Results | Check the sets after which to enter results. Start with every set checked. Always offer entry after the last set. |
 | Groups | Select and name sets that belong together in history. Groups can nest and have no effect on timing, entry or navigation. |
 
-Keep **Add set** and **Add exercise** as one-tap actions. In the Template editor, use a separate dropdown arrow alongside the main action. Give it a full-height touch target at least 48 dp wide and its own accessible label. Add set offers [Add drop set](2026-12-31-record-drop-sets.md). Add exercise offers [Add superset](../stories/2026-12-31-alternate-exercises-in-supersets/README.md) and Insert template. A shortcut populates the same editable controls and never replaces the main action. Keep ordinary warm-ups outside the group. Never infer groups from timing, loads, names or delayed entry.
+Keep **Add set** and **Add exercise** as one-tap actions. In the Template editor, use a separate dropdown arrow alongside the main action. Give it a full-height touch target at least 48 dp wide and its own accessible label. Add set offers [Add drop set](2026-12-31-record-drop-sets.md). Add exercise offers [Add superset](2026-12-31-alternate-exercises-in-supersets.md) and Insert template. A shortcut populates the same editable controls and never replaces the main action. Keep ordinary warm-ups outside the group. Never infer groups from timing, loads, names or delayed entry.
 
 - Three rounds can form a single superset group with three result entry points.
 - A superset of two drop sets can have one result entry point and three groups, one outer group and two inside it. It runs as a single sequence.

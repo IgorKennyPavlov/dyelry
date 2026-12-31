@@ -128,7 +128,7 @@ A global Settings switch controls audible cues for timed sets and rest. Turning 
 
 An author can give each set its own recommended rest in seconds using `restAfter`. Show the recommendation alongside elapsed rest. Reaching it can trigger an optional cue. The lifter can start sooner or later.
 
-Rest ends when any new set starts, even in another exercise. Cancel the previous set's pending cue at that point. Opening another exercise leaves rest running. The same rule applies when [alternating exercises in supersets](../2026-12-31-alternate-exercises-in-supersets/README.md#rest-between-sets).
+Rest ends when any new set starts, even in another exercise. Cancel the previous set's pending cue at that point. Opening another exercise leaves rest running. The same rule applies when [alternating exercises in supersets](../../tasks/2026-12-31-alternate-exercises-in-supersets.md#rest-between-sets).
 
 ## Next and Taken
 
@@ -209,7 +209,7 @@ In the first format, authors use exercise comments for optional work and alterna
 
 External tools calculate percentages of a one-rep maximum (1RM) before export. For a 100 kg maximum, an author prescribing 80% can export `{"weight": 80, "reps": 6, "comment": "80% of 1RM"}`. DYELry uses the supplied kilograms. It never estimates a maximum or recalculates the target from training history. The `"max"` instruction still asks the lifter to find a maximum for the stated reps or duration.
 
-Authors can describe a [drop set](../../tasks/2026-12-31-record-drop-sets.md) or [superset](../2026-12-31-alternate-exercises-in-supersets/README.md) in a comment. Comments never create sequences. For guided recording, include [explicit sequence data](#prepared-sequences).
+Authors can describe a [drop set](../../tasks/2026-12-31-record-drop-sets.md) or [superset](../../tasks/2026-12-31-alternate-exercises-in-supersets.md) in a comment. Comments never create sequences. For guided recording, include [explicit sequence data](#prepared-sequences).
 
 ## What a Session keeps
 
