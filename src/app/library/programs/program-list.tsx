@@ -32,6 +32,7 @@ export const ProgramList = ({ picker }: IProps) => {
           <SearchField
             value={query}
             label={t('program.search')}
+            placeholder={t('progress.search')}
             onChange={search}
             action={
               <Pressable

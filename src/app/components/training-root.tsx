@@ -46,7 +46,7 @@ export const TrainingRoot = ({ children, titleKey, section }: ITrainingRootProps
                   className={`min-h-[48px] flex-1 items-center justify-center rounded-xl px-1 ${selected ? 'bg-action-primary' : ''}`}
                 >
                   <Text
-                    numberOfLines={2}
+                    numberOfLines={1}
                     adjustsFontSizeToFit
                     className={`text-center text-base font-bold ${selected ? 'text-action-ink' : 'text-content-primary'}`}
                   >
