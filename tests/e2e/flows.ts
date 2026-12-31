@@ -337,7 +337,35 @@ interface IFlow {
   run: (device: Device) => void
 }
 
+function effort(device: Device) {
+  device.tap('Alpha')
+  device.tap('Bench')
+  device.tap('#1')
+  device.wait('Ok', { checked: true, scrollDown: true })
+  const help = () => device.tap('Effort guide', { scrollDown: true })
+  help()
+  device.wait('How much more')
+  device.back()
+  device.back()
+  device.wait('Add set')
+  device.tap('#1')
+  device.tap('Increase Reps', { scrollDown: true })
+  device.tap('Hard', { scrollDown: true })
+  help()
+  device.wait('Timed holds', { scrollDown: true })
+  device.back()
+  device.wait('Hard', { checked: true, scrollDown: true })
+  help()
+  device.tap('Close', { exact: true })
+  device.tap('Save set')
+  device.wait('Add set')
+  const saved = device.read('sessions')[0].exercises?.[0].sets?.[0]
+  assert.equal(saved?.feels, 'Hard')
+  assert.equal(saved?.reps, 9)
+}
+
 export const flows = {
+  effort: { fixture: 'completed', run: effort },
   recovery: { fixture: 'completed', run: recovery },
   backup: { fixture: 'base', run: backup },
   copy: { fixture: 'base', run: copyAfterLibraryVisit },

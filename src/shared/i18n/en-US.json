@@ -256,7 +256,8 @@
     "updateExercise": "Update exercise",
     "addSet": "Add set",
     "deleteSet": "Delete set",
-    "saveSet": "Save set"
+    "saveSet": "Save set",
+    "close": "Close"
   },
   "alert": {
     "discardChanges": {
@@ -474,5 +475,19 @@
     "absent": "No configuration",
     "tension": "Tension {{value}}%",
     "body": "Body weight {{value}}%"
+  },
+  "effort": {
+    "title": "Effort guide",
+    "question": "How much more could I have done without resting?",
+    "intro": "Count only clean reps. These are rough examples after a set of 8.",
+    "LikeNothing": "I could repeat the whole set or more. At least 8 more reps.",
+    "Easy": "I could do about three quarters again. Roughly 6 more reps.",
+    "Ok": "About half the set again. Roughly 4 more reps.",
+    "Hard": "My last rep was clean. I think I had 1 or 2 more.",
+    "Failed": "I missed a rep or lost form, even if I counted it. Finishing short of the plan alone does not mean I failed.",
+    "singleTitle": "Heavy singles and doubles",
+    "single": "What could I lift once more right now with clean form? After a 100 kg single, 90-97.5 kg might feel like nothing, 75 kg easy or 50 kg OK. The weight alone does not decide.",
+    "holdTitle": "Timed holds",
+    "hold": "How much longer could I keep good form? Another 30 seconds after a 60-second hold is half again, an example of OK."
   }
 }

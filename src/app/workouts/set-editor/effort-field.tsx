@@ -1,7 +1,9 @@
-import { useMemo } from 'react'
+import Ionicons from '@expo/vector-icons/Ionicons'
+import { type ComponentRef, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, Text, View } from 'react-native'
+import { AccessibilityInfo, Keyboard, Pressable, Text, View } from 'react-native'
 
+import { EffortGuide } from './effort-guide'
 import { effortTextClasses } from '../effort-styles'
 
 import type { TFormWithField } from '@/shared/components/forms/form-types'
@@ -21,6 +23,14 @@ const effortBorderClasses = {
 
 export const EffortField = ({ form, checkWidth }: IEffortFieldProps) => {
   const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const trigger = useRef<ComponentRef<typeof View>>(null)
+  const close = () => {
+    setOpen(false)
+    setTimeout(() => {
+      if (trigger.current) AccessibilityInfo.sendAccessibilityEvent(trigger.current, 'focus')
+    }, 300)
+  }
   const feelingOptions = useMemo(
     () =>
       Array.from(FeelsReadable.entries()).map(([value, translationKey]) => {
@@ -36,8 +46,23 @@ export const EffortField = ({ form, checkWidth }: IEffortFieldProps) => {
   return (
     <form.Field name="feels">
       {(field) => (
-        <View className="mt-4">
-          <Text className="text-base font-semibold text-content-primary">{t('label.feels')}</Text>
+        <View className="mt-2">
+          <View className="flex-row items-center">
+            <Text className="text-base font-semibold text-content-primary">{t('label.feels')}</Text>
+            <Pressable
+              ref={trigger}
+              className="w-12 h-12 justify-center items-center"
+              accessibilityRole="button"
+              accessibilityLabel={t('effort.title')}
+              onPress={() => {
+                Keyboard.dismiss()
+                setOpen(true)
+              }}
+            >
+              <Ionicons name="information-circle-outline" size={23} className="!text-icon-indicator" accessible={false} />
+            </Pressable>
+          </View>
+          {open && <EffortGuide close={close} />}
           <View className="flex-row flex-wrap gap-2">
             {feelingOptions.map(({ value, label, role }) => {
               const selected = field.state.value === value
