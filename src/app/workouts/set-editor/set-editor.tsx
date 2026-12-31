@@ -73,12 +73,10 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
   const saved = targetSet?.bodyLoad
   const usesBody = !!saved || (targetSet?.weight === undefined && typeof rate === 'number')
   const [history] = useState(() =>
-    !isTemplate && useAppSettings.getState().settings.prefillNewSets && targetExercise && targetSet
+    !isTemplate && useAppSettings.getState().settings.prefillNewSets && targetSession && targetExercise && targetSet
       ? {
-          sessions,
-          sessionID,
+          session: targetSession,
           exerciseID,
-          title: targetExercise.title,
           target: targetSet,
           timed: isTimed,
           unilateral: !!exerciseSettings?.unilateral,
@@ -109,17 +107,15 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
   )
   const kind = draft.kind ?? bodyHint?.kind ?? 'only'
   const bodyLoad = usesBody ? readBodyDraft(kind, draft.body ?? bodyHint?.body, draft.amount ?? bodyHint?.amount) : undefined
-  const hints =
-    suggestion && (draft.weight === undefined || (!isTimed && draft.reps === undefined))
-      ? [t(`setEntry.${suggestion.source}`)]
-      : (['sameSession', 'previousSession'] as const).flatMap((source) => {
-          const fields = [
-            bodyHint?.bodySource === source && draft.body === undefined && t('bodyweight.body'),
-            bodyHint?.adjustmentSource === source && draft.kind === undefined && draft.amount === undefined && t('bodyweight.' + kind),
-            bodyHint?.repsSource === source && draft.reps === undefined && t('label.reps'),
-          ].filter(Boolean)
-          return fields.length ? [t(`setEntry.${source}`) + ' · ' + fields.join(', ')] : []
-        })
+  const exerciseFields = [
+    bodyHint?.kind && draft.kind === undefined && draft.amount === undefined && t('bodyweight.' + kind),
+    bodyHint?.reps !== undefined && draft.reps === undefined && t('label.reps'),
+  ].filter(Boolean)
+  const hints = [
+    suggestion && (draft.weight === undefined || (!isTimed && draft.reps === undefined)) && t('setEntry.sameExercise'),
+    bodyHint?.body !== undefined && draft.body === undefined && t('setEntry.sameSession') + ' · ' + t('bodyweight.body'),
+    exerciseFields.length > 0 && t('setEntry.sameExercise') + ' · ' + exerciseFields.join(', '),
+  ].filter(Boolean)
 
   const closeToExercise = navigation.goBack
 
