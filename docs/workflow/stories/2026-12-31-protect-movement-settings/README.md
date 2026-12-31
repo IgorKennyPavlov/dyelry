@@ -10,7 +10,7 @@ The resulting settings apply retroactively. Allow changes between tracking confi
 
 | Effect | What to show and apply |
 | --- | --- |
-| Recalculation | Explain how changing muscle shares, tension or bodyweight percentage affects past Progress. A merge also combines the histories used for suggestions. No full comparison of historical reports is needed. |
+| Recalculation | Explain how changing muscle shares, tension or bodyweight percentage affects past Progress. A merge also combines the histories available for review. Each Exercise keeps its own source sets for automatic prefill. No full comparison of historical reports is needed. |
 | Missing details | Switching to Reps or enabling unilateral tracking can leave older sets without reps or side. Show how many. Leave those values unknown. Enabling bodyweight tracking preserves previously recorded ordinary weights. |
 | Permanent loss | Switching to Time removes recorded rep counts. Disabling unilateral tracking removes side values. Turning off bodyweight tracking [converts structured loads](../../specs/2026-12-28-configure-bodyweight-exercises.md#turning-off-bodyweight-tracking) to ordinary weights and removes the original inputs. Each removal or conversion requires explicit confirmation. |
 

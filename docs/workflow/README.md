@@ -19,7 +19,6 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 
 - [Explore gamification](ideas/2026-12-29-explore-gamification.md) asks whether experience points and levels would make it more rewarding to keep training.
 - [Explore fitness tracker integration](ideas/2026-12-29-explore-fitness-tracker-integration.md) looks at what a tracker and DYELry could share to save duplicate entry.
-- [Copy set values from history](ideas/2026-12-30-copy-set-values-from-history.md) lets a lifter review the previous workout for a movement and tap a set to reuse its values in the current draft.
 - [Compare program targets and results](ideas/2026-12-30-compare-program-targets-and-results.md) asks whether a report across Sessions would help lifters review a program.
 - [Share selected training history](ideas/2026-12-31-share-selected-training-history.md) explores sending a coach selected Sessions or exercises with optional notes and prescribed targets.
 
@@ -29,15 +28,40 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 
 ## Active stories
 
-- [Introduce Movements](stories/2026-12-31-introduce-movements/README.md) brings saved names and titles from workouts together in Library and autocomplete. [Implementation plan](stories/2026-12-31-introduce-movements/plan/implementation.md)
-- [Protect changes to Movement settings](stories/2026-12-31-protect-movement-settings/README.md) previews effects on recorded data before editing or removing a configuration. [Implementation plan](stories/2026-12-31-protect-movement-settings/plan/implementation.md)
-- [Rename and merge Movements](stories/2026-12-31-rename-and-merge-exercises/README.md) covers profile-wide name changes and comparing both original configurations while editing the result. [Implementation plan](stories/2026-12-31-rename-and-merge-exercises/plan/implementation.md)
-- [Explain the set effort scale](stories/2026-12-31-explain-set-effort/README.md) adds an optional guide beside Feels with examples for reps, heavy singles and doubles, and timed holds.
-- [Compose workouts from Templates](stories/2026-12-31-compose-workouts-from-templates/README.md) explores reusable sequences, entering details during rest and grouping sets in history. [Suggested order](stories/2026-12-31-compose-workouts-from-templates/plan/implementation.md#suggested-order) | [Open questions](stories/2026-12-31-compose-workouts-from-templates/questions.md)
-- [Record drop sets](stories/2026-12-31-record-drop-sets/README.md) groups separately timed sets of one Exercise and defers entry until after the last drop. [Open questions](stories/2026-12-31-record-drop-sets/questions.md)
-- [Alternate exercises in supersets](stories/2026-12-31-alternate-exercises-in-supersets/README.md) uses the same sequence across Exercises and keeps round context in history. [Open questions](stories/2026-12-31-alternate-exercises-in-supersets/questions.md)
-- [Share and follow training programs](stories/2026-12-28-share-training-programs/README.md) covers a portable program format, self-paced steps in Library, creating Sessions and keeping prescriptions alongside results. [Implementation plan](stories/2026-12-28-share-training-programs/plan/implementation.md)
+- [Workout implementation order](#workout-implementation-order) covers the nine stories below and their combined review.
 - [Control the set timer by voice](stories/2026-12-07-control-set-timer-by-voice/README.md) covers hands-free GO and STOP, stop timing, and gym testing.
+
+### Workout implementation order
+
+Deliver these nine stories in order. Each story has a plan and acceptance examples. Keep the links current as work moves through tasks into specs. The existing [previous-set prefill](specs/2026-12-27-prefill-set-details.md) is the starting behavior. Voice control stays separate.
+
+| Order | Story | What the next work can reuse |
+| --- | --- | --- |
+| 1 | [Introduce Movements](stories/2026-12-31-introduce-movements/README.md) | One set of names for Library, workout entry and saved definitions. |
+| 2 | [Protect changes to Movement settings](stories/2026-12-31-protect-movement-settings/README.md) | Preview actual effects, offer backup and confirm losses before applying changes. |
+| 3 | [Rename and merge Movements](stories/2026-12-31-rename-and-merge-exercises/README.md) | Compare both configurations and protect existing history. Reuse the comparison during Program import. |
+| 4 | [Explain the set effort scale](stories/2026-12-31-explain-set-effort/README.md) | Keep five ratings and offer examples in the ordinary editor. |
+| 5 | [Copy set values from history](stories/2026-12-30-copy-set-values-from-history/README.md) | Read the latest ten sets before Start and copy compatible values after Stop. |
+| 6 | [Compose workouts from Templates](stories/2026-12-31-compose-workouts-from-templates/README.md) | Optional prescriptions, independent copies, guided sequences, deferred entry and history groups. |
+| 7 | [Record drop sets](stories/2026-12-31-record-drop-sets/README.md) | Apply the sequence controls to consecutive stages in one Exercise. |
+| 8 | [Alternate exercises in supersets](stories/2026-12-31-alternate-exercises-in-supersets/README.md) | Use the same controls across Exercises, including rounds with drop sets. |
+| 9 | [Share and follow training programs](stories/2026-12-28-share-training-programs/README.md) | Exchange a portable program, resolve conflicts and take self-paced steps into independent Sessions. |
+
+Split the [Template work](stories/2026-12-31-compose-workouts-from-templates/plan/implementation.md) into smaller tasks for targets and copying, sequence construction, then recording, history and recovery. Split [Programs](stories/2026-12-28-share-training-programs/plan/implementation.md) into format and validation, storage and exchange, Library and Session creation, then target display, cues and end-to-end checks.
+
+### One review for all nine stories
+
+Run the [redesign checks](#redesign-checks) throughout implementation. Collect evidence as screens become available. Present one integrated build and one consolidated review after all nine stories. There are no intermediate user review gates. Include a short hands-on route through history copying, Template target choices, a grouped sequence, deferred results across rounds, interruption and resumption, and importing and taking a Program step. Flag provisional defaults and the return after Save for feedback in that review.
+
+Build a single browsable screenshot gallery with synthetic data. Organize it by story and state. For changed screens, pair before and after captures of the same data, theme, language and viewport. For new screens, show the actual flow. Include light and dark themes, narrow phone and Fold7 cover examples, the source revision and short captions explaining what to check. Verify the final captures against the integrated build.
+
+| Gallery section | Include |
+| --- | --- |
+| Movements and recording | Name-only creation, settings removal, a merge conflict and its loss preview, effort help, prefill and deliberate copying. |
+| Planning and lifting | Template insertion, Order, Results and Groups, stage and round timers, pending details, resumption, early exit and expanded history. |
+| Programs | Import preview, conflicting definitions, Next and Taken, the end of a program, targets beside actual results and a successful share and reimport. |
+
+If feasible, include a short local promo video made from the working build. Follow one lifter from importing a Program through a guided round to reviewing the recorded results. Use synthetic examples, legible captions and the app's visual identity. Keep the gallery usable on its own.
 
 ## Profile storage and ImpEx
 
@@ -98,7 +122,7 @@ The numbers suggest an implementation order. "Requires" lists the direct depende
 | 8 | [Enter and correct set details](specs/2026-12-27-redesign-set-entry.md) | Weight, reps, time, side, effort and corrections | 6 |
 | 9 | [Choose the reporting period in Progress](specs/2026-12-27-choose-progress-period.md) | Whole local calendar days, custom dates and adjacent periods | 2 |
 | 10 | [Inspect sets by muscle and exercise](specs/2026-12-27-inspect-training-progress.md) | Muscle and exercise reports, breakdowns and coverage | 5, 9 |
-| 11 | [Prefill set details from workout history](specs/2026-12-27-prefill-set-details.md) | Weight and reps from the same exercise and, for unilateral sets, the same side. Enabled by default. | 8 |
+| 11 | [Prefill from previous set](specs/2026-12-27-prefill-set-details.md) | Weight and reps from this Exercise and, for unilateral sets, the same side. Enabled by default. | 8 |
 | 12 | [Show adjacent workout levels on wide screens](specs/2026-12-27-adapt-workouts-to-wide-screens.md) | Adjacent levels on wide windows, including the unfolded Fold7 | 7, 8 |
 
 ### Redesign checks

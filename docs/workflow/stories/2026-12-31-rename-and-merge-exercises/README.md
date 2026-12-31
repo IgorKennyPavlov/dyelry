@@ -31,7 +31,7 @@ Use the same [preview and safeguards](../2026-12-31-protect-movement-settings/RE
 
 ## Acceptance direction
 
-- Rename "Bench" to an unused title across several Sessions and Templates. Reopen the profile and verify that Library, previous results, prefill and Progress use the new title. Leave "Bench press", comments containing "Bench" and other profiles untouched.
+- Rename "Bench" to an unused title across several Sessions and Templates. Reopen the profile and verify that Library, previous results and Progress use the new title. Prefill stays separate for distinct Exercise occurrences. Leave "Bench press", comments containing "Bench" and other profiles untouched.
 - Merge "Bench" into "Bench press" with both in one Session. A recorded 60 kg x 8 and 80 kg x 6 remain two sets with the original times and loads. Neither disappears or counts twice.
 - Compare conflicting settings, cancel and verify that both histories and definitions remain unchanged. Complete a compatible merge and verify the chosen data and any report changes after restart.
 - Choose a Time configuration for a merge with a Reps history. Inspect the affected rep counts, change the draft back to Reps and verify the warning clears. Confirming Time removes only the previewed rep counts and preserves all measured durations.

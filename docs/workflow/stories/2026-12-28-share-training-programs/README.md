@@ -25,6 +25,12 @@ Each occurrence is independent, even when two entries have identical titles and 
 
 Publish a JSON Schema and example files for every released version. Keep reading older released versions using their own rules. Reject unsupported newer versions with a clear explanation. Reject unknown fields at any level and identify their location so authors can correct mistakes before trying again.
 
+## Prepared sequences
+
+In version 1 a step can carry the same optional [sequences as a Template](../2026-12-31-compose-workouts-from-templates/README.md#independent-sequences). An ordinary workout still needs only its ordered Exercises and sets. With sequences, preserve explicit set order, when to enter results and named history groups independently. A set can belong to at most one sequence. Groups can nest. Sequences cannot. A file never needs technique-specific rules for a superset or a drop set.
+
+Keep references inside the step. Preserve them through import, editing, sharing and copying into a Session. Each copy runs independently. Ending one sequence leaves other sequences available and never changes Next or Taken. Session records, timing, pending details and the lifter's progress stay out of the shared file.
+
 ## Import and revisions
 
 **Profile > Import** and **Library > Programs > Import** open the same picker. The file's format selects the preview, even if the file was renamed. A backup goes straight to the existing [restore preview](../../specs/2026-12-28-back-up-profile-preferences.md#import-preview) from either shortcut.
@@ -203,7 +209,7 @@ In the first format, authors use exercise comments for optional work and alterna
 
 External tools calculate percentages of a one-rep maximum (1RM) before export. For a 100 kg maximum, an author prescribing 80% can export `{"weight": 80, "reps": 6, "comment": "80% of 1RM"}`. DYELry uses the supplied kilograms. It never estimates a maximum or recalculates the target from training history. The `"max"` instruction still asks the lifter to find a maximum for the stated reps or duration.
 
-Authors can describe a drop set or superset in a comment. Dedicated recording behavior and any future format support belong to the [drop sets](../2026-12-31-record-drop-sets/README.md) and [supersets](../2026-12-31-alternate-exercises-in-supersets/README.md) stories.
+Authors can describe a [drop set](../2026-12-31-record-drop-sets/README.md) or [superset](../2026-12-31-alternate-exercises-in-supersets/README.md) in a comment. Comments never create sequences. For guided recording, include [explicit sequence data](#prepared-sequences).
 
 ## What a Session keeps
 
@@ -215,16 +221,16 @@ Deleting a set removes its prescription with it. DYELry keeps no separate copy o
 
 ## Prefilling program sets
 
-The shared **Prefill from history** setting controls only suggestions from earlier sets. Resolve weight, reps and adjustment amount independently. Preserve manual edits, explicit clears and saved values, including zero. For an untouched, missing value, follow the target for that field.
+The shared [Prefill from previous set](../../specs/2026-12-27-prefill-set-details.md) setting controls automatic suggestions. Only earlier eligible sets of the current Exercise qualify, matching the side for unilateral work. An identically named Exercise has its own sets. Only the lifter's own measured body weight can come from another Exercise within this Session. Resolve weight, reps and adjustment amount independently. Preserve manual edits, explicit clears and saved values, including zero. For an untouched, missing value, follow the target for that field.
 
 - An exact target prefills the field regardless of the setting.
-- A range permits a suggestion only when history is enabled and the usual eligible value falls within the bounds. Otherwise show the range and leave the field blank.
-- For `"max"` or `"min"`, show the instruction and leave that field blank even when history is available. The lifter's own body weight can still prefill independently.
-- An omitted target allows the usual history suggestion when enabled.
+- A range permits a suggestion only when prefill is enabled and the usual eligible value falls within the bounds. Otherwise show the range and leave the field blank.
+- For `"max"` or `"min"`, show the instruction and leave that field blank even when a previous value is available. The lifter's own body weight can still prefill independently.
+- An omitted target allows the usual suggestion from this Exercise when enabled.
 
-Suppose the last eligible set was 80 kg x 8.
+Suppose the last eligible set in this Exercise was 80 kg x 8.
 
-| Program prescription | History on | History off |
+| Program prescription | Prefill on | Prefill off |
 | --- | --- | --- |
 | 85 kg x 6 | 85 kg x 6 | 85 kg x 6 |
 | 6 reps only | 80 kg x 6 | Weight blank, 6 reps |
@@ -235,16 +241,18 @@ The lifter can record a result outside the prescribed range. Only saving the set
 
 ## Targets and previous results
 
-- **Before Start**, give the current set's prescription priority on the exercise screen. Show a compact, expandable preview of the last Session that included this movement. Let the lifter inspect all its recorded sets, including effort and duration where available. Highlight the corresponding position as a guide when there is a match. The lifter may have skipped a warm-up or changed the order.
+- **Before Start**, give the current set's prescription priority on the Exercise screen. Show the shared [read-only preview](../2026-12-30-copy-set-values-from-history/README.md#see-previous-results) of up to ten earlier sets for the Movement across Sessions, newest first.
 - **While timing**, keep the clock and Stop control prominent. Show the [duration reminder](#timed-sets-and-audible-cues) for timed holds or the current rep target when applicable. Keep history off the timer.
-- **After Stop**, focus on entering the actual result. Keep the prescription visible as a compact reference and identify the source of each suggested field. If the program specifies only 6 reps and history supplies 80 kg, label the reps as coming from the program and the weight as coming from history. Editing the weight leaves the prescription unchanged.
+- **After Stop**, focus on entering the actual result. Keep the prescription visible as a compact reference and identify the source of each suggested field. If the program specifies only 6 reps and the previous set supplies 80 kg, label the reps as coming from the program and the weight as coming from this Exercise. Editing the weight leaves the prescription unchanged.
 - **On review**, show the saved result alongside its target on the set. Leave [dedicated comparison reports](../../ideas/2026-12-30-compare-program-targets-and-results.md) for later. Taken says nothing about how closely someone followed a prescription.
 
-The previous workout remains available with **Prefill from history** off. Expanding the preview never changes a draft. [Tapping a row to copy values](../../ideas/2026-12-30-copy-set-values-from-history.md) is a separate idea for all Sessions.
+The list remains available with **Prefill from previous set** off. Only the editor after Stop offers [tap-to-copy](../2026-12-30-copy-set-values-from-history/README.md#copy-deliberately). A deliberate copy can replace draft measurements. It always leaves the prescription intact.
 
 ## Acceptance direction
 
 ### Exchange and conflict handling
+
+- Share a plain step and a step with two sequences and an ordinary Exercise. Import in an empty profile and take the second step. Verify that ending one sequence leaves the other intact. Repeat with a superset containing two drop groups and one results entry point. Check that both groups and their parent survive another export.
 
 - A developer can create a valid program using the public materials alone. A recipient can inspect it offline and cancel without changing profile data. Confirm only the previewed changes. Import never creates a Session or silently overwrites local settings.
 - Check the [conflict table](#exercise-data-and-conflicts), including an unconfigured movement with recorded sets. Choose Keep both when "Bench press (2)" exists. Verify "Bench press (3)" on all matching incoming steps and no changes to existing entries.
@@ -266,13 +274,13 @@ The previous workout remains available with **Prefill from history** off. Expand
 ### Targets and recording
 
 - Record 80 kg x 7 against 85 kg x 8. Clear the Session comment, remove the program and reopen the Session. Both numbers remain distinguishable. Delete the set and verify that its target disappears with it.
-- Check the four prefill examples with history on and off. Clear a suggested value, edit another and confirm that neither is replaced. Verify that only saved results contribute to future suggestions and Progress.
+- Check the four prefill examples with automatic suggestions on and off. Repeat with the only matching name in another Exercise or Session. Expect only prescribed values, apart from eligible body weight in this Session. Clear a suggested value, edit another and confirm that neither is replaced. Verify that only saved results contribute to future suggestions and Progress.
 - Import an explicit 1RM and a maximum-duration hold without weight. Reject a bare maximum weight or a minimum assistance paired with maximum reps. Identify the offending step, exercise and set. Prevent the same mistakes when editing a step.
 - Check a 30-45 second hold with cues on and off. Stop at 53 seconds. Verify the recorded duration and that starting another exercise cancels a pending rest cue.
 - Log five unassisted reps against minimum assistance. Verify the target survives. Check an omitted unilateral side produces one set and prompts for a side before Save.
 - Preview distinct comments at all four levels. Record Hard against a Failed target and add a personal note. Check the target, rating, instruction and note remain distinguishable.
 - Preview an optional exercise and a suggested substitute. Keep the listed exercises intact until the lifter acts. Import the 80% example into profiles with different histories and verify both see 80 kg.
-- For 8-12 reps with history enabled, suggest a previous 8 or 12 but leave the field blank for a previous 7. Record 7, then reopen the set and verify that both the range and result remain visible.
+- For 8-12 reps with prefill enabled, suggest a previous 8 or 12 but leave the field blank for a previous 7. Record 7, then reopen the set and verify that both the range and result remain visible.
 - Compare the target with a previous workout that had an extra warm-up. Verify that the preview remains available with automatic prefill off, the timer stays focused and the editor distinguishes the program's reps from a suggested weight. With no previous result, show the prescription alone.
 
 [Implementation plan](plan/implementation.md) | [Active stories](../../README.md#active-stories)
