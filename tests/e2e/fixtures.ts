@@ -1,13 +1,15 @@
+import type { TProgram } from '@/shared/programs/program'
 import type { IExerciseDataProps, ISessionProps, ISetProps } from '@/shared/types'
 
 export const QA_PACKAGE = 'com.ipdev.dyelry.e2e'
 export const QA_AVD = 'Fold7_DYELry_E2E'
 export const SOURCE = 'Alpha'
-export type TFixture = 'legacy' | 'base' | 'assisted' | 'completed' | 'unassigned' | 'effort' | 'prefill'
+export type TFixture = 'legacy' | 'base' | 'assisted' | 'completed' | 'unassigned' | 'effort' | 'prefill' | 'steps'
 
 export interface IFixtures {
   sessions: ISessionProps[]
   templates: ISessionProps[]
+  programs?: TProgram[]
   exerciseData: Record<string, IExerciseDataProps>
 }
 
@@ -21,6 +23,16 @@ const benchSet = (kind: TFixture): ISetProps => {
 
 export const fixtures = (kind: TFixture): IFixtures => {
   const bench: IExerciseDataProps = { trackingMode: 'Reps', tensionPercentage: 75, loadingDistribution: { Pecs: 80 } }
+  if (kind === 'steps') {
+    const steps = Array.from({ length: 96 }, (_, i) => ({
+      id: 'workout' + i,
+      title: 'Series',
+      restDaysAfter: 1,
+      taken: i === 31,
+      exercises: [{ id: 'exercise' + i, title: i === 93 ? 'Pullover' : 'Bench', sets: [{ id: 'set' + i }] }],
+    }))
+    return { ...fixtures('base'), programs: [{ id: 'extended', title: 'Extended', next: 31, requirements: {}, steps }] }
+  }
   if (kind === 'prefill') {
     const now = Date.now()
     const interval = (offset: number) => ({ id: String(offset), start: new Date(now - offset * 1000), end: new Date(now - (offset - 5) * 1000) })

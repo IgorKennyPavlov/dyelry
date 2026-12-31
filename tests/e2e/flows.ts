@@ -421,7 +421,32 @@ function program(device: Device) {
   assert.equal(device.read('sessions').length, 3)
 }
 
+function steps(device: Device) {
+  const open = () => {
+    device.tap('Library')
+    device.tap('Programs')
+    device.tap('Extended')
+    device.wait('Jump to Next · 32')
+  }
+  const taken = 'Taken, 32. Series'
+  const search = 'Number, title or movement'
+  open()
+  device.wait(taken, { checked: true })
+  device.wait(search, { field: true, scrollUp: true })
+  device.type(search, 'Pullover')
+  device.wait('94. Series')
+  device.tap('Jump to Next · 32')
+  device.wait('→ Next')
+  device.tap(taken, { checked: true })
+  device.wait(taken, { checked: false })
+  device.restart()
+  open()
+  device.wait(taken, { checked: false })
+  assert.equal(device.read('programs')?.[0].next, 31)
+}
+
 export const flows = {
+  steps: { fixture: 'steps', run: steps },
   prefill: { fixture: 'prefill', run: prefill },
   program: { fixture: 'base', run: program },
   effort: { fixture: 'effort', run: effort },

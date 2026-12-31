@@ -13,6 +13,7 @@ interface ISelector {
   selected?: boolean
   checked?: boolean
   scrollDown?: boolean
+  scrollUp?: boolean
 }
 
 const profile = 'ffdbf759-fa04-4363-ac72-041c0d67a74d'
@@ -163,11 +164,11 @@ export class Device {
     return nodes
   }
 
-  wait(label: string, { field, selected, checked, exact, scrollDown }: ISelector = {}) {
+  wait(label: string, { field, selected, checked, exact, scrollDown, scrollUp }: ISelector = {}) {
     const matches = (value: string) =>
       exact ? value.toLowerCase() === label.toLowerCase() : value === label || value.startsWith(label + ' ') || value.startsWith(label + ',')
     this.step = `expected ${selected ? 'selected ' : ''}${label}`
-    const deadline = performance.now() + 15_000
+    const deadline = performance.now() + (scrollUp ? 45_000 : 15_000)
     while (performance.now() < deadline) {
       const nodes = this.nodes()
       this.last = nodes
@@ -185,13 +186,13 @@ export class Device {
       const obscured = scrollDown && position && position.y >= bounds(nodes[0]).bottom - 126
       if (position?.visible && !obscured) return position
       // Foldable accessibility trees can omit offscreen rows or expose inverted bounds over the fixed footer.
-      if (!position && !scrollDown) continue
+      if (!position && !scrollDown && !scrollUp) continue
       const scroll = nodes.find((n) => n.class.endsWith('ScrollView') && n.scrollable === 'true')
       if (!scroll) continue
       const { x, top, bottom } = bounds(scroll)
       const inset = Math.floor((bottom - top) / 5)
-      const [start, finish] = position && position.bottom <= top ? [top + inset, bottom - inset] : [bottom - inset, top + inset]
-      this.shell('input', 'swipe', String(x), String(start), String(x), String(finish), '350')
+      const [start, finish] = scrollUp || (position && position.bottom <= top) ? [top + inset, bottom - inset] : [bottom - inset, top + inset]
+      this.shell('input', 'swipe', String(x), String(start), String(x), String(finish), scrollUp ? '75' : '350')
     }
     throw Error(`${this.step}, found ${JSON.stringify(this.last)}`)
   }
