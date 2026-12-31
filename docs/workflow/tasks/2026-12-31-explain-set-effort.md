@@ -4,7 +4,7 @@ After a set, I want to check what each effort rating means without losing my pla
 
 ## Where to find the guide
 
-Place an info button beside "Feels" in the [Session set editor](../specs/2026-12-27-redesign-set-entry.md). Open a read-only bottom sheet on demand. Keep the five existing choices, their colors and the selection checkmark in the editor. This guide works independently of [training programs](../stories/2026-12-28-share-training-programs/README.md).
+Place an info button beside "Feels" in the [Session set editor](../specs/2026-12-27-redesign-set-entry.md). Open a read-only bottom sheet on demand. Keep the five existing choices, their colors and the selection checkmark in the editor. This guide works independently of [training programs](2026-12-28-share-training-programs.md).
 
 ## What to explain
 

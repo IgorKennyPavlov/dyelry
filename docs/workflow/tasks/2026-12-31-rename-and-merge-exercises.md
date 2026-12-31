@@ -6,7 +6,7 @@ I used "Bench" for months before settling on "Bench press". I want to fix the na
 
 Use the [exact Movement name](2026-12-31-introduce-movements.md#what-a-movement-represents) in the current profile. Trim the new name and check it against saved names and all occurrences. Keep editing a [single occurrence](../../../src/app/workouts/exercise-editor/exercise-editor-screen.tsx) available for a correction that applies only to one workout.
 
-Offer a separate profile-wide action from [Library > Movements](2026-12-31-introduce-movements.md#library-and-recording) through the existing [Exercise Data editor](../specs/2026-12-27-redesign-exercise-data.md). Preview the old and new names and how many occurrences, Sessions and Templates will change. Include program steps when [Programs](../stories/2026-12-28-share-training-programs/README.md#exercise-data-and-conflicts) are available.
+Offer a separate profile-wide action from [Library > Movements](2026-12-31-introduce-movements.md#library-and-recording) through the existing [Exercise Data editor](../specs/2026-12-27-redesign-exercise-data.md). Preview the old and new names and how many occurrences, Sessions and Templates will change. Include program steps when [Programs](2026-12-28-share-training-programs.md#exercise-data-and-conflicts) are available.
 
 - **Unused name.** Rename all matching occurrences and move any saved entry to the new title, including an independently saved name without settings.
 - **Existing name.** Offer an explicit merge with a chance to cancel. Combine the histories under the destination title. If both names occur in the same workout, keep both entries, each with its own ID, order, sets, results, timing and notes.
@@ -45,7 +45,7 @@ Start after [Movement identity](2026-12-31-introduce-movements.md) and the [shar
 ## Add rename and merge
 
 1. Offer a profile-wide action from the editor. Check for collisions in the [Library catalog](../../../src/app/library/catalog.ts) and [saved definitions](../../../src/store/exercise-data-store.ts). Distinguish ordinary edits, an unused title and a merge. Retain the current single-occurrence editor.
-2. Follow the [configuration choices](#choosing-the-resulting-settings). Keep both original definitions read-only and visible by field while editing the chosen draft. Distinguish missing, name-only, blank, zero and explicitly saved defaults. Reuse the comparison for [program import](../stories/2026-12-28-share-training-programs/README.md#exercise-data-and-conflicts) without invoking a global rename.
+2. Follow the [configuration choices](#choosing-the-resulting-settings). Keep both original definitions read-only and visible by field while editing the chosen draft. Distinguish missing, name-only, blank, zero and explicitly saved defaults. Reuse the comparison for [program import](2026-12-28-share-training-programs.md#exercise-data-and-conflicts) without invoking a global rename.
 3. Include both titles in the preview. Rename only exact matches, move or consolidate the relevant Exercise Data keys and apply only the confirmed field changes. Keep distinct entries even in the same workout. Include program occurrences once supported, preserving prescriptions, Next and Taken. Check incompatible program steps before creating a Session.
 4. Reuse the [write safeguards](2026-12-31-protect-movement-settings.md#protect-the-write) for both names. Convert each structured load using its original percentage. Include the saved entry and all renamed occurrences in a single recoverable replacement. Refresh clean editors after success.
 

@@ -4,7 +4,7 @@ I want to save "Cable fly" before my first workout, even if all I know is its na
 
 ## What a Movement represents
 
-A **Movement** describes what I do. An **Exercise** is one occurrence in a Session, Template or [Program step](../stories/2026-12-28-share-training-programs/README.md#exercise-data-and-conflicts). Two bench press entries can have different instructions, sets and positions in the same workout. Both use the same Movement settings. Keep the Session > Exercise > Set hierarchy and the existing occurrence IDs.
+A **Movement** describes what I do. An **Exercise** is one occurrence in a Session, Template or [Program step](2026-12-28-share-training-programs.md#exercise-data-and-conflicts). Two bench press entries can have different instructions, sets and positions in the same workout. Both use the same Movement settings. Keep the Session > Exercise > Set hierarchy and the existing occurrence IDs.
 
 Use the exact name within the current profile. Trim surrounding whitespace on entry and rename, reject a blank name and preserve case, punctuation and internal spacing. Search can be case-insensitive. "Bench press", "bench press" and "Bench  press" can coexist. Leave imported titles intact. No Movement IDs, aliases, translation or guessed matches.
 

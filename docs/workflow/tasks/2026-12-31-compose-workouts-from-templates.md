@@ -4,7 +4,7 @@ I want to prepare part of a workout once, add it to a Session and get through th
 
 ## Use a Template for all or part of a workout
 
-Keep **From template** in the [Add session design](../stories/2026-12-28-share-training-programs/README.md#choosing-a-workout). A Template can be as simple as a list of Exercises. It can also use the same optional [targets as Programs](../stories/2026-12-28-share-training-programs/README.md#set-targets), including weight or bodyweight adjustment, reps or duration, side, effort, rest and instructions. A target never counts as a result.
+Keep **From template** in the [Add session design](2026-12-28-share-training-programs.md#choosing-a-workout). A Template can be as simple as a list of Exercises. It can also use the same optional [targets as Programs](2026-12-28-share-training-programs.md#set-targets), including weight or bodyweight adjustment, reps or duration, side, effort, rest and instructions. A target never counts as a result.
 
 Insert a Template into an existing Session or another Template by appending an independent copy of its contents. Preserve order, prescriptions, instructions, result entry points, groups and each sequence's boundaries. Give copied Exercises and sets fresh occurrence IDs. Reuse [Movements](2026-12-31-introduce-movements.md) by exact name. Allow repeated insertion. No nested Template or live reference remains. Editing or deleting the original leaves copies and history intact.
 
@@ -21,7 +21,7 @@ For example, insert "Finishers" into "Upper body". The resulting workout has fou
 | Biceps and triceps superset | Second copied sequence |
 | Dead hang | Copied ordinary Exercise |
 
-Ending the superset early leaves the lateral raise sequence available exactly as prepared. The copied dead hang stays ordinary. A [shared Program](../stories/2026-12-28-share-training-programs/README.md#prepared-sequences) can carry these same optional choices.
+Ending the superset early leaves the lateral raise sequence available exactly as prepared. The copied dead hang stays ordinary. A [shared Program](2026-12-28-share-training-programs.md#prepared-sequences) can carry these same optional choices.
 
 ## Save selected Exercises as a Template
 
@@ -71,7 +71,7 @@ Keep groups with two or more remaining recorded sets. If one set remains, offer 
 
 ## Previous values
 
-Apply the [same target rules as Programs](../stories/2026-12-28-share-training-programs/README.md#prefilling-program-sets). Automatic values come from earlier eligible sets of this Exercise, filtered by side where applicable. Only the lifter's own measured body weight can come from another Exercise in the same Session. Groups and sequences do not change these rules. [Copying a historical set](2026-12-30-copy-set-values-from-history.md) is a separate, deliberate action.
+Apply the [same target rules as Programs](2026-12-28-share-training-programs.md#prefilling-program-sets). Automatic values come from earlier eligible sets of this Exercise, filtered by side where applicable. Only the lifter's own measured body weight can come from another Exercise in the same Session. Groups and sequences do not change these rules. [Copying a historical set](2026-12-30-copy-set-values-from-history.md) is a separate, deliberate action.
 
 ## Acceptance direction
 
@@ -89,11 +89,11 @@ Apply the [same target rules as Programs](../stories/2026-12-28-share-training-p
 ## Suggested order
 
 1. Follow the [workout implementation order](../README.md#workout-implementation-order). Reuse Movement identity, the settings safeguards, [effort guide](2026-12-31-explain-set-effort.md) and [manual history copying](2026-12-30-copy-set-values-from-history.md).
-2. Extend the [Template copy](../../../src/app/workouts/copy-template-to-session.ts) beyond titles, planned sets and sides. Share the [optional prescription rules](../stories/2026-12-28-share-training-programs/README.md#set-targets) with Programs. Preserve old Templates and ordinary recording. Support Add session, appending a copy to an existing Session or Template, and [saving selected Exercises](#save-selected-exercises-as-a-template).
+2. Extend the [Template copy](../../../src/app/workouts/copy-template-to-session.ts) beyond titles, planned sets and sides. Share the [optional prescription rules](2026-12-28-share-training-programs.md#set-targets) with Programs. Preserve old Templates and ordinary recording. Support Add session, appending a copy to an existing Session or Template, and [saving selected Exercises](#save-selected-exercises-as-a-template).
 3. Model [sequences](#independent-sequences) alongside Exercises. Each sequence orders distinct set occurrences in the same workout. Reject missing references, repeated membership and nested sequences. Remap references to fresh IDs on every copy, including entry points and nested groups. Keep only references within the copied selection. Never match sets by Movement name.
 4. Build the [three modes](#three-independent-choices) over one editable draft in the Template editor. Expose the same fields after using a shortcut. Keep result entry choices attached to their sets when reordering and ensure final entry remains available. Validate on Save, including group membership and cycle checks. Persist the workout and its relationships together.
 5. Follow the prepared order with the [current timer](../specs/2026-12-27-focus-set-timer.md). Support both Stop preferences. A failed write or canceled Stop cannot advance the sequence. Store measured times before opening the next screen. Keep pending details across navigation and restart. [End sequence](#follow-or-end-a-sequence) stops guidance for this sequence alone. Keep remaining sets planned and preserve history for performed sets.
-6. Share [group handling](#groups-after-removal-or-an-early-finish) across techniques. Preview the remaining recorded members before deletion or an early finish. Retain the lifter's choices with the surviving sets. Preserve sequence and group relationships in [profile backups](../specs/2026-12-28-back-up-profile-preferences.md). Support [optional sequences in the public Program format](../stories/2026-12-28-share-training-programs/README.md#prepared-sequences).
+6. Share [group handling](#groups-after-removal-or-an-early-finish) across techniques. Preview the remaining recorded members before deletion or an early finish. Retain the lifter's choices with the surviving sets. Preserve sequence and group relationships in [profile backups](../specs/2026-12-28-back-up-profile-preferences.md). Support [optional sequences in the public Program format](2026-12-28-share-training-programs.md#prepared-sequences).
 
 ## Verification direction
 

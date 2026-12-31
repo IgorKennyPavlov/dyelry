@@ -50,7 +50,7 @@ When deleting an Exercise, use the ordinary deletion confirmation to show the af
 
 There is one rest interval at a time. It begins at the recorded end of a set and ends when any new set actually starts, including a set of a different exercise. Opening another exercise or its idle timer leaves rest running. An early start cancels any pending rest cue. There are no parallel rest timers.
 
-A [program](../stories/2026-12-28-share-training-programs/README.md#rest-between-sets) can prescribe a different rest after each set. If I finish squats at 12:00 with 180 seconds prescribed and start curls at 12:01, the recorded rest is 60 seconds. The squat cue at 12:03 is canceled. The next rest begins when I finish curls.
+A [program](2026-12-28-share-training-programs.md#rest-between-sets) can prescribe a different rest after each set. If I finish squats at 12:00 with 180 seconds prescribed and start curls at 12:01, the recorded rest is 60 seconds. The squat cue at 12:03 is canceled. The next rest begins when I finish curls.
 
 ## Acceptance direction
 
