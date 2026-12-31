@@ -47,6 +47,7 @@ const sessionsSchema = z.array(
     comment: z.string().optional(),
   }),
 )
+const savedName = z.strictObject({ nameOnly: z.literal(true) })
 const exerciseDataSchema = z.object({
   trackingMode: z.enum(TrackingModes).optional(),
   tensionPercentage: tensionPercentageSchema,
@@ -89,6 +90,10 @@ const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown) =>
   if (collection === EXERCISE_DATA) {
     const exercises = record.parse(value)
     Object.entries(exercises).forEach(([title, entry]) => {
+      if (entry && typeof entry === 'object' && Object.hasOwn(entry, 'nameOnly')) {
+        savedName.parse(entry)
+        return
+      }
       const result = exerciseDataSchema.safeParse(entry)
       if (!result.success) throw new Error(`Invalid exercise data for ${JSON.stringify(title)}: ${result.error.message}`)
       Object.entries(result.data.loadingDistribution).forEach(([key, percentage]) => {

@@ -8,6 +8,7 @@ import { ExerciseTrendChart } from './exercise-trend-chart/exercise-trend-chart'
 import { useProgress } from '@/app/progress/progress-provider'
 import { Breakdown } from '@/app/progress/report/breakdown'
 import { ReportDetail } from '@/app/progress/report/report-detail'
+import { configuration } from '@/shared/movements'
 
 type TExerciseDetailParams = { exerciseTitle: string; fromMissing: boolean }
 
@@ -37,7 +38,7 @@ export const ExerciseDetailScreen = ({ route }: StaticScreenProps<TExerciseDetai
             sessions={sessions}
             range={range}
             exerciseData={exerciseData}
-            mode={Object.hasOwn(exerciseData, exerciseTitle) ? exerciseData[exerciseTitle].trackingMode : undefined}
+            mode={configuration(exerciseData, exerciseTitle)?.trackingMode}
           />
           <Breakdown selected={selected} movements={report.movements} query={filter} onChange={setFilter} />
         </>

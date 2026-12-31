@@ -5,15 +5,16 @@ import { Text, FlatList } from 'react-native'
 
 import { useSessionNavigation } from '../use-workout-navigation'
 import { useWorkoutBrowse } from '../workout-browse-provider'
+import { setHistory, nextSet, type IHistoryRow } from './set-history'
+import { SetListItem } from './set-list-item'
 import { WorkoutDetail } from '../workout-detail/workout-detail'
 import { WorkoutPanes } from '../workout-panes'
-import { SetListItem } from './set-list-item'
 import { WorkoutSearch } from '../workout-search'
-import { setHistory, nextSet, type IHistoryRow } from './set-history'
 
 import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/shared/components/action-button'
 import { TrackingModes } from '@/shared/constants'
+import { configuration } from '@/shared/movements'
 import type { ISessionProps, IExerciseProps } from '@/shared/types'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
 import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '@/store/keys'
@@ -41,9 +42,9 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
   const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])
 
   const targetExercise = useMemo(() => targetSession?.exercises?.find((e: IExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
-  const unilateral = useExerciseDataStore((state) => !!targetExercise && !!state.exerciseData[targetExercise.title]?.unilateral)
+  const unilateral = useExerciseDataStore((state) => !!targetExercise && !!configuration(state.exerciseData, targetExercise.title)?.unilateral)
   const isTimed = useExerciseDataStore(({ [EXERCISE_DATA]: exercises }) =>
-    targetExercise && Object.hasOwn(exercises, targetExercise.title) ? exercises[targetExercise.title].trackingMode === TrackingModes.Time : false,
+    targetExercise ? configuration(exercises, targetExercise.title)?.trackingMode === TrackingModes.Time : false,
   )
 
   useScreenTitle(selectedID ? undefined : targetExercise?.title)

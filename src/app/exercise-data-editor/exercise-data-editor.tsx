@@ -19,6 +19,7 @@ import { getDefaultTensionPercentage, MusclesReadable, TrackingModes } from '@/s
 import type { TMuscle } from '@/shared/constants'
 import { useEditorDraft } from '@/shared/hooks/use-editor-draft'
 import { useKeyboard } from '@/shared/hooks/use-keyboard'
+import { configuration } from '@/shared/movements'
 import { bodyWeightRateSchema, exerciseDataFormSchema } from '@/shared/schemas'
 import type { IExerciseDataProps } from '@/shared/types'
 import { previewConversion } from '@/store/convert-loads'
@@ -38,9 +39,7 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
   const { isKeyboardVisible } = useKeyboard()
   const { [EXERCISE_DATA]: exercises, addExerciseData, editExerciseData, deleteExerciseData } = useExerciseDataStore()
 
-  const targetExerciseData = useMemo(() => {
-    return Object.hasOwn(exercises, exerciseTitle) ? exercises[exerciseTitle] : undefined
-  }, [exercises, exerciseTitle])
+  const targetExerciseData = configuration(exercises, exerciseTitle)
 
   const storedLoadingDistribution = useMemo(() => {
     return Array.from(MusclesReadable.keys()).flatMap<ILoadingDistributionItem>((key) => {
@@ -191,7 +190,7 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
             </>
           )}
         </form.Field>
-        {targetExerciseData && (
+        {Object.hasOwn(exercises, exerciseTitle) && (
           <View className="mt-6">
             <DeleteButton rounded title={t('movement.remove')} message={t('movement.confirm')} onConfirm={removeExerciseData} />
           </View>

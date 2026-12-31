@@ -4,7 +4,8 @@ import type { IRange } from '@/app/progress/period/period'
 import { getReport } from '@/app/progress/report/workload'
 import type { TMuscle } from '@/shared/constants'
 import { getSessionInterval } from '@/shared/helpers'
-import type { IExerciseDataProps, ISessionProps } from '@/shared/types'
+import type { TMovements } from '@/shared/movements'
+import type { ISessionProps } from '@/shared/types'
 
 type TWork = IMuscleSummary['total']
 
@@ -25,7 +26,7 @@ const metrics = ['volume', 'tension'] as const
 const monthIndex = (date: Date) => date.getFullYear() * 12 + date.getMonth()
 
 // Undefined range means All time. Index gaps lazily, even across centuries.
-export const getMuscleTrends = (sessions: ISessionProps[], exerciseData: Record<string, IExerciseDataProps>, muscle: TMuscle, range?: IRange) => {
+export const getMuscleTrends = (sessions: ISessionProps[], exerciseData: TMovements, muscle: TMuscle, range?: IRange) => {
   const days = range ? countDates(range) : Infinity
   if (days === 7 || days <= 0) return
   const unit: 'day' | 'week' | 'month' = days < 7 ? 'day' : days <= 90 ? 'week' : 'month'

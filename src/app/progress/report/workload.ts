@@ -4,7 +4,8 @@ import { reportWeight } from '@/shared/body-load'
 import { MusclesReadable, Sides, TrackingModes } from '@/shared/constants'
 import type { TMuscle, TSide } from '@/shared/constants'
 import { getCompletedSetSeconds, getSessionInterval } from '@/shared/helpers'
-import type { IExerciseDataProps, ISessionProps } from '@/shared/types'
+import { configuration, type TMovements } from '@/shared/movements'
+import type { ISessionProps } from '@/shared/types'
 
 export type TSideTotals = [left: number | null, right: number | null]
 
@@ -24,7 +25,7 @@ const addSideValue = (totals: TSideTotals, side: TSide | undefined, value: numbe
   if (side !== Sides.Left) totals[1] = (totals[1] ?? 0) + value
 }
 
-export const getWeeklyStats = (sessions: ISessionProps[], exerciseData: Record<string, IExerciseDataProps>, now = new Date()) =>
+export const getWeeklyStats = (sessions: ISessionProps[], exerciseData: TMovements, now = new Date()) =>
   getStats(selectSessions(sessions, getPeriodRange(7, now)), exerciseData)
 
 export interface IContribution {
@@ -37,7 +38,7 @@ export interface IMovement extends IContribution {
   shares: Map<TMuscle, number | null>
 }
 
-export const getReport = (sessions: ISessionProps[], exerciseData: Record<string, IExerciseDataProps>, locale?: string) => {
+export const getReport = (sessions: ISessionProps[], exerciseData: TMovements, locale?: string) => {
   const totals = new Map<TMuscle, IWeeklyTotals>(
     [...MusclesReadable.keys()].map((muscle) => [muscle, { sets: 0, volume: [null, null], tension: [null, null], exposure: [null, null] }]),
   )
@@ -58,8 +59,9 @@ export const getReport = (sessions: ISessionProps[], exerciseData: Record<string
       movement.sets += eligible.length
       const previous = movement.sessions.get(session.id)
       movement.sessions.set(session.id, { id: session.id, name, sets: (previous?.sets ?? 0) + eligible.length })
-      if (!Object.hasOwn(exerciseData, title)) return
-      const { bodyWeightRate, loadingDistribution, trackingMode, tensionPercentage } = exerciseData[title]
+      const settings = configuration(exerciseData, title)
+      if (!settings) return
+      const { bodyWeightRate, loadingDistribution, trackingMode, tensionPercentage } = settings
       const tensionRate = tensionPercentage / 100
 
       MusclesReadable.forEach((_, muscle) => {
@@ -97,7 +99,7 @@ export const getReport = (sessions: ISessionProps[], exerciseData: Record<string
   return { muscles: stats, movements: [...movements.values()], sessions: contributing.size, count, covered }
 }
 
-export const getStats = (sessions: ISessionProps[], exerciseData: Record<string, IExerciseDataProps>) => {
+export const getStats = (sessions: ISessionProps[], exerciseData: TMovements) => {
   const { muscles } = getReport(sessions, exerciseData)
   return muscles.length ? muscles : undefined
 }

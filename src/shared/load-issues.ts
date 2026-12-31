@@ -1,7 +1,8 @@
 import { effectiveLoad, type TBodyLoad } from './body-load'
 import { TrackingModes, type TSide, type TMuscle } from './constants'
 import { getCompletedSetSeconds, getSessionInterval } from './helpers'
-import type { IExerciseDataProps, ISessionProps } from './types'
+import { configuration, type TMovements } from './movements'
+import type { ISessionProps } from './types'
 
 export interface ILoadIssue {
   sessionID: string
@@ -24,18 +25,15 @@ interface IFilter {
   side?: TSide
   metric?: 'weight' | 'volume' | 'exposure'
 }
-export const loadIssues = (sessions: ISessionProps[], data: Record<string, IExerciseDataProps>, filter: IFilter = {}): ILoadIssue[] =>
+export const loadIssues = (sessions: ISessionProps[], data: TMovements, filter: IFilter = {}): ILoadIssue[] =>
   sessions.flatMap(
     (session) =>
       session.exercises?.flatMap((exercise) => {
         const { title } = exercise
-        if (
-          (filter.exerciseID !== undefined && filter.exerciseID !== exercise.id) ||
-          (filter.title !== undefined && filter.title !== title) ||
-          !Object.hasOwn(data, title)
-        )
+        if ((filter.exerciseID !== undefined && filter.exerciseID !== exercise.id) || (filter.title !== undefined && filter.title !== title))
           return []
-        const settings = data[title]
+        const settings = configuration(data, title)
+        if (!settings) return []
         const rate = settings.bodyWeightRate
         if (typeof rate !== 'number' || (filter.muscle && !Object.hasOwn(settings.loadingDistribution, filter.muscle))) return []
         return (

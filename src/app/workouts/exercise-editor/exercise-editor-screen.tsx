@@ -6,13 +6,12 @@ import { View, ScrollView } from 'react-native'
 
 import { useWorkoutNavigation } from '../use-workout-navigation'
 import { useIsTemplate } from '../workout-browse-provider'
-import { useAllSessionData } from './use-all-session-data'
 
+import { useMovementNames } from '@/app/use-movement-names'
 import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/shared/components/action-button'
 import { DeleteButton } from '@/shared/components/delete-button'
 import { Input } from '@/shared/components/forms/input'
-import { getUniqueExerciseTitles } from '@/shared/helpers'
 import { useEditorDraft } from '@/shared/hooks/use-editor-draft'
 import { useKeyboard } from '@/shared/hooks/use-keyboard'
 import { exerciseFormSchema } from '@/shared/schemas'
@@ -28,7 +27,7 @@ export const ExerciseEditorScreen = ({ route }: StaticScreenProps<TEditExerciseP
   const navigation = useWorkoutNavigation()
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
-  const allSessions = useAllSessionData()
+  const uniqueExerciseTitles = useMovementNames()
 
   const storeKey = isTemplate ? TEMPLATES : SESSIONS
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore
@@ -91,8 +90,6 @@ export const ExerciseEditorScreen = ({ route }: StaticScreenProps<TEditExerciseP
 
     return (isTemplate ? '*' : '') + res
   }, [t, exerciseID, targetExercise?.title, isTemplate])
-
-  const uniqueExerciseTitles = useMemo(() => getUniqueExerciseTitles(allSessions), [allSessions])
 
   useScreenTitle(title)
   return (

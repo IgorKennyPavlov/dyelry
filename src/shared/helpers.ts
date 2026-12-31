@@ -72,8 +72,3 @@ export const getSessionTitle = (targetSession?: ISessionProps, isTemplate?: bool
 
   return res
 }
-
-export const getUniqueExerciseTitles = (sessions: ISessionProps[]) => {
-  const exerciseTitles = sessions.flatMap((s) => s.exercises || []).map((e) => e.title)
-  return Array.from(new Set(exerciseTitles))
-}

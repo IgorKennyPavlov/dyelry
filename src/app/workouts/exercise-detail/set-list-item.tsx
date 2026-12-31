@@ -11,6 +11,7 @@ import { effectiveLoad, loadFormula } from '@/shared/body-load'
 import { FeelsReadable, FeelColorRoles, SidesReadable } from '@/shared/constants'
 import { getCompletedSetSeconds, getIntervalSeconds } from '@/shared/helpers'
 import { loadIssues } from '@/shared/load-issues'
+import { configuration } from '@/shared/movements'
 import { listItemClasses } from '@/shared/styles/list-item-common-styles'
 import type { ISessionProps } from '@/shared/types'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
@@ -41,7 +42,7 @@ export const SetListItem = ({ selected, row, isTimed, open, session, exerciseID 
   const duration = getCompletedSetSeconds(set)
   const settings = useExerciseDataStore((state) => state.exerciseData)
   const title = session?.exercises?.find((item) => item.id === exerciseID)?.title
-  const rate = title !== undefined ? settings[title]?.bodyWeightRate : undefined
+  const rate = title !== undefined ? configuration(settings, title)?.bodyWeightRate : undefined
   const kg = set.bodyLoad ? effectiveLoad(set.bodyLoad, rate) : undefined
   const issues = session && kg !== undefined && kg < 0 ? loadIssues([session], settings, { exerciseID, setID: set.id }) : []
   const metrics = [

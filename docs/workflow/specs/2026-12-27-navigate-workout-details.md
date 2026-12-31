@@ -6,7 +6,7 @@ On phones, a Session or Template opens its exercise list. Each exercise opens it
 
 [Workout detail](../../../src/app/workouts/workout-detail/workout-detail.tsx) offers title search above ten exercises. [Rows](../../../src/app/workouts/workout-detail/exercise-list-item.tsx) show Session duration and applicable kg/min from completed work or the Template's planned set count. The pencil opens the [editor](../../../src/app/workouts/exercise-editor/exercise-editor-screen.tsx) for that entry alone.
 
-Users type a title or choose a [suggestion](../../../src/app/workouts/exercise-editor/use-all-session-data.ts) from Sessions and Templates. Comments are optional. Save rejects blank titles. Comment edits preserve the original title. Successful creation opens the exercise, an update returns to the workout and deletion requires confirmation. Failed writes keep the draft open.
+Users type a title or choose a [suggestion](../../../src/app/use-movement-names.ts) from Sessions, Templates and saved Movements. Comments are optional. Save rejects blank titles. Comment edits preserve the original title. Successful creation opens the exercise, an update returns to the workout and deletion requires confirmation. Failed writes keep the draft open.
 
 ## Sets
 

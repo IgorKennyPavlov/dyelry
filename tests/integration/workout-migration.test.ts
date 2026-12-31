@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 
 import { getWeeklyStats } from '@/app/progress/report/workload'
 import { TrackingModes } from '@/shared/constants'
+import { configuration } from '@/shared/movements'
 import { setFormSchema } from '@/shared/schemas'
 import type { ISetProps } from '@/shared/types'
 import { EXERCISE_DATA, SESSIONS, TEMPLATES, USERS, WORKOUT_STORES, getWorkoutStoreKey } from '@/store/keys'
@@ -409,6 +410,26 @@ describe('workout store actions', () => {
   })
 })
 
+test('saved names and configured defaults survive independent restore, reload and failed saves', async () => {
+  const store = useExerciseDataStore
+  const expected = { Fly: { nameOnly: true as const }, Press: { ...repDefaults, loadingDistribution: {} } }
+  const untouched = seedFile(EXERCISE_DATA, raw(EXERCISE_DATA, {}), other)
+  store.load()
+  const { addExerciseData, clearExerciseData } = store.getState()
+  expect(addExerciseData('Press', expected.Press)).toBe('success')
+  failAfterWriting = true
+  expect(addExerciseData('Fly', { nameOnly: true })).toBe('failure')
+  expect(store.getState().exerciseData.Fly).toBeUndefined()
+  failAfterWriting = false
+  expect(addExerciseData('Fly', { nameOnly: true })).toBe('success')
+  await exportBackup(EXERCISE_DATA)
+  clearExerciseData()
+  pick(sharedText(0))
+  await importBackup(owner, confirmImport)
+  store.load()
+  expect(store.getState().exerciseData).toEqual(expected)
+  expect(readFile(untouched)).toEqual(raw(EXERCISE_DATA, {}))
+})
 describe('versioned workout data', () => {
   for (const collection of [SESSIONS, TEMPLATES] as const) {
     test(`preserves ${collection} sides, optional fields, dates and unrelated metadata without rewriting on load`, () => {
@@ -981,7 +1002,7 @@ describe('bodyweight conversion', () => {
     expect(preview).toMatchObject({ count: 1, affected: 1, example: 42 })
     useSessionsStore.getState().editSession('s', { title: 'Later' })
     expect(preview.confirm()).toBe(false)
-    expect(useExerciseDataStore.getState().exerciseData.Dip.bodyWeightRate).toBe(65)
+    expect(configuration(useExerciseDataStore.getState().exerciseData, 'Dip')?.bodyWeightRate).toBe(65)
   })
   test('preview identifies signed weights before their reporting behavior changes', async () => {
     const { preview } = await setup(55)

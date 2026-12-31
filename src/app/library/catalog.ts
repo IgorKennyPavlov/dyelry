@@ -1,5 +1,6 @@
 import { MusclesReadable, TrackingModes, type TMuscle, type TTrackingMode } from '@/shared/constants'
-import type { IExerciseDataProps, ISessionProps } from '@/shared/types'
+import { movementNames, configuration, type TMovements } from '@/shared/movements'
+import type { ISessionProps } from '@/shared/types'
 
 export interface ILibraryOptions {
   query: string
@@ -12,11 +13,10 @@ export interface ILibraryOptions {
 
 export const countLibraryFilters = ({ muscle, missing, mode, side }: ILibraryOptions) => [muscle, missing, mode, side].filter(Boolean).length
 
-type TMetadata = Record<string, IExerciseDataProps>
 type TMuscleLabel = (muscle: TMuscle) => string
 
-const describe = (title: string, data: TMetadata) => {
-  const entry = Object.hasOwn(data, title) ? data[title] : undefined
+const describe = (title: string, data: TMovements) => {
+  const entry = configuration(data, title)
   const muscles = Array.from(MusclesReadable.keys()).filter((key) => entry?.loadingDistribution[key] !== undefined)
   return { title, muscles, mode: entry?.trackingMode ?? TrackingModes.Reps, unilateral: !!entry?.unilateral }
 }
@@ -25,7 +25,7 @@ export type TMovement = ReturnType<typeof describe>
 
 const matches = (value: string, query: string) => value.toLowerCase().includes(query.trim().toLowerCase())
 
-export const findTemplates = (templates: ISessionProps[], data: TMetadata, options: ILibraryOptions) => {
+export const findTemplates = (templates: ISessionProps[], data: TMovements, options: ILibraryOptions) => {
   const rows = templates
     .map((template) => {
       const exercises = template.exercises ?? []
@@ -47,7 +47,7 @@ export const findTemplates = (templates: ISessionProps[], data: TMetadata, optio
 export const findExercises = (
   sessions: ISessionProps[],
   templates: ISessionProps[],
-  data: TMetadata,
+  data: TMovements,
   label: TMuscleLabel,
   options: ILibraryOptions,
 ) => {
@@ -60,7 +60,7 @@ export const findExercises = (
       }),
     ),
   )
-  const titles = new Set([...sessions, ...templates].flatMap((session) => session.exercises?.map((item) => item.title) ?? []))
+  const titles = movementNames([...sessions, ...templates], data)
   const rows = Array.from(titles, (title) => describe(title, data)).filter(
     (item) =>
       (matches(item.title, options.query) || item.muscles.some((key) => matches(label(key), options.query))) &&
@@ -75,7 +75,7 @@ export const findExercises = (
       if (difference) return difference
     }
     if (options.sort !== 'name') {
-      const described = Number(Object.hasOwn(data, a.title)) - Number(Object.hasOwn(data, b.title))
+      const described = Number(!!configuration(data, a.title)) - Number(!!configuration(data, b.title))
       if (described) return described
       return a.title < b.title ? -1 : Number(a.title > b.title)
     }

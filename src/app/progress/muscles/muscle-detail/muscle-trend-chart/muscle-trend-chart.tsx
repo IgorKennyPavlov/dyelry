@@ -13,12 +13,13 @@ import { plotWidth, trendNumber } from '@/app/progress/trends/trend'
 import { TrendFrame } from '@/app/progress/trends/trend-frame'
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 import type { TMuscle } from '@/shared/constants'
-import type { ISessionProps, IExerciseDataProps } from '@/shared/types'
+import type { TMovements } from '@/shared/movements'
+import type { ISessionProps } from '@/shared/types'
 
 interface IChartProps {
   muscle: TMuscle
   sessions: ISessionProps[]
-  exerciseData: Record<string, IExerciseDataProps>
+  exerciseData: TMovements
   range?: IRange
   metric: TMetric
 }

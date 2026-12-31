@@ -36,8 +36,8 @@ function copy(device: Device) {
 
 function copyAfterLibraryVisit(device: Device) {
   device.tap('Library')
-  device.tap('Exercises')
-  device.wait('Exercise or muscle')
+  device.tap('Movements')
+  device.wait('Movement or muscle')
   device.tap('Sessions')
   copy(device)
 }
@@ -89,7 +89,7 @@ function bodyweight(device: Device) {
   assert(!('weight' in saved), 'Expected measured inputs without derived weight')
   assert(!device.last.includes('Review negative load'), 'Warning persisted after correction')
   device.tap('Library')
-  device.tap('Exercises')
+  device.tap('Movements')
   device.tap('Bench, Reps')
   device.wait('Bodyweight exercise', { checked: true })
   device.tap('Bodyweight exercise')
@@ -100,7 +100,7 @@ function bodyweight(device: Device) {
   assert('bodyLoad' in readSet(), 'Cancel converted the measurement')
   device.tap('Save')
   device.tap('Convert to weight')
-  device.wait('Exercise or muscle')
+  device.wait('Movement or muscle')
   device.restart()
   const converted = readSet()
   assert(converted.weight === 2 && !('bodyLoad' in converted), 'Expected exactly one ordinary weight after confirmation')
@@ -184,7 +184,7 @@ function assignment(device: Device) {
   device.tap('Bench')
   device.wait('Max weight', { selected: true })
   device.tap('Bench, Unassigned', { scrollDown: true })
-  device.wait('Exercise Data', { exact: true })
+  device.wait('Movement settings', { exact: true })
   device.back()
   device.tap('Bench, Unassigned', { scrollDown: true })
   device.tap('Add muscle group', { scrollDown: true })

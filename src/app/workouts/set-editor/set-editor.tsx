@@ -24,6 +24,7 @@ import { Feels, TrackingModes } from '@/shared/constants'
 import { getCompletedSetSeconds, getIntervalSeconds } from '@/shared/helpers'
 import { useEditorDraft } from '@/shared/hooks/use-editor-draft'
 import { useKeyboard } from '@/shared/hooks/use-keyboard'
+import { configuration } from '@/shared/movements'
 import { templateSideSchema, setFormSchema, timedSetFormSchema } from '@/shared/schemas'
 import type { ISessionProps, IExerciseProps } from '@/shared/types'
 import { useAppSettings } from '@/store/app-settings'
@@ -58,7 +59,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
 
   const [timer, setTimer] = useState(0)
 
-  const exerciseSettings = targetExercise && Object.hasOwn(exerciseData, targetExercise.title) ? exerciseData[targetExercise.title] : undefined
+  const exerciseSettings = targetExercise && configuration(exerciseData, targetExercise.title)
   const trackingMode = exerciseSettings?.trackingMode ?? TrackingModes.Reps
   const isTimed = trackingMode === TrackingModes.Time
   const row = useMemo(
