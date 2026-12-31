@@ -489,5 +489,12 @@
     "single": "What could I lift once more right now with clean form? After a 100 kg single, 90-97.5 kg might feel like nothing, 75 kg easy or 50 kg OK. The weight alone does not decide.",
     "holdTitle": "Timed holds",
     "hold": "How much longer could I keep good form? Another 30 seconds after a 60-second hold is half again, an example of OK."
+  },
+  "recent": {
+    "view": "Recent sets",
+    "copy": "Copy from history",
+    "hint": "Tap a set to replace compatible weights, adjustments or reps. Your body weight, side and time stay the same.",
+    "take": "Copy",
+    "copied": "Copied from history"
   }
 }

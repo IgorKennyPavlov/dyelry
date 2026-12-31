@@ -4,16 +4,18 @@ import { useCallback, useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, View, useWindowDimensions } from 'react-native'
 
+import { RecentResults } from '../recent-results'
+import type { ICopiedMetrics } from '../recent-sets'
 import { readBodyDraft } from './body-draft'
 import { BodyFields } from './body-fields'
 import { EffortField } from './effort-field'
 import { MetricInput } from './metric-input'
-import { suggestBodySet, suggestSet } from './set-prefill'
 import { SideField } from './side-field'
 import { ExerciseDetail } from '../exercise-detail/exercise-detail'
 import { setHistory } from '../exercise-detail/set-history'
 import { WorkoutPanes } from '../workout-panes'
 import type { TSetParams } from './set-params'
+import { suggestBodySet, suggestSet } from './set-prefill'
 
 import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/shared/components/action-button'
@@ -117,7 +119,24 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
     bodyHint?.kind && draft.kind === undefined && draft.amount === undefined && t('bodyweight.' + kind),
     bodyHint?.reps !== undefined && draft.reps === undefined && t('label.reps'),
   ].filter(Boolean)
+  const [copied, setCopied] = useState<ICopiedMetrics>({})
+  const historyTarget = useMemo(() => ({ sessionID, exerciseID, setID, start: targetSet?.start }), [sessionID, exerciseID, setID, targetSet?.start])
+  const applyHistory = (next: ICopiedMetrics) => {
+    if (next.kind !== undefined) {
+      form.setFieldValue('kind', next.kind)
+      form.setFieldValue('amount', next.amount)
+    }
+    if (next.weight !== undefined) form.setFieldValue('weight', next.weight)
+    if (next.reps !== undefined) form.setFieldValue('reps', next.reps)
+    setCopied((old) => ({ ...old, ...next }))
+  }
+  const copiedFields = [
+    copied.weight !== undefined && draft.weight === copied.weight && t('setEntry.weight'),
+    copied.reps !== undefined && draft.reps === copied.reps && t('label.reps'),
+    copied.kind && draft.kind === copied.kind && draft.amount === copied.amount && t('bodyweight.' + copied.kind),
+  ].filter(Boolean)
   const hints = [
+    copiedFields.length > 0 && t('recent.copied') + ' · ' + copiedFields.join(', '),
     suggestion && (draft.weight === undefined || (!isTimed && draft.reps === undefined)) && t('setEntry.sameExercise'),
     bodyHint?.body !== undefined && draft.body === undefined && t('setEntry.sameSession') + ' · ' + t('bodyweight.body'),
     exerciseFields.length > 0 && t('setEntry.sameExercise') + ' · ' + exerciseFields.join(', '),
@@ -225,6 +244,9 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
                 </Text>
               )}
             </View>
+          )}
+          {!isTemplate && targetExercise && targetSet?.end && (
+            <RecentResults title={targetExercise.title} target={historyTarget} timed={isTimed} body={usesBody} copy={applyHistory} />
           )}
           {isUnilateral && <SideField form={form} checkWidth={checkWidth} />}
           {isTemplate ? (

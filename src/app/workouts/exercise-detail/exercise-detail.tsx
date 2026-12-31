@@ -3,6 +3,7 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, FlatList } from 'react-native'
 
+import { RecentResults } from '../recent-results'
 import { useSessionNavigation } from '../use-workout-navigation'
 import { useWorkoutBrowse } from '../workout-browse-provider'
 import { setHistory, nextSet, type IHistoryRow } from './set-history'
@@ -89,6 +90,9 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
         {...listProps}
         keyboardShouldPersistTaps="handled"
         data={matches}
+        ListHeaderComponent={
+          !isTemplate && !selectedID && targetExercise && next?.status !== 'running' ? <RecentResults title={targetExercise.title} /> : undefined
+        }
         keyExtractor={(row) => row.set.id}
         ListEmptyComponent={
           <Text className="p-6 text-center text-lg text-content-primary">{t(rows.length ? 'workout.none' : 'list.set.empty.title')}</Text>
