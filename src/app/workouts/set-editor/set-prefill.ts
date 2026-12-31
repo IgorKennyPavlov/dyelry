@@ -1,5 +1,6 @@
 import type { TAdjustment } from '@/shared/body-load'
 import type { TSide } from '@/shared/constants'
+import { suggestedMetric } from '@/shared/prescription'
 import type { ISessionProps, ISetProps } from '@/shared/types'
 
 interface IPrefillRequest {
@@ -8,11 +9,12 @@ interface IPrefillRequest {
   target: ISetProps
   timed: boolean
   unilateral: boolean
+  enabled?: boolean
   side?: TSide
 }
 
 interface ISuggestion {
-  weight: string
+  weight?: string
   reps?: string
 }
 
@@ -41,7 +43,19 @@ const latest = (sets: ISetProps[], matches: (set: ISetProps) => boolean) =>
 
 export const suggestSet = (request: IPrefillRequest): ISuggestion | undefined => {
   const { target, timed } = request
+  if (target.prescription && completed(target) && !target.bodyLoad) {
+    const sets = request.enabled === false ? [] : previousSets(request)
+    const previous = (key: 'weight' | 'reps') => {
+      if (target[key] !== undefined) return
+      const old = latest(sets, (s) => Number.isFinite(s[key]))?.[key]
+      return suggestedMetric(target.prescription?.[key], typeof old !== 'number' ? undefined : String(old))
+    }
+    const weight = previous('weight'),
+      reps = timed ? undefined : previous('reps')
+    return weight === undefined && reps === undefined ? undefined : { weight, reps }
+  }
   if (
+    request.enabled === false ||
     !completed(target) ||
     target.bodyLoad ||
     target.weight !== undefined ||
@@ -68,20 +82,28 @@ const latestBodyWeight = ({ session, exerciseID, target }: IPrefillRequest) => {
 export const suggestBodySet = (request: IPrefillRequest): IBodySuggestion | undefined => {
   const { target, timed } = request
   if (!completed(target) || target.weight !== undefined) return
-  const sets = previousSets(request)
+  const sets = request.enabled === false ? [] : previousSets(request)
   const values: IBodySuggestion = {}
   if (!target.bodyLoad) {
-    const body = latestBodyWeight(request)
+    const body = request.enabled === false ? undefined : latestBodyWeight(request)
     if (body !== undefined) values.body = String(body)
     const load = latest(sets, (set) => !!set.bodyLoad)?.bodyLoad
-    if (load) {
+    const spec = target.prescription?.bodyLoad
+    if (spec) {
+      values.kind = spec.kind
+      if (spec.kind !== 'only') {
+        const prev = load?.kind === spec.kind ? String(load.amount) : undefined
+        values.amount = suggestedMetric(spec.amount, prev)
+      }
+    } else if (load) {
       values.kind = load.kind
       if (load.kind !== 'only') values.amount = String(load.amount)
     }
   }
   if (!timed && target.reps === undefined) {
     const previous = latest(sets, (set) => Number.isFinite(set.reps))
-    if (previous) values.reps = String(previous.reps)
+    const reps = suggestedMetric(target.prescription?.reps, previous ? String(previous.reps) : undefined)
+    if (reps !== undefined) values.reps = reps
   }
   return Object.keys(values).length ? values : undefined
 }

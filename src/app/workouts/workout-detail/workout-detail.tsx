@@ -1,7 +1,11 @@
-import { useMemo, useCallback } from 'react'
+import { uuid } from 'expo-modules-core'
+import { useState, useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, FlatList, type ListRenderItemInfo } from 'react-native'
 
+import { AddOptions } from '../add-options'
+import { appendTemplate } from '../copy-to-template'
+import { TemplatePicker } from '../template-picker'
 import { ExerciseListItem } from './exercise-list-item'
 import { useWorkoutNavigation } from '../use-workout-navigation'
 import { useWorkoutBrowse } from '../workout-browse-provider'
@@ -11,6 +15,7 @@ import { WorkoutSearch } from '../workout-search'
 import { SessionList } from '@/app/sessions/session-list/session-list'
 import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/shared/components/action-button'
+import { DetailsSheet } from '@/shared/components/details-sheet'
 import { getSessionTitle } from '@/shared/helpers'
 import type { ISessionProps, IExerciseProps } from '@/shared/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
@@ -42,12 +47,17 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
   const { query, setQuery, listProps } = useWorkoutBrowse<IExerciseProps>(sessionID)
   const exercises = targetSession?.exercises ?? []
   const matching = exercises.filter((item) => item.title.toLowerCase().includes(query.trim().toLowerCase()))
+  const [panel, setPanel] = useState<'menu' | 'insert'>()
+  const close = () => setPanel(undefined)
   const content = (
     <>
       {(exercises.length > 10 || !!query) && <WorkoutSearch label={t('workout.find')} query={query} onChange={setQuery} />}
       <FlatList
         {...listProps}
         keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={
+          targetSession?.guidance ? <Text className="px-4 py-3 text-base text-content-primary">{targetSession.guidance}</Text> : undefined
+        }
         data={matching}
         keyExtractor={(item) => item.id}
         ListEmptyComponent={
@@ -57,7 +67,24 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
           <ExerciseListItem sessionID={sessionID} isTemplate={isTemplate} selected={selectedID === props.item.id} inPane={!!selectedID} {...props} />
         )}
       />
-      {!selectedID && <ActionButton title={t('action.addExercise')} icon="add" onPress={addExercise} />}
+      {!selectedID && <AddOptions title={t('action.addExercise')} add={addExercise} options={() => setPanel('menu')} />}
+      {panel === 'menu' && (
+        <DetailsSheet title={t('plan.more')} close={close}>
+          <ActionButton rounded title={t('plan.insert')} onPress={() => setPanel('insert')} />
+        </DetailsSheet>
+      )}
+      {panel === 'insert' && targetSession && (
+        <TemplatePicker
+          close={close}
+          exclude={isTemplate ? sessionID : undefined}
+          select={(template) => {
+            if (store.editSession(sessionID, appendTemplate(targetSession, template, uuid.v4, !isTemplate)) === 'success') {
+              setQuery('')
+              close()
+            }
+          }}
+        />
+      )}
     </>
   )
   if (selectedID) return content

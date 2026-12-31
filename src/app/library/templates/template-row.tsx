@@ -26,7 +26,7 @@ export const TemplateRow = ({ template, sets }: ITemplateRowProps) => {
   const addTemplate = useTemplatesStore((state) => state.addSession)
   const title = template.title || t('library.untitled')
   const duplicate = () => {
-    const copy = copyToTemplate(template, uuid.v4, t('copy'))
+    const copy = copyToTemplate(template, uuid.v4, t('copy'), { mode: 'original', template: true })
     if (addTemplate(copy) === 'success') navigation.push('EditWorkout', { sessionID: copy.id })
   }
   const create = () => {

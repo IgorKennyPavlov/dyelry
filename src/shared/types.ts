@@ -1,11 +1,13 @@
 import type { TBodyLoad } from './body-load'
 import type { TFeel, TMuscle, TSide, TTrackingMode } from './constants'
+import type { TPrescription } from './prescription'
 
 export interface ISessionProps {
   id: string
   title?: string
   exercises?: IExerciseProps[]
   comment?: string
+  guidance?: string
 }
 
 export interface IExerciseProps {
@@ -13,9 +15,11 @@ export interface IExerciseProps {
   title: string
   sets?: ISetProps[]
   comment?: string
+  guidance?: string
 }
 
 export interface ISetProps {
+  prescription?: TPrescription
   id: string
   start?: Date
   end?: Date

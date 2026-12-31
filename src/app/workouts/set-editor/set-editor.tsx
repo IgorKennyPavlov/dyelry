@@ -4,6 +4,7 @@ import { useCallback, useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, View, useWindowDimensions } from 'react-native'
 
+import { PrescriptionText } from '../prescription-text'
 import { RecentResults } from '../recent-results'
 import type { ICopiedMetrics } from '../recent-sets'
 import { readBodyDraft } from './body-draft'
@@ -27,20 +28,18 @@ import { getCompletedSetSeconds, getIntervalSeconds } from '@/shared/helpers'
 import { useEditorDraft } from '@/shared/hooks/use-editor-draft'
 import { useKeyboard } from '@/shared/hooks/use-keyboard'
 import { configuration } from '@/shared/movements'
-import { templateSideSchema, setFormSchema, timedSetFormSchema } from '@/shared/schemas'
+import { setFormSchema, timedSetFormSchema } from '@/shared/schemas'
 import type { ISessionProps, IExerciseProps } from '@/shared/types'
 import { useAppSettings } from '@/store/app-settings'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
-import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '@/store/keys'
+import { EXERCISE_DATA } from '@/store/keys'
 import { useSessionsStore } from '@/store/sessions-store'
-import { useTemplatesStore } from '@/store/templates-store'
 
 interface ISetEditorProps extends TSetParams {
-  isTemplate?: boolean
   fromProgress?: boolean
 }
 
-export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgress }: ISetEditorProps) => {
+export const SetEditor = ({ sessionID, exerciseID, setID, fromProgress }: ISetEditorProps) => {
   const navigation = useNavigation()
   const { fontScale } = useWindowDimensions()
   const checkWidth = 22 * fontScale
@@ -49,12 +48,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
 
   const { [EXERCISE_DATA]: exerciseData } = useExerciseDataStore()
 
-  const storeKey = isTemplate ? TEMPLATES : SESSIONS
-  const useStore = isTemplate ? useTemplatesStore : useSessionsStore
-  const store = useStore()
-  const sessions = (store as unknown as Record<string, unknown>)[storeKey] as ISessionProps[]
-  const { editSet, deleteSet } = store
-
+  const { sessions, editSet, deleteSet } = useSessionsStore()
   const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])
 
   const targetExercise = useMemo(() => targetSession?.exercises?.find((e: IExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
@@ -65,28 +59,29 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
   const trackingMode = exerciseSettings?.trackingMode ?? TrackingModes.Reps
   const isTimed = trackingMode === TrackingModes.Time
   const row = useMemo(
-    () => setHistory(targetSession, exerciseID, !!isTemplate, isTimed, sessions).find(({ set }) => set.id === setID),
-    [targetSession, exerciseID, isTemplate, isTimed, sessions, setID],
+    () => setHistory(targetSession, exerciseID, false, isTimed, sessions).find(({ set }) => set.id === setID),
+    [targetSession, exerciseID, isTimed, sessions, setID],
   )
   const targetSet = row?.set
   const liveSince = row?.status === 'details' ? row.liveSince : undefined
-  const duration = !isTemplate && targetSet ? getCompletedSetSeconds(targetSet) : undefined
+  const duration = targetSet ? getCompletedSetSeconds(targetSet) : undefined
 
   const rate = exerciseSettings?.bodyWeightRate
   const saved = targetSet?.bodyLoad
   const usesBody = !!saved || (targetSet?.weight === undefined && typeof rate === 'number')
   const history = useMemo(
     () =>
-      !isTemplate && useAppSettings.getState().settings.prefillNewSets && targetSession && targetExercise && targetSet
+      targetSession && targetExercise && targetSet
         ? {
             session: targetSession,
+            enabled: useAppSettings.getState().settings.prefillNewSets,
             exerciseID,
             target: targetSet,
             timed: isTimed,
             unilateral: !!exerciseSettings?.unilateral,
           }
         : undefined,
-    [isTemplate, targetSession, targetExercise, targetSet, exerciseID, isTimed, exerciseSettings],
+    [targetSession, targetExercise, targetSet, exerciseID, isTimed, exerciseSettings],
   )
   const { form, closeAfterWrite } = useEditorDraft(
     {
@@ -115,9 +110,21 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
   )
   const kind = draft.kind ?? bodyHint?.kind ?? 'only'
   const bodyLoad = usesBody ? readBodyDraft(kind, draft.body ?? bodyHint?.body, draft.amount ?? bodyHint?.amount) : undefined
+  const plan = targetSet?.prescription
+  const weights = suggestion?.weight !== undefined && draft.weight === undefined && t('setEntry.weight')
+  const reps = (bodyHint?.reps ?? suggestion?.reps) !== undefined && draft.reps === undefined && t('label.reps')
+  const adjustment = bodyHint?.kind && draft.kind === undefined && draft.amount === undefined && t('bodyweight.' + kind)
+  const byPlan = [typeof plan?.weight === 'number' && weights, typeof plan?.reps === 'number' && reps, plan?.bodyLoad && adjustment].filter(Boolean)
   const exerciseFields = [
-    bodyHint?.kind && draft.kind === undefined && draft.amount === undefined && t('bodyweight.' + kind),
-    bodyHint?.reps !== undefined && draft.reps === undefined && t('label.reps'),
+    typeof plan?.weight !== 'number' && weights,
+    typeof plan?.reps !== 'number' && reps,
+    !plan?.bodyLoad && adjustment,
+    plan?.bodyLoad &&
+      plan.bodyLoad.kind !== 'only' &&
+      Array.isArray(plan.bodyLoad.amount) &&
+      bodyHint?.amount !== undefined &&
+      draft.amount === undefined &&
+      t('plan.amount'),
   ].filter(Boolean)
   const [copied, setCopied] = useState<ICopiedMetrics>({})
   const historyTarget = useMemo(() => ({ sessionID, exerciseID, setID, start: targetSet?.start }), [sessionID, exerciseID, setID, targetSet?.start])
@@ -137,7 +144,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
   ].filter(Boolean)
   const hints = [
     copiedFields.length > 0 && t('recent.copied') + ' · ' + copiedFields.join(', '),
-    suggestion && (draft.weight === undefined || (!isTimed && draft.reps === undefined)) && t('setEntry.sameExercise'),
+    byPlan.length > 0 && t('plan.source') + ' · ' + byPlan.join(', '),
     bodyHint?.body !== undefined && draft.body === undefined && t('setEntry.sameSession') + ' · ' + t('bodyweight.body'),
     exerciseFields.length > 0 && t('setEntry.sameExercise') + ' · ' + exerciseFields.join(', '),
   ].filter(Boolean)
@@ -159,12 +166,6 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
   const editSetParams = useCallback(() => {
     if (!sessionID || !exerciseID || !setID) return
 
-    if (isTemplate) {
-      const parsed = templateSideSchema.safeParse(form.state.values.side)
-      if (!parsed.success || (isUnilateral && !parsed.data)) return alert(t('alert.selectSideForUnilateral'))
-      if (editSet(sessionID, exerciseID, setID, { side: parsed.data }) === 'success') closeAfterWrite(closeToExercise)
-      return
-    }
     if (usesBody && !bodyLoad) return alert(t('alert.fillRequired'))
     const current = suggestion
     const { weight = current?.weight ?? '', reps = bodyHint?.reps ?? current?.reps ?? '', ...formValues } = form.state.values
@@ -199,7 +200,6 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
     closeAfterWrite(closeToExercise)
   }, [
     t,
-    isTemplate,
     suggestion,
     bodyLoad,
     usesBody,
@@ -227,60 +227,51 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
   useScreenTitle(title)
   return (
     <>
-      <WorkoutPanes
-        parent={!fromProgress && <ExerciseDetail sessionID={sessionID} exerciseID={exerciseID} isTemplate={isTemplate} selectedID={setID} />}
-      >
+      <WorkoutPanes parent={!fromProgress && <ExerciseDetail sessionID={sessionID} exerciseID={exerciseID} selectedID={setID} />}>
         <EditorScrollView>
           <Text className="text-xl font-bold text-content-primary">{targetExercise?.title}</Text>
-          {!isTemplate && (
-            <View className="flex-row flex-wrap gap-x-5 mt-2">
-              <Text className="text-lg text-content-primary tabular-nums">
-                {t('label.duration')}{' '}
-                {duration === undefined ? '--' : t('units.seconds', { value: isTimed ? Math.round(duration) : Math.floor(duration) })}
+          <View className="flex-row flex-wrap gap-x-5 mt-2">
+            <Text className="text-lg text-content-primary tabular-nums">
+              {t('label.duration')}{' '}
+              {duration === undefined ? '--' : t('units.seconds', { value: isTimed ? Math.round(duration) : Math.floor(duration) })}
+            </Text>
+            {!!liveSince && (
+              <Text className="text-lg tabular-nums text-timer-rest">
+                {t('workout.rest')} {t('units.seconds', { value: timer })}
               </Text>
-              {!!liveSince && (
-                <Text className="text-lg tabular-nums text-timer-rest">
-                  {t('workout.rest')} {t('units.seconds', { value: timer })}
-                </Text>
-              )}
-            </View>
-          )}
-          {!isTemplate && targetExercise && targetSet?.end && (
+            )}
+          </View>
+          <PrescriptionText value={plan} />
+          {targetExercise && targetSet?.end && (
             <RecentResults title={targetExercise.title} target={historyTarget} timed={isTimed} body={usesBody} copy={applyHistory} />
           )}
           {isUnilateral && <SideField form={form} checkWidth={checkWidth} />}
-          {isTemplate ? (
-            !isUnilateral && <Text className="mt-4 text-content-primary">{t('bodyweight.sideOnly')}</Text>
-          ) : (
-            <>
-              {hints.length > 0 && (
-                <Text accessibilityLiveRegion="polite" className="mt-3 text-base text-content-primary">
-                  {hints.join('\n')}
-                </Text>
-              )}
-              {usesBody ? (
-                <BodyFields
-                  form={form}
-                  rate={rate}
-                  kind={kind}
-                  body={bodyHint?.body}
-                  amount={bodyHint?.amount}
-                  load={bodyLoad}
-                  change={(value) => {
-                    form.setFieldValue('kind', value)
-                    form.setFieldValue('amount', '')
-                  }}
-                />
-              ) : (
-                <MetricInput form={form} suggestion={suggestion?.weight} name="weight" required={targetSet?.weight !== null} />
-              )}
-              {!isTimed && (
-                <MetricInput form={form} name="reps" suggestion={bodyHint?.reps ?? suggestion?.reps} required={targetSet?.reps !== null} />
-              )}
-              <EffortField form={form} checkWidth={checkWidth} />
-              <Input form={form} name="comment" className="mt-5" label={t('label.comment')} multiline />
-            </>
-          )}
+          <>
+            {hints.length > 0 && (
+              <Text accessibilityLiveRegion="polite" className="mt-3 text-base text-content-primary">
+                {hints.join('\n')}
+              </Text>
+            )}
+            {usesBody ? (
+              <BodyFields
+                form={form}
+                rate={rate}
+                kind={kind}
+                body={bodyHint?.body}
+                amount={bodyHint?.amount}
+                load={bodyLoad}
+                change={(value) => {
+                  form.setFieldValue('kind', value)
+                  form.setFieldValue('amount', '')
+                }}
+              />
+            ) : (
+              <MetricInput form={form} suggestion={suggestion?.weight} name="weight" required={targetSet?.weight !== null} />
+            )}
+            {!isTimed && <MetricInput form={form} name="reps" suggestion={bodyHint?.reps ?? suggestion?.reps} required={targetSet?.reps !== null} />}
+            <EffortField form={form} checkWidth={checkWidth} />
+            <Input form={form} name="comment" className="mt-5" label={t('label.comment')} multiline />
+          </>
         </EditorScrollView>
 
         {!isKeyboardVisible && (

@@ -43,7 +43,7 @@ export const ExerciseEditorScreen = ({ route }: StaticScreenProps<TEditExerciseP
   const { form, closeAfterWrite } = useEditorDraft(
     {
       title: targetExercise?.title ?? '',
-      comment: targetExercise?.comment ?? '',
+      comment: (isTemplate ? targetExercise?.guidance : undefined) ?? targetExercise?.comment ?? '',
     },
     (v) => [targetExercise?.title ?? '', v.title.trim()],
   )
@@ -65,7 +65,8 @@ export const ExerciseEditorScreen = ({ route }: StaticScreenProps<TEditExerciseP
     if (exerciseID) {
       const changes = {
         ...(title !== targetExercise?.title && { title: title.trim() }),
-        ...(comment !== (targetExercise?.comment ?? '') && { comment: comment.trim() }),
+        ...(comment !== ((isTemplate ? targetExercise?.guidance : undefined) ?? targetExercise?.comment ?? '') &&
+          (isTemplate ? { guidance: comment.trim(), comment: undefined } : { comment: comment.trim() })),
       }
       if (editExercise(sessionID, exerciseID, changes) !== 'success') return
       closeAfterWrite(closeToSession)
@@ -73,11 +74,11 @@ export const ExerciseEditorScreen = ({ route }: StaticScreenProps<TEditExerciseP
     }
 
     const id = uuid.v4()
-    if (addExercise(sessionID, { id, title: title.trim(), comment: comment.trim() }) !== 'success') return
+    if (addExercise(sessionID, { id, title: title.trim(), [isTemplate ? 'guidance' : 'comment']: comment.trim() }) !== 'success') return
     closeAfterWrite(() => {
       navigation.replace('Exercise', { sessionID, exerciseID: id })
     })
-  }, [navigation, addExercise, closeAfterWrite, closeToSession, editExercise, form, exerciseID, sessionID, t, targetExercise])
+  }, [isTemplate, navigation, addExercise, closeAfterWrite, closeToSession, editExercise, form, exerciseID, sessionID, t, targetExercise])
 
   const remove = () => {
     if (!sessionID || !exerciseID) return
@@ -99,7 +100,7 @@ export const ExerciseEditorScreen = ({ route }: StaticScreenProps<TEditExerciseP
     <>
       <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerClassName="px-4 pb-4">
         <Input form={form} name="title" className="mt-5" label={t('label.title')} autocomplete={uniqueExerciseTitles} required />
-        <Input form={form} name="comment" className="mt-5" label={t('label.comment')} />
+        <Input form={form} name="comment" className="mt-5" label={t(isTemplate ? 'plan.instruction' : 'label.comment')} />
       </ScrollView>
 
       {!isKeyboardVisible && (

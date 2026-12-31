@@ -10,6 +10,7 @@ function copy(device: Device) {
   device.type(SOURCE, 'Draft')
   device.wait('AlphaDraft', { field: true })
   device.tap('To templates')
+  device.tap('Create template', { scrollDown: true })
   device.wait('Templates', { selected: true })
   device.type('Template or movement', 'Alpha')
   device.wait('Create session, ' + COPY)

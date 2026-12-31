@@ -6,6 +6,7 @@ import type { TWorkoutStore } from './keys'
 import { attempt } from '@/shared/attempt'
 import { bodyLoadSchema } from '@/shared/body-load'
 import { Feels, Muscles, Sides, TrackingModes } from '@/shared/constants'
+import { prescriptionSchema } from '@/shared/prescription'
 import { tensionPercentageSchema } from '@/shared/schemas'
 
 export const WORKOUT_VERSION = 3
@@ -25,6 +26,7 @@ const setSchema = z.object({
   id: z.string(),
   start: datePayload,
   end: datePayload,
+  prescription: prescriptionSchema.optional(),
   planned: z.boolean().optional(),
   bodyLoad: bodyLoadSchema.optional(),
   weight: storedMetric.optional(),
@@ -36,6 +38,7 @@ const setSchema = z.object({
 const exerciseSchema = z.object({
   id: z.string(),
   title: z.string(),
+  guidance: z.string().optional(),
   sets: z.array(setSchema).optional(),
   comment: z.string().optional(),
 })
@@ -43,6 +46,7 @@ const sessionsSchema = z.array(
   z.object({
     id: z.string(),
     title: z.string().optional(),
+    guidance: z.string().optional(),
     exercises: z.array(exerciseSchema).optional(),
     comment: z.string().optional(),
   }),
@@ -110,8 +114,8 @@ const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown) =>
     if (Object.hasOwn(set, 'bodyLoad') && (collection !== SESSIONS || set.planned || Object.hasOwn(set, 'weight'))) {
       throw new Error('Unexpected or conflicting bodyweight measurement')
     }
-    if (collection === TEMPLATES && Object.keys(set).some((field) => field !== 'id' && field !== 'side')) {
-      throw new Error('Templates contain only set positions and sides')
+    if (collection === TEMPLATES && Object.keys(set).some((field) => field !== 'id' && field !== 'side' && field !== 'prescription')) {
+      throw new Error('Templates contain only set positions and sides with optional prescriptions')
     }
   })
 }

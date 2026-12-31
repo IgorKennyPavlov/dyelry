@@ -91,7 +91,10 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
         keyboardShouldPersistTaps="handled"
         data={matches}
         ListHeaderComponent={
-          !isTemplate && !selectedID && targetExercise && next?.status !== 'running' ? <RecentResults title={targetExercise.title} /> : undefined
+          <>
+            {!!targetExercise?.guidance && <Text className="px-4 py-3 text-base text-content-primary">{targetExercise.guidance}</Text>}
+            {!isTemplate && !selectedID && targetExercise && next?.status !== 'running' && <RecentResults title={targetExercise.title} />}
+          </>
         }
         keyExtractor={(row) => row.set.id}
         ListEmptyComponent={

@@ -3,6 +3,7 @@ import { useState, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, Pressable, View } from 'react-native'
 
+import { PrescriptionText } from '../prescription-text'
 import type { IHistoryRow } from './set-history'
 import { effortTextClasses } from '../effort-styles'
 
@@ -73,6 +74,7 @@ export const SetListItem = ({ selected, row, isTimed, open, session, exerciseID 
         <Text className="text-lg font-bold text-content-primary pr-3 tabular-nums">#{number}</Text>
         <View className="flex-1">
           <Text className="text-content-primary text-base font-bold">{t(`workout.${status}`)}</Text>
+          <PrescriptionText value={set.prescription} />
           {!!metrics && <Text className="text-content-primary text-base tabular-nums">{metrics}</Text>}
           {set.bodyLoad && (
             <Text className="text-content-primary text-base tabular-nums">

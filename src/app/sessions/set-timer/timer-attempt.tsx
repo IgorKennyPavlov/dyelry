@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { timerState, formatElapsed } from './timer-state'
 
+import { PrescriptionText } from '@/app/workouts/prescription-text'
 import { useSessionNavigation } from '@/app/workouts/use-workout-navigation'
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 import { getIntervalSeconds } from '@/shared/helpers'
@@ -131,6 +132,7 @@ export const TimerAttempt = ({ sessionID, exerciseID, setID }: TTimerParams) => 
               >
                 {clock}
               </Text>
+              <PrescriptionText value={exercise?.sets?.find((s) => s.id === id)?.prescription} />
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={action}
