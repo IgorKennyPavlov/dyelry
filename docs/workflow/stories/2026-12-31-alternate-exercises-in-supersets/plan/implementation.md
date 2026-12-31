@@ -1,10 +1,10 @@
 # Alternate exercises in supersets
 
-## Explore the interaction
+## Prepare and follow rounds
 
-1. Trace the [two-round example](../README.md#example-to-explore) through the current [exercise screen](../../../../../src/app/workouts/exercise-detail/exercise-detail.tsx). Count the actions from saving one set to reaching the next idle timer. Include the first switch and any setup.
-2. Compare a direct switch with explicit grouping using the same example. Repeat with no planned sets, an extra warm-up and an unavailable station. Check whether the lifter can identify the destination, stay on the current exercise or exit without extra steps. Resolve the [open questions](../questions.md) before selecting a design.
-3. Keep the existing Session, exercise and set IDs. Check repeated exercise titles and out-of-order work. Preserve the [timer](../../../specs/2026-12-27-focus-set-timer.md), [set editor](../../../specs/2026-12-27-redesign-set-entry.md) and existing manual navigation. If grouping needs persistence, define copy, removal, restart and backup behavior before changing storage.
+1. Trace the [two-round example](../README.md#example-to-explore) through the [shared sequence](../../2026-12-31-compose-workouts-from-templates/README.md). Compare the actions between the current [exercise screen](../../../../../src/app/workouts/exercise-detail/exercise-detail.tsx) and the next idle timer with a prepared round. Include setup and both Stop preferences.
+2. Use the existing Session, Exercise and set IDs. Save measured times before suggesting the next Exercise. Keep the [timer](../../../specs/2026-12-27-focus-set-timer.md) and ordinary navigation available. Defer [set details](../../../specs/2026-12-27-redesign-set-entry.md) to the end of a round. Preserve grouping in history and backups independently of the source Template.
+3. Resolve the [open questions](../questions.md) with an extra warm-up, unequal set counts and an unavailable station. Include repeated Movement names and a superset of two drop sets. Check that the lifter can identify the next set, deviate from the order and recover pending results.
 
 ## Verification direction
 

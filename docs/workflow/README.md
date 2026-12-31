@@ -29,10 +29,13 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 
 ## Active stories
 
-- [Record drop sets](stories/2026-12-31-record-drop-sets/README.md) explores recording successive loads and reps for one exercise without filling out a form between drops. [Open questions](stories/2026-12-31-record-drop-sets/questions.md)
-- [Alternate exercises in supersets](stories/2026-12-31-alternate-exercises-in-supersets/README.md) explores switching between exercises during a Session while keeping each set in its own exercise history. [Open questions](stories/2026-12-31-alternate-exercises-in-supersets/questions.md)
+- [Introduce Movements](stories/2026-12-31-introduce-movements/README.md) brings saved names and titles from workouts together in Library and autocomplete. [Implementation plan](stories/2026-12-31-introduce-movements/plan/implementation.md)
+- [Protect changes to Movement settings](stories/2026-12-31-protect-movement-settings/README.md) previews effects on recorded data before editing or removing a configuration. [Implementation plan](stories/2026-12-31-protect-movement-settings/plan/implementation.md)
+- [Rename and merge Movements](stories/2026-12-31-rename-and-merge-exercises/README.md) covers profile-wide name changes and comparing both original configurations while editing the result. [Implementation plan](stories/2026-12-31-rename-and-merge-exercises/plan/implementation.md)
 - [Explain the set effort scale](stories/2026-12-31-explain-set-effort/README.md) adds an optional guide beside Feels with examples for reps, heavy singles and doubles, and timed holds.
-- [Rename and merge exercises](stories/2026-12-31-rename-and-merge-exercises/README.md) covers profile-wide title changes and the Exercise Data comparison needed for program import. [Open questions](stories/2026-12-31-rename-and-merge-exercises/questions.md)
+- [Compose workouts from Templates](stories/2026-12-31-compose-workouts-from-templates/README.md) explores reusable sequences, entering details during rest and grouping sets in history. [Suggested order](stories/2026-12-31-compose-workouts-from-templates/plan/implementation.md#suggested-order) | [Open questions](stories/2026-12-31-compose-workouts-from-templates/questions.md)
+- [Record drop sets](stories/2026-12-31-record-drop-sets/README.md) groups separately timed sets of one Exercise and defers entry until after the last drop. [Open questions](stories/2026-12-31-record-drop-sets/questions.md)
+- [Alternate exercises in supersets](stories/2026-12-31-alternate-exercises-in-supersets/README.md) uses the same sequence across Exercises and keeps round context in history. [Open questions](stories/2026-12-31-alternate-exercises-in-supersets/questions.md)
 - [Share and follow training programs](stories/2026-12-28-share-training-programs/README.md) covers a portable program format, self-paced steps in Library, creating Sessions and keeping prescriptions alongside results. [Implementation plan](stories/2026-12-28-share-training-programs/plan/implementation.md)
 - [Control the set timer by voice](stories/2026-12-07-control-set-timer-by-voice/README.md) covers hands-free GO and STOP, stop timing, and gym testing.
 

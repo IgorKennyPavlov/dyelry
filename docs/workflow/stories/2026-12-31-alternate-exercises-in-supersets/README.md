@@ -8,9 +8,9 @@ I can already log a bench press, a row, another bench press and another row. Eac
 
 ## Example to explore
 
-After saving bench press set 1, I can see "Cable row - Set 1" and get there directly. After the first set of rows, the next suggestion is "Bench press - Set 2". If the cable station is busy, I can stay on bench press or choose another exercise. A suggestion alone never starts a timer or records a set.
+Prepare two rounds of bench press and cable row using a [Template sequence](../2026-12-31-compose-workouts-from-templates/README.md). After stopping bench press set 1, I see "Cable row - Set 1". I can switch stations and tap Start without typing. I enter both sets' results during the rest after rows. The next suggestion is "Bench press - Set 2". If the cable station is busy, I can stay on bench press or choose another exercise. A suggestion alone never starts a timer or records a set.
 
-Try this in a spontaneous Session as well as a planned workout. The example illustrates the interaction. How to choose the exercises and whether to save the pairing are [open questions](questions.md).
+Keep each set under its own Exercise. Show the superset and round in history so I can see which sets went together, including a round containing [drop sets](../2026-12-31-record-drop-sets/README.md). Ordinary warm-ups stay outside the group. Preserve this context after editing or deleting the source Template.
 
 ## Rest between sets
 
@@ -21,7 +21,7 @@ A [program](../2026-12-28-share-training-programs/README.md#rest-between-sets) c
 ## Acceptance direction
 
 - Make repeated switches easier than returning to the Session list each time. Keep the next exercise and set identifiable before Start, even on a narrow phone.
-- Record two rounds of bench press and rows. Each exercise retains its own two sets, their timing and results. Progress counts each recorded set once.
+- Record two rounds of bench press and rows. Each Exercise retains its own two sets, their timing and results. Progress counts four performed sets, with the usual workload calculations.
 - Let the lifter deviate from the suggestion without losing work, fabricating skipped sets or starting a timer. Preserve ordinary single-exercise use.
 - Verify the rest example above. Switching screens and a failed Start leave the interval intact. A successful Start ends it once and cancels any outstanding cue.
 

@@ -21,7 +21,7 @@ Give the program a required `title` and an ordered `steps` array. Each step cont
 
 Write out every workout, exercise and set in order. Three identical sets mean three array entries. If a workout recurs in week 2, include it again in full. Generators can expand their own repeats before export. Version 1 has no repeat counts or references to reusable workouts.
 
-Each occurrence is independent, even when two entries have identical titles and contents. DYELry assigns local IDs on import. Authors do not supply occurrence IDs. Editing the second workout leaves the first intact. Occurrences with the same exercise title share the profile's [Exercise Data](#exercise-data-and-conflicts).
+Each occurrence is independent, even when two entries have identical titles and contents. DYELry assigns local IDs on import. Authors do not supply occurrence IDs. Editing the second workout leaves the first intact. Occurrences with the same exercise title share the profile's [Movement settings](#exercise-data-and-conflicts).
 
 Publish a JSON Schema and example files for every released version. Keep reading older released versions using their own rules. Reject unsupported newer versions with a clear explanation. Reject unknown fields at any level and identify their location so authors can correct mistakes before trying again.
 
@@ -29,7 +29,7 @@ Publish a JSON Schema and example files for every released version. Keep reading
 
 **Profile > Import** and **Library > Programs > Import** open the same picker. The file's format selects the preview, even if the file was renamed. A backup goes straight to the existing [restore preview](../../specs/2026-12-28-back-up-profile-preferences.md#import-preview) from either shortcut.
 
-For a program, preview the destination profile, title, supplied metadata, estimated duration when known, workout and exercise counts and individual workouts. Show any changes to Exercise Data before confirmation. Cancel without writing anything.
+For a program, preview the destination profile, title, supplied metadata, estimated duration when known, workout and exercise counts and individual workouts. Show any changes to Movement settings before confirmation. Cancel without writing anything.
 
 Import adds a new, editable program to the profile. Next starts at the first step and all Taken marks are clear. If the title is in use, offer **Import as a copy** with the first available numeric suffix, such as "Strength Foundation (2)", or **Cancel**. A different title creates a separate program even if its contents are identical.
 
@@ -37,11 +37,13 @@ A revised file follows the same rules. The lifter can inspect both editions, set
 
 ## Exercise Data and conflicts
 
-An exact saved exercise title identifies a movement in the profile. "Bench press" and "Жим штанги лёжа" remain separate. Keep the author's text as supplied. Skip fuzzy matching, translation, global movement IDs, mapping screens and remembered aliases.
+Exercise Data stores Movement settings. Use the [exact Movement name](../2026-12-31-introduce-movements/README.md#what-a-movement-represents) in this profile. "Bench press" and "Жим штанги лёжа" remain separate. Keep the author's text as supplied. Skip fuzzy matching, translation, global movement IDs, mapping screens and remembered aliases.
 
-The author may include one `exerciseData` entry per distinct title. A movement using the defaults (Reps, bilateral, ordinary weight) needs no definition. A timed hold, an explicit side or a structured bodyweight prescription requires the corresponding tracking mode, unilateral flag or bodyweight percentage in the file. Combine the settings when several apply. Muscle shares and tension percentages are optional.
+The public field for Movement settings remains `exerciseData`. The author may include one entry per distinct title. A movement using the defaults (Reps, bilateral, ordinary weight) needs no definition. A timed hold, an explicit side or a structured bodyweight prescription requires the corresponding tracking mode, unilateral flag or bodyweight percentage in the file. Combine the settings when several apply. Muscle shares and tension percentages are optional.
 
 Validate the file independently of the recipient's Library. For example, a 45-second Dead hang requires explicit Time tracking even if this lifter already uses Time. Version 1 never guesses settings from a set. A measured duration on a recorded rep set remains part of its history.
+
+A name-only Library entry counts as unconfigured. A deliberately saved default counts as configured. Include both when checking whether a name is taken.
 
 | What the profile and file contain | Import behavior |
 | --- | --- |
@@ -51,10 +53,10 @@ Validate the file independently of the recipient's Library. For example, a 45-se
 | Only muscle shares or tension differ | Keep local settings by default. Offer review without blocking import. |
 | Tracking mode, unilateral status or bodyweight settings conflict | Require an explicit decision before import. |
 
-Reuse the comparison from [Rename and merge exercises](../2026-12-31-rename-and-merge-exercises/README.md). Show both configurations and highlight the differences. Explain when adding or changing settings could change historical Progress, even for a previously unconfigured title.
+Reuse the comparison from [Rename and merge Movements](../2026-12-31-rename-and-merge-exercises/README.md). Show both configurations and highlight the differences. Explain when adding or changing settings could change historical Progress, even for a previously unconfigured title.
 
 - **Keep mine** retains the local definition. Check that it supports the prescription before proceeding. For example, a Reps setting cannot accept a timed hold.
-- **Use author's** applies the incoming definition after explicit approval. Keep existing [bodyweight conversion safeguards](../../specs/2026-12-28-configure-bodyweight-exercises.md#turning-off-bodyweight-tracking).
+- **Use author's** applies the incoming definition after explicit approval. Use the same [preview and confirmation](../2026-12-31-protect-movement-settings/README.md) as an ordinary settings edit, including any conversions or field removals.
 - **Keep both** suggests the first unused name such as "Bench press (2)". Let the lifter edit it. Use the separate name for every occurrence of that movement in this import only. Both names can stay indefinitely or be merged later.
 
 ## Sharing and backup
@@ -70,7 +72,7 @@ Keep Sessions and Exercise Data independently selectable in [backup and restore]
 
 ## Choosing a workout
 
-**Library** gains a third section beside Templates and Exercises. Search Programs by title, author or contained exercise. Sort by name or most recently used. Show each program's title, workout count and next step number and name, or **End of program**. Omit completion percentages. Include program exercises in [Library > Exercises](../../specs/2026-12-27-search-workout-library.md#exercises) immediately, before anyone creates a Session.
+**Library** gains a third section beside Templates and Movements. Search Programs by title, author or contained exercise. Sort by name or most recently used. Show each program's title, workout count and next step number and name, or **End of program**. Omit completion percentages. Include the exercise names from every Program step in [Library > Movements and autocomplete](../2026-12-31-introduce-movements/README.md#library-and-recording) immediately, including untaken steps. Deleting a Program drops a name only if no references or independently saved definition remain.
 
 Open a program in Library to browse all steps. Its menu offers Edit program, Share program, Return to first step, Clear taken marks and Delete program. Confirm clearing all marks and deleting a program. Explain that recorded Sessions survive deletion.
 
@@ -253,7 +255,7 @@ The previous workout remains available with **Prefill from history** off. Expand
 
 ### Choosing and repeating workouts
 
-- Find an imported movement in Exercises before training. Try all three ways to add a Session. Verify the picker row, separate list button, All steps and both entry points at End of program.
+- Find an imported title in Movements and autocomplete before training. Try all three ways to add a Session. Verify the picker row, separate list button, All steps and both entry points at End of program.
 - In a 96-step program, mark step 32 Taken and Next. Search by exercise, filter for Untaken and jump back to 32. Verify the original order, visible checkbox and Next label, correct rest separators and unchanged marks.
 - Keep two programs side by side, one with rest guidance and one without. Taking a step in one creates exactly one Session and leaves the other program unchanged. Preview, cancellation and a failed creation leave both the list and program state untouched.
 - Check the seven-day example above. Remove the explicit zero and verify that the estimate disappears, the other two recommendations remain visible and every step remains selectable.

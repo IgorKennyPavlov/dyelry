@@ -8,7 +8,7 @@ I can log each stage as a separate set today. That means stopping the [timer](..
 
 ## Example to explore
 
-I start bench press at 80 kg, reduce the weight twice and stop after the last rep.
+After three ordinary sets I finish bench press with a prepared drop set. I reduce the weight twice.
 
 | Stage | Weight | Reps |
 | --- | --- | --- |
@@ -16,14 +16,14 @@ I start bench press at 80 kg, reduce the weight twice and stop after the last re
 | 2 | 60 kg | 6 |
 | 3 | 40 kg | 10 |
 
-Try this both with the drops planned and with the decision made during an ordinary set. Compare marking a drop with one tap against entering all three stages after Stop. The latter captures only the overall duration. Neither approach requires typing between stages.
+Use the [Template sequence](../2026-12-31-compose-workouts-from-templates/README.md#timing-and-history) to prepare three ordinary sets as one drop set. Stop each stage, change the weight during rest and start the next stage explicitly. Enter the actual results together after the last Stop. The usual confirmation preference applies. A single timed interval cannot supply three measured durations.
 
-The [questions](questions.md) cover timing, counting and editing. This story covers ordinary Sessions independently of [training programs](../2026-12-28-share-training-programs/README.md#guidance-in-comments). [Supersets](../2026-12-31-alternate-exercises-in-supersets/README.md) deal with switching exercises.
+Show one expandable drop set after the three ordinary sets in history. Keep the individual times and results inside it. Progress and weekly targets count all six performed sets using the usual rules. [Supersets](../2026-12-31-alternate-exercises-in-supersets/README.md) can reuse the sequence across Exercises.
 
 ## Acceptance direction
 
-- Log the example without completing the ordinary Stop, confirm, edit and Save sequence between drops. Keep the final Stop easy to reach.
-- Reopen the Session and recover the three loads and rep counts in order. The example totals 24 reps and 1,400 kg-reps. Count each contribution once.
+- Log all three stages with Start and Stop for each and no typing between drops. Verify that the time changing weights is rest.
+- Reopen the Session and recover the three loads and rep counts in order. The three drop stages alone total 24 reps and 1,400 kg-reps. Count each contribution once.
 - Preserve measured times when correcting a weight or rep count. Never invent timestamps for unmarked drops.
 - Allow an early finish without recording unperformed stages. Preserve the ordinary set flow for someone who never uses drop sets.
 
