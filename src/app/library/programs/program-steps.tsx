@@ -2,11 +2,12 @@ import { type StaticScreenProps } from '@react-navigation/native'
 import type { ComponentRef } from 'react'
 import { useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, ScrollView, Pressable, View } from 'react-native'
+import { Text, ScrollView, Pressable, View, type LayoutRectangle } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { ProgramMenu } from './program-menu'
 import { ProgramSummary } from './program-summary'
+import { stepOffset } from './step-offset'
 import { useProgram, type TProgramParams } from './use-program'
 
 import { useRootNavigation } from '@/app/use-root-navigation'
@@ -25,7 +26,8 @@ export const ProgramSteps = ({ route }: StaticScreenProps<TProgramParams>) => {
   const [filters, filtering] = useState(false)
   const [open, show] = useState(false)
   const list = useRef<ComponentRef<typeof ScrollView>>(null)
-  const y = useRef(new Map<number, number>())
+  const rows = useRef(new Map<number, LayoutRectangle>())
+  const viewport = useRef(0)
   const jump = useRef(true)
   if (!p) return null
   const filtered = !!query.trim() || filter !== 'allFilter'
@@ -37,12 +39,13 @@ export const ProgramSteps = ({ route }: StaticScreenProps<TProgramParams>) => {
     })
   const scroll = () => {
     if (!jump.current || filtered) return
+    if (!viewport.current || !rows.current.has(p.steps.length - 1)) return
     if (p.next === null) list.current?.scrollToEnd({ animated: false })
-    else if (p.next > 2) {
-      const pos = y.current.get(p.next - 2)
-      if (pos === undefined) return
-      list.current?.scrollTo({ y: pos, animated: false })
-    } else list.current?.scrollTo({ y: 0, animated: false })
+    else {
+      const y = stepOffset(rows.current, p.next, viewport.current)
+      if (y === undefined) return
+      list.current?.scrollTo({ y, animated: false })
+    }
     jump.current = false
   }
   return (
@@ -58,7 +61,16 @@ export const ProgramSteps = ({ route }: StaticScreenProps<TProgramParams>) => {
           <ActionIcon name="ellipsis-horizontal" size={25} />
         </Pressable>
       </View>
-      <ScrollView ref={list} onContentSizeChange={scroll} keyboardShouldPersistTaps="handled" contentContainerClassName="px-4 pb-5 gap-3">
+      <ScrollView
+        ref={list}
+        onLayout={(event) => {
+          viewport.current = event.nativeEvent.layout.height
+          scroll()
+        }}
+        onContentSizeChange={scroll}
+        keyboardShouldPersistTaps="handled"
+        contentContainerClassName="px-4 pb-5 gap-3"
+      >
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: about }}
@@ -105,8 +117,9 @@ export const ProgramSteps = ({ route }: StaticScreenProps<TProgramParams>) => {
           <View
             key={s.id}
             onLayout={(event) => {
-              y.current.set(i, event.nativeEvent.layout.y)
-              if (!filtered && i === p.steps.length - 1) scroll()
+              if (filtered) return
+              rows.current.set(i, event.nativeEvent.layout)
+              if (i === p.steps.length - 1 || i === p.next) scroll()
             }}
           >
             <View
