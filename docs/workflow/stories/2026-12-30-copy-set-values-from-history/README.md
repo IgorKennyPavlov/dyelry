@@ -4,7 +4,7 @@ Last time I benched 40 kg x 12, 60 kg x 10, 80 kg x 8, 80 kg x 7 and 60 kg x 10.
 
 ## See previous results
 
-Before Start, offer a compact, read-only list on the Exercise screen. Show up to ten earlier recorded sets of the same [Movement](../2026-12-31-introduce-movements/README.md) in this profile, newest first. Use one plain list across Sessions, repeated Exercises and sides. Show the date, side where relevant and available results. No groups, filters, search or further pages. Hide an empty list and keep it off the running timer. Browsing before Start never prepares a draft.
+Before Start, offer a compact, read-only list on the Exercise screen. Show up to ten earlier recorded sets of the same [Movement](../../tasks/2026-12-31-introduce-movements.md) in this profile, newest first. Use one plain list across Sessions, repeated Exercises and sides. Show the date, side where relevant and available results. No groups, filters, search or further pages. Hide an empty list and keep it off the running timer. Browsing before Start never prepares a draft.
 
 ## Copy deliberately
 

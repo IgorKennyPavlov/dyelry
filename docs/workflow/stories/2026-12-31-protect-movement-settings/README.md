@@ -2,7 +2,7 @@
 
 I can change how I track a Movement or remove its settings. Before I save, I want to know which results will change, which details will disappear and what I can recover.
 
-Start in the [Movement editor](../2026-12-31-introduce-movements/README.md#removing-a-saved-movement). The same review applies to a [merge](../2026-12-31-rename-and-merge-exercises/README.md) and to [Program import](../2026-12-28-share-training-programs/README.md#exercise-data-and-conflicts) when settings change. Removing a configuration means reviewing the return to Reps, bilateral tracking, ordinary weight and no muscle assignments. Removing a name-only save has no effect on recorded fields.
+Start in the [Movement editor](../../tasks/2026-12-31-introduce-movements.md#removing-a-saved-movement). The same review applies to a [merge](../2026-12-31-rename-and-merge-exercises/README.md) and to [Program import](../2026-12-28-share-training-programs/README.md#exercise-data-and-conflicts) when settings change. Removing a configuration means reviewing the return to Reps, bilateral tracking, ordinary weight and no muscle assignments. Removing a name-only save has no effect on recorded fields.
 
 ## Consequences for recorded data
 

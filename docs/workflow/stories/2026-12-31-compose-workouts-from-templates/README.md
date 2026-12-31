@@ -6,7 +6,7 @@ I want to prepare part of a workout once, add it to a Session and get through th
 
 Keep **From template** in the [Add session design](../2026-12-28-share-training-programs/README.md#choosing-a-workout). A Template can be as simple as a list of Exercises. It can also use the same optional [targets as Programs](../2026-12-28-share-training-programs/README.md#set-targets), including weight or bodyweight adjustment, reps or duration, side, effort, rest and instructions. A target never counts as a result.
 
-Insert a Template into an existing Session or another Template by appending an independent copy of its contents. Preserve order, prescriptions, instructions, result entry points, groups and each sequence's boundaries. Give copied Exercises and sets fresh occurrence IDs. Reuse [Movements](../2026-12-31-introduce-movements/README.md) by exact name. Allow repeated insertion. No nested Template or live reference remains. Editing or deleting the original leaves copies and history intact.
+Insert a Template into an existing Session or another Template by appending an independent copy of its contents. Preserve order, prescriptions, instructions, result entry points, groups and each sequence's boundaries. Give copied Exercises and sets fresh occurrence IDs. Reuse [Movements](../../tasks/2026-12-31-introduce-movements.md) by exact name. Allow repeated insertion. No nested Template or live reference remains. Editing or deleting the original leaves copies and history intact.
 
 ## Independent sequences
 

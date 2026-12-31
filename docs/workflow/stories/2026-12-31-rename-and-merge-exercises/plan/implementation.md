@@ -1,6 +1,6 @@
 # Rename and merge Movements
 
-Start after [Movement identity](../../2026-12-31-introduce-movements/README.md) and the [shared review](../../2026-12-31-protect-movement-settings/plan/implementation.md).
+Start after [Movement identity](../../../tasks/2026-12-31-introduce-movements.md) and the [shared review](../../2026-12-31-protect-movement-settings/plan/implementation.md).
 
 ## Add rename and merge
 

@@ -37,7 +37,7 @@ Deliver these nine stories in order. Each story has a plan and acceptance exampl
 
 | Order | Story | What the next work can reuse |
 | --- | --- | --- |
-| 1 | [Introduce Movements](stories/2026-12-31-introduce-movements/README.md) | One set of names for Library, workout entry and saved definitions. |
+| 1 | [Introduce Movements](tasks/2026-12-31-introduce-movements.md) | One set of names for Library, workout entry and saved definitions. |
 | 2 | [Protect changes to Movement settings](stories/2026-12-31-protect-movement-settings/README.md) | Preview actual effects, offer backup and confirm losses before applying changes. |
 | 3 | [Rename and merge Movements](stories/2026-12-31-rename-and-merge-exercises/README.md) | Compare both configurations and protect existing history. Reuse the comparison during Program import. |
 | 4 | [Explain the set effort scale](stories/2026-12-31-explain-set-effort/README.md) | Keep five ratings and offer examples in the ordinary editor. |

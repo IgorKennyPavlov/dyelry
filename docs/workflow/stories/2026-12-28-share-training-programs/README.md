@@ -43,7 +43,7 @@ A revised file follows the same rules. The lifter can inspect both editions, set
 
 ## Exercise Data and conflicts
 
-Exercise Data stores Movement settings. Use the [exact Movement name](../2026-12-31-introduce-movements/README.md#what-a-movement-represents) in this profile. "Bench press" and "Жим штанги лёжа" remain separate. Keep the author's text as supplied. Skip fuzzy matching, translation, global movement IDs, mapping screens and remembered aliases.
+Exercise Data stores Movement settings. Use the [exact Movement name](../../tasks/2026-12-31-introduce-movements.md#what-a-movement-represents) in this profile. "Bench press" and "Жим штанги лёжа" remain separate. Keep the author's text as supplied. Skip fuzzy matching, translation, global movement IDs, mapping screens and remembered aliases.
 
 The public field for Movement settings remains `exerciseData`. The author may include one entry per distinct title. A movement using the defaults (Reps, bilateral, ordinary weight) needs no definition. A timed hold, an explicit side or a structured bodyweight prescription requires the corresponding tracking mode, unilateral flag or bodyweight percentage in the file. Combine the settings when several apply. Muscle shares and tension percentages are optional.
 
@@ -78,7 +78,7 @@ Keep Sessions and Exercise Data independently selectable in [backup and restore]
 
 ## Choosing a workout
 
-**Library** gains a third section beside Templates and Movements. Search Programs by title, author or contained exercise. Sort by name or most recently used. Show each program's title, workout count and next step number and name, or **End of program**. Omit completion percentages. Include the exercise names from every Program step in [Library > Movements and autocomplete](../2026-12-31-introduce-movements/README.md#library-and-recording) immediately, including untaken steps. Deleting a Program drops a name only if no references or independently saved definition remain.
+**Library** gains a third section beside Templates and Movements. Search Programs by title, author or contained exercise. Sort by name or most recently used. Show each program's title, workout count and next step number and name, or **End of program**. Omit completion percentages. Include the exercise names from every Program step in [Library > Movements and autocomplete](../../tasks/2026-12-31-introduce-movements.md#library-and-recording) immediately, including untaken steps. Deleting a Program drops a name only if no references or independently saved definition remain.
 
 Open a program in Library to browse all steps. Its menu offers Edit program, Share program, Return to first step, Clear taken marks and Delete program. Confirm clearing all marks and deleting a program. Explain that recorded Sessions survive deletion.
 
