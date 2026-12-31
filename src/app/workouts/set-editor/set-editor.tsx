@@ -1,4 +1,4 @@
-import { useFocusEffect, useNavigation } from '@react-navigation/native'
+import { useFocusEffect } from '@react-navigation/native'
 import { useStore as useFormState } from '@tanstack/react-form'
 import { useCallback, useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,20 +7,23 @@ import { Text, View, useWindowDimensions } from 'react-native'
 import { PrescriptionText } from '../prescription-text'
 import { RecentResults } from '../recent-results'
 import type { ICopiedMetrics } from '../recent-sets'
+import { useSessionNavigation } from '../use-workout-navigation'
 import { readBodyDraft } from './body-draft'
 import { BodyFields } from './body-fields'
 import { EffortField } from './effort-field'
 import { MetricInput } from './metric-input'
-import { SideField } from './side-field'
 import { ExerciseDetail } from '../exercise-detail/exercise-detail'
 import { setHistory } from '../exercise-detail/set-history'
 import { WorkoutPanes } from '../workout-panes'
 import type { TSetParams } from './set-params'
 import { suggestBodySet, suggestSet } from './set-prefill'
+import { SideField } from './side-field'
+import { ChangeButton } from '../sequences/change-button'
+import { reviewPosition } from '../sequences/follow'
+import { ResultNavigation } from '../sequences/result-navigation'
 
 import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/shared/components/action-button'
-import { DeleteButton } from '@/shared/components/delete-button'
 import { EditorScrollView } from '@/shared/components/forms/editor-scroll-view'
 import { Input } from '@/shared/components/forms/input'
 import { Feels, TrackingModes } from '@/shared/constants'
@@ -39,8 +42,8 @@ interface ISetEditorProps extends TSetParams {
   fromProgress?: boolean
 }
 
-export const SetEditor = ({ sessionID, exerciseID, setID, fromProgress }: ISetEditorProps) => {
-  const navigation = useNavigation()
+export const SetEditor = ({ sessionID, exerciseID, setID, guided, fromProgress }: ISetEditorProps) => {
+  const navigation = useSessionNavigation()
   const { fontScale } = useWindowDimensions()
   const checkWidth = 22 * fontScale
   const { t } = useTranslation()
@@ -149,6 +152,8 @@ export const SetEditor = ({ sessionID, exerciseID, setID, fromProgress }: ISetEd
     exerciseFields.length > 0 && t('setEntry.sameExercise') + ' · ' + exerciseFields.join(', '),
   ].filter(Boolean)
 
+  const review = reviewPosition(targetSession, { exerciseID, setID }, exerciseData)
+  const following = guided ? review?.remaining[0] : undefined
   const closeToExercise = navigation.goBack
 
   useFocusEffect(
@@ -197,8 +202,16 @@ export const SetEditor = ({ sessionID, exerciseID, setID, fromProgress }: ISetEd
 
     if (editSet(sessionID, exerciseID, setID, updatedSet) !== 'success') return
 
-    closeAfterWrite(closeToExercise)
+    closeAfterWrite(() => {
+      if (following) navigation.replace('EditSet', { sessionID, exerciseID: following.exerciseID, setID: following.setID, guided: true })
+      else if (guided && review?.next) navigation.replace('RunSequence', { sessionID, sequenceID: review.seq.id })
+      else closeToExercise()
+    })
   }, [
+    guided,
+    following,
+    review,
+    navigation,
     t,
     suggestion,
     bodyLoad,
@@ -216,9 +229,9 @@ export const SetEditor = ({ sessionID, exerciseID, setID, fromProgress }: ISetEd
     isTimed,
   ])
 
-  const remove = () => {
+  const remove = (dissolve: string[]) => {
     if (!sessionID || !exerciseID || !setID) return
-    if (deleteSet(sessionID, exerciseID, setID) === 'success') closeAfterWrite(closeToExercise)
+    if (deleteSet(sessionID, exerciseID, setID, dissolve) === 'success') closeAfterWrite(closeToExercise)
   }
 
   const number = (targetExercise?.sets?.findIndex((set) => set.id === setID) ?? -1) + 1
@@ -229,6 +242,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, fromProgress }: ISetEd
     <>
       <WorkoutPanes parent={!fromProgress && <ExerciseDetail sessionID={sessionID} exerciseID={exerciseID} selectedID={setID} />}>
         <EditorScrollView>
+          {!fromProgress && review && <ResultNavigation review={review} sessionID={sessionID} guided={guided} />}
           <Text className="text-xl font-bold text-content-primary">{targetExercise?.title}</Text>
           <View className="flex-row flex-wrap gap-x-5 mt-2">
             <Text className="text-lg text-content-primary tabular-nums">
@@ -276,8 +290,8 @@ export const SetEditor = ({ sessionID, exerciseID, setID, fromProgress }: ISetEd
 
         {!isKeyboardVisible && (
           <View className="flex-row">
-            <ActionButton fillRow title={t('action.saveSet')} icon="checkmark" onPress={editSetParams} />
-            <DeleteButton fillRow title={t('action.deleteSet')} onConfirm={remove} />
+            <ActionButton fillRow title={t(following ? 'sequence.saveNext' : 'action.saveSet')} icon="checkmark" onPress={editSetParams} />
+            <ChangeButton workout={targetSession} remove={{ exerciseID, setID }} fillRow title={t('action.deleteSet')} onConfirm={remove} />
           </View>
         )}
       </WorkoutPanes>

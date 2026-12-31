@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { HeaderBackButton } from '@react-navigation/elements'
 import { useFocusEffect } from '@react-navigation/native'
 import { uuid } from 'expo-modules-core'
+import type { ReactNode } from 'react'
 import { useCallback, useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, View, Alert, AppState, Pressable, ScrollView, useWindowDimensions } from 'react-native'
@@ -14,6 +15,7 @@ import { useSessionNavigation } from '@/app/workouts/use-workout-navigation'
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 import { getIntervalSeconds } from '@/shared/helpers'
 import type { ISessionProps } from '@/shared/types'
+import { useAppSettings } from '@/store/app-settings'
 import { SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/sessions-store'
 
@@ -25,7 +27,12 @@ export type TTimerParams = {
 
 const elapsed = (start?: Date) => (start ? Math.max(0, getIntervalSeconds(new Date(), start)) : 0)
 
-export const TimerAttempt = ({ sessionID, exerciseID, setID }: TTimerParams) => {
+interface IAttempt extends TTimerParams {
+  onStop?: () => void
+  before?: ReactNode
+  below?: ReactNode
+}
+export const TimerAttempt = ({ sessionID, exerciseID, setID, onStop, before, below }: IAttempt) => {
   const { t } = useTranslation()
   const { colors } = useAppAppearance()
   const navigation = useSessionNavigation()
@@ -86,11 +93,13 @@ export const TimerAttempt = ({ sessionID, exerciseID, setID }: TTimerParams) => 
     cancel()
     if (!navigation.isFocused() || !id || !start || Number(currentTarget()?.start) !== Number(start)) return
     if (useSessionsStore.getState().editSet(sessionID, exerciseID, id, { end: new Date() }) !== 'success') return
+    if (onStop) return onStop()
     navigation.replace('EditSet', { sessionID, exerciseID, setID: id })
   }
   const stop = () => {
     if (pending.current || !navigation.isFocused() || !start || Number(currentTarget()?.start) !== Number(start)) return
     pending.current = true
+    if (useAppSettings.getState().settings.confirmStop === false) return finish()
     Alert.alert(
       t('alert.finishingSet.title'),
       t('areYouSure'),
@@ -123,6 +132,7 @@ export const TimerAttempt = ({ sessionID, exerciseID, setID }: TTimerParams) => 
         <ScrollView contentContainerClassName="grow items-center justify-center px-4 py-3">
           {target ? (
             <View className="w-full max-w-[560px] items-center">
+              {before}
               <Text className="text-xl font-semibold text-content-primary">{t('setTimer.elapsed')}</Text>
               <Text
                 numberOfLines={1}
@@ -142,6 +152,7 @@ export const TimerAttempt = ({ sessionID, exerciseID, setID }: TTimerParams) => 
                 <Ionicons name={start ? 'stop' : 'play'} size={32} accessible={false} className="!text-action-inverse" />
                 <Text className="shrink text-center text-3xl font-bold text-action-inverse">{action}</Text>
               </Pressable>
+              {!start && below}
             </View>
           ) : (
             <Text className="text-xl text-content-primary">{t('setTimer.unavailable')}</Text>

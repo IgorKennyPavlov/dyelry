@@ -4,13 +4,13 @@ import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, ScrollView } from 'react-native'
 
+import { ChangeButton } from '../sequences/change-button'
 import { useWorkoutNavigation } from '../use-workout-navigation'
 import { useIsTemplate } from '../workout-browse-provider'
 
 import { useMovementNames } from '@/app/use-movement-names'
 import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/shared/components/action-button'
-import { DeleteButton } from '@/shared/components/delete-button'
 import { Input } from '@/shared/components/forms/input'
 import { useEditorDraft } from '@/shared/hooks/use-editor-draft'
 import { useKeyboard } from '@/shared/hooks/use-keyboard'
@@ -80,9 +80,9 @@ export const ExerciseEditorScreen = ({ route }: StaticScreenProps<TEditExerciseP
     })
   }, [isTemplate, navigation, addExercise, closeAfterWrite, closeToSession, editExercise, form, exerciseID, sessionID, t, targetExercise])
 
-  const remove = () => {
+  const remove = (dissolve: string[]) => {
     if (!sessionID || !exerciseID) return
-    if (deleteExercise(sessionID, exerciseID) === 'success') closeAfterWrite(closeToSession)
+    if (deleteExercise(sessionID, exerciseID, dissolve) === 'success') closeAfterWrite(closeToSession)
   }
 
   const title = useMemo(() => {
@@ -111,7 +111,9 @@ export const ExerciseEditorScreen = ({ route }: StaticScreenProps<TEditExerciseP
             title={targetExercise ? t('action.updateExercise') : t('action.addExercise')}
             onPress={saveExercise}
           />
-          {targetExercise && <DeleteButton fillRow title={t('action.deleteExercise')} onConfirm={remove} />}
+          {targetExercise && (
+            <ChangeButton workout={targetSession} remove={{ exerciseID }} fillRow title={t('action.deleteExercise')} onConfirm={remove} />
+          )}
         </View>
       )}
     </>

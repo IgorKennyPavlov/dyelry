@@ -16,6 +16,7 @@ import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/shared/components/action-button'
 import { TrackingModes } from '@/shared/constants'
 import { configuration } from '@/shared/movements'
+import { inSequence } from '@/shared/sequences'
 import type { ISessionProps, IExerciseProps } from '@/shared/types'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
 import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '@/store/keys'
@@ -71,6 +72,11 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
   const open = (row: IHistoryRow) => {
     if (selectedID === row.set.id) return
     const params = { sessionID, exerciseID, setID: row.set.id }
+    const seq = targetSession && inSequence(targetSession, params)
+    if (!isTemplate && seq && !row.set.end) {
+      navigation.push('RunSequence', { sessionID, sequenceID: seq.id })
+      return
+    }
     const screen = !isTemplate && !row.set.end ? 'SetTimer' : 'EditSet'
     if (selectedID) navigation.replace(screen, params)
     else navigation.push(screen, params)

@@ -7,7 +7,9 @@ import { AddOptions } from '../add-options'
 import { appendTemplate } from '../copy-to-template'
 import { TemplatePicker } from '../template-picker'
 import { ExerciseListItem } from './exercise-list-item'
-import { useWorkoutNavigation } from '../use-workout-navigation'
+import { progress } from '../sequences/follow'
+import { GroupHistory } from '../sequences/group-history'
+import { useWorkoutNavigation, useSessionNavigation } from '../use-workout-navigation'
 import { useWorkoutBrowse } from '../workout-browse-provider'
 import { WorkoutPanes } from '../workout-panes'
 import { WorkoutSearch } from '../workout-search'
@@ -18,6 +20,7 @@ import { ActionButton } from '@/shared/components/action-button'
 import { DetailsSheet } from '@/shared/components/details-sheet'
 import { getSessionTitle } from '@/shared/helpers'
 import type { ISessionProps, IExerciseProps } from '@/shared/types'
+import { useExerciseDataStore } from '@/store/exercise-data-store'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/sessions-store'
 import { useTemplatesStore } from '@/store/templates-store'
@@ -29,7 +32,9 @@ interface ISessionViewProps {
 }
 
 export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionViewProps) => {
+  const settings = useExerciseDataStore((s) => s.exerciseData)
   const navigation = useWorkoutNavigation()
+  const sessionsNav = useSessionNavigation()
   const { t } = useTranslation()
   const storeKey = isTemplate ? TEMPLATES : SESSIONS
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore
@@ -58,17 +63,29 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
         ListHeaderComponent={
           <>
             {targetSession?.guidance && <Text className="px-4 py-3 text-base text-content-primary">{targetSession.guidance}</Text>}
-            {isTemplate && !!targetSession?.sequences?.length && (
+            {!!targetSession?.sequences?.length && (
               <View className="gap-2 px-4 my-2">
-                {targetSession.sequences.map((seq) => (
-                  <ActionButton
-                    rounded
-                    key={seq.id}
-                    tone="secondary"
-                    title={seq.title + ' · ' + seq.order.length}
-                    onPress={() => navigation.push('SequenceEditor', { sessionID, sequenceID: seq.id })}
-                  />
-                ))}
+                {targetSession.sequences.map((seq) => {
+                  const state = progress(targetSession, seq, settings)
+                  return (
+                    <View key={seq.id} className="gap-2">
+                      {(isTemplate || state.next || state.pending.length > 0) && (
+                        <ActionButton
+                          rounded
+                          key={seq.id}
+                          tone="secondary"
+                          title={seq.title + ' · ' + seq.order.length}
+                          onPress={() =>
+                            isTemplate
+                              ? navigation.push('SequenceEditor', { sessionID, sequenceID: seq.id })
+                              : sessionsNav.push('RunSequence', { sessionID, sequenceID: seq.id })
+                          }
+                        />
+                      )}
+                      {!isTemplate && seq.groups.map((group) => <GroupHistory key={group.id} workout={targetSession} seq={seq} group={group} />)}
+                    </View>
+                  )
+                })}
               </View>
             )}
           </>

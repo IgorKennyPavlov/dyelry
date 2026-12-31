@@ -6,10 +6,10 @@ import { Text, View } from 'react-native'
 import type { TSetParams } from './set-params'
 import { parseTarget, targetDraft } from './target-draft'
 import { TargetFields } from './target-fields'
+import { ChangeButton } from '../sequences/change-button'
 
 import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/shared/components/action-button'
-import { DeleteButton } from '@/shared/components/delete-button'
 import { EditorScrollView } from '@/shared/components/forms/editor-scroll-view'
 import { useEditorDraft } from '@/shared/hooks/use-editor-draft'
 import { configuration } from '@/shared/movements'
@@ -36,8 +36,8 @@ export const TemplateSet = ({ sessionID, exerciseID, setID }: TSetParams) => {
     const prescription = Object.keys(result.data).length ? result.data : undefined
     if (editSet(sessionID, exerciseID, setID, { prescription, side: prescription?.side }) === 'success') closeAfterWrite(navigation.goBack)
   }
-  const remove = () => {
-    if (deleteSet(sessionID, exerciseID, setID) === 'success') closeAfterWrite(navigation.goBack)
+  const remove = (dissolve: string[]) => {
+    if (deleteSet(sessionID, exerciseID, setID, dissolve) === 'success') closeAfterWrite(navigation.goBack)
   }
   return (
     <>
@@ -54,7 +54,7 @@ export const TemplateSet = ({ sessionID, exerciseID, setID }: TSetParams) => {
       </EditorScrollView>
       <View className="flex-row">
         <ActionButton fillRow title={t('action.saveSet')} onPress={save} icon="checkmark" />
-        <DeleteButton fillRow title={t('action.deleteSet')} onConfirm={remove} />
+        <ChangeButton workout={workout} remove={{ exerciseID, setID }} fillRow title={t('action.deleteSet')} onConfirm={remove} />
       </View>
     </>
   )

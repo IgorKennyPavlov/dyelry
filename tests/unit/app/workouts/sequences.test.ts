@@ -1,8 +1,10 @@
+import { progress, currentRest, reviewPosition } from '@/app/workouts/sequences/follow'
 import { test, expect } from 'bun:test'
+
 import { appendTemplate, copyToTemplate } from '@/app/workouts/copy-to-template'
 import { changeMembership, compact, sequenceRows, validSequences, type TSequence } from '@/shared/sequences'
-import { decodeWorkout } from '@/store/workout-json'
 import { TEMPLATES } from '@/store/keys'
+import { decodeWorkout } from '@/store/workout-json'
 const seq: TSequence = {
   id: 'one',
   title: 'Finishers',
@@ -61,4 +63,28 @@ test('ending or deleting trims only affected memberships and retains final entry
   expect(seq.groups).toHaveLength(2)
   expect(changeMembership(trial, { exerciseID: 'A' }).sequences?.[0].groups).toHaveLength(1)
   expect(compact(seq, seq.order, ['b']).groups).toHaveLength(1)
+})
+
+test('resumes the first untimed position and keeps pending details in execution order after restart', () => {
+  const trial = {
+    ...workout,
+    exercises: [
+      {
+        ...workout.exercises[0],
+        sets: [
+          { id: '1', start: new Date(1000), end: new Date(2000) },
+          { id: '2', start: new Date(100), end: new Date(500) },
+        ],
+      },
+      workout.exercises[1],
+    ],
+  }
+  const first = progress(trial, seq, {})
+  expect(first.pending.map((r) => r.setID)).toEqual(['2', '1'])
+  expect(first.next?.exerciseID).toEqual('B')
+  expect(currentRest([trial])?.id).toBe('1')
+  expect(reviewPosition(trial, seq.order[1], {})?.remaining[0].setID).toBe('1')
+  const active = { ...trial, exercises: [...trial.exercises.slice(0, 1), { ...workout.exercises[1], sets: [{ id: '1', start: new Date(4000) }] }] }
+  expect(currentRest([active])).toBeUndefined()
+  expect(progress(active, seq, {}).next?.set.start).toEqual(new Date(4000))
 })

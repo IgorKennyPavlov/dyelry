@@ -13,6 +13,7 @@ export const settingsSchema = z.strictObject({
   language: z.enum(['en-US', 'ru-RU']),
   appearance: z.enum(appearancePreferences),
   prefillNewSets: z.boolean(),
+  confirmStop: z.boolean().optional(),
 })
 export type TSettings = z.infer<typeof settingsSchema>
 export type TAppearancePreference = TSettings['appearance']

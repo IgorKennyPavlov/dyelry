@@ -13,6 +13,7 @@ import { FeelsReadable, FeelColorRoles, SidesReadable } from '@/shared/constants
 import { getCompletedSetSeconds, getIntervalSeconds } from '@/shared/helpers'
 import { loadIssues } from '@/shared/load-issues'
 import { configuration } from '@/shared/movements'
+import { inSequence, sameSet } from '@/shared/sequences'
 import { listItemClasses } from '@/shared/styles/list-item-common-styles'
 import type { ISessionProps } from '@/shared/types'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
@@ -46,6 +47,19 @@ export const SetListItem = ({ selected, row, isTimed, open, session, exerciseID 
   const rate = title !== undefined ? configuration(settings, title)?.bodyWeightRate : undefined
   const kg = set.bodyLoad ? effectiveLoad(set.bodyLoad, rate) : undefined
   const issues = session && kg !== undefined && kg < 0 ? loadIssues([session], settings, { exerciseID, setID: set.id }) : []
+  const ref = { exerciseID, setID: set.id }
+  const sequence = session && inSequence(session, ref)
+  const position = sequence?.order.find((p) => sameSet(p, ref))
+  const context =
+    sequence &&
+    position &&
+    [
+      sequence.title,
+      position.round && t('sequence.round') + ' ' + position.round,
+      ...sequence.groups.filter((g) => position.groups.includes(g.id) && g.title !== sequence.title).map((g) => g.title),
+    ]
+      .filter(Boolean)
+      .join(' · ')
   const metrics = [
     kg !== undefined && t('workout.kg', { value: Number(kg.toPrecision(12)) }),
     set.weight !== undefined && set.weight !== null && t('workout.kg', { value: set.weight }),
@@ -74,6 +88,7 @@ export const SetListItem = ({ selected, row, isTimed, open, session, exerciseID 
         <Text className="text-lg font-bold text-content-primary pr-3 tabular-nums">#{number}</Text>
         <View className="flex-1">
           <Text className="text-content-primary text-base font-bold">{t(`workout.${status}`)}</Text>
+          {!!context && <Text className="text-content-primary text-base">{context}</Text>}
           <PrescriptionText value={set.prescription} />
           {!!metrics && <Text className="text-content-primary text-base tabular-nums">{metrics}</Text>}
           {set.bodyLoad && (
