@@ -5,7 +5,8 @@ import { Alert } from 'react-native'
 import { attempt } from '@/shared/attempt'
 import { useAppSettings, reloadSettings } from '@/store/app-settings'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
-import { EXERCISE_DATA, PREFERENCES, SESSIONS, TEMPLATES } from '@/store/keys'
+import { EXERCISE_DATA, PROGRAMS, PREFERENCES, SESSIONS, TEMPLATES } from '@/store/keys'
+import { useProgramsStore } from '@/store/programs-store'
 import { captureFailure, type TFailure } from '@/store/recovery'
 import { useSessionsStore } from '@/store/sessions-store'
 import { useTemplatesStore } from '@/store/templates-store'
@@ -14,6 +15,7 @@ import { getActiveProfileId, useUsersStore } from '@/store/users-store'
 const workoutStores = [
   [SESSIONS, useSessionsStore],
   [TEMPLATES, useTemplatesStore],
+  [PROGRAMS, useProgramsStore],
   [EXERCISE_DATA, useExerciseDataStore],
 ] as const
 

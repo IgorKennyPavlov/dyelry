@@ -10,7 +10,7 @@ import type { ISessionProps } from '../types'
 const id = z.string().min(1)
 const guidance = z.string().optional()
 const set = z.strictObject({ id, prescription: prescriptionSchema.optional(), side: z.enum(Sides).optional() })
-const exercise = z.strictObject({ id, title: titleSchema, guidance, sets: z.array(set).nonempty() })
+const exercise = z.strictObject({ id, originalRequirement: definition.optional(), title: titleSchema, guidance, sets: z.array(set).nonempty() })
 export const stepSchema = z
   .strictObject({
     id,
@@ -127,7 +127,10 @@ export const programsSchema = z.array(storedProgram).refine((programs) => {
           e.sets.every(
             (set) =>
               set.side === set.prescription?.side &&
-              compatible(set.prescription ?? {}, Object.hasOwn(p.requirements, e.title) ? p.requirements[e.title] : undefined),
+              compatible(
+                set.prescription ?? {},
+                e.originalRequirement ?? (Object.hasOwn(p.requirements, e.title) ? p.requirements[e.title] : undefined),
+              ),
           ),
         ),
       )

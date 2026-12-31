@@ -417,7 +417,10 @@
     "restoreFailed": "Could not restore the selection",
     "clear": "Clear {{label}}",
     "clearConfirm": "Permanently delete {{label}} for {{- name}}?",
-    "clearFailed": "Could not clear the collection"
+    "clearFailed": "Could not clear the collection",
+    "programs": "Programs",
+    "programWarning": "These movements need different settings. You can resolve them before creating a session.",
+    "programSteps": "Program steps - {{count}}"
   },
   "recovery": {
     "title": "Could not load data for {{- name}}",

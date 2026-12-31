@@ -196,7 +196,8 @@ const exportBackup = async (collection: TWorkoutStore) => {
   if (entries[collection]?.status === 'valid') await shareBackup(owner, entries, [collection])
 }
 const exportedCollection = (i: number) => Object.values(JSON.parse(sharedText(i)).collections)[0]
-const stores = { [SESSIONS]: useSessionsStore, [TEMPLATES]: useTemplatesStore, [EXERCISE_DATA]: useExerciseDataStore }
+const { useProgramsStore } = await import('@/store/programs-store')
+const stores = { programs: useProgramsStore, [SESSIONS]: useSessionsStore, [TEMPLATES]: useTemplatesStore, [EXERCISE_DATA]: useExerciseDataStore }
 const start: ISerializedDate = { revivingType: 'data', value: '2026-12-05T06:15:00.000Z' }
 const end: ISerializedDate = { revivingType: 'data', value: '2026-12-05T06:15:30.000Z' }
 const repDefaults = { trackingMode: TrackingModes.Reps, tensionPercentage: 75 }
@@ -701,7 +702,7 @@ describe('rejections', () => {
       files.set(key, invalid)
       expect(() => store.load()).toThrow(reason)
       if (collection === EXERCISE_DATA) stores[collection].getState().clearExerciseData()
-      else stores[collection].getState().clearSessions()
+      else if (collection !== 'programs') stores[collection].getState().clearSessions()
       expect(store.getState()).toBe(live)
       await exportBackup(collection)
       expect(shared).toHaveLength(0)
@@ -1096,6 +1097,7 @@ describe('portable backups', () => {
       sessions: envelope(SESSIONS, workout(currentSets), 3),
       templates: envelope(TEMPLATES, [], 3),
       exerciseData: envelope(EXERCISE_DATA, {}, 3),
+      programs: envelope('programs', [], 3),
       preferences,
       settings,
     },
@@ -1115,7 +1117,7 @@ describe('portable backups', () => {
   test('disables outdated workouts independently from current collections and preferences', () => {
     const { entries } = decode({ ...backup, collections: { ...backup.collections, sessions: envelope(SESSIONS, [], 2) } })
     expect(entries.sessions?.status).toBe('invalid')
-    expect(defaultSelection(entries)).toEqual(['templates', 'exerciseData', 'preferences', 'settings'])
+    expect(defaultSelection(entries)).toEqual(['templates', 'exerciseData', 'programs', 'preferences', 'settings'])
   })
 
   test('exports one portable document for all or any subset, without device identity', async () => {
@@ -1185,7 +1187,7 @@ describe('portable backups', () => {
     const { entries } = decode(backup)
     restore(owner, entries, collections)
     seedFile(SESSIONS, 'other', other)
-    for (const key of [SESSIONS, EXERCISE_DATA, TEMPLATES, 'preferences'] as const) {
+    for (const key of [SESSIONS, EXERCISE_DATA, TEMPLATES, 'programs', 'preferences'] as const) {
       const before = currentEntries(owner)
       clearCollection(owner, key)
       const after = currentEntries(owner)
@@ -1195,7 +1197,7 @@ describe('portable backups', () => {
     expect(readFile(path(SESSIONS, other))).toBe('other')
     expect(() => clearCollection(other, 'preferences')).toThrow()
   })
-  for (const step of ['sessions', 'templates', 'exercise-data', 'preferences', 'settings']) {
+  for (const step of ['sessions', 'templates', 'exercise-data', 'programs', 'preferences', 'settings']) {
     test('rolls back and retries a failed ' + step + ' install, including previously absent files', () => {
       const { entries } = decode(backup)
       const source = seedFile(SESSIONS, raw(SESSIONS, [], 3))

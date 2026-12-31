@@ -247,7 +247,7 @@ function backup(device: Device) {
   Bun.sleepSync(1100)
   const copy = device.sharedCopy('DYELry-QA-')
   const data = JSON.parse(copy.toString())
-  assert.deepEqual(Object.keys(data.collections), ['templates', 'exerciseData', 'preferences', 'settings'])
+  assert.deepEqual(Object.keys(data.collections), ['templates', 'exerciseData', 'programs', 'preferences', 'settings'])
   device.back()
   device.wait('Export selected')
   device.back()

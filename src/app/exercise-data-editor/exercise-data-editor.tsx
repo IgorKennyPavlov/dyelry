@@ -30,6 +30,7 @@ import { configuration } from '@/shared/movements'
 import { previewMovement, type TMovementReview } from '@/store/convert-loads'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
 import { EXERCISE_DATA } from '@/store/keys'
+import { useProgramsStore } from '@/store/programs-store'
 import { useSessionsStore } from '@/store/sessions-store'
 import { useTemplatesStore } from '@/store/templates-store'
 
@@ -42,6 +43,7 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
   const { isKeyboardVisible } = useKeyboard()
   const exercises = useExerciseDataStore((s) => s[EXERCISE_DATA])
   const sessions = useSessionsStore((s) => s.sessions)
+  const programs = useProgramsStore((s) => s.programs)
   const templates = useTemplatesStore((s) => s.templates)
 
   const targetExerciseData = configuration(exercises, preferred ?? exerciseTitle)
@@ -226,9 +228,12 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
           {!destination && !hasChanges && retained && (
             <ActionButton rounded tone="danger" icon="trash-outline" title={t(removeLabel)} onPress={() => apply()} />
           )}
-          {!destination && !hasChanges && !retained && !!impact.occurrences && (
-            <ActionButton rounded tone="secondary" title={t('impact.retained')} onPress={() => apply({ nameOnly: true })} />
-          )}
+          {!destination &&
+            !hasChanges &&
+            !retained &&
+            (!!impact.occurrences || programs.some((p) => p.steps.some((s) => s.exercises.some((e) => e.title === exerciseTitle)))) && (
+              <ActionButton rounded tone="secondary" title={t('impact.retained')} onPress={() => apply({ nameOnly: true })} />
+            )}
         </View>
       </EditorScrollView>
       {preview && <ChangeReview review={preview} cancel={() => setPreview(undefined)} finish={finish} />}

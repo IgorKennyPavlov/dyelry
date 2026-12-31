@@ -2,6 +2,7 @@ import { readSettings, useAppSettings } from './app-settings'
 import { collections, inspectEntry, selectedEntries, validateEntry, type TEntries, type TCollection } from './backup'
 import { useExerciseDataStore } from './exercise-data-store'
 import { getWorkoutStoreKey, PREFERENCES, SETTINGS, EXERCISE_DATA, type TProfileStore } from './keys'
+import { useProgramsStore } from './programs-store'
 import { useSessionsStore } from './sessions-store'
 import { replaceStoreFiles, resolveStoreFile } from './store-files'
 import { useTemplatesStore } from './templates-store'
@@ -26,7 +27,7 @@ export const currentEntries = (id: string): TEntries => {
   requireOwner(id)
   return Object.fromEntries(collections.map((key) => [key, inspectEntry(() => readEntry(key, id))]))
 }
-const stores = { sessions: useSessionsStore, templates: useTemplatesStore, [EXERCISE_DATA]: useExerciseDataStore }
+const stores = { programs: useProgramsStore, sessions: useSessionsStore, templates: useTemplatesStore, [EXERCISE_DATA]: useExerciseDataStore }
 
 export const restore = (id: string, entries: TEntries, selection: readonly TCollection[]) => {
   requireOwner(id)

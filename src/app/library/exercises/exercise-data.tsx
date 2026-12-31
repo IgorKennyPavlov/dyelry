@@ -11,12 +11,14 @@ import { ActionButton } from '@/shared/components/action-button'
 import { MusclesReadable } from '@/shared/constants'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
 import { EXERCISE_DATA, SESSIONS, TEMPLATES } from '@/store/keys'
+import { useProgramsStore } from '@/store/programs-store'
 import { useSessionsStore } from '@/store/sessions-store'
 import { useTemplatesStore } from '@/store/templates-store'
 
 export const ExerciseData = () => {
   const { t } = useTranslation()
   const sessions = useSessionsStore((state) => state[SESSIONS])
+  const programs = useProgramsStore((s) => s.programs)
   const templates = useTemplatesStore((state) => state[TEMPLATES])
   const data = useExerciseDataStore((state) => state[EXERCISE_DATA])
   const navigation = useNavigation<NativeStackNavigationProp<StaticParamList<typeof ExercisesStack>>>()
@@ -24,7 +26,9 @@ export const ExerciseData = () => {
     <>
       <LibraryList
         section="exercises"
-        select={(options) => findExercises(sessions, templates, data, (key) => t(MusclesReadable.get(key)!), options)}
+        select={(options) =>
+          findExercises(sessions, [...templates, ...programs.flatMap((p) => p.steps)], data, (key) => t(MusclesReadable.get(key)!), options)
+        }
         keyExtractor={(item) => item.title}
         renderItem={({ item }) => <ExerciseDataListItem {...item} />}
       />

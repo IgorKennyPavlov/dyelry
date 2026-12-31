@@ -1,12 +1,13 @@
 import { z } from 'zod'
 
-import { EXERCISE_DATA, SESSIONS, TEMPLATES } from './keys'
+import { PROGRAMS, EXERCISE_DATA, SESSIONS, TEMPLATES } from './keys'
 import type { TWorkoutStore } from './keys'
 
 import { attempt } from '@/shared/attempt'
 import { bodyLoadSchema } from '@/shared/body-load'
 import { Feels, Muscles, Sides, TrackingModes } from '@/shared/constants'
 import { prescriptionSchema } from '@/shared/prescription'
+import { programsSchema } from '@/shared/programs/program'
 import { tensionPercentageSchema } from '@/shared/schemas'
 import { sequenceSchema, validSequences } from '@/shared/sequences'
 
@@ -93,6 +94,10 @@ const visitWorkoutSets = (collection: unknown, visit: (set: Record<string, unkno
 }
 
 const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown) => {
+  if (collection === PROGRAMS) {
+    programsSchema.parse(value)
+    return
+  }
   if (collection === EXERCISE_DATA) {
     const exercises = record.parse(value)
     Object.entries(exercises).forEach(([title, entry]) => {

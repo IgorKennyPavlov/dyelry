@@ -48,6 +48,7 @@ export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => 
             {t('impact.review')}
           </Text>
           <Text className="text-xl font-semibold text-content-primary">{destination ? change.source + ' → ' + destination : change.source}</Text>
+          {!!review.steps && <Text className="text-base text-content-primary">{t('backup.programSteps', { count: review.steps })}</Text>}
           {destination && (
             <>
               <Text className="text-base text-content-primary">{t('rename.counts', { count: impact.occurrences, ...impact.counts })}</Text>
@@ -93,7 +94,7 @@ export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => 
                 rounded
                 title={t('impact.backup')}
                 tone="secondary"
-                onPress={() => root.navigate('Export', { initial: ['exerciseData', 'sessions', 'templates'] })}
+                onPress={() => root.navigate('Export', { initial: ['programs', 'exerciseData', 'sessions', 'templates'] })}
               />
             </>
           )}

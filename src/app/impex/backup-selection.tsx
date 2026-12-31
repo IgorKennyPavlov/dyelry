@@ -10,7 +10,7 @@ import { attempt, attemptAsync } from '@/shared/attempt'
 import { ActionButton } from '@/shared/components/action-button'
 import { DestructiveDialog } from '@/shared/components/destructive-dialog'
 import { RecoveryDialog } from '@/shared/components/recovery-dialog'
-import { collections, defaultSelection, erasesData, type TCollection } from '@/store/backup'
+import { restoreWarnings, collections, defaultSelection, erasesData, type TCollection } from '@/store/backup'
 import { shareBackup, type IImportPreview } from '@/store/file-system'
 import { PROFILE_STORES } from '@/store/keys'
 import { captureFailure } from '@/store/recovery'
@@ -55,11 +55,13 @@ export const BackupSelection = ({ id, preview, initial }: IBackupSelectionProps)
     navigation.goBack()
     Alert.alert(t('backup.restored'))
   }
+  const warnings = preview ? restoreWarnings(preview.entries, local, selected) : []
   const confirmation = () => {
     if (!preview) return ''
     const labels = selected.map((key) => t('backup.' + key) + (erasesData(preview.entries[key], local[key]) ? ' - ' + t('backup.erase') : ''))
     return [
       t('backup.replace', { name, filename: preview.filename }),
+      warnings.length > 0 && t('backup.programWarning') + ' ' + warnings.join(', '),
       labels.join('\n'),
       selected.includes('preferences') && t('backup.replaceTargets'),
       selected.includes('settings') && t('backup.shared'),
@@ -78,6 +80,11 @@ export const BackupSelection = ({ id, preview, initial }: IBackupSelectionProps)
               {t('backup.exported', { date: new Date(preview.exportedAt).toLocaleDateString(i18n.language) })}
             </Text>
           </View>
+        )}
+        {!!warnings.length && (
+          <Text accessibilityRole="alert" className="text-base text-content-primary">
+            {t('backup.programWarning')} {warnings.join(', ')}
+          </Text>
         )}
         {collections.map((key) => (
           <CollectionRow

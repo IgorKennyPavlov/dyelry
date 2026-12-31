@@ -6,6 +6,8 @@ import { preferencesSchema } from './weekly-targets'
 import { decodeWorkout } from './workout-json'
 
 import { attempt } from '@/shared/attempt'
+import type { TProgram } from '@/shared/programs/program'
+import { incompatibleTitles } from '@/shared/programs/requirements'
 
 export const collections = [...PROFILE_STORES, SETTINGS] as const
 export type TCollection = (typeof collections)[number]
@@ -82,3 +84,13 @@ export const erasesData = (entry: TEntry | undefined, local: TEntry | undefined)
 
 export const defaultSelection = (incoming: TEntries, local?: TEntries) =>
   collections.filter((key) => incoming[key]?.status === 'valid' && (!local || !erasesData(incoming[key], local[key])))
+
+export const restoreWarnings = (incoming: TEntries, local: TEntries, selected: TCollection[]) => {
+  if (!selected.includes('programs') && !selected.includes('exerciseData')) return []
+  const movements = (selected.includes('exerciseData') ? incoming : local).exerciseData
+  const programs = (selected.includes('programs') ? incoming : local).programs
+  if (programs?.status !== 'valid') return []
+  const data = movements?.status === 'valid' ? JSON.parse(movements.text).state.exerciseData : {}
+  const values: TProgram[] = JSON.parse(programs.text).state.programs
+  return Array.from(new Set(values.flatMap((p) => incompatibleTitles(p, data))))
+}
