@@ -346,6 +346,7 @@ function effort(device: Device) {
   help()
   device.wait('How much more')
   device.back()
+  device.wait('Save set')
   device.back()
   device.wait('Add set')
   device.tap('#1')
@@ -365,7 +366,7 @@ function effort(device: Device) {
 }
 
 export const flows = {
-  effort: { fixture: 'completed', run: effort },
+  effort: { fixture: 'effort', run: effort },
   recovery: { fixture: 'completed', run: recovery },
   backup: { fixture: 'base', run: backup },
   copy: { fixture: 'base', run: copyAfterLibraryVisit },

@@ -3,7 +3,7 @@ import type { IExerciseDataProps, ISessionProps, ISetProps } from '@/shared/type
 export const QA_PACKAGE = 'com.ipdev.dyelry.e2e'
 export const QA_AVD = 'Fold7_DYELry_E2E'
 export const SOURCE = 'Alpha'
-export type TFixture = 'legacy' | 'base' | 'assisted' | 'completed' | 'unassigned'
+export type TFixture = 'legacy' | 'base' | 'assisted' | 'completed' | 'unassigned' | 'effort'
 
 export interface IFixtures {
   sessions: ISessionProps[]
@@ -23,7 +23,18 @@ export const fixtures = (kind: TFixture): IFixtures => {
   const bench: IExerciseDataProps = { trackingMode: 'Reps', tensionPercentage: 75, loadingDistribution: { Pecs: 80 } }
   if (kind === 'assisted') bench.bodyWeightRate = 65
   return {
-    sessions: [{ id: 'source', title: SOURCE, exercises: [{ id: 'press', title: 'Bench', sets: [benchSet(kind)] }] }],
+    sessions: [
+      {
+        id: 'source',
+        title: SOURCE,
+        exercises: [
+          { id: 'press', title: 'Bench', sets: [benchSet(kind)] },
+          ...(kind === 'effort'
+            ? [{ id: 'later', title: 'Row', sets: [{ id: 'later', start: new Date(Date.now() - 20000), end: new Date(), weight: 40, reps: 10 }] }]
+            : []),
+        ],
+      },
+    ],
     templates:
       kind === 'base'
         ? Array.from({ length: 12 }, (_, i) => ({
