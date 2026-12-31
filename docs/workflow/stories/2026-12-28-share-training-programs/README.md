@@ -59,7 +59,7 @@ A name-only Library entry counts as unconfigured. A deliberately saved default c
 | Only muscle shares or tension differ | Keep local settings by default. Offer review without blocking import. |
 | Tracking mode, unilateral status or bodyweight settings conflict | Require an explicit decision before import. |
 
-Reuse the comparison from [Rename and merge Movements](../2026-12-31-rename-and-merge-exercises/README.md). Show both configurations and highlight the differences. Explain when adding or changing settings could change historical Progress, even for a previously unconfigured title.
+Reuse the comparison from [Rename and merge Movements](../../tasks/2026-12-31-rename-and-merge-exercises.md). Show both configurations and highlight the differences. Explain when adding or changing settings could change historical Progress, even for a previously unconfigured title.
 
 - **Keep mine** retains the local definition. Check that it supports the prescription before proceeding. For example, a Reps setting cannot accept a timed hold.
 - **Use author's** applies the incoming definition after explicit approval. Use the same [preview and confirmation](../../tasks/2026-12-31-protect-movement-settings.md) as an ordinary settings edit, including any conversions or field removals.

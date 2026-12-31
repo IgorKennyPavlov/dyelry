@@ -1,6 +1,6 @@
 # Share and follow training programs
 
-Start with the [Movement settings comparison](../../2026-12-31-rename-and-merge-exercises/plan/implementation.md) in the rename and merge story. Reuse its presentation for conflicting definitions. Program import owns the choice to keep both under separate titles and never runs a profile-wide rename.
+Start with the [Movement settings comparison](../../../tasks/2026-12-31-rename-and-merge-exercises.md#implementation) in the rename and merge story. Reuse its presentation for conflicting definitions. Program import owns the choice to keep both under separate titles and never runs a profile-wide rename.
 
 Then implement the [public format](../README.md#public-program-format), import and profile storage, Library and Session creation, followed by prescription display, logging and cues. Keep the [Next and Taken rules](../README.md#next-and-taken) consistent across both entry points.
 

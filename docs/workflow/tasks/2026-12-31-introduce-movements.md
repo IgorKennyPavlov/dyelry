@@ -25,7 +25,7 @@ With no occurrences, **Delete movement** removes the saved entry. With occurrenc
 
 Apply the [settings safeguards](2026-12-31-protect-movement-settings.md) before removing settings. Keep the Exercises, recorded times, history, eligible prefill and set counts by exercise. Without muscle assignments those sets no longer contribute to muscle totals. Explain any additional effects on recorded fields before confirming. Reconfiguring the same exact name applies again to all matching occurrences.
 
-Editing one occurrence changes only that Exercise. A [profile-wide rename or merge](../stories/2026-12-31-rename-and-merge-exercises/README.md) is a separate action. If an old backup reintroduces a name after a rename, it uses whatever that exact name means now. Without accompanying settings, DYELry cannot tell that two identical names once meant different things. Accept that limitation and let the lifter resolve names explicitly.
+Editing one occurrence changes only that Exercise. A [profile-wide rename or merge](2026-12-31-rename-and-merge-exercises.md) is a separate action. If an old backup reintroduces a name after a rename, it uses whatever that exact name means now. Without accompanying settings, DYELry cannot tell that two identical names once meant different things. Accept that limitation and let the lifter resolve names explicitly.
 
 ## Acceptance
 
