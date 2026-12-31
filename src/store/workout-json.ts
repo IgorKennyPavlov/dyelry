@@ -8,6 +8,7 @@ import { bodyLoadSchema } from '@/shared/body-load'
 import { Feels, Muscles, Sides, TrackingModes } from '@/shared/constants'
 import { prescriptionSchema } from '@/shared/prescription'
 import { tensionPercentageSchema } from '@/shared/schemas'
+import { sequenceSchema, validSequences } from '@/shared/sequences'
 
 export const WORKOUT_VERSION = 3
 
@@ -47,6 +48,7 @@ const sessionsSchema = z.array(
     id: z.string(),
     title: z.string().optional(),
     guidance: z.string().optional(),
+    sequences: z.array(sequenceSchema).optional(),
     exercises: z.array(exerciseSchema).optional(),
     comment: z.string().optional(),
   }),
@@ -109,7 +111,7 @@ const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown) =>
     })
     return
   }
-  sessionsSchema.parse(value)
+  if (!sessionsSchema.parse(value).every(validSequences)) throw new Error('Invalid sequence order, groups or membership')
   visitWorkoutSets(value, (set) => {
     if (Object.hasOwn(set, 'bodyLoad') && (collection !== SESSIONS || set.planned || Object.hasOwn(set, 'weight'))) {
       throw new Error('Unexpected or conflicting bodyweight measurement')

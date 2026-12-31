@@ -1,7 +1,7 @@
 import { uuid } from 'expo-modules-core'
 import { useState, useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, FlatList, type ListRenderItemInfo } from 'react-native'
+import { View, Text, FlatList, type ListRenderItemInfo } from 'react-native'
 
 import { AddOptions } from '../add-options'
 import { appendTemplate } from '../copy-to-template'
@@ -56,7 +56,22 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
         {...listProps}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
-          targetSession?.guidance ? <Text className="px-4 py-3 text-base text-content-primary">{targetSession.guidance}</Text> : undefined
+          <>
+            {targetSession?.guidance && <Text className="px-4 py-3 text-base text-content-primary">{targetSession.guidance}</Text>}
+            {isTemplate && !!targetSession?.sequences?.length && (
+              <View className="gap-2 px-4 my-2">
+                {targetSession.sequences.map((seq) => (
+                  <ActionButton
+                    rounded
+                    key={seq.id}
+                    tone="secondary"
+                    title={seq.title + ' · ' + seq.order.length}
+                    onPress={() => navigation.push('SequenceEditor', { sessionID, sequenceID: seq.id })}
+                  />
+                ))}
+              </View>
+            )}
+          </>
         }
         data={matching}
         keyExtractor={(item) => item.id}
@@ -70,6 +85,16 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
       {!selectedID && <AddOptions title={t('action.addExercise')} add={addExercise} options={() => setPanel('menu')} />}
       {panel === 'menu' && (
         <DetailsSheet title={t('plan.more')} close={close}>
+          {isTemplate && (
+            <ActionButton
+              rounded
+              title={t('sequence.new')}
+              onPress={() => {
+                close()
+                navigation.push('SequenceEditor', { sessionID })
+              }}
+            />
+          )}
           <ActionButton rounded title={t('plan.insert')} onPress={() => setPanel('insert')} />
         </DetailsSheet>
       )}

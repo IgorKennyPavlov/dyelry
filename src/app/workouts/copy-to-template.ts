@@ -1,6 +1,7 @@
 import { getCompletedSetSeconds } from '@/shared/helpers'
 import { configuration, type TMovements } from '@/shared/movements'
 import { prescriptionSchema, type TPrescription } from '@/shared/prescription'
+import { remapSequences } from '@/shared/sequences'
 import type { ISessionProps, ISetProps } from '@/shared/types'
 
 export type TCopyTargets = 'structure' | 'original' | 'recorded'
@@ -55,6 +56,7 @@ export const duplicateWorkout = (source: ISessionProps, createID: () => string, 
           }),
         }
       })
+  if (source.sequences) result.sequences = remapSequences(source, result, createID, selected)
   return result
 }
 
@@ -68,6 +70,7 @@ export const appendTemplate = (workout: ISessionProps, source: ISessionProps, cr
   const copy = duplicateWorkout(source, createID, { planned, template: true, mode: 'original' })
   return {
     ...workout,
+    ...(copy.sequences && { sequences: [...(workout.sequences ?? []), ...copy.sequences] }),
     exercises: [...(workout.exercises ?? []), ...(copy.exercises ?? [])],
     ...(copy.guidance && { guidance: [workout.guidance, copy.guidance].filter(Boolean).join('\n') }),
   }
