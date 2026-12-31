@@ -71,7 +71,13 @@ export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => 
                     onPress={() => {
                       cancel()
                       const { sessionID, exerciseID, setID } = running
-                      tabs.navigate('Sessions', { screen: 'SetTimer', params: { sessionID, exerciseID, setID }, initial: false })
+                      if (tabs) tabs.navigate('Sessions', { screen: 'SetTimer', params: { sessionID, exerciseID, setID }, initial: false })
+                      else
+                        root.navigate(
+                          'Training',
+                          { screen: 'Sessions', params: { screen: 'SetTimer', params: { sessionID, exerciseID, setID }, initial: false } },
+                          { pop: true },
+                        )
                     }}
                   />
                 </>

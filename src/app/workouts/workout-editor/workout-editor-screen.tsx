@@ -14,6 +14,7 @@ import { TemplatePicker } from '../template-picker'
 import { useWorkoutNavigation } from '../use-workout-navigation'
 import { useIsTemplate } from '../workout-browse-provider'
 
+import { useRootNavigation } from '@/app/use-root-navigation'
 import { useScreenTitle } from '@/app/use-screen-title'
 import { useTrainingTabs } from '@/app/use-training-tabs'
 import { ActionButton } from '@/shared/components/action-button'
@@ -34,6 +35,7 @@ export const WorkoutEditorScreen = ({ route }: StaticScreenProps<TEditWorkoutPar
   const navigation = useWorkoutNavigation()
   const { t } = useTranslation()
   const tabs = useTrainingTabs()
+  const root = useRootNavigation()
 
   const { addSession: addTemplateSession } = useTemplatesStore()
 
@@ -115,6 +117,7 @@ export const WorkoutEditorScreen = ({ route }: StaticScreenProps<TEditWorkoutPar
         {!sessionID && !isTemplate && (
           <View className="mt-4 gap-2">
             <ActionButton rounded tone="secondary" title={t('plan.template')} onPress={() => pick(true)} />
+            <ActionButton rounded tone="secondary" title={t('program.from')} onPress={() => root.navigate('ProgramPicker')} />
             {picker && (
               <TemplatePicker
                 close={() => pick(false)}
