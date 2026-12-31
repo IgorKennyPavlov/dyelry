@@ -1,6 +1,6 @@
 # Share selected training history
 
-My coach wants to see the last four weeks of squats and deadlifts before planning the next block. I want to share just those results, including the weights I actually lifted, without sending my entire profile. This should work equally well for spontaneous Sessions, Templates and [training programs](../tasks/2026-12-28-share-training-programs.md#sharing-and-backup).
+My coach wants to see the last four weeks of squats and deadlifts before planning the next block. I want to share just those results, including the weights I actually lifted, without sending my entire profile. This should work equally well for spontaneous Sessions, Templates and [training programs](../specs/2026-12-28-share-training-programs.md#sharing-and-backup).
 
 ## A flow to explore
 

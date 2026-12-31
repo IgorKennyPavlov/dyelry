@@ -1,6 +1,6 @@
 # Recover unreadable profile files
 
-A failed load or [Export](../../../src/app/impex/backup-selection.tsx) offers [recovery](../../../src/shared/components/recovery-dialog.tsx) for unreadable Sessions, Templates, Exercise Data and profile preferences. The dialog identifies the active profile and lists each failed collection separately. Cancel leaves it untouched. Retry checks storage again. Healthy files have no recovery controls.
+A failed load or [Export](../../../src/app/impex/backup-selection.tsx) offers [recovery](../../../src/shared/components/recovery-dialog.tsx) for unreadable Sessions, Templates, Exercise Data, Programs and profile preferences. The dialog identifies the active profile and lists each failed collection separately. Cancel leaves it untouched. Retry checks storage again. Healthy files have no recovery controls.
 
 ## Source and sharing
 

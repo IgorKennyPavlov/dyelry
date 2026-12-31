@@ -26,34 +26,34 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 
 [React Navigation comparison](specs/2026-12-29-prototype-react-navigation.md) records this branch's screen ownership, measured code and bundle size, Android checks and incoming link limitations. Earlier verification sections describe their original builds, including the Expo Router paths on main.
 
-## Active stories
+## Workout implementation and active stories
 
 - [Workout implementation order](#workout-implementation-order) covers the nine stories below and their combined review.
 - [Control the set timer by voice](stories/2026-12-07-control-set-timer-by-voice/README.md) covers hands-free GO and STOP, stop timing, and gym testing.
 
 ### Workout implementation order
 
-Deliver these nine stories in order. Each story has a plan and acceptance examples. Keep the links current as work moves through tasks into specs. The existing [previous-set prefill](specs/2026-12-27-prefill-set-details.md) is the starting behavior. Voice control stays separate.
+These nine changes build on [previous-set prefill](specs/2026-12-27-prefill-set-details.md). The linked specs describe the integrated local build. Voice control remains a separate story.
 
-| Order | Story | What the next work can reuse |
+| Order | Current spec | Behavior |
 | --- | --- | --- |
-| 1 | [Introduce Movements](tasks/2026-12-31-introduce-movements.md) | One set of names for Library, workout entry and saved definitions. |
-| 2 | [Protect changes to Movement settings](tasks/2026-12-31-protect-movement-settings.md) | Preview actual effects, offer backup and confirm losses before applying changes. |
-| 3 | [Rename and merge Movements](tasks/2026-12-31-rename-and-merge-exercises.md) | Compare both configurations and protect existing history. Reuse the comparison during Program import. |
-| 4 | [Explain the set effort scale](tasks/2026-12-31-explain-set-effort.md) | Keep five ratings and offer examples in the ordinary editor. |
-| 5 | [Copy set values from history](tasks/2026-12-30-copy-set-values-from-history.md) | Read the latest ten sets before Start and copy compatible values after Stop. |
-| 6 | [Compose workouts from Templates](tasks/2026-12-31-compose-workouts-from-templates.md) | Optional prescriptions, independent copies, guided sequences, deferred entry and history groups. |
-| 7 | [Record drop sets](tasks/2026-12-31-record-drop-sets.md) | Apply the sequence controls to consecutive stages in one Exercise. |
-| 8 | [Alternate exercises in supersets](tasks/2026-12-31-alternate-exercises-in-supersets.md) | Use the same controls across Exercises, including rounds with drop sets. |
-| 9 | [Share and follow training programs](tasks/2026-12-28-share-training-programs.md) | Exchange a portable program, resolve conflicts and take self-paced steps into independent Sessions. |
+| 1 | [Introduce Movements](specs/2026-12-31-introduce-movements.md) | One set of names for Library, workout entry and saved definitions. |
+| 2 | [Protect changes to Movement settings](specs/2026-12-31-protect-movement-settings.md) | Preview actual effects, offer backup and confirm losses before applying changes. |
+| 3 | [Rename and merge Movements](specs/2026-12-31-rename-and-merge-exercises.md) | Compare both configurations and protect existing history. Reuse the comparison during Program import. |
+| 4 | [Explain the set effort scale](specs/2026-12-31-explain-set-effort.md) | Keep five ratings and offer examples in the ordinary editor. |
+| 5 | [Copy set values from history](specs/2026-12-30-copy-set-values-from-history.md) | Read the latest ten sets before Start and copy compatible values after Stop. |
+| 6 | [Compose workouts from Templates](specs/2026-12-31-compose-workouts-from-templates.md) | Optional prescriptions, independent copies, guided sequences, deferred entry and history groups. |
+| 7 | [Record drop sets](specs/2026-12-31-record-drop-sets.md) | Apply the sequence controls to consecutive stages in one Exercise. |
+| 8 | [Alternate exercises in supersets](specs/2026-12-31-alternate-exercises-in-supersets.md) | Use the same controls across Exercises, including rounds with drop sets. |
+| 9 | [Share and follow training programs](specs/2026-12-28-share-training-programs.md) | Exchange a portable program, resolve conflicts and take self-paced steps into independent Sessions. |
 
-Split the [Template work](tasks/2026-12-31-compose-workouts-from-templates.md#implementation) into smaller tasks for targets and copying, sequence construction, then recording, history and recovery. Split [Programs](tasks/2026-12-28-share-training-programs.md#implementation) into format and validation, storage and exchange, Library and Session creation, then target display, cues and end-to-end checks.
+The [Template work](specs/2026-12-31-compose-workouts-from-templates.md#implementation) has separate specs for targets and copying, sequence construction, then recording, history and recovery. [Programs](specs/2026-12-28-share-training-programs.md#implementation) has separate specs for format and validation, storage and exchange, Library and Session creation, then target display, cues and end-to-end checks.
 
 ### One review for all nine stories
 
-Run the [redesign checks](#redesign-checks) throughout implementation. Collect evidence as screens become available. Present one integrated build and one consolidated review after all nine stories. There are no intermediate user review gates. Include a short hands-on route through history copying, Template target choices, a grouped sequence, deferred results across rounds, interruption and resumption, and importing and taking a Program step. Flag provisional defaults and the return after Save for feedback in that review.
+The [redesign checks](#redesign-checks) cover one integrated build. Review all nine changes together. Try history copying, Template target choices, a grouped sequence, deferred results across rounds, interruption, resumption and taking a Program step. Check the initial stage count, round count, preferred copy mode, single-member group retention and the destination after Save.
 
-Build a single browsable screenshot gallery with synthetic data. Organize it by story and state. For changed screens, pair before and after captures of the same data, theme, language and viewport. For new screens, show the actual flow. Include light and dark themes, narrow phone and Fold7 cover examples, the source revision and short captions explaining what to check. Verify the final captures against the integrated build.
+The local gallery uses synthetic data. For each changed screen compare the same profile and viewport before and after. New controls appear in the order of use. The English captures use 411 dp and the dark theme. The Russian captures use 320 dp, 130% text and the light theme.
 
 | Gallery section | Include |
 | --- | --- |
@@ -61,11 +61,21 @@ Build a single browsable screenshot gallery with synthetic data. Organize it by 
 | Planning and lifting | Template insertion, Order, Results and Groups, stage and round timers, pending details, resumption, early exit and expanded history. |
 | Programs | Import preview, conflicting definitions, Next and Taken, the end of a program, targets beside actual results and a successful share and reimport. |
 
-If feasible, include a short local promo video made from the working build. Follow one lifter from importing a Program through a guided round to reviewing the recorded results. Use synthetic examples, legible captions and the app's visual identity. Keep the gallery usable on its own.
+The silent local video follows [Upper + Lower](../programs/v1/upper-lower.dyelry.json) through import, one guided round and the saved results. The gallery also shows every step.
+
+### Integrated verification
+
+The Android QA build uses `9becb68` on top of local main `3cb74e3`. The comparison build uses `0d6292a`, before scoped prefill. Both use a separate test package. Their Android permissions match.
+
+Type checking, lint, formatting, local workflow links and 323 Bun tests passed. The [Android suite](../../README.md#android-checks) passed 16 cases at each width, including the scoped suggestions, effort help, backup and recovery and taking Program steps.
+
+All 42 capture runs passed on disposable Fold7 API 36 emulators with synthetic data. The gallery has 228 integrated screens and 22 matching baseline screens. An offline receiver checked the exact shared Program bytes on both layouts. Importing the file again created an independent copy with no personal marks.
+
+Android logged the [timed cues](specs/2026-12-31-guide-program-recording.md), with audio output disabled. Audible quality, background delivery, TalkBack speech, physical devices and iOS remain unverified. The defaults and guided Save destination await the combined trial.
 
 ## Profile storage and ImpEx
 
-The first launch with UUID storage starts with an empty profile list and default settings. Closed testers start fresh. Old internal files stay untouched. Import accepts only portable DYELry backups with current collection formats.
+The first launch with UUID storage starts with an empty profile list and default settings. Closed testers start fresh. Old internal files stay untouched. Import distinguishes [shared Programs](specs/2026-12-28-share-training-programs.md) from portable backups with current collection formats.
 
 1. [Profile storage](specs/2026-12-30-isolate-profile-storage.md) keeps each profile's workouts and weekly targets under its own UUID. Shared settings live in `settings.json`.
 2. [Selective backup and restore](specs/2026-12-28-back-up-profile-preferences.md) covers the portable format, preview, atomic replacement and Settings > Manage data.

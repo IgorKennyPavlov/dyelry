@@ -2,6 +2,8 @@
 
 [Set entry](2026-12-27-redesign-set-entry.md) offers editable weight and reps in fresh Session drafts. Time mode suggests only weight. Templates never request suggestions. Session positions created from Templates use the same lookup after timing. The [bodyweight rules](2026-12-28-prefill-bodyweight-sets.md) source each field independently.
 
+[Prescriptions](2026-12-28-share-training-programs.md#prefilling-program-sets) can supply exact values or limit eligible suggestions. [Manual copy](2026-12-30-copy-set-values-from-history.md) is independent of this setting.
+
 ## Preference
 
 The [Settings row](../../../src/app/settings/prefill-settings.tsx) toggles "Prefill from previous set" across profiles. The [shared setting](2026-12-30-isolate-profile-storage.md) keeps the `prefillNewSets` key and defaults to on. A failed save leaves the previous value in effect.
@@ -16,6 +18,8 @@ The [Settings row](../../../src/app/settings/prefill-settings.tsx) toggles "Pref
 ## Verification
 
 - [Bun lookup tests](../../../tests/unit/app/workouts/set-editor/set-prefill.test.ts) cover actual end order, repeated Exercise names, a final lighter set, scoped IDs, incomplete sets, side filtering, zero, nullable metrics and Time. Separate Bun mocks cover read fallback, duplicate write prevention, failed writes, retry and persisted off. No physical storage fault was injected.
+- The [Android prefill case](../../../tests/e2e/flows.ts) verifies both source labels. Left uses 70 kg from this Exercise and nine reps from its target. It skips 77 kg on Right and 78 kg in another Bench occurrence. Copying 78 kg x 7 by hand changes the draft until Save and keeps the side and prescription.
+
 ### Earlier Android checks
 
 These checks predate the restriction to the current Exercise. They do not verify the new scope or labels.
