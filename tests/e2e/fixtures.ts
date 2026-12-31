@@ -3,7 +3,7 @@ import type { IExerciseDataProps, ISessionProps, ISetProps } from '@/shared/type
 export const QA_PACKAGE = 'com.ipdev.dyelry.e2e'
 export const QA_AVD = 'Fold7_DYELry_E2E'
 export const SOURCE = 'Alpha'
-export type TFixture = 'legacy' | 'base' | 'assisted' | 'completed' | 'unassigned' | 'effort'
+export type TFixture = 'legacy' | 'base' | 'assisted' | 'completed' | 'unassigned' | 'effort' | 'prefill'
 
 export interface IFixtures {
   sessions: ISessionProps[]
@@ -21,6 +21,33 @@ const benchSet = (kind: TFixture): ISetProps => {
 
 export const fixtures = (kind: TFixture): IFixtures => {
   const bench: IExerciseDataProps = { trackingMode: 'Reps', tensionPercentage: 75, loadingDistribution: { Pecs: 80 } }
+  if (kind === 'prefill') {
+    const now = Date.now()
+    const interval = (offset: number) => ({ id: String(offset), start: new Date(now - offset * 1000), end: new Date(now - (offset - 5) * 1000) })
+    return {
+      sessions: [
+        {
+          id: 'source',
+          title: SOURCE,
+          exercises: [
+            {
+              id: 'first',
+              title: 'Bench',
+              sets: [
+                { ...interval(55), side: 'Left', weight: 70, reps: 5 },
+                { ...interval(45), side: 'Right', weight: 77, reps: 4 },
+                { ...interval(25), side: 'Left', prescription: { weight: [60, 80], reps: 9 } },
+              ],
+            },
+            { id: 'second', title: 'Bench', sets: [{ ...interval(35), side: 'Left', weight: 78, reps: 7 }] },
+            { id: 'other', title: 'Row', sets: [{ ...interval(10), weight: 40, reps: 12 }] },
+          ],
+        },
+      ],
+      templates: [],
+      exerciseData: { Bench: { ...bench, unilateral: true } },
+    }
+  }
   if (kind === 'assisted') bench.bodyWeightRate = 65
   return {
     sessions: [

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 
 import type { Device } from './device'
 import { fixtures, SOURCE, type TFixture } from './fixtures'
@@ -366,7 +367,63 @@ function effort(device: Device) {
   assert.equal(saved?.reps, 9)
 }
 
+function prefill(device: Device) {
+  device.tap('Alpha')
+  device.tap('Bench')
+  device.tap('#3', { scrollDown: true })
+  device.wait('From target', { scrollDown: true })
+  assert(device.last.some((v) => v.includes('From this exercise') && v.includes('Weight (kg)')))
+  device.tap('Save set')
+  device.wait('Add set')
+  const saved = () => device.read('sessions')[0].exercises?.[0].sets?.[2]
+  assert.equal(saved()?.weight, 70)
+  assert.equal(saved()?.reps, 9)
+  assert.equal(saved()?.side, 'Left')
+  device.tap('#3', { scrollDown: true })
+  device.tap('Copy from history', { scrollDown: true })
+  device.tap('78 kg', { scrollDown: true })
+  device.wait('Save set')
+  assert.equal(saved()?.weight, 70)
+  device.tap('Save set')
+  device.wait('Add set')
+  assert.equal(saved()?.weight, 78)
+  assert.equal(saved()?.reps, 7)
+  assert.equal(saved()?.side, 'Left')
+  assert.deepEqual(saved()?.prescription, { weight: [60, 80], reps: 9 })
+}
+
+function program(device: Device) {
+  const path = device.pickJSON(readFileSync('docs/programs/v1/upper-lower.dyelry.json'))
+  device.wait('Upper + Lower')
+  device.tap('Import program', { scrollDown: true })
+  device.wait('Program added')
+  device.tap('OK')
+  device.removeFixture(path)
+  device.tap('Library')
+  device.tap('Programs')
+  device.tap('Upper + Lower')
+  device.tap('1. Upper A', { scrollDown: true })
+  device.tap('Create session')
+  device.wait('Push + pull')
+  const session = device.read('sessions').at(-1)
+  assert.equal(session?.sequences?.length, 2)
+  const bench = session?.exercises?.[0].sets?.[0]
+  assert.equal(bench?.start, undefined)
+  assert.equal(bench?.weight, undefined)
+  assert.equal(bench?.prescription?.weight, 80)
+  device.restart()
+  device.tap('Add session')
+  device.tap('From program')
+  device.tap('Upper + Lower')
+  device.wait('2. Lower A')
+  device.tap('Create session')
+  device.wait('Squat')
+  assert.equal(device.read('sessions').length, 3)
+}
+
 export const flows = {
+  prefill: { fixture: 'prefill', run: prefill },
+  program: { fixture: 'base', run: program },
   effort: { fixture: 'effort', run: effort },
   recovery: { fixture: 'completed', run: recovery },
   backup: { fixture: 'base', run: backup },
