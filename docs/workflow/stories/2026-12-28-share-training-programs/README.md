@@ -199,7 +199,7 @@ For unilateral movements, the author can specify `side` as `"left"` or `"right"`
 
 ## Effort and comments
 
-An optional set `effort` can prescribe any of the [five existing ratings](../2026-12-31-explain-set-effort/README.md#what-to-explain), including Failed. AMRAP describes the rep target. The author can pair it with Hard or Failed and explain what counts as a rep. Show the target separately from the lifter's rating. Keep the usual Ok default for an unrated draft.
+An optional set `effort` can prescribe any of the [five existing ratings](../../tasks/2026-12-31-explain-set-effort.md#what-to-explain), including Failed. AMRAP describes the rep target. The author can pair it with Hard or Failed and explain what counts as a rep. Show the target separately from the lifter's rating. Keep the usual Ok default for an unrated draft.
 
 An author can add a plain-text `comment` to the program, each workout, each exercise and each set. Show the guidance at its own level. For example, a coach can describe the overall goal, give a warm-up instruction for a workout, explain a movement or specify RIR or RPE for a single set. Keep these instructions separate from the lifter's editable notes.
 
