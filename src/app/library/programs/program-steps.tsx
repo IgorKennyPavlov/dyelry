@@ -29,6 +29,7 @@ export const ProgramSteps = ({ route }: StaticScreenProps<TProgramParams>) => {
   const rows = useRef(new Map<number, LayoutRectangle>())
   const viewport = useRef(0)
   const jump = useRef(true)
+  const [listKey, resetList] = useState(0)
   if (!p) return null
   const filtered = !!query.trim() || filter !== 'allFilter'
   const visible = p.steps
@@ -62,6 +63,7 @@ export const ProgramSteps = ({ route }: StaticScreenProps<TProgramParams>) => {
         </Pressable>
       </View>
       <ScrollView
+        key={listKey}
         ref={list}
         onLayout={(event) => {
           viewport.current = event.nativeEvent.layout.height
@@ -166,6 +168,10 @@ export const ProgramSteps = ({ route }: StaticScreenProps<TProgramParams>) => {
         onPress={() => {
           jump.current = true
           if (filtered) {
+            // Remount after search so the focused field cannot pull the restored list back to the top.
+            rows.current.clear()
+            viewport.current = 0
+            resetList((key) => key + 1)
             search('')
             select('allFilter')
           } else scroll()
