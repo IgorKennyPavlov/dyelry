@@ -173,15 +173,15 @@ const { useTemplatesStore } = await import('@/store/templates-store')
 const { getActiveUsername, useUsersStore } = await import('@/store/users-store')
 const { replaceStoreFile, resolveStoreFile } = await import('@/store/store-files')
 
-const { pickBackup, shareBackup } = await import('@/store/file-system')
+const { pickFile, shareBackup } = await import('@/store/file-system')
 const { restore, currentEntries, clearCollection } = await import('@/store/restore')
 const { decodeBackup, encodeBackup, defaultSelection, collections, erasesData } = await import('@/store/backup')
 const { attemptAsync } = await import('@/shared/attempt')
 
 const importBackup = async (id = owner, confirm: (filename: string) => Promise<boolean>) => {
   const outcome = await attemptAsync(async () => {
-    const preview = await pickBackup(id)
-    if (!preview) return
+    const preview = await pickFile(id)
+    if (!preview || 'program' in preview) return
     const selection = defaultSelection(preview.entries)
     if (!selection.length) {
       const invalid = Object.values(preview.entries)[0]
@@ -1326,4 +1326,69 @@ test('an interrupted merge restores all three originals and retry survives reloa
   expect(useSessionsStore.getState().sessions[0].exercises?.[0].title).toBe('Other')
   expect(useTemplatesStore.getState().templates[0].exercises?.[0]).toMatchObject({ title: 'Other', sets: [{ id: 'planned' }] })
   expect(Object.keys(useExerciseDataStore.getState().exerciseData)).toEqual(['Other'])
+})
+
+test('imports definitions and programs atomically, takes once, repeats and restores separately from sessions', async () => {
+  const { prepareProgram, takeStep } = await import('@/store/program-actions')
+  const { readProgram } = await import('@/shared/programs/format')
+  const { localProgram } = await import('@/shared/programs/program')
+  const { copyTemplateToSession } = await import('@/app/workouts/copy-template-to-session')
+  const { restoreWarnings } = await import('@/store/backup')
+  const input = {
+    format: 'DYELryProgram',
+    version: 1,
+    title: 'Start',
+    exerciseData: { Hang: { trackingMode: 'Time' } },
+    steps: ['A', 'B'].map((title) => ({ title, exercises: [{ title: 'Hang', sets: [{ duration: 45 }] }] })),
+  }
+  pick(JSON.stringify(input))
+  expect(await pickFile(owner)).toMatchObject({ program: input, id: owner })
+  const id = () => crypto.randomUUID()
+  const item = localProgram(readProgram(input), id)
+  const reload = () => Object.values(stores).forEach((store) => store.load())
+  reload()
+  const plan = prepareProgram(owner, item)
+  const review = plan.review(plan.comparison.rows.map((r) => r.initial))
+  const stop = (from: string, to: string) => {
+    if (from.endsWith('.pending') && to === path('programs')) throw Error('interrupt')
+  }
+  interceptMove = stop
+  expect(review.save).toThrow()
+  interceptMove = undefined
+  reload()
+  expect(useProgramsStore.getState().programs).toHaveLength(0)
+  expect(useExerciseDataStore.getState().exerciseData).toEqual({})
+  expect(review.save).toThrow()
+  const ready = prepareProgram(owner, item)
+  ready.review(ready.comparison.rows.map((r) => r.initial)).save()
+  const current = () => useProgramsStore.getState().programs[0]
+  const take = (i: number) => takeStep(owner, current(), i, (s) => copyTemplateToSession(s, id))
+  interceptMove = stop
+  expect(() => take(0)).toThrow()
+  interceptMove = undefined
+  reload()
+  expect(current().next).toBe(0)
+  expect(useSessionsStore.getState().sessions).toHaveLength(0)
+  take(1)
+  expect(current().next).toBe(null)
+  expect(take(0)).not.toBe(take(0))
+  reload()
+  expect(current().next).toBe(1)
+  expect(current().steps.every((s) => s.taken)).toBe(true)
+  const logged = useSessionsStore.getState().sessions
+  expect(logged).toHaveLength(3)
+  const planned = logged[0].exercises?.[0].sets?.[0]
+  expect(planned).toMatchObject({ planned: true, prescription: { duration: 45 } })
+  expect(planned?.start).toBeUndefined()
+  const saved = currentEntries(owner)
+  const programOnly = decodeBackup(encodeBackup(saved, ['programs'], new Date())).entries
+  clearCollection(owner, 'programs')
+  clearCollection(owner, 'exerciseData')
+  expect(restoreWarnings(programOnly, currentEntries(owner), ['programs'])).toEqual(['Hang'])
+  restore(owner, programOnly, ['programs'])
+  expect(() => take(0)).toThrow()
+  restore(owner, saved, ['exerciseData'])
+  expect(current().next).toBe(1)
+  expect(useSessionsStore.getState().sessions).toBe(logged)
+  expect(() => take(0)).not.toThrow()
 })

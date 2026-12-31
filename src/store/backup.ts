@@ -57,8 +57,9 @@ export const inspectEntry = (read: () => IValid): TEntry => {
   return { status: 'invalid', reason }
 }
 
-export const decodeBackup = (text: string): IBackup => {
-  const { exportedAt, collections: source } = portable.parse(JSON.parse(text))
+export const decodeBackup = (text: string): IBackup => readBackup(JSON.parse(text))
+export const readBackup = (input: unknown): IBackup => {
+  const { exportedAt, collections: source } = portable.parse(input)
   const keys = collections.filter((key) => Object.hasOwn(source, key))
   if (!keys.length) throw Error('Empty backup')
   const entries = Object.fromEntries(keys.map((key) => [key, inspectEntry(() => validateEntry(key, JSON.stringify(source[key])))]))

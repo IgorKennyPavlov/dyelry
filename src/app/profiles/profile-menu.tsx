@@ -2,14 +2,13 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { useFocusEffect } from '@react-navigation/native'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Modal, Pressable, ScrollView, Text, View } from 'react-native'
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { formatProfileName } from './profile-name'
 
+import { useImport } from '@/app/impex/use-import'
 import { useRootNavigation } from '@/app/use-root-navigation'
-import { attemptAsync } from '@/shared/attempt'
-import { pickBackup } from '@/store/file-system'
 import { getActiveProfileId, getActiveUsername, useUsersStore } from '@/store/users-store'
 
 export const ProfileMenu = () => {
@@ -25,15 +24,12 @@ export const ProfileMenu = () => {
 
   useFocusEffect(useCallback(() => close, [close]))
 
+  const openFile = useImport()
   if (!username || !id) return null
-  const startImport = async () => {
+  const startImport = () => {
     close()
-    const result = await attemptAsync(() => pickBackup(id))
-    if (getActiveProfileId(useUsersStore.getState()) !== id) return
-    if (!result.ok) return Alert.alert(t('backup.badFile'), t('backup.fileHelp'))
-    if (result.value) navigation.navigate('Import', { preview: result.value })
+    return openFile()
   }
-
   const { initials } = formatProfileName(username)
 
   return (

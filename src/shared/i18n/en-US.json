@@ -412,8 +412,8 @@
     "replaceTargets": "Any weekly targets missing from the backup will be removed.",
     "restored": "Import complete",
     "exportFailed": "Could not share the backup",
-    "badFile": "Could not open the backup",
-    "fileHelp": "Choose a portable JSON backup made with DYELry Export. Individual data files cannot be imported directly.",
+    "badFile": "Could not open file",
+    "fileHelp": "Choose a DYELry program or a portable backup in JSON format.",
     "restoreFailed": "Could not restore the selection",
     "clear": "Clear {{label}}",
     "clearConfirm": "Permanently delete {{label}} for {{- name}}?",
@@ -588,5 +588,27 @@
     "invalid": "Enter a name, a whole number of rounds and at least two positions. Check the targets.",
     "position": "Position",
     "row": "Add position"
+  },
+  "program": {
+    "unsupported": "Program version {{version}} needs a compatible version of DYELry.",
+    "workouts": "Workouts · {{n}}",
+    "exercises": "Exercises · {{n}}",
+    "days": "Estimated days · {{n}}",
+    "rest": "Rest days after this workout · {{n}}",
+    "open": "No target",
+    "settings": "Movement settings",
+    "local": "My settings",
+    "incoming": "Author's settings",
+    "new": "Add settings",
+    "required": "Recording settings differ.",
+    "reporting": "Progress calculations differ.",
+    "mine": "Keep mine",
+    "author": "Use author's",
+    "both": "Keep both",
+    "unique": "Choose an unused name.",
+    "choose": "Choose how to record this movement.",
+    "import": "Import program",
+    "copy": "Import as a copy",
+    "added": "Program added"
   }
 }

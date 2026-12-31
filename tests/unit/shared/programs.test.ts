@@ -1,8 +1,10 @@
 import { test, expect } from 'bun:test'
 import { readFileSync } from 'node:fs'
 
+import { compareImport, resolveImport } from '@/shared/programs/conflicts'
 import { programFileSchema, readProgram, estimateDays } from '@/shared/programs/format'
 import { localProgram, publicProgram, programsSchema } from '@/shared/programs/program'
+import { incompatibleTitles, renamePrograms } from '@/shared/programs/requirements'
 
 const example = (name: string) => readProgram(JSON.parse(readFileSync('docs/programs/v1/' + name + '.dyelry.json', 'utf8')))
 let count = 0
@@ -40,4 +42,39 @@ test('checks standalone definitions, references, future versions and target path
   file.steps[1].exercises[0].sets[0] = { weight: 'max', reps: 1 }
   expect(() => readProgram(file)).not.toThrow()
   expect(() => readProgram({ ...file, steps: [{ ...file.steps[1], repeat: 2 }] })).toThrow(/repeat/)
+})
+
+test('conflicts distinguish reporting, recording, exact names, and collisions across the whole Library', () => {
+  const item = localProgram(example('strength-foundation'), id)
+  const records = {
+    sessions: [{ id: 'h', exercises: [{ id: 'e', title: 'Dead hang (2)' }] }],
+    templates: [],
+    exerciseData: {
+      'Bench press': { tensionPercentage: 40, loadingDistribution: {} },
+      'Dumbbell row': { nameOnly: true as const },
+      'Dead hang': { tensionPercentage: 75, loadingDistribution: {} },
+    },
+  }
+  const review = compareImport(item, records, [item])
+  expect(review.title).toBe('Strength Foundation (2)')
+  const initial = review.rows.map((r) => r.initial)
+  const hang = review.rows.findIndex((r) => r.name === 'Dead hang')
+  expect(review.rows[hang]).toMatchObject({ canKeep: false, blocking: true, initial: { choice: '', name: 'Dead hang (3)' } })
+  expect(review.rows.find((r) => r.name === 'Bench press')?.initial.choice).toBe('mine')
+  expect(review.rows.find((r) => r.name === 'Dumbbell row')?.initial.choice).toBe('author')
+  for (const choice of ['', 'mine', 'both'] as const) {
+    const choices = initial.with(hang, { choice, name: 'Bench press' })
+    expect(resolveImport(review, choices).errors.has(hang)).toBe(true)
+  }
+  const result = resolveImport(review, initial.with(hang, { choice: 'both', name: initial[hang].name }))
+  expect(result.errors.size).toBe(0)
+  expect(incompatibleTitles(result.program, result.records.exerciseData)).toEqual([])
+  expect(result.records.exerciseData['Dead hang']).toBe(records.exerciseData['Dead hang'])
+  expect(result.records.exerciseData['Dead hang (3)']).toMatchObject({ trackingMode: 'Time', bodyWeightRate: 100 })
+  expect(publicProgram(result.program).exerciseData?.['Dead hang (3)']).toBeDefined()
+  expect(result.records.sessions).toBe(records.sessions)
+  expect(incompatibleTitles(item, {})).toContain('Dead hang')
+  const renamed = renamePrograms([item], 'Dead hang', 'Bench press')
+  expect(programsSchema.safeParse(renamed.programs).success).toBe(true)
+  expect(incompatibleTitles(renamed.programs[0], records.exerciseData)).toContain('Bench press')
 })
