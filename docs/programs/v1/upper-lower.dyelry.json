@@ -1,0 +1,193 @@
+{
+  "format": "DYELryProgram",
+  "version": 1,
+  "title": "Upper + Lower",
+  "author": "Alex",
+  "description": "Two sessions. One rest day.",
+  "revision": "1",
+  "exerciseData": {
+    "Bench press": {
+      "tensionPercentage": 80,
+      "loadingDistribution": {
+        "Pecs": 85,
+        "Tris": 35
+      }
+    },
+    "Dead hang": {
+      "trackingMode": "Time",
+      "bodyWeightRate": 100
+    }
+  },
+  "steps": [
+    {
+      "title": "Upper A",
+      "comment": "Two stations. Rest after the row.",
+      "restDaysAfter": 1,
+      "exercises": [
+        {
+          "title": "Bench press",
+          "sets": [
+            {
+              "weight": 80,
+              "reps": 8,
+              "effort": "hard"
+            },
+            {
+              "weight": 80,
+              "reps": 8
+            }
+          ]
+        },
+        {
+          "title": "Cable row",
+          "sets": [
+            {
+              "weight": 55,
+              "reps": 8,
+              "restAfter": 75
+            },
+            {
+              "weight": 55,
+              "reps": 8,
+              "restAfter": 75
+            }
+          ]
+        },
+        {
+          "title": "Lateral raise",
+          "sets": [
+            {
+              "weight": 12,
+              "reps": 8
+            },
+            {
+              "weight": 10,
+              "reps": 8
+            },
+            {
+              "weight": 8,
+              "reps": "max"
+            }
+          ]
+        },
+        {
+          "title": "Dead hang",
+          "sets": [
+            {
+              "bodyLoad": {
+                "kind": "only"
+              },
+              "duration": [
+                30,
+                45
+              ]
+            }
+          ]
+        }
+      ],
+      "sequences": [
+        {
+          "title": "Push + pull",
+          "groups": [
+            {
+              "kind": "superset",
+              "title": "Press and row"
+            }
+          ],
+          "order": [
+            {
+              "exercise": 1,
+              "set": 1,
+              "round": 1,
+              "entry": false,
+              "groups": [
+                1
+              ]
+            },
+            {
+              "exercise": 2,
+              "set": 1,
+              "round": 1,
+              "entry": true,
+              "groups": [
+                1
+              ]
+            },
+            {
+              "exercise": 1,
+              "set": 2,
+              "round": 2,
+              "entry": false,
+              "groups": [
+                1
+              ]
+            },
+            {
+              "exercise": 2,
+              "set": 2,
+              "round": 2,
+              "entry": true,
+              "groups": [
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Finisher",
+          "groups": [
+            {
+              "title": "Shoulder drop",
+              "kind": "drop"
+            }
+          ],
+          "order": [
+            {
+              "exercise": 3,
+              "set": 1,
+              "entry": false,
+              "groups": [
+                1
+              ]
+            },
+            {
+              "exercise": 3,
+              "set": 2,
+              "entry": false,
+              "groups": [
+                1
+              ]
+            },
+            {
+              "exercise": 3,
+              "set": 3,
+              "entry": true,
+              "groups": [
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Lower A",
+      "restDaysAfter": 1,
+      "exercises": [
+        {
+          "title": "Squat",
+          "sets": [
+            {
+              "weight": 80,
+              "reps": 8
+            },
+            {
+              "weight": 80,
+              "reps": 8
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

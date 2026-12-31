@@ -1,0 +1,685 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "DYELryProgram"
+    },
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "title": {
+      "$ref": "#/$defs/title"
+    },
+    "comment": {
+      "$ref": "#/$defs/text"
+    },
+    "author": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    },
+    "license": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "string"
+    },
+    "exerciseData": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/title"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "trackingMode": {
+            "type": "string",
+            "enum": [
+              "Reps",
+              "Time"
+            ]
+          },
+          "unilateral": {
+            "type": "boolean"
+          },
+          "bodyWeightRate": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 100
+          },
+          "tensionPercentage": {
+            "$ref": "#/$defs/percent"
+          },
+          "loadingDistribution": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "enum": [
+                "Pecs",
+                "FrontDelts",
+                "SideDelts",
+                "RearDelts",
+                "Bis",
+                "Tris",
+                "Forearms",
+                "Abs",
+                "Obliques",
+                "UpperTraps",
+                "LowerTraps",
+                "Lats",
+                "Erectors",
+                "Quads",
+                "Hams",
+                "Glutes",
+                "Abductors",
+                "Adductors",
+                "Calves"
+              ]
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/percent"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "steps": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "title",
+    "steps"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?:\\S|\\S.*\\S)$"
+    },
+    "text": {
+      "type": "string"
+    },
+    "percent": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "comment": {
+          "$ref": "#/$defs/text"
+        },
+        "restDaysAfter": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "exercises": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exercise"
+          }
+        },
+        "sequences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "$ref": "#/$defs/title"
+              },
+              "order": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/position"
+                }
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "$ref": "#/$defs/title"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "drop",
+                        "superset",
+                        "custom"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "title"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "title",
+              "order"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "title",
+        "exercises"
+      ],
+      "additionalProperties": false
+    },
+    "exercise": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/title"
+        },
+        "comment": {
+          "$ref": "#/$defs/text"
+        },
+        "sets": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/set"
+          }
+        }
+      },
+      "required": [
+        "title",
+        "sets"
+      ],
+      "additionalProperties": false
+    },
+    "set": {
+      "type": "object",
+      "properties": {
+        "weight": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/weight"
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/weightLower"
+                },
+                {
+                  "$ref": "#/$defs/weightUpper"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2,
+              "not": {
+                "const": [
+                  null,
+                  null
+                ]
+              }
+            },
+            {
+              "type": "string",
+              "const": "max"
+            }
+          ]
+        },
+        "bodyLoad": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "only"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "weighted"
+                },
+                "amount": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/adjustment"
+                    },
+                    {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "$ref": "#/$defs/addedLower"
+                        },
+                        {
+                          "$ref": "#/$defs/addedUpper"
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "not": {
+                        "const": [
+                          null,
+                          null
+                        ]
+                      }
+                    },
+                    {
+                      "type": "string",
+                      "const": "max"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "amount"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "const": "assisted"
+                },
+                "amount": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/adjustment"
+                    },
+                    {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "$ref": "#/$defs/assistanceLower"
+                        },
+                        {
+                          "$ref": "#/$defs/assistanceUpper"
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "not": {
+                        "const": [
+                          null,
+                          null
+                        ]
+                      }
+                    },
+                    {
+                      "type": "string",
+                      "const": "min"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "amount"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "reps": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/repetitions"
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/repsLower"
+                },
+                {
+                  "$ref": "#/$defs/repsUpper"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2,
+              "not": {
+                "const": [
+                  null,
+                  null
+                ]
+              }
+            },
+            {
+              "type": "string",
+              "const": "max"
+            }
+          ]
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/seconds"
+            },
+            {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "$ref": "#/$defs/durationLower"
+                },
+                {
+                  "$ref": "#/$defs/durationUpper"
+                }
+              ],
+              "items": false,
+              "minItems": 2,
+              "maxItems": 2,
+              "not": {
+                "const": [
+                  null,
+                  null
+                ]
+              }
+            },
+            {
+              "type": "string",
+              "const": "max"
+            }
+          ]
+        },
+        "side": {
+          "type": "string",
+          "enum": [
+            "left",
+            "right"
+          ]
+        },
+        "effort": {
+          "type": "string",
+          "enum": [
+            "likeNothing",
+            "easy",
+            "ok",
+            "hard",
+            "failed"
+          ]
+        },
+        "restAfter": {
+          "type": "number",
+          "minimum": 0
+        },
+        "comment": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "not": {
+            "required": [
+              "weight",
+              "bodyLoad"
+            ]
+          }
+        },
+        {
+          "not": {
+            "required": [
+              "reps",
+              "duration"
+            ]
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "weight"
+                ],
+                "properties": {
+                  "weight": {
+                    "const": "max"
+                  }
+                }
+              },
+              {
+                "required": [
+                  "bodyLoad"
+                ],
+                "properties": {
+                  "bodyLoad": {
+                    "required": [
+                      "amount"
+                    ],
+                    "properties": {
+                      "amount": {
+                        "enum": [
+                          "max",
+                          "min"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "required": [
+                  "reps"
+                ],
+                "properties": {
+                  "reps": {
+                    "not": {
+                      "const": "max"
+                    }
+                  }
+                }
+              },
+              {
+                "required": [
+                  "duration"
+                ],
+                "properties": {
+                  "duration": {
+                    "not": {
+                      "const": "max"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "weight": {
+      "type": "number",
+      "minimum": 0
+    },
+    "weightLower": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/weight"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "weightUpper": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/weight"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "adjustment": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "addedLower": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/adjustment"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "addedUpper": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/adjustment"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "assistanceLower": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/adjustment"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "assistanceUpper": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/adjustment"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "repetitions": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "repsLower": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/repetitions"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "repsUpper": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/repetitions"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "seconds": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "durationLower": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/seconds"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "durationUpper": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/seconds"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "position": {
+      "type": "object",
+      "properties": {
+        "exercise": {
+          "$ref": "#/$defs/undefined"
+        },
+        "set": {
+          "$ref": "#/$defs/undefined"
+        },
+        "entry": {
+          "type": "boolean"
+        },
+        "round": {
+          "$ref": "#/$defs/undefined"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/undefined"
+          }
+        }
+      },
+      "required": [
+        "exercise",
+        "set",
+        "entry"
+      ],
+      "additionalProperties": false
+    },
+    "undefined": {
+      "type": "integer",
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991
+    }
+  }
+}
