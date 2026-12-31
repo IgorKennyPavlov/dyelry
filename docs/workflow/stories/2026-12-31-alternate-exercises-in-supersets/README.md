@@ -8,7 +8,7 @@ I can already log a bench press, a row, another bench press and another row. Eac
 
 ## Prepare one round
 
-Choose **Add superset** from the arrow beside **Add exercise** in a Template. Keep the ordinary action one tap. Name the superset, specify the number of rounds and list the sets of one round in order. Allow any number of Movements. A compact [drop set](../2026-12-31-record-drop-sets/README.md) row opens its stages in the existing drop set editor.
+Choose **Add superset** from the arrow beside **Add exercise** in a Template. Keep the ordinary action one tap. Name the superset, specify the number of rounds and list the sets of one round in order. Allow any number of Movements. A compact [drop set](../../tasks/2026-12-31-record-drop-sets.md) row opens its stages in the existing drop set editor.
 
 | Position | Movement | Target |
 | --- | --- | --- |
@@ -30,7 +30,7 @@ After stopping bench press set 1, I see "Cable row - Set 1". I can switch statio
 
 If the cable station is busy, [End sequence](../../tasks/2026-12-31-compose-workouts-from-templates.md#follow-or-end-a-sequence) offers my outstanding results and returns me to ordinary recording. I can do another bench press set manually. A separate shoulder finisher remains ready to follow.
 
-Keep each set under its own Exercise. Show the superset and round in history so I can see which sets went together, including a round containing [drop sets](../2026-12-31-record-drop-sets/README.md). Ordinary warm-ups stay outside the group. Preserve this context after editing or deleting the source Template.
+Keep each set under its own Exercise. Show the superset and round in history so I can see which sets went together, including a round containing [drop sets](../../tasks/2026-12-31-record-drop-sets.md). Ordinary warm-ups stay outside the group. Preserve this context after editing or deleting the source Template.
 
 ## Enter results between rounds
 

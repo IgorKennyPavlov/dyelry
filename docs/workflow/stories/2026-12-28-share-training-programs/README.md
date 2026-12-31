@@ -209,7 +209,7 @@ In the first format, authors use exercise comments for optional work and alterna
 
 External tools calculate percentages of a one-rep maximum (1RM) before export. For a 100 kg maximum, an author prescribing 80% can export `{"weight": 80, "reps": 6, "comment": "80% of 1RM"}`. DYELry uses the supplied kilograms. It never estimates a maximum or recalculates the target from training history. The `"max"` instruction still asks the lifter to find a maximum for the stated reps or duration.
 
-Authors can describe a [drop set](../2026-12-31-record-drop-sets/README.md) or [superset](../2026-12-31-alternate-exercises-in-supersets/README.md) in a comment. Comments never create sequences. For guided recording, include [explicit sequence data](#prepared-sequences).
+Authors can describe a [drop set](../../tasks/2026-12-31-record-drop-sets.md) or [superset](../2026-12-31-alternate-exercises-in-supersets/README.md) in a comment. Comments never create sequences. For guided recording, include [explicit sequence data](#prepared-sequences).
 
 ## What a Session keeps
 

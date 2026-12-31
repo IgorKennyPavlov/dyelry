@@ -43,7 +43,7 @@ Deliver these nine stories in order. Each story has a plan and acceptance exampl
 | 4 | [Explain the set effort scale](tasks/2026-12-31-explain-set-effort.md) | Keep five ratings and offer examples in the ordinary editor. |
 | 5 | [Copy set values from history](tasks/2026-12-30-copy-set-values-from-history.md) | Read the latest ten sets before Start and copy compatible values after Stop. |
 | 6 | [Compose workouts from Templates](tasks/2026-12-31-compose-workouts-from-templates.md) | Optional prescriptions, independent copies, guided sequences, deferred entry and history groups. |
-| 7 | [Record drop sets](stories/2026-12-31-record-drop-sets/README.md) | Apply the sequence controls to consecutive stages in one Exercise. |
+| 7 | [Record drop sets](tasks/2026-12-31-record-drop-sets.md) | Apply the sequence controls to consecutive stages in one Exercise. |
 | 8 | [Alternate exercises in supersets](stories/2026-12-31-alternate-exercises-in-supersets/README.md) | Use the same controls across Exercises, including rounds with drop sets. |
 | 9 | [Share and follow training programs](stories/2026-12-28-share-training-programs/README.md) | Exchange a portable program, resolve conflicts and take self-paced steps into independent Sessions. |
 
