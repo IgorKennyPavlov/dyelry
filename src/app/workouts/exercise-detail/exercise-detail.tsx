@@ -1,10 +1,11 @@
 import { uuid } from 'expo-modules-core'
-import { useCallback, useMemo } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, FlatList } from 'react-native'
 
+import { AddOptions } from '../add-options'
 import { RecentResults } from '../recent-results'
-import { useSessionNavigation } from '../use-workout-navigation'
+import { useWorkoutNavigation, useSessionNavigation } from '../use-workout-navigation'
 import { useWorkoutBrowse } from '../workout-browse-provider'
 import { setHistory, nextSet, type IHistoryRow } from './set-history'
 import { SetListItem } from './set-list-item'
@@ -14,6 +15,7 @@ import { WorkoutSearch } from '../workout-search'
 
 import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/shared/components/action-button'
+import { DetailsSheet } from '@/shared/components/details-sheet'
 import { TrackingModes } from '@/shared/constants'
 import { configuration } from '@/shared/movements'
 import { inSequence } from '@/shared/sequences'
@@ -89,6 +91,8 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
         : next
           ? t('workout.start', { number: next.number })
           : t('action.addSet')
+  const [show, menu] = useState(false)
+  const workoutNav = useWorkoutNavigation()
   const content = (
     <>
       {(rows.length > 10 || !!query) && <WorkoutSearch query={query} onChange={setQuery} label={t('workout.filter')} />}
@@ -117,7 +121,20 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
           />
         )}
       />
-      {!selectedID && (
+      {show && (
+        <DetailsSheet title={t('plan.more')} close={() => menu(false)}>
+          <ActionButton
+            title={t('drop.add')}
+            rounded
+            onPress={() => {
+              menu(false)
+              workoutNav.push('DropEditor', { sessionID, exerciseID })
+            }}
+          />
+        </DetailsSheet>
+      )}
+      {!selectedID && isTemplate && <AddOptions title={action} add={createSet} options={() => menu(true)} />}
+      {!selectedID && !isTemplate && (
         <ActionButton
           title={action}
           icon={!next ? 'add' : next.status === 'details' ? 'edit' : 'play'}

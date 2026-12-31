@@ -567,5 +567,12 @@
     "entry": "After this set",
     "named": "Sequence",
     "groupHint": "Keep times and results. The remaining sets can be performed individually."
+  },
+  "drop": {
+    "add": "Add drop set",
+    "title": "Drop set",
+    "stage": "Add stage",
+    "remove": "Remove stage",
+    "help": "Enter all results after the last stage. Targets are optional."
   }
 }
