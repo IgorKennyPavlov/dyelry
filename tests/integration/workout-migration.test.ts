@@ -1292,3 +1292,36 @@ describe('original file recovery', () => {
     expect(shared).toHaveLength(0)
   })
 })
+
+test('an interrupted merge restores all three originals and retry survives reloading', async () => {
+  const { previewMovement } = await import('@/store/convert-loads')
+  const source = seedFile(SESSIONS, raw(SESSIONS, workout(currentSets)))
+  const plan = seedFile(TEMPLATES, raw(TEMPLATES, workout([{ id: 'planned', side: 'Left' }])))
+  const definitions = seedFile(
+    EXERCISE_DATA,
+    raw(EXERCISE_DATA, { Press: { ...repDefaults, unilateral: true, loadingDistribution: {} }, Other: { nameOnly: true } }),
+  )
+  const paths = [source, plan, definitions]
+  const before = paths.map(readFile)
+  const load = () => {
+    useSessionsStore.load()
+    useTemplatesStore.load()
+    useExerciseDataStore.load()
+  }
+  load()
+  const preview = () => previewMovement({ source: 'Press', destination: 'Other', result: { ...repDefaults, loadingDistribution: {} }, merge: true })
+  interceptMove = (from, to) => {
+    if (from.endsWith('.pending') && to === plan) throw Error('Write failed')
+  }
+  expect(() => preview().confirm()).toThrow()
+  interceptMove = undefined
+  load()
+  expect(paths.map(readFile)).toEqual(before)
+  const pending = preview()
+  expect(pending.impact.affected).toHaveLength(3)
+  expect(pending.confirm()).toBe(true)
+  load()
+  expect(useSessionsStore.getState().sessions[0].exercises?.[0].title).toBe('Other')
+  expect(useTemplatesStore.getState().templates[0].exercises?.[0]).toMatchObject({ title: 'Other', sets: [{ id: 'planned' }] })
+  expect(Object.keys(useExerciseDataStore.getState().exerciseData)).toEqual(['Other'])
+})

@@ -1,5 +1,5 @@
 import { useExerciseDataStore } from './exercise-data-store'
-import { blockedDraft } from './movement-drafts'
+import { blockedDraft, renamed } from './movement-drafts'
 import { useSessionsStore } from './sessions-store'
 import { replaceStoreFiles } from './store-files'
 import { useTemplatesStore } from './templates-store'
@@ -36,6 +36,7 @@ export const previewMovement = (change: IMovementChange, owner?: symbol) => {
     ]
     replaceStoreFiles(files)
     files.forEach((file) => file.publish())
+    if (change.destination) renamed(change.source, change.destination)
     return true
   }
   return { impact, blocked, confirm }

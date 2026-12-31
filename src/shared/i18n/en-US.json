@@ -455,5 +455,24 @@
     "noUndo": "This cannot be undone.",
     "retained": "Keep name in library",
     "results": "Show sets"
+  },
+  "rename": {
+    "title": "Rename or merge",
+    "scope": "Change this name in all workouts and templates in this profile. To edit one occurrence, open it in its workout.",
+    "to": "New name",
+    "preview": "Review rename",
+    "collision": "Name already in use",
+    "combine": "Histories combine. Each exercise keeps its own sets, notes, order and suggestions.",
+    "choose": "Choose the settings to start with. You can adjust them before merging.",
+    "use": "Use settings from {{title}}",
+    "review": "Review merge",
+    "rename": "Rename",
+    "merge": "Merge movements",
+    "loss": "Merge and remove data",
+    "move": "Any saved name moves with its history.",
+    "counts": "Exercises {{count}} · Sessions {{sessions}} · Templates {{templates}}",
+    "absent": "No configuration",
+    "tension": "Tension {{value}}%",
+    "body": "Body weight {{value}}%"
   }
 }

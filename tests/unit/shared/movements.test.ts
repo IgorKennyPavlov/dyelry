@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test'
 
 import { findExercises } from '@/app/library/catalog'
 import { getReport } from '@/app/progress/report/workload'
+import { renameResult, compareSettings } from '@/shared/movements'
 import { configuration, movementNameSchema, movementNames, type TMovements } from '@/shared/movements'
 import { EXERCISE_DATA } from '@/store/keys'
 import { decodeWorkout } from '@/store/workout-json'
@@ -39,4 +40,17 @@ test('invalid markers cannot hide configurations', () => {
   for (const value of [{ nameOnly: false }, { nameOnly: true, loadingDistribution: {} }, {}]) {
     expect(() => decodeWorkout(JSON.stringify({ version: 3, state: { exerciseData: { Dip: value } } }), EXERCISE_DATA, 'test')).toThrow()
   }
+})
+
+test('retention and settings follow either input title through a rename or merge', () => {
+  const defaults = { tensionPercentage: 75, loadingDistribution: {} }
+  const saved: TMovements = { Name: { nameOnly: true }, Default: defaults }
+  expect(renameResult(saved, 'Name', 'New')).toEqual({ nameOnly: true })
+  expect(renameResult(saved, 'Fresh', 'Name')).toEqual({ nameOnly: true })
+  expect(renameResult(saved, 'Fresh', 'Unsaved')).toBeUndefined()
+  expect(renameResult(saved, 'Name', 'Default')).toBe(defaults)
+  expect(renameResult(saved, 'Default', 'Name')).toBe(defaults)
+  expect(compareSettings(defaults, { ...defaults, unilateral: false, trackingMode: 'Reps' })).toBe(true)
+  expect(compareSettings(defaults, { ...defaults, loadingDistribution: { Pecs: null } })).toBe(false)
+  expect(compareSettings(defaults, undefined)).toBe(false)
 })

@@ -20,11 +20,20 @@ export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => 
   const { t } = useTranslation()
   const { impact } = review
   const { change, running, recorded, destructive } = impact
-  const remove = !change.result
+  const { destination, merge } = change
+  const remove = !destination && !change.result
   const root = useRootNavigation()
   const tabs = useTrainingTabs()
   const focused = useIsFocused()
   const reason = review.blocked()
+  const action = () => {
+    if (merge) return destructive ? 'rename.loss' : 'rename.merge'
+    if (destructive) return 'impact.apply'
+    if (destination) return 'rename.rename'
+    if (!remove) return 'action.save'
+    if (!impact.occurrences) return 'movement.remove'
+    return impact.removedSettings ? 'impact.remove' : 'impact.forget'
+  }
   const confirm = () => {
     const response = attempt(review.confirm)
     if (!response.ok) return Alert.alert(t('alert.workoutSaveFailed'))
@@ -38,7 +47,13 @@ export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => 
           <Text accessibilityRole="header" className="text-2xl font-bold text-content-primary">
             {t('impact.review')}
           </Text>
-          <Text className="text-xl font-semibold text-content-primary">{change.source}</Text>
+          <Text className="text-xl font-semibold text-content-primary">{destination ? change.source + ' → ' + destination : change.source}</Text>
+          {destination && (
+            <>
+              <Text className="text-base text-content-primary">{t('rename.counts', { count: impact.occurrences, ...impact.counts })}</Text>
+              <Text className="text-base text-content-primary">{t(merge ? 'rename.combine' : 'rename.move')}</Text>
+            </>
+          )}
           {reason ? (
             <View className="gap-3">
               <Text accessibilityRole="alert" className="text-lg text-content-primary">
@@ -73,7 +88,7 @@ export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => 
               )}
               {impact.removedMuscles && !!recorded && <Text className="text-base text-content-primary">{t('impact.noMuscles')}</Text>}
               <ImpactList impact={impact} />
-              <Text className="text-base text-content-primary">{t('impact.loss')}</Text>
+              {(merge || destructive || remove) && <Text className="text-base text-content-primary">{t('impact.loss')}</Text>}
               <ActionButton
                 rounded
                 title={t('impact.backup')}
@@ -86,22 +101,7 @@ export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => 
         <View className="px-4 pb-2 gap-2">
           <ActionButton rounded title={t('action.cancel')} tone="secondary" onPress={cancel} />
           {!reason && (
-            <ActionButton
-              rounded
-              title={t(
-                destructive
-                  ? 'impact.apply'
-                  : remove
-                    ? impact.occurrences
-                      ? impact.removedSettings
-                        ? 'impact.remove'
-                        : 'impact.forget'
-                      : 'movement.remove'
-                    : 'action.save',
-              )}
-              tone={destructive || remove ? 'destructive' : 'primary'}
-              onPress={confirm}
-            />
+            <ActionButton rounded title={t(action())} tone={destructive || remove || merge ? 'destructive' : 'primary'} onPress={confirm} />
           )}
         </View>
       </SafeAreaView>

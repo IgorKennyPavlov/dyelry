@@ -6,7 +6,7 @@ import { Alert } from 'react-native'
 
 import { registerMovementDraft } from '@/store/movement-drafts'
 
-export const useEditorDraft = <T>(defaultValues: T, scope?: (values: T) => string[]) => {
+export const useEditorDraft = <T>(defaultValues: T, scope?: (values: T) => string[], reserved = false) => {
   const { t } = useTranslation()
   const [initialValues, setInitialValues] = useState(() => defaultValues)
   const navigation = useNavigation()
@@ -17,8 +17,8 @@ export const useEditorDraft = <T>(defaultValues: T, scope?: (values: T) => strin
   const [owner] = useState(() => Symbol('draft'))
   const values = useStore(form.store, (state) => state.values)
   useEffect(() => {
-    if (scope && hasChanges && !pendingExit) return registerMovementDraft(owner, scope(values))
-  }, [hasChanges, scope, owner, pendingExit, values])
+    if (scope && (hasChanges || reserved) && !pendingExit) return registerMovementDraft(owner, scope(values))
+  }, [hasChanges, reserved, scope, owner, pendingExit, values])
   useEffect(() => {
     if (scope && !pendingExit && !hasChanges && !evaluate(initialValues, defaultValues)) {
       setInitialValues(defaultValues)

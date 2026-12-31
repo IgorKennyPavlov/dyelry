@@ -7,6 +7,7 @@ import type { ISessionProps, ISetProps } from './types'
 export interface IMovementChange {
   source: string
   destination?: string
+  merge?: boolean
   result?: TSavedMovement
 }
 

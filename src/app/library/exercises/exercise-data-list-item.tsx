@@ -16,7 +16,7 @@ export const ExerciseDataListItem = ({ title, muscles, mode, unilateral }: TMove
     <Pressable
       accessibilityRole="button"
       className={listItemClasses.plaque}
-      onPress={() => navigation.push('ExerciseData', { exerciseTitle: title })}
+      onPress={() => navigation.push('ExerciseData', { exerciseTitle: title, library: true })}
     >
       <View className="flex-1">
         <Text className="text-lg font-bold text-content-primary">{title}</Text>

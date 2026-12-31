@@ -43,3 +43,23 @@ test('a rate or tension correction never alters the measured load', () => {
   expect(preview.affected).toHaveLength(0)
   expect(preview.sessions).toBe(original.sessions)
 })
+
+test('a merge converts both original rates and preserves IDs, order, notes and independent sets', () => {
+  const inputs = records(50)
+  inputs.sessions = inputs.sessions.slice(0, 1)
+  const exercises = inputs.sessions[0].exercises!
+  exercises.push({ id: 'second', title: 'Жим', sets: [{ ...set, comment: 'Press', id: set.id }] }, { id: 'other', title: 'press', sets: [set] })
+  inputs.exerciseData['Жим'] = { ...defaults, bodyWeightRate: 100, unilateral: true }
+  const result = movementImpact(inputs, { source: 'Press', destination: 'Жим', merge: true, result: { ...defaults, trackingMode: 'Time' } })
+  expect(result.sessions[0].exercises?.map((e) => [e.id, e.title, e.sets?.[0].weight])).toEqual([
+    ['press', 'Жим', 40],
+    ['second', 'Жим', 80],
+    ['other', 'press', undefined],
+  ])
+  expect(result.sessions[0].exercises?.[1].sets?.[0]).toEqual({ id: set.id, weight: 80, start: set.start, end: set.end, comment: 'Press' })
+  expect(result.templates[0].exercises?.[0].title).toBe('Жим')
+  expect(Object.keys(result.exerciseData)).toEqual(['Жим'])
+  expect(inputs.sessions[0].exercises?.[0].title).toBe('Press')
+  expect(result.affected.map((a) => a.exerciseID)).toEqual(['press', 'second', 'x'])
+  expect(result.counts).toEqual({ sessions: 1, templates: 1 })
+})
