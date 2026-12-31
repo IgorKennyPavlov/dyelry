@@ -27,7 +27,7 @@ Publish a JSON Schema and example files for every released version. Keep reading
 
 ## Prepared sequences
 
-In version 1 a step can carry the same optional [sequences as a Template](../2026-12-31-compose-workouts-from-templates/README.md#independent-sequences). An ordinary workout still needs only its ordered Exercises and sets. With sequences, preserve explicit set order, when to enter results and named history groups independently. A set can belong to at most one sequence. Groups can nest. Sequences cannot. A file never needs technique-specific rules for a superset or a drop set.
+In version 1 a step can carry the same optional [sequences as a Template](../../tasks/2026-12-31-compose-workouts-from-templates.md#independent-sequences). An ordinary workout still needs only its ordered Exercises and sets. With sequences, preserve explicit set order, when to enter results and named history groups independently. A set can belong to at most one sequence. Groups can nest. Sequences cannot. A file never needs technique-specific rules for a superset or a drop set.
 
 Keep references inside the step. Preserve them through import, editing, sharing and copying into a Session. Each copy runs independently. Ending one sequence leaves other sequences available and never changes Next or Taken. Session records, timing, pending details and the lifter's progress stay out of the shared file.
 

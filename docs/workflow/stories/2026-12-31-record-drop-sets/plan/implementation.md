@@ -2,7 +2,7 @@
 
 ## Prepare and record stages
 
-1. Add [the shortcut](../README.md#preparing-a-drop-set) to the Template editor's Add set dropdown. Map the [three-stage example](../README.md#example) to the [shared sequence](../../2026-12-31-compose-workouts-from-templates/README.md). Keep a distinct set ID per stage. Attach group information to the Session copy so an edit to the source cannot rewrite history.
+1. Add [the shortcut](../README.md#preparing-a-drop-set) to the Template editor's Add set dropdown. Map the [three-stage example](../README.md#example) to the [shared sequence](../../../tasks/2026-12-31-compose-workouts-from-templates.md). Keep a distinct set ID per stage. Attach group information to the Session copy so an edit to the source cannot rewrite history.
 2. Use the [current timer](../../../specs/2026-12-27-focus-set-timer.md) for each stage. The shortcut defers the [editor](../../../specs/2026-12-27-redesign-set-entry.md) until the end by default. Honor changes made in Results independently of Groups. Measure taps between loads with confirmation on and off. Keep measured rest, pending details and actual results separate from planned values.
 3. Reuse [set entry](../../../../../src/app/workouts/set-editor/set-editor.tsx) with stage navigation. Advance only after a successful save. Resume pending results without overwriting previous entries. Preserve ordinary [prefill](../../../specs/2026-12-27-prefill-set-details.md), [Progress](../../../specs/2026-12-27-inspect-training-progress.md) and [backup](../../../specs/2026-12-28-back-up-profile-preferences.md) behavior.
 

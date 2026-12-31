@@ -19,7 +19,7 @@ After Stop, tap any row in the [set editor](../specs/2026-12-27-redesign-set-ent
 
 Allow copying from either side without changing or assigning the destination side. Preserve the source, measured duration and timestamps, effort, personal notes and any prescription. The lifter can save a result that differs from the target.
 
-Use the same interaction for spontaneous Sessions, [Templates](../stories/2026-12-31-compose-workouts-from-templates/README.md) and [Programs](../stories/2026-12-28-share-training-programs/README.md#targets-and-previous-results). Identify copied values separately from prescribed targets and local suggestions. Manual copying and preview remain available when [Prefill from previous set](../specs/2026-12-27-prefill-set-details.md) is off. Automatic prefill never reaches into this list.
+Use the same interaction for spontaneous Sessions, [Templates](2026-12-31-compose-workouts-from-templates.md) and [Programs](../stories/2026-12-28-share-training-programs/README.md#targets-and-previous-results). Identify copied values separately from prescribed targets and local suggestions. Manual copying and preview remain available when [Prefill from previous set](../specs/2026-12-27-prefill-set-details.md) is off. Automatic prefill never reaches into this list.
 
 ## Acceptance
 

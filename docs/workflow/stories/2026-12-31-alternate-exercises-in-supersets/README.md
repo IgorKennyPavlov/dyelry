@@ -20,15 +20,15 @@ Three rounds produce nine individually timed sets. Each row is explicit. The rou
 
 Create fresh Exercises for the superset. In this example both rows belong to the same new Dumbbell row Exercise, which has six sets across the three rounds. Existing warm-ups under the same Movement stay separate. Repeating the shortcut creates another independent copy.
 
-Start with identical rounds, one result entry point per round and one history group for the superset. Expand any drop stages into individual sets in this sequence, keeping their nested groups. Adjust individual targets in the ordinary Template editor. Use the [general constructor](../2026-12-31-compose-workouts-from-templates/README.md#three-independent-choices) for unequal rounds, a different order or grouping existing sets.
+Start with identical rounds, one result entry point per round and one history group for the superset. Expand any drop stages into individual sets in this sequence, keeping their nested groups. Adjust individual targets in the ordinary Template editor. Use the [general constructor](../../tasks/2026-12-31-compose-workouts-from-templates.md#three-independent-choices) for unequal rounds, a different order or grouping existing sets.
 
 ## Two-round example
 
-Prepare two rounds of bench press and cable row using the Superset shortcut in the [Template constructor](../2026-12-31-compose-workouts-from-templates/README.md#three-independent-choices). It alternates the sets, offers results after each round and groups the superset in history. The lifter can adjust those choices separately before training.
+Prepare two rounds of bench press and cable row using the Superset shortcut in the [Template constructor](../../tasks/2026-12-31-compose-workouts-from-templates.md#three-independent-choices). It alternates the sets, offers results after each round and groups the superset in history. The lifter can adjust those choices separately before training.
 
 After stopping bench press set 1, I see "Cable row - Set 1". I can switch stations and tap Start without typing. I enter both sets' results during the rest after rows. The next suggestion is "Bench press - Set 2". A suggestion alone never starts a timer or records a set.
 
-If the cable station is busy, [End sequence](../2026-12-31-compose-workouts-from-templates/README.md#follow-or-end-a-sequence) offers my outstanding results and returns me to ordinary recording. I can do another bench press set manually. A separate shoulder finisher remains ready to follow.
+If the cable station is busy, [End sequence](../../tasks/2026-12-31-compose-workouts-from-templates.md#follow-or-end-a-sequence) offers my outstanding results and returns me to ordinary recording. I can do another bench press set manually. A separate shoulder finisher remains ready to follow.
 
 Keep each set under its own Exercise. Show the superset and round in history so I can see which sets went together, including a round containing [drop sets](../2026-12-31-record-drop-sets/README.md). Ordinary warm-ups stay outside the group. Preserve this context after editing or deleting the source Template.
 
@@ -44,7 +44,7 @@ Use the ordinary editor for one pending set at a time. Show the round and positi
 
 Preserve the current sequence position and pending results across navigation and app restarts. Reopen at the same point, whether between sets or reviewing results. Keep saved work and recorded times intact. Never start a new timer on return. Only **End sequence** abandons an unfinished sequence.
 
-When deleting an Exercise, use the ordinary deletion confirmation to show the affected sets, rounds and groups. Cancel leaves them intact. Confirm removes that Exercise and its sets. Preserve the remaining measurements, pending results and relative execution order. Apply the [shared group rules](../2026-12-31-compose-workouts-from-templates/README.md#groups-after-removal-or-an-early-finish), including the choice to keep or dissolve each group left with a single recorded member. No separate reconstruction flow is needed.
+When deleting an Exercise, use the ordinary deletion confirmation to show the affected sets, rounds and groups. Cancel leaves them intact. Confirm removes that Exercise and its sets. Preserve the remaining measurements, pending results and relative execution order. Apply the [shared group rules](../../tasks/2026-12-31-compose-workouts-from-templates.md#groups-after-removal-or-an-early-finish), including the choice to keep or dissolve each group left with a single recorded member. No separate reconstruction flow is needed.
 
 ## Rest between sets
 

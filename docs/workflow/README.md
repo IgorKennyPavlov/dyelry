@@ -42,12 +42,12 @@ Deliver these nine stories in order. Each story has a plan and acceptance exampl
 | 3 | [Rename and merge Movements](tasks/2026-12-31-rename-and-merge-exercises.md) | Compare both configurations and protect existing history. Reuse the comparison during Program import. |
 | 4 | [Explain the set effort scale](tasks/2026-12-31-explain-set-effort.md) | Keep five ratings and offer examples in the ordinary editor. |
 | 5 | [Copy set values from history](tasks/2026-12-30-copy-set-values-from-history.md) | Read the latest ten sets before Start and copy compatible values after Stop. |
-| 6 | [Compose workouts from Templates](stories/2026-12-31-compose-workouts-from-templates/README.md) | Optional prescriptions, independent copies, guided sequences, deferred entry and history groups. |
+| 6 | [Compose workouts from Templates](tasks/2026-12-31-compose-workouts-from-templates.md) | Optional prescriptions, independent copies, guided sequences, deferred entry and history groups. |
 | 7 | [Record drop sets](stories/2026-12-31-record-drop-sets/README.md) | Apply the sequence controls to consecutive stages in one Exercise. |
 | 8 | [Alternate exercises in supersets](stories/2026-12-31-alternate-exercises-in-supersets/README.md) | Use the same controls across Exercises, including rounds with drop sets. |
 | 9 | [Share and follow training programs](stories/2026-12-28-share-training-programs/README.md) | Exchange a portable program, resolve conflicts and take self-paced steps into independent Sessions. |
 
-Split the [Template work](stories/2026-12-31-compose-workouts-from-templates/plan/implementation.md) into smaller tasks for targets and copying, sequence construction, then recording, history and recovery. Split [Programs](stories/2026-12-28-share-training-programs/plan/implementation.md) into format and validation, storage and exchange, Library and Session creation, then target display, cues and end-to-end checks.
+Split the [Template work](tasks/2026-12-31-compose-workouts-from-templates.md#implementation) into smaller tasks for targets and copying, sequence construction, then recording, history and recovery. Split [Programs](stories/2026-12-28-share-training-programs/plan/implementation.md) into format and validation, storage and exchange, Library and Session creation, then target display, cues and end-to-end checks.
 
 ### One review for all nine stories
 
