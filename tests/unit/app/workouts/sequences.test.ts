@@ -1,7 +1,7 @@
-import { progress, currentRest, reviewPosition } from '@/app/workouts/sequences/follow'
 import { test, expect } from 'bun:test'
 
 import { appendTemplate, copyToTemplate } from '@/app/workouts/copy-to-template'
+import { progress, currentRest, reviewPosition } from '@/app/workouts/sequences/follow'
 import { changeMembership, compact, sequenceRows, validSequences, type TSequence } from '@/shared/sequences'
 import { TEMPLATES } from '@/store/keys'
 import { decodeWorkout } from '@/store/workout-json'

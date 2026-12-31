@@ -57,7 +57,7 @@ export const RunSequence = ({ route }: StaticScreenProps<TParams>) => {
     if (next.entry) edit(pending[0] ?? next)
   }
   const info = (
-    <View className="items-center gap-1 pb-3">
+    <View className="items-center gap-1 pb-1">
       <Text className="text-lg text-content-primary font-bold">
         {seq.title} · {next.index + 1}/{rows.length}
       </Text>
@@ -66,7 +66,7 @@ export const RunSequence = ({ route }: StaticScreenProps<TParams>) => {
           {t('sequence.round')} {next.round}
         </Text>
       )}
-      {!next.set.start && <Rest />}
+      {!next.set.start && <Rest sessionID={sessionID} />}
     </View>
   )
   return (

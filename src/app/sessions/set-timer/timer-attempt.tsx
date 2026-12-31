@@ -112,11 +112,13 @@ export const TimerAttempt = ({ sessionID, exerciseID, setID, onStop, before, bel
   }
 
   const { width, height } = useWindowDimensions()
+  const compact = height < 720 || width < 350
+  const prescription = exercise?.sets?.find((s) => s.id === id)?.prescription
   const clock = formatElapsed(seconds)
   const action = start ? t('action.stop') : t('action.start')
   return (
     <>
-      <SafeAreaView className="flex-1 bg-surface-app">
+      <SafeAreaView edges={['top', 'left', 'right']} className="flex-1 bg-surface-app">
         <View className="flex-row items-center pr-4 py-2">
           <HeaderBackButton
             tintColor={colors.content.primary}
@@ -133,25 +135,27 @@ export const TimerAttempt = ({ sessionID, exerciseID, setID, onStop, before, bel
           {target ? (
             <View className="w-full max-w-[560px] items-center">
               {before}
-              <Text className="text-xl font-semibold text-content-primary">{t('setTimer.elapsed')}</Text>
+              {(!before || !compact) && <Text className="text-xl font-semibold text-content-primary">{t('setTimer.elapsed')}</Text>}
               <Text
                 numberOfLines={1}
                 adjustsFontSizeToFit
-                style={{ fontSize: Math.min(180, height * 0.3, width * 0.32) }}
+                maxFontSizeMultiplier={1.1}
+                style={{ fontSize: before && compact ? 58 : Math.min(180, height * 0.3, width * 0.32) }}
                 className="w-full text-center font-bold tabular-nums text-timer-elapsed"
               >
                 {clock}
               </Text>
-              <PrescriptionText value={exercise?.sets?.find((s) => s.id === id)?.prescription} />
+              <PrescriptionText value={prescription && { ...prescription, comment: undefined, restAfter: undefined }} />
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={action}
                 onPress={start ? stop : begin}
-                className={`mt-6 min-h-[94px] w-full flex-row gap-3 items-center justify-center rounded-2xl p-4 active:opacity-75 ${start ? 'bg-action-destructive' : 'bg-action-positive'}`}
+                className={`mt-3 min-h-[80px] w-full flex-row gap-3 items-center justify-center rounded-2xl p-4 active:opacity-75 ${start ? 'bg-action-destructive' : 'bg-action-positive'}`}
               >
                 <Ionicons name={start ? 'stop' : 'play'} size={32} accessible={false} className="!text-action-inverse" />
                 <Text className="shrink text-center text-3xl font-bold text-action-inverse">{action}</Text>
               </Pressable>
+              {!!prescription?.comment && <Text className="mt-2 text-base text-content-primary">{prescription.comment}</Text>}
               {!start && below}
             </View>
           ) : (
