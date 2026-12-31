@@ -1,13 +1,13 @@
 # Rename and merge Movements
 
-Start after [Movement identity](../../../tasks/2026-12-31-introduce-movements.md) and the [shared review](../../2026-12-31-protect-movement-settings/plan/implementation.md).
+Start after [Movement identity](../../../tasks/2026-12-31-introduce-movements.md) and the [shared review](../../../tasks/2026-12-31-protect-movement-settings.md#implementation).
 
 ## Add rename and merge
 
 1. Offer a profile-wide action from the editor. Check for collisions in the [Library catalog](../../../../../src/app/library/catalog.ts) and [saved definitions](../../../../../src/store/exercise-data-store.ts). Distinguish ordinary edits, an unused title and a merge. Retain the current single-occurrence editor.
 2. Follow the [configuration choices](../README.md#choosing-the-resulting-settings). Keep both original definitions read-only and visible by field while editing the chosen draft. Distinguish missing, name-only, blank, zero and explicitly saved defaults. Reuse the comparison for [program import](../../2026-12-28-share-training-programs/README.md#exercise-data-and-conflicts) without invoking a global rename.
 3. Include both titles in the preview. Rename only exact matches, move or consolidate the relevant Exercise Data keys and apply only the confirmed field changes. Keep distinct entries even in the same workout. Include program occurrences once supported, preserving prescriptions, Next and Taken. Check incompatible program steps before creating a Session.
-4. Reuse the [write safeguards](../../2026-12-31-protect-movement-settings/plan/implementation.md#protect-the-write) for both names. Convert each structured load using its original percentage. Include the saved entry and all renamed occurrences in a single recoverable replacement. Refresh clean editors after success.
+4. Reuse the [write safeguards](../../../tasks/2026-12-31-protect-movement-settings.md#protect-the-write) for both names. Convert each structured load using its original percentage. Include the saved entry and all renamed occurrences in a single recoverable replacement. Refresh clean editors after success.
 
 ## Verification
 

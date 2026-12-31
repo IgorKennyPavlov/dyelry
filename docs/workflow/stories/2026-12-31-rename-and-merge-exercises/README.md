@@ -27,7 +27,7 @@ Build the comparison here first. A program import can later reuse it to compare 
 
 ## Review before applying
 
-Use the same [preview and safeguards](../2026-12-31-protect-movement-settings/README.md) as ordinary edits. Include records from both titles, even when only one has settings. Show what happens to history, suggestions and Progress. Offer a backup before a merge, require explicit confirmation of destructive changes and keep Cancel available. If the source has no occurrences, still show what happens to its saved definition. There is no merge undo.
+Use the same [preview and safeguards](../../tasks/2026-12-31-protect-movement-settings.md) as ordinary edits. Include records from both titles, even when only one has settings. Show what happens to history, suggestions and Progress. Offer a backup before a merge, require explicit confirmation of destructive changes and keep Cancel available. If the source has no occurrences, still show what happens to its saved definition. There is no merge undo.
 
 ## Acceptance direction
 

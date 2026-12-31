@@ -62,7 +62,7 @@ A name-only Library entry counts as unconfigured. A deliberately saved default c
 Reuse the comparison from [Rename and merge Movements](../2026-12-31-rename-and-merge-exercises/README.md). Show both configurations and highlight the differences. Explain when adding or changing settings could change historical Progress, even for a previously unconfigured title.
 
 - **Keep mine** retains the local definition. Check that it supports the prescription before proceeding. For example, a Reps setting cannot accept a timed hold.
-- **Use author's** applies the incoming definition after explicit approval. Use the same [preview and confirmation](../2026-12-31-protect-movement-settings/README.md) as an ordinary settings edit, including any conversions or field removals.
+- **Use author's** applies the incoming definition after explicit approval. Use the same [preview and confirmation](../../tasks/2026-12-31-protect-movement-settings.md) as an ordinary settings edit, including any conversions or field removals.
 - **Keep both** suggests the first unused name such as "Bench press (2)". Let the lifter edit it. Use the separate name for every occurrence of that movement in this import only. Both names can stay indefinitely or be merged later.
 
 ## Sharing and backup
