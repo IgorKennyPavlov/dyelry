@@ -32,7 +32,7 @@ Use the ordinary set editor for one stage at a time. Show the stage number and c
 
 Resume the prepared sequence and pending details after navigation or restart. Correct or delete a recorded stage with the normal editor and confirmation. Keep surviving times intact. Apply the [group rules](../2026-12-31-compose-workouts-from-templates/README.md#groups-after-removal-or-an-early-finish) when deleting or ending early. A missed boundary gets no special recovery UI. Never split a measured interval into invented stage times.
 
-Use [ordinary prefill](../../specs/2026-12-27-prefill-set-details.md) with no group-specific rule. If the last recorded drop was 40 kg x 10, the next untargeted set in the same Exercise can suggest those values. A new Exercise with the same name starts without those suggestions. Earlier workouts are available through the planned [manual copy action](../2026-12-30-copy-set-values-from-history/README.md).
+Use [ordinary prefill](../../specs/2026-12-27-prefill-set-details.md) with no group-specific rule. If the last recorded drop was 40 kg x 10, the next untargeted set in the same Exercise can suggest those values. A new Exercise with the same name starts without those suggestions. Earlier workouts are available through the planned [manual copy action](../../tasks/2026-12-30-copy-set-values-from-history.md).
 
 ## Acceptance direction
 

@@ -139,7 +139,7 @@ The preview shows two workouts over an estimated three days. Show "1 rest day" b
 
 ## Comparing a target with history
 
-- Follow the [display rules](../README.md#targets-and-previous-results) in [exercise detail](../../../specs/2026-12-27-navigate-workout-details.md#sets). Reuse the [ten-set list](../../2026-12-30-copy-set-values-from-history/README.md) across Sessions. Omit it when no records qualify. Keep it read-only before Start and allow copying only into the editor after Stop.
+- Follow the [display rules](../README.md#targets-and-previous-results) in [exercise detail](../../../specs/2026-12-27-navigate-workout-details.md#sets). Reuse the [ten-set list](../../../tasks/2026-12-30-copy-set-values-from-history.md) across Sessions. Omit it when no records qualify. Keep it read-only before Start and allow copying only into the editor after Stop.
 - Keep the list independent of automatic prefill. Verify copying a value from either side replaces only compatible measurements and leaves the prescription and selected side unchanged.
 - Keep the preview out of the [timer](../../../specs/2026-12-27-focus-set-timer.md). After Stop is confirmed, show a compact target beside the editable [set details](../../../specs/2026-12-27-redesign-set-entry.md). Label each suggested field by source using text. Remove that field's suggestion label when the lifter edits or clears it. Keep the program target visible.
 

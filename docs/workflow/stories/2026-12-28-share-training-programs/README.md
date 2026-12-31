@@ -241,12 +241,12 @@ The lifter can record a result outside the prescribed range. Only saving the set
 
 ## Targets and previous results
 
-- **Before Start**, give the current set's prescription priority on the Exercise screen. Show the shared [read-only preview](../2026-12-30-copy-set-values-from-history/README.md#see-previous-results) of up to ten earlier sets for the Movement across Sessions, newest first.
+- **Before Start**, give the current set's prescription priority on the Exercise screen. Show the shared [read-only preview](../../tasks/2026-12-30-copy-set-values-from-history.md#see-previous-results) of up to ten earlier sets for the Movement across Sessions, newest first.
 - **While timing**, keep the clock and Stop control prominent. Show the [duration reminder](#timed-sets-and-audible-cues) for timed holds or the current rep target when applicable. Keep history off the timer.
 - **After Stop**, focus on entering the actual result. Keep the prescription visible as a compact reference and identify the source of each suggested field. If the program specifies only 6 reps and the previous set supplies 80 kg, label the reps as coming from the program and the weight as coming from this Exercise. Editing the weight leaves the prescription unchanged.
 - **On review**, show the saved result alongside its target on the set. Leave [dedicated comparison reports](../../ideas/2026-12-30-compare-program-targets-and-results.md) for later. Taken says nothing about how closely someone followed a prescription.
 
-The list remains available with **Prefill from previous set** off. Only the editor after Stop offers [tap-to-copy](../2026-12-30-copy-set-values-from-history/README.md#copy-deliberately). A deliberate copy can replace draft measurements. It always leaves the prescription intact.
+The list remains available with **Prefill from previous set** off. Only the editor after Stop offers [tap-to-copy](../../tasks/2026-12-30-copy-set-values-from-history.md#copy-deliberately). A deliberate copy can replace draft measurements. It always leaves the prescription intact.
 
 ## Acceptance direction
 

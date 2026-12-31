@@ -71,7 +71,7 @@ Keep groups with two or more remaining recorded sets. If one set remains, offer 
 
 ## Previous values
 
-Apply the [same target rules as Programs](../2026-12-28-share-training-programs/README.md#prefilling-program-sets). Automatic values come from earlier eligible sets of this Exercise, filtered by side where applicable. Only the lifter's own measured body weight can come from another Exercise in the same Session. Groups and sequences do not change these rules. [Copying a historical set](../2026-12-30-copy-set-values-from-history/README.md) is a separate, deliberate action.
+Apply the [same target rules as Programs](../2026-12-28-share-training-programs/README.md#prefilling-program-sets). Automatic values come from earlier eligible sets of this Exercise, filtered by side where applicable. Only the lifter's own measured body weight can come from another Exercise in the same Session. Groups and sequences do not change these rules. [Copying a historical set](../../tasks/2026-12-30-copy-set-values-from-history.md) is a separate, deliberate action.
 
 ## Acceptance direction
 
