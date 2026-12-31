@@ -92,7 +92,7 @@ function bodyweight(device: Device) {
   device.tap('Library')
   device.tap('Movements')
   device.tap('Bench, Reps')
-  device.wait('Bodyweight exercise', { checked: true })
+  device.wait('Bodyweight exercise', { checked: true, scrollDown: true })
   device.tap('Bodyweight exercise')
   device.wait('Bodyweight exercise', { checked: false })
   device.tap('Save')
