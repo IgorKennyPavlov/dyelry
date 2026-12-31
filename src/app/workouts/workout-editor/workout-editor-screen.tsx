@@ -44,10 +44,13 @@ export const WorkoutEditorScreen = ({ route }: StaticScreenProps<TEditWorkoutPar
 
   const title = getSessionTitle(targetSession, isTemplate)
 
-  const { form, closeAfterWrite } = useEditorDraft({
-    title: targetSession?.title ?? '',
-    comment: targetSession?.comment ?? '',
-  })
+  const { form, closeAfterWrite } = useEditorDraft(
+    {
+      title: targetSession?.title ?? '',
+      comment: targetSession?.comment ?? '',
+    },
+    () => targetSession?.exercises?.map((e) => e.title) ?? [],
+  )
 
   const closeToList = navigation.goBack
   const saveSession = useCallback(() => {

@@ -1,43 +1,43 @@
 import AntDesign from '@expo/vector-icons/AntDesign'
 import { useNavigation, type StaticScreenProps } from '@react-navigation/native'
-import { useCallback, useMemo, useState } from 'react'
+import { useStore as useFormState } from '@tanstack/react-form'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert, View, Pressable, Text } from 'react-native'
 
+import { ChangeReview } from './change-review'
+import { ImpactList } from './impact-list'
 import { MusclePicker } from './muscle-picker'
+import { parseSettings, type ILoadingDistributionItem } from './settings-draft'
 
 import { useScreenTitle } from '@/app/use-screen-title'
 import { attempt } from '@/shared/attempt'
 import { ActionButton } from '@/shared/components/action-button'
-import { DeleteButton } from '@/shared/components/delete-button'
-import { DestructiveDialog } from '@/shared/components/destructive-dialog'
 import { Checkbox } from '@/shared/components/forms/checkbox'
 import { EditorScrollView } from '@/shared/components/forms/editor-scroll-view'
 import { Input } from '@/shared/components/forms/input'
 import { Select } from '@/shared/components/forms/select'
 import { getDefaultTensionPercentage, MusclesReadable, TrackingModes } from '@/shared/constants'
-import type { TMuscle } from '@/shared/constants'
 import { useEditorDraft } from '@/shared/hooks/use-editor-draft'
 import { useKeyboard } from '@/shared/hooks/use-keyboard'
+import { movementImpact } from '@/shared/movement-impact'
+import type { TSavedMovement } from '@/shared/movements'
 import { configuration } from '@/shared/movements'
-import { bodyWeightRateSchema, exerciseDataFormSchema } from '@/shared/schemas'
-import type { IExerciseDataProps } from '@/shared/types'
-import { previewConversion } from '@/store/convert-loads'
+import { previewMovement, type TMovementReview } from '@/store/convert-loads'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
 import { EXERCISE_DATA } from '@/store/keys'
-
-interface ILoadingDistributionItem {
-  key: TMuscle
-  value: string
-}
+import { useSessionsStore } from '@/store/sessions-store'
+import { useTemplatesStore } from '@/store/templates-store'
 
 type TExerciseDataParams = { exerciseTitle: string }
 export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataParams>) => {
   const { exerciseTitle } = route.params
   const navigation = useNavigation()
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
-  const { [EXERCISE_DATA]: exercises, addExerciseData, editExerciseData, deleteExerciseData } = useExerciseDataStore()
+  const exercises = useExerciseDataStore((s) => s[EXERCISE_DATA])
+  const sessions = useSessionsStore((s) => s.sessions)
+  const templates = useTemplatesStore((s) => s.templates)
 
   const targetExerciseData = configuration(exercises, exerciseTitle)
 
@@ -53,79 +53,42 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
   const trackingMode = targetExerciseData?.trackingMode ?? TrackingModes.Reps
 
   const savedRate = targetExerciseData?.bodyWeightRate
-  const [preview, setPreview] = useState<ReturnType<typeof previewConversion>>()
-  const { form, closeAfterWrite } = useEditorDraft({
-    trackingMode,
-    tensionPercentage: String(targetExerciseData?.tensionPercentage ?? getDefaultTensionPercentage(trackingMode)),
-    unilateral: targetExerciseData?.unilateral ?? false,
-    bodyweight: typeof savedRate === 'number',
-    bodyWeightRate: String(savedRate ?? 100),
-    loadingDistribution: storedLoadingDistribution,
-  })
-
-  const saveExerciseData = useCallback(() => {
-    const formValues = form.state.values
-    if (formValues.loadingDistribution.some(({ key, value }) => !value.trim() && targetExerciseData?.loadingDistribution[key] !== null)) {
-      Alert.alert(t('alert.fillRequired'))
-      return
-    }
-    const enabled = formValues.bodyweight
-    const unchanged = typeof savedRate === 'number' && formValues.bodyWeightRate.trim() === String(savedRate)
-    const parsed = bodyWeightRateSchema.safeParse(formValues.bodyWeightRate)
-    if (enabled && !unchanged && !parsed.success) {
-      Alert.alert(t('bodyweight.invalid'))
-      return
-    }
-    const rate = enabled ? (unchanged ? savedRate : parsed.data) : savedRate === null ? null : undefined
-    const result = exerciseDataFormSchema.safeParse({ ...formValues, bodyWeightRate: String(rate ?? '') })
-
-    if (!result.success) {
-      const issue = result.error.issues[0]
-      if (issue?.path[0] === 'tensionPercentage') {
-        Alert.alert(t('alert.invalidTensionPercentage'))
-      } else if (issue?.message === '100PercentOverflow') {
-        Alert.alert(t('alert.100PercentOverflow'))
-      } else if (issue?.message === 'removeDuplicates') {
-        Alert.alert(t('alert.removeDuplicates'))
-      } else {
-        Alert.alert(t('alert.fillRequired'))
-      }
-      return
-    }
-
-    const { trackingMode, tensionPercentage, unilateral, loadingDistribution } = result.data
-    const distribution: IExerciseDataProps['loadingDistribution'] = {}
-    loadingDistribution.forEach(({ key, value }) => {
-      if (value.trim()) distribution[key] = Number(value)
-      else if (targetExerciseData?.loadingDistribution[key] === null) distribution[key] = null
-    })
-
-    const changes = {
+  const [preview, setPreview] = useState<TMovementReview>()
+  const { form, closeAfterWrite, owner, hasChanges } = useEditorDraft(
+    {
       trackingMode,
-      tensionPercentage,
-      ...(unilateral !== (targetExerciseData?.unilateral ?? false) && { unilateral }),
-      ...(rate !== targetExerciseData?.bodyWeightRate && { bodyWeightRate: rate }),
-      loadingDistribution: distribution,
-    }
-
-    if (typeof savedRate === 'number' && !enabled) {
-      const pending = attempt(() => previewConversion(exerciseTitle, changes))
-      if (!pending.ok) return Alert.alert(t('alert.workoutSaveFailed'))
-      if (pending.value.count) {
-        setPreview(pending.value)
-        return
-      }
-    }
-    const outcome = isEditing
-      ? editExerciseData(exerciseTitle, changes)
-      : addExerciseData(exerciseTitle, { ...changes, unilateral, bodyWeightRate: rate })
-    if (outcome === 'success') closeAfterWrite(closeToExerciseData)
-  }, [t, savedRate, addExerciseData, closeAfterWrite, closeToExerciseData, editExerciseData, form, isEditing, exerciseTitle, targetExerciseData])
-
-  const removeExerciseData = useCallback(() => {
-    if (deleteExerciseData(exerciseTitle) === 'success') closeAfterWrite(closeToExerciseData)
-  }, [closeAfterWrite, closeToExerciseData, deleteExerciseData, exerciseTitle])
-
+      tensionPercentage: String(targetExerciseData?.tensionPercentage ?? getDefaultTensionPercentage(trackingMode)),
+      unilateral: targetExerciseData?.unilateral ?? false,
+      bodyweight: typeof savedRate === 'number',
+      bodyWeightRate: String(savedRate ?? 100),
+      loadingDistribution: storedLoadingDistribution,
+    },
+    () => [exerciseTitle],
+  )
+  const values = useFormState(form.store, (s) => s.values)
+  const parsed = useMemo(() => parseSettings(values, targetExerciseData), [values, targetExerciseData])
+  const impact = useMemo(
+    () =>
+      movementImpact(
+        { sessions, templates, exerciseData: exercises },
+        { source: exerciseTitle, result: typeof parsed === 'string' ? targetExerciseData : parsed },
+      ),
+    [exerciseTitle, sessions, templates, exercises, parsed, targetExerciseData],
+  )
+  const finish = () => {
+    setPreview(undefined)
+    closeAfterWrite(closeToExerciseData)
+  }
+  const apply = (result?: TSavedMovement) => {
+    const pending = previewMovement({ source: exerciseTitle, result }, owner)
+    if (!result || pending.impact.destructive || pending.blocked()) return setPreview(pending)
+    const saved = attempt(pending.confirm)
+    if (!saved.ok || !saved.value) return Alert.alert(t('alert.workoutSaveFailed'))
+    finish()
+  }
+  const saveExerciseData = () => (typeof parsed === 'string' ? Alert.alert(t(parsed)) : apply(parsed))
+  const retained = Object.hasOwn(exercises, exerciseTitle)
+  const removeLabel = !impact.occurrences ? 'movement.remove' : targetExerciseData ? 'impact.remove' : 'impact.forget'
   return (
     <>
       <EditorScrollView>
@@ -190,46 +153,20 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
             </>
           )}
         </form.Field>
-        {Object.hasOwn(exercises, exerciseTitle) && (
-          <View className="mt-6">
-            <DeleteButton rounded title={t('movement.remove')} message={t('movement.confirm')} onConfirm={removeExerciseData} />
-          </View>
-        )}
+        <View className="mt-5 gap-3">
+          {hasChanges && typeof parsed !== 'string' && !!impact.recorded && (
+            <Text className="text-base text-content-primary">
+              {t('impact.recalculate')} {t('impact.history')} · {impact.recorded}
+            </Text>
+          )}
+          {hasChanges && typeof parsed !== 'string' && <ImpactList impact={impact} />}
+          {!hasChanges && retained && <ActionButton rounded tone="danger" icon="trash-outline" title={t(removeLabel)} onPress={() => apply()} />}
+          {!hasChanges && !retained && !!impact.occurrences && (
+            <ActionButton rounded tone="secondary" title={t('impact.retained')} onPress={() => apply({ nameOnly: true })} />
+          )}
+        </View>
       </EditorScrollView>
-
-      {preview && (
-        <DestructiveDialog
-          title={t('bodyweight.title')}
-          message={[
-            t('bodyweight.message', {
-              title: exerciseTitle,
-              count: preview.count,
-              sessions: preview.affected,
-              rate: preview.rate,
-              example: preview.example,
-            }),
-            ...(preview.excluded.length
-              ? [
-                  t('bodyweight.conversionWarning'),
-                  ...preview.excluded.map(({ date, session, number, kg }) =>
-                    [date?.toLocaleDateString(i18n.language), session, '#' + number, t('workout.kg', { value: Number(kg.toPrecision(12)) })]
-                      .filter(Boolean)
-                      .join(' · '),
-                  ),
-                ]
-              : []),
-          ].join('\n')}
-          action={t('bodyweight.confirm')}
-          onCancel={() => setPreview(undefined)}
-          onConfirm={() => {
-            setPreview(undefined)
-            const result = attempt(preview.confirm)
-            if (!result.ok) return Alert.alert(t('alert.workoutSaveFailed'))
-            if (!result.value) return Alert.alert(t('bodyweight.changed'))
-            closeAfterWrite(closeToExerciseData)
-          }}
-        />
-      )}
+      {preview && <ChangeReview review={preview} cancel={() => setPreview(undefined)} finish={finish} />}
       {!isKeyboardVisible && (
         <View>
           <ActionButton icon="checkmark" title={t('action.save')} onPress={saveExerciseData} />

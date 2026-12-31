@@ -1,38 +1,43 @@
 import { useExerciseDataStore } from './exercise-data-store'
+import { blockedDraft } from './movement-drafts'
 import { useSessionsStore } from './sessions-store'
 import { replaceStoreFiles } from './store-files'
+import { useTemplatesStore } from './templates-store'
 import { getActiveProfileId, useUsersStore } from './users-store'
 
-import { convertBodyLoads } from '@/shared/body-load'
-import { loadIssues } from '@/shared/load-issues'
-import { configuration } from '@/shared/movements'
-import type { IExerciseDataProps } from '@/shared/types'
+import { movementImpact, type IMovementChange } from '@/shared/movement-impact'
 
-export const previewConversion = (title: string, changes: Partial<IExerciseDataProps>) => {
-  const user = getActiveProfileId(useUsersStore.getState())
-  const source = useSessionsStore.getState()
-  const settings = useExerciseDataStore.getState()
-  const original = configuration(settings.exerciseData, title)
-  const rate = original?.bodyWeightRate
-  if (!original || typeof rate !== 'number') throw Error('Missing body weight percentage')
-  const { converted, count, affected, example } = convertBodyLoads(source.sessions, title, rate)
-  const confirm = () => {
+export const previewMovement = (change: IMovementChange, owner?: symbol) => {
+  const profile = getActiveProfileId(useUsersStore.getState())
+  const s = useSessionsStore.getState()
+  const t = useTemplatesStore.getState()
+  const d = useExerciseDataStore.getState()
+  const impact = movementImpact({ sessions: s.sessions, templates: t.templates, exerciseData: d.exerciseData }, change)
+  const names = [change.source, change.destination ?? change.source]
+  const blocked = () => {
     if (
-      getActiveProfileId(useUsersStore.getState()) !== user ||
-      source !== useSessionsStore.getState() ||
-      settings !== useExerciseDataStore.getState()
+      !profile ||
+      profile !== getActiveProfileId(useUsersStore.getState()) ||
+      s !== useSessionsStore.getState() ||
+      t !== useTemplatesStore.getState() ||
+      d !== useExerciseDataStore.getState()
     )
-      return false
-    const sessions = useSessionsStore.prepareReplacement(source, converted)
-    const data = useExerciseDataStore.prepareReplacement(settings, {
-      ...settings.exerciseData,
-      [title]: { ...original, ...changes, bodyWeightRate: undefined },
-    })
-    replaceStoreFiles([sessions, data])
-    sessions.publish()
-    data.publish()
+      return 'changed'
+    if (impact.running) return 'running'
+    if (blockedDraft(names, owner)) return 'dirty'
+    if (impact.unavailable) return 'unavailable'
+  }
+  const confirm = () => {
+    if (blocked()) return false
+    const files = [
+      ...(impact.sessions !== s.sessions ? [useSessionsStore.prepareReplacement(s, impact.sessions)] : []),
+      ...(impact.templates !== t.templates ? [useTemplatesStore.prepareReplacement(t, impact.templates)] : []),
+      useExerciseDataStore.prepareReplacement(d, impact.exerciseData),
+    ]
+    replaceStoreFiles(files)
+    files.forEach((file) => file.publish())
     return true
   }
-  const excluded = loadIssues(source.sessions, settings.exerciseData, { title })
-  return { count, affected, example, rate, excluded, confirm }
+  return { impact, blocked, confirm }
 }
+export type TMovementReview = ReturnType<typeof previewMovement>

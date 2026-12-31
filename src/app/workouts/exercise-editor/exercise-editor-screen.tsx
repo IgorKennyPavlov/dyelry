@@ -40,10 +40,13 @@ export const ExerciseEditorScreen = ({ route }: StaticScreenProps<TEditExerciseP
 
   const targetExercise = useMemo(() => targetSession?.exercises?.find((e: IExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
 
-  const { form, closeAfterWrite } = useEditorDraft({
-    title: targetExercise?.title ?? '',
-    comment: targetExercise?.comment ?? '',
-  })
+  const { form, closeAfterWrite } = useEditorDraft(
+    {
+      title: targetExercise?.title ?? '',
+      comment: targetExercise?.comment ?? '',
+    },
+    (v) => [targetExercise?.title ?? '', v.title.trim()],
+  )
 
   const closeToSession = navigation.goBack
   const saveExercise = useCallback(() => {

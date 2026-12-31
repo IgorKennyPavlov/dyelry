@@ -1,0 +1,45 @@
+import { test, expect } from 'bun:test'
+
+import { movementImpact, type IMovementRecords } from '@/shared/movement-impact'
+import type { IExerciseDataProps } from '@/shared/types'
+const defaults: IExerciseDataProps = { trackingMode: 'Reps', tensionPercentage: 75, loadingDistribution: {} }
+const set = { id: 'r', start: new Date(1), end: new Date(10), comment: 'hold', reps: 0, side: 'Left', bodyLoad: { body: 80, kind: 'only' } } as const
+const records = (rate: number): IMovementRecords => ({
+  sessions: Array.from({ length: 150 }, (_, i) => ({ id: String(i), exercises: [{ id: 'press', title: 'Press', sets: [set] }] })),
+  templates: [{ id: 'template', exercises: [{ id: 'x', title: 'Press', sets: [{ id: 'pos', side: 'Right' }] }] }],
+  exerciseData: { Press: { ...defaults, unilateral: true, bodyWeightRate: rate, loadingDistribution: { Pecs: 80 } } },
+})
+test('preview matches all converted fields, sides and zero reps without touching the original', () => {
+  for (const rate of [50, 100]) {
+    const original = records(rate)
+    const preview = movementImpact(original, { source: 'Press', result: { ...defaults, trackingMode: 'Time' } })
+    expect(preview.counts).toEqual({ sessions: 150, templates: 1 })
+    expect(preview.affected).toHaveLength(151)
+    expect(preview.affected[0].effects).toEqual(['removeReps', 'removeSide', 'convert'])
+    expect(preview.affected.at(-1)?.effects).toEqual(['removeSide'])
+    expect(preview.templates[0].exercises?.[0].sets).toEqual([{ id: 'pos' }])
+    expect(preview.sessions[149].exercises?.[0].sets).toEqual([{ id: 'r', start: set.start, end: set.end, comment: 'hold', weight: rate * 0.8 }])
+    expect(original.sessions[149].exercises?.[0].sets?.[0].reps).toBe(0)
+    expect(movementImpact(original, { source: 'Press', result: original.exerciseData.Press }).affected).toHaveLength(0)
+    expect(movementImpact(original, { source: 'Press' }).removedMuscles).toBe(true)
+  }
+})
+test('missing values stay unknown, ordinary weights survive, and timers block only matching edits', () => {
+  const original: IMovementRecords = {
+    sessions: [{ id: 's', exercises: [{ id: 'x', title: 'Hold', sets: [{ id: 'a', weight: 0, start: new Date(100) }] }] }],
+    templates: [],
+    exerciseData: { Hold: { ...defaults, trackingMode: 'Time' } },
+  }
+  const preview = movementImpact(original, { source: 'Hold', result: { ...defaults, unilateral: true, bodyWeightRate: 100 } })
+  expect(preview.affected[0].effects).toEqual(['missingReps', 'missingSide'])
+  expect(preview.destructive).toBe(false)
+  expect(preview.sessions).toBe(original.sessions)
+  expect(preview.running?.setID).toBe('a')
+  expect(movementImpact(original, { source: 'Other' }).running).toBeUndefined()
+})
+test('a rate or tension correction never alters the measured load', () => {
+  const original = records(50)
+  const preview = movementImpact(original, { source: 'Press', result: { ...defaults, unilateral: true, tensionPercentage: 80, bodyWeightRate: 95 } })
+  expect(preview.affected).toHaveLength(0)
+  expect(preview.sessions).toBe(original.sessions)
+})

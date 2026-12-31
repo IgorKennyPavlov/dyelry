@@ -20,9 +20,10 @@ import { getActiveUsername, useUsersStore } from '@/store/users-store'
 interface IBackupSelectionProps {
   id: string
   preview?: IImportPreview
+  initial?: TCollection[]
 }
 
-export const BackupSelection = ({ id, preview }: IBackupSelectionProps) => {
+export const BackupSelection = ({ id, preview, initial }: IBackupSelectionProps) => {
   const { t, i18n } = useTranslation()
   const { bottom } = useSafeAreaInsets()
   const navigation = useRootNavigation()
@@ -34,7 +35,9 @@ export const BackupSelection = ({ id, preview }: IBackupSelectionProps) => {
   }
   const [{ local, issues }, refresh] = useState(inspect)
   const [recovering, setRecovering] = useState(true)
-  const [selected, setSelected] = useState(() => (preview ? defaultSelection(preview.entries, local) : defaultSelection(local)))
+  const [selected, setSelected] = useState(() =>
+    preview ? defaultSelection(preview.entries, local) : defaultSelection(local).filter((k) => !initial || initial.includes(k)),
+  )
   const [confirming, setConfirming] = useState(false)
   const [sharing, setSharing] = useState(false)
   const toggle = (key: TCollection) => setSelected((current) => (current.includes(key) ? current.filter((k) => k !== key) : [...current, key]))

@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 
-import { bodyLoadSchema, convertBodyLoads, effectiveLoad, reportWeight } from '@/shared/body-load'
+import { bodyLoadSchema, effectiveLoad, reportWeight } from '@/shared/body-load'
+import { movementImpact } from '@/shared/movement-impact'
 import type { ISetProps } from '@/shared/types'
 
 const sets: ISetProps[] = [
@@ -31,13 +32,17 @@ test('zero is a measurement and excess assistance stays visible but excluded', (
 })
 test('exact titles convert together without rewriting source data', () => {
   const sessions = [{ id: 's', exercises: ['Dip', 'dip', 'Dip'].map((title, i) => ({ id: String(i), title, sets })) }]
-  const change = convertBodyLoads(sessions, 'Dip', 65)
-  expect(change).toMatchObject({ count: 6, affected: 1, example: 52 })
-  const exercises = change.converted[0].exercises!
+  const change = movementImpact(
+    { sessions, templates: [], exerciseData: { Dip: { tensionPercentage: 75, bodyWeightRate: 65, loadingDistribution: {} } } },
+    { source: 'Dip' },
+  )
+  expect(change.affected).toHaveLength(6)
+  expect(change.affected[0].weight).toBe(52)
+  const exercises = change.sessions[0].exercises!
   expect(exercises[0].sets).toEqual([{ id: 'plain', weight: 52 }, { id: 'belt', weight: 62 }, { id: 'machine', weight: 42 }, sets[3]])
   expect(exercises[1]).toBe(sessions[0].exercises[1])
   expect(sessions[0].exercises[0].sets[0].bodyLoad?.body).toBe(80)
-  expect(convertBodyLoads(change.converted, 'Dip', 65).count).toBe(0)
+  expect(movementImpact(change, { source: 'Dip' }).affected).toHaveLength(0)
 })
 test('incomplete and contradictory measurements fail validation', () => {
   for (const input of [

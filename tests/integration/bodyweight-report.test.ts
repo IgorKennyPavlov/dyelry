@@ -3,8 +3,8 @@ import { expect, test } from 'bun:test'
 import { getExerciseTrends } from '@/app/progress/exercises/exercise-detail/exercise-trend-chart/exercise-trends'
 import { getReport } from '@/app/progress/report/workload'
 import { achievedRate } from '@/app/workouts/workout-detail/achieved-rate'
-import { convertBodyLoads } from '@/shared/body-load'
 import { loadIssues } from '@/shared/load-issues'
+import { movementImpact } from '@/shared/movement-impact'
 import type { IExerciseDataProps, ISessionProps, ISetProps } from '@/shared/types'
 
 const start = new Date(1000)
@@ -31,7 +31,10 @@ test('enabling bodyweight keeps ordinary weights consistent across reports', () 
 })
 
 test('re-enabling bodyweight applies the new rate only to structured sets', () => {
-  const { converted } = convertBodyLoads([session([set('first', 10)])], 'Dip', 65)
+  const { sessions: converted } = movementImpact(
+    { sessions: [session([set('first', 10)])], templates: [], exerciseData: { Dip: { ...exercise, bodyWeightRate: 65 } } },
+    { source: 'Dip' },
+  )
   const sets = converted[0].exercises![0].sets!
   expect(sets[0].weight).toBe(62)
   sets.push(set('second', 10))

@@ -7,11 +7,7 @@
   "bodyweight": {
     "enabled": "Bodyweight exercise",
     "invalid": "Enter a percentage greater than 0 and up to 100.",
-    "title": "Convert to weight?",
-    "confirm": "Convert to weight",
     "conversionWarning": "These sets will start counting as negative weights in reports. Cancel to review them first.",
-    "message": "{{title}}. Convert {{count}} sets across {{sessions}} sessions at the saved {{rate}}%. Example result: {{example}} kg. Individual body weights and adjustments will be permanently lost.",
-    "changed": "The workout changed. Review the values and save again.",
     "body": "Body weight (kg)",
     "only": "Bodyweight only",
     "weighted": "Weighted",
@@ -125,7 +121,8 @@
     "open": "Open movement",
     "configure": "Configure movement",
     "nameOnly": "Save name only",
-    "optional": "You can add settings later. The name stays in your library even without workouts."
+    "optional": "You can add settings later. The name stays in your library even without workouts.",
+    "name": "Name"
   },
   "library": {
     "templates": "Template or movement",
@@ -430,5 +427,33 @@
     "retryHelp": "The file may have changed or become unavailable. Retry loading it.",
     "save": "Save original file",
     "open": "Review unreadable files"
+  },
+  "impact": {
+    "review": "Review changes",
+    "remove": "Remove configuration",
+    "forget": "Remove saved name",
+    "persist": "Workouts still use this name. It will disappear from the library when the last reference is removed.",
+    "removeReps": "Remove rep counts",
+    "removeSide": "Remove sides",
+    "convert": "Replace body weight and assistance or resistance with one weight",
+    "missingReps": "Reps unknown",
+    "missingSide": "Side unknown",
+    "history": "Recorded sets",
+    "loss": "There is no undo. Times, notes and other results stay. Restoring a backup replaces selected collections, including any later changes.",
+    "apply": "Save and remove data",
+    "backup": "Create backup",
+    "filter": "Search workouts and values",
+    "date": "Date or month",
+    "unavailable": "Conversion needs the original body weight percentage. Check the settings.",
+    "dirty": "Save or discard your other edits to this movement first.",
+    "running": "Set in progress",
+    "go": "Go to set",
+    "changed": "The records changed. Review your changes again.",
+    "recalculate": "Progress will use the new settings. Suggestions stay within each exercise.",
+    "noMuscles": "Without muscle assignments, sets still count for the exercise but no longer contribute to muscle totals.",
+    "deleted": "Delete this saved name from the library?",
+    "noUndo": "This cannot be undone.",
+    "retained": "Keep name in library",
+    "results": "Show sets"
   }
 }

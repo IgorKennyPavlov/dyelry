@@ -980,7 +980,7 @@ test('weekly totals handle unavailable metrics and ignore bodyweight rates for r
 
 describe('bodyweight conversion', () => {
   const setup = async (amount = 10) => {
-    const { previewConversion } = await import('@/store/convert-loads')
+    const { previewMovement } = await import('@/store/convert-loads')
     const a = seedFile(
       SESSIONS,
       raw(
@@ -995,18 +995,36 @@ describe('bodyweight conversion', () => {
     )
     useSessionsStore.load()
     useExerciseDataStore.load()
-    return { a, b, preview: previewConversion('Dip', {}) }
+    useTemplatesStore.load()
+    return { a, b, preview: previewMovement({ source: 'Dip', result: { tensionPercentage: 75, loadingDistribution: { Pecs: 50 } } }) }
   }
+  test('checks drafts at confirmation time and ignores unrelated editors', async () => {
+    const { preview } = await setup()
+    const { registerMovementDraft } = await import('@/store/movement-drafts')
+    const release = registerMovementDraft(Symbol(), ['Dip'])
+    try {
+      expect(preview.blocked()).toBe('dirty')
+      expect(preview.confirm()).toBe(false)
+    } finally {
+      release()
+    }
+    const unrelated = registerMovementDraft(Symbol(), ['Other'])
+    try {
+      expect(preview.confirm()).toBe(true)
+    } finally {
+      unrelated()
+    }
+  })
   test('cancel and stale confirmations cannot convert data', async () => {
     const { preview } = await setup()
-    expect(preview).toMatchObject({ count: 1, affected: 1, example: 42 })
+    expect(preview.impact.affected).toMatchObject([{ effects: ['convert'], weight: 42 }])
     useSessionsStore.getState().editSession('s', { title: 'Later' })
     expect(preview.confirm()).toBe(false)
     expect(configuration(useExerciseDataStore.getState().exerciseData, 'Dip')?.bodyWeightRate).toBe(65)
   })
   test('preview identifies signed weights before their reporting behavior changes', async () => {
     const { preview } = await setup(55)
-    expect(preview.excluded).toMatchObject([{ sessionID: 's', exerciseID: 'e', setID: 'm', kg: -3 }])
+    expect(preview.impact.affected).toMatchObject([{ sessionID: 's', exerciseID: 'e', setID: 'm', weight: -3 }])
     expect(preview.confirm()).toBe(true)
     expect(useSessionsStore.getState().sessions[0].exercises?.[0].sets).toEqual([{ id: 'm', weight: -3 }])
   })

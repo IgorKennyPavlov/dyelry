@@ -4,13 +4,27 @@ import { useCallback, useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert } from 'react-native'
 
-export const useEditorDraft = <T>(defaultValues: T) => {
+import { registerMovementDraft } from '@/store/movement-drafts'
+
+export const useEditorDraft = <T>(defaultValues: T, scope?: (values: T) => string[]) => {
   const { t } = useTranslation()
-  const [initialValues] = useState(() => defaultValues)
+  const [initialValues, setInitialValues] = useState(() => defaultValues)
   const navigation = useNavigation()
   const [pendingExit, setPendingExit] = useState<() => void>()
   const form = useForm({ defaultValues: initialValues })
   const hasChanges = useStore(form.store, ({ values }) => !evaluate(values, initialValues))
+
+  const [owner] = useState(() => Symbol('draft'))
+  const values = useStore(form.store, (state) => state.values)
+  useEffect(() => {
+    if (scope && hasChanges && !pendingExit) return registerMovementDraft(owner, scope(values))
+  }, [hasChanges, scope, owner, pendingExit, values])
+  useEffect(() => {
+    if (scope && !pendingExit && !hasChanges && !evaluate(initialValues, defaultValues)) {
+      setInitialValues(defaultValues)
+      form.reset(defaultValues)
+    }
+  }, [scope, pendingExit, hasChanges, initialValues, defaultValues, form])
 
   usePreventRemove(hasChanges && !pendingExit, ({ data }) => {
     Alert.alert(
@@ -34,5 +48,5 @@ export const useEditorDraft = <T>(defaultValues: T) => {
     pendingExit?.()
   }, [pendingExit])
 
-  return { form, closeAfterWrite }
+  return { form, closeAfterWrite, owner, hasChanges }
 }

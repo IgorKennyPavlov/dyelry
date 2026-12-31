@@ -19,7 +19,7 @@ export const CreateMovementScreen = () => {
   const navigation = useNavigation<NativeStackNavigationProp<StaticParamList<typeof ExercisesStack>>>()
   useScreenTitle(t('movement.create'))
   const names = useMovementNames()
-  const { form, closeAfterWrite } = useEditorDraft({ title: '' })
+  const { form, closeAfterWrite } = useEditorDraft({ title: '' }, (v) => [v.title.trim()])
   const existing = useStore(form.store, (s) => names.includes(s.values.title.trim()))
   const save = (configure: boolean) => {
     const result = movementNameSchema.safeParse(form.state.values.title)
@@ -32,8 +32,8 @@ export const CreateMovementScreen = () => {
   }
   return (
     <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerClassName="p-4">
-      <Input form={form} name="title" label={t('library.name')} required />
-      <Text className="text-base text-content-secondary mt-3">{t(existing ? 'movement.existing' : 'movement.optional')}</Text>
+      <Input form={form} name="title" label={t('movement.name')} required />
+      <Text className="text-base text-content-primary mt-3">{t(existing ? 'movement.existing' : 'movement.optional')}</Text>
       <View className="gap-3 mt-6">
         {!existing && <ActionButton rounded icon="checkmark" title={t('movement.nameOnly')} onPress={() => save(false)} />}
         <ActionButton

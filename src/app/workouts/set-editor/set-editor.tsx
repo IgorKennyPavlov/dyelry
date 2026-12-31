@@ -73,27 +73,32 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
   const rate = exerciseSettings?.bodyWeightRate
   const saved = targetSet?.bodyLoad
   const usesBody = !!saved || (targetSet?.weight === undefined && typeof rate === 'number')
-  const [history] = useState(() =>
-    !isTemplate && useAppSettings.getState().settings.prefillNewSets && targetSession && targetExercise && targetSet
-      ? {
-          session: targetSession,
-          exerciseID,
-          target: targetSet,
-          timed: isTimed,
-          unilateral: !!exerciseSettings?.unilateral,
-        }
-      : undefined,
+  const history = useMemo(
+    () =>
+      !isTemplate && useAppSettings.getState().settings.prefillNewSets && targetSession && targetExercise && targetSet
+        ? {
+            session: targetSession,
+            exerciseID,
+            target: targetSet,
+            timed: isTimed,
+            unilateral: !!exerciseSettings?.unilateral,
+          }
+        : undefined,
+    [isTemplate, targetSession, targetExercise, targetSet, exerciseID, isTimed, exerciseSettings],
   )
-  const { form, closeAfterWrite } = useEditorDraft({
-    body: saved?.body.toString(),
-    kind: saved?.kind,
-    amount: saved && saved.kind !== 'only' ? String(saved.amount) : undefined,
-    weight: targetSet?.weight === undefined ? undefined : String(targetSet.weight ?? ''),
-    reps: targetSet?.reps === undefined ? undefined : String(targetSet.reps ?? ''),
-    feels: targetSet?.feels ?? Feels.Ok,
-    comment: targetSet?.comment ?? '',
-    side: targetSet?.side,
-  })
+  const { form, closeAfterWrite } = useEditorDraft(
+    {
+      body: saved?.body.toString(),
+      kind: saved?.kind,
+      amount: saved && saved.kind !== 'only' ? String(saved.amount) : undefined,
+      weight: targetSet?.weight === undefined ? undefined : String(targetSet.weight ?? ''),
+      reps: targetSet?.reps === undefined ? undefined : String(targetSet.reps ?? ''),
+      feels: targetSet?.feels ?? Feels.Ok,
+      comment: targetSet?.comment ?? '',
+      side: targetSet?.side,
+    },
+    () => [targetExercise?.title ?? ''],
+  )
 
   // Undefined means untouched. Even an empty string is a manual override.
   const draft = useFormState(form.store, (state) => state.values)
