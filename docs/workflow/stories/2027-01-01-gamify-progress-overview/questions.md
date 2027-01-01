@@ -1,23 +1,19 @@
 # Overview decisions
 
-These are proposals for discussion. The examples in the [story](README.md) describe the intended value.
+These proposals are open. See the [plan](plan/implementation.md) for the agreed attendance and level rules.
 
-## What is a fair comparison?
+## What counts as progress during focused training?
 
-Start Overview with 30 local calendar days against the preceding 30. Let the lifter switch to 7, 90 or a custom range of any length, including a year. Keep the existing default of seven days on Muscles so its weekly target map stays one tap away. All time can show experience and totals without inventing a previous lifetime.
+What was the lifter trying to improve, under which conditions, and what would they have accepted getting worse? Use a real example to decide whether the first version needs a saved performance goal.
 
-Compare the same Movement, tracking mode and applicable side. Start with two comparable Sessions per period. Show one-off results as highlights. Compare typical performance per Session so extra training days don't look like stronger lifts. Keep total work and frequency in view.
+Try one focus on Overview. A weekly workload target can answer "Did I train my chest as much as I intended?" A performance goal can answer "Can I do the same bench workout with less rest?" The existing [weekly ranges](../../specs/2026-12-27-edit-weekly-muscle-targets.md) support the first question. The second requires a comparable result and a target.
 
-Use the existing effort scale as an ordered rating. Treat shorter rests as evidence only between comparable consecutive sets with recorded times. A change from 150 to 120 seconds matters. A one-second difference probably doesn't. Try a ten-second tolerance and show the actual values. Leave missing or overlapping rest unknown. Exclude time spent working on another exercise from rest comparisons.
+For example, keep 100 kg, three sets of six and Hard or easier fixed. Aim for both rests at or below 2:00. If the longer rest fell from 2:30 to 2:10, show "20 seconds less rest. 10 seconds to go." Test this against fewer reps, a failed rep and interleaved work. Show the last comparable date when there is no new test. With no focus selected, consider a single recent achievement or an invitation to choose a focus.
 
-## What if some things improved and others got worse?
+## How quickly should levels get more expensive?
 
-Show Improved for gains alongside steady results, Declined for losses alongside steady results, and Mixed when both directions appear. Apply that rule inside a lift and across lifts. Always name the strongest concrete changes on both sides. Show how many movements qualified. A single change among many new movements only supports a claim about that movement.
+Try starting at level 1 with 0 XP. Charge 50 XP for level 2, then add 10 XP to the price of each subsequent level. The cumulative thresholds would be 50, 110, 180 and 260 XP. At 150 XP the lifter is level 3 with 40 of the next 70 XP earned.
 
-Use the figure to locate contributing movements. If two lifts involving the same muscle disagree, let the lifter inspect both. The weekly goal palette stays on Muscles.
+## Should goals award bonus XP?
 
-## What should earn experience?
-
-Try 10 XP per local training day, a level every ten such days. Count days from the active profile's recorded history, including imported sets. One qualifying effort is enough. Extra sets, splitting Sessions and increasing weights earn no extra XP. No streak debt, missed-day penalties or level decay.
-
-Derive the count again after edits, deletion and restore. This keeps a restored profile consistent and means deleting the only work on a day can lower the count. Should a separate personal record celebration be enough motivation to push performance?
+Try celebrating the first recorded step toward a goal and reaching it. A lifter may intentionally change focus. If these milestones also grant XP, decide how to preserve earned credit when a goal changes. The current [profile preferences](../../../../src/store/weekly-targets.ts) only retain the latest weekly ranges. They cannot reconstruct which goals existed in the past.

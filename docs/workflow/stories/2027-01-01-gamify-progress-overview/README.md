@@ -5,9 +5,9 @@ I have been benching 100 kg for two months. My max weight hasn't moved. Last mon
 ## What belongs here
 
 - Open Progress on Overview. Keep Muscles, Exercises, their detail screens and the seven-day weekly target map available.
-- Compare actual work under comparable conditions. Show where a change in load, reps, hold duration, rest or effort explains the result. A deliberate trade-off deserves a visible explanation. An unrecorded value is unknown.
-- Give an overall answer, identify what contributed and let me inspect the recorded sets. Show how much history could be compared. A first workout should feel worthwhile even without a baseline.
-- Celebrate training over time. Experience survives a rest week or a deload. Performance can change independently.
+- Keep the first screen simple. Give one short answer about the work the lifter cares about and let the existing reports explain the details. Counting wins and losses across unrelated lifts can bury a year of successful focused training under "Mixed".
+- Use recorded results under comparable conditions. Load, reps, hold duration, rest and effort can change the interpretation. A gap in training tells us how long it has been since the last observation. It cannot tell us how much performance changed.
+- Award 10 XP once per training day, including days recorded before this feature shipped. Compute levels from cumulative XP. Each successive level costs more XP. Rest weeks and deloads carry no penalty. Trust the log.
 
 This covers spontaneous Sessions and work taken from Templates and Programs. A [Program step](../../specs/2026-12-28-share-training-programs.md#what-a-session-keeps) marked Taken only creates a Session. A missed prescription says little about progress. Leave compliance scoring and inferred physiological ratings out.
 
@@ -16,8 +16,10 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | Earlier sessions | Recent sessions | What I expect to learn |
 | --- | --- | --- |
 | 100 kg, 3 x 6, Hard, 150 s rest | 100 kg, 3 x 6, Hard, 120 s rest | Same work with less rest |
-| 90 kg, 3 x 8, Hard, 120 s rest | 100 kg, 3 x 6, Hard, 150 s rest | Heavier reps, lower volume and longer rests |
-| Two workouts a week | Three similar workouts a week | More work this month. Show whether a comparable workout improved too. |
+| Bench is the focus | Bench improves, squats decline | Celebrate bench progress. Keep the measured squat change available in Exercises. |
+| Squats last recorded 42 days ago | No new squat result | Last recorded 42 days ago. Current ability is unknown. |
+| Target is 3 x 6 at 100 kg with shorter rests | 3 x 5 at 100 kg with shorter rests | Fewer reps make this a different test. Keep the last comparable result. |
 | No history for this movement | First recorded sets | New baseline, no percentage change |
+| Two Sessions on the same day | More sets later that day | 10 attendance XP for that day in total |
 
 [Decisions to discuss](questions.md) · [Implementation plan](plan/implementation.md) · [Original gamification idea](https://github.com/IgorKennyPavlov/dyelry/issues/6) · [Sharing](../2027-01-01-share-progress-reports/README.md)
