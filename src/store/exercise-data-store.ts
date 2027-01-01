@@ -14,7 +14,7 @@ interface IExerciseDataStore {
   clearExerciseData: () => void
 }
 
-export const useExerciseDataStore = createWorkoutStore<IExerciseDataStore>()(EXERCISE_DATA, (mutate) => ({
+export const useExerciseDataStore = createWorkoutStore<IExerciseDataStore>(EXERCISE_DATA, (mutate) => ({
   [EXERCISE_DATA]: {} as TMovements,
   addExerciseData: (title: string, data: TSavedMovement) =>
     mutate((state) => {

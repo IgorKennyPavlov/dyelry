@@ -100,21 +100,7 @@ const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown) =>
     return
   }
   if (collection === EXERCISE_DATA) {
-    const exercises = record.parse(value)
-    Object.entries(exercises).forEach(([title, entry]) => {
-      if (entry && typeof entry === 'object' && Object.hasOwn(entry, 'nameOnly')) {
-        savedName.parse(entry)
-        return
-      }
-      const result = exerciseDataSchema.safeParse(entry)
-      if (!result.success) throw new Error(`Invalid exercise data for ${JSON.stringify(title)}: ${result.error.message}`)
-      Object.entries(result.data.loadingDistribution).forEach(([key, percentage]) => {
-        if (!muscleValues.has(key)) throw new Error(`Unknown loadingDistribution key ${JSON.stringify(key)} for ${JSON.stringify(title)}`)
-        if (!storedMetric.safeParse(percentage).success) {
-          throw new Error(`Invalid loadingDistribution percentage for ${JSON.stringify(title)}, key ${JSON.stringify(key)}`)
-        }
-      })
-    })
+    Object.entries(record.parse(value)).forEach(([title, entry]) => validateDefinition(title, entry))
     return
   }
 
@@ -126,6 +112,23 @@ const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown) =>
 
     if (collection === TEMPLATES && Object.keys(set).some((field) => field !== 'id' && field !== 'side' && field !== 'prescription')) {
       throw new Error('Templates contain only set positions and sides with optional prescriptions')
+    }
+  })
+}
+
+const validateDefinition = (title: string, entry: unknown) => {
+  if (entry && typeof entry === 'object' && Object.hasOwn(entry, 'nameOnly')) {
+    savedName.parse(entry)
+    return
+  }
+
+  const result = exerciseDataSchema.safeParse(entry)
+  if (!result.success) throw new Error(`Invalid exercise data for ${JSON.stringify(title)}: ${result.error.message}`)
+
+  Object.entries(result.data.loadingDistribution).forEach(([key, percentage]) => {
+    if (!muscleValues.has(key)) throw new Error(`Unknown loadingDistribution key ${JSON.stringify(key)} for ${JSON.stringify(title)}`)
+    if (!storedMetric.safeParse(percentage).success) {
+      throw new Error(`Invalid loadingDistribution percentage for ${JSON.stringify(title)}, key ${JSON.stringify(key)}`)
     }
   })
 }
@@ -146,19 +149,21 @@ export const reviveWorkoutCollection = (collection: TWorkoutStore, envelope: IWo
   const value = envelope.state[collection]
   if (collection !== SESSIONS) return value
   const sessions: unknown = JSON.parse(JSON.stringify(value))
-  const dateFields = ['start', 'end'] as const
   visitWorkoutSets(sessions, (set) => {
-    dateFields.forEach((field) => {
-      const date = set[field]
-      if (typeof date === 'string') {
-        set[field] = new Date(date)
-      } else if (date && typeof date === 'object') {
-        if ('value' in date) set[field] = new Date(date.value as string)
-        else delete set[field]
-      }
-    })
+    reviveDate(set, 'start')
+    reviveDate(set, 'end')
   })
+
   return sessions
+}
+
+const reviveDate = (set: Record<string, unknown>, field: 'start' | 'end') => {
+  const date = set[field]
+  if (typeof date === 'string') set[field] = new Date(date)
+  else if (date && typeof date === 'object') {
+    if ('value' in date) set[field] = new Date(date.value as string)
+    else delete set[field]
+  }
 }
 
 export const encodeWorkoutCollection = (collection: TWorkoutStore, envelope: IWorkoutEnvelope, value: unknown) => {

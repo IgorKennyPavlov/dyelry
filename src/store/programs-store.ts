@@ -8,7 +8,7 @@ interface IPrograms {
   update: (expected: TProgram, next?: TProgram) => TWorkoutMutationOutcome
 }
 
-export const useProgramsStore = createWorkoutStore<IPrograms>()(PROGRAMS, (mutate) => ({
+export const useProgramsStore = createWorkoutStore<IPrograms>(PROGRAMS, (mutate) => ({
   programs: [],
   update: (expected, next) => {
     if (!useProgramsStore.getState().programs.includes(expected)) return 'failure'
