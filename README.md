@@ -26,7 +26,7 @@ Start at the [root stack](src/app/root-stack.tsx) and [training tabs](src/app/tr
 
 ## Workout plans
 
-See [Program version 1](docs/programs/v1/README.md) for the public JSON schema and examples. The [workout specs](docs/workflow/README.md#workout-implementation-order) describe Movements, Templates, guided recording and personal Program progress. Android timer cues need a native build that includes the [cue plugin](plugins/with-android-cues.ts).
+See [Program version 1](docs/programs/v1/README.md) for the public JSON schema and examples. The [workout specs](docs/workflow/README.md#workout-implementation-order) describe Movements, Templates, guided recording and personal Program progress. Optional [Android timer cues](src/app/workouts/workout-cues.tsx) play bundled cowbell sounds through Expo Audio.
 
 ## Development workflow
 

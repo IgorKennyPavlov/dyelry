@@ -33,7 +33,21 @@
       "expo-localization",
       "@react-native-community/datetimepicker",
       "./plugins/with-android-appearance.ts",
-      "./plugins/with-android-cues.ts",
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false,
+          "enableBackgroundRecording": false
+        }
+      ],
       [
         "expo-splash-screen",
         {

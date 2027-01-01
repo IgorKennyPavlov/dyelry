@@ -64,7 +64,7 @@ The editor identifies the source of suggested values and allows [deliberate copy
 
 ## Timed sets and audible cues
 
-The timer counts up until manual Stop. In Android Settings, cues start off. When enabled, a running timed set can signal one exact bound or two distinct bounds with different tones. A single open bound gives one cue. Maximum or omitted duration has no cue. The scheduler skips elapsed thresholds on resumption. Audio delivery depends on app execution and the device.
+The timer counts up until manual Stop. In Android Settings, cues start off. When enabled, a single cowbell hit marks an exact duration, a single open bound, the lower bound of a range or the end of rest. A double hit marks the upper bound of a range with two distinct limits. Maximum or omitted duration has no cue. The scheduler skips elapsed thresholds on resumption. Audio delivery depends on app execution and the device.
 
 ## Rest between sets
 

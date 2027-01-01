@@ -1,15 +1,16 @@
 import { use } from 'react'
 import { useTranslation } from 'react-i18next'
-import { StatusBar, Text, View } from 'react-native'
+import { Platform, StatusBar, Text, View } from 'react-native'
 
 import { Navigation } from './root-stack'
-import { useWorkoutCues } from './workouts/use-workout-cues'
+import { WorkoutCues } from './workouts/workout-cues'
 
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 import { ActionButton } from '@/shared/components/action-button'
 import { RecoveryDialog } from '@/shared/components/recovery-dialog'
 import { useHydrated } from '@/shared/hooks/use-hydrated'
 import { i18nReady } from '@/shared/i18n/i18n'
+import { useAppSettings } from '@/store/app-settings'
 
 import '@/shared/styles/global.css'
 
@@ -18,7 +19,7 @@ export const AppContent = () => {
   use(i18nReady)
   const { t } = useTranslation()
   const { hydrated, usersError, retry, issues, dismiss } = useHydrated()
-  useWorkoutCues(hydrated && !usersError)
+  const cuesEnabled = useAppSettings((s) => s.settings.audibleCues)
 
   if (usersError) {
     return (
@@ -43,6 +44,7 @@ export const AppContent = () => {
   return (
     <>
       <Navigation theme={navigation} />
+      {Platform.OS === 'android' && cuesEnabled && <WorkoutCues />}
       {issues.length > 0 && <RecoveryDialog issues={issues} onCancel={dismiss} onRetry={retry} />}
     </>
   )

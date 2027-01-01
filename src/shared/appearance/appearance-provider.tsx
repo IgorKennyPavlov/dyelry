@@ -1,4 +1,5 @@
 import { DarkTheme, DefaultTheme } from '@react-navigation/native'
+import { NavigationBar } from 'expo-navigation-bar'
 import { vars } from 'nativewind'
 import { createContext, use, type PropsWithChildren } from 'react'
 import { useColorScheme, View } from 'react-native'
@@ -69,6 +70,7 @@ export const AppearanceProvider = ({ children }: PropsWithChildren) => {
   const changeAppearance = async (next: TAppearancePreference) => updateSettings({ appearance: next })
   return (
     <AppearanceContext value={{ preference, appearance, colors: palette, navigation, changeAppearance }}>
+      <NavigationBar style={appearance === 'dark' ? 'light' : 'dark'} />
       <View className="flex-1 bg-surface-app" style={variables}>
         {children}
       </View>

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { NativeModules, ScrollView } from 'react-native'
+import { Platform, ScrollView } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AppearanceSettings } from './appearance-settings'
@@ -33,7 +33,7 @@ export const SettingsScreen = () => {
           if (!attempt(() => updateSettings({ confirmStop: !confirm })).ok) alert(t('setEntry.saveFailed'))
         }}
       />
-      {!!NativeModules.WorkoutCues && (
+      {Platform.OS === 'android' && (
         <SettingsOption
           role="switch"
           label={t('program.sound')}
