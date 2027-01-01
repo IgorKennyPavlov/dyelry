@@ -73,6 +73,12 @@ All 42 capture runs passed on disposable Fold7 API 36 emulators with synthetic d
 
 Android logged the [timed cues](specs/2026-12-31-guide-program-recording.md), with audio output disabled. Audible quality, background delivery, TalkBack speech, physical devices and iOS remain unverified. The defaults and guided Save destination await the combined trial.
 
+### Controls and effort review
+
+The January 1 follow-up uses local QA build `ecac9b7`. The [phone UI](specs/2026-12-27-redesign-phone-ui.md) now documents the shared icons, selects, drawers and bottom tabs. The [effort guide](specs/2026-12-31-explain-set-effort.md) gives percentage examples and distinguishes a missed single from a completed rep with poor form.
+
+Type checks, lint, formatting and 325 Bun tests passed. Targeted Fold7 runs across the review commits covered both widths, including English dark and Russian light with enlarged text. Checks included recording both Failed cases, copying from history, moving between stages, selecting targets, expanding groups, reviewing Movement changes and resolving a Program import conflict. The full suite results above belong to the December build.
+
 ## Profile storage and ImpEx
 
 The first launch with UUID storage starts with an empty profile list and default settings. Closed testers start fresh. Old internal files stay untouched. Import distinguishes [shared Programs](specs/2026-12-28-share-training-programs.md) from portable backups with current collection formats.

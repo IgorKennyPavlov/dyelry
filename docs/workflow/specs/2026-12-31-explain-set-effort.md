@@ -6,12 +6,23 @@ The information action beside [Effort](../../../src/app/workouts/set-editor/effo
 
 ## What to explain
 
-Estimate what you could have done without resting and with clean technique. After eight reps, the examples for Like nothing, Easy, Ok and Hard are about eight or more, six, four and one or two clean reps left. Failed covers an incomplete rep or a breakdown in technique. The examples for a single and a timed hold use the same scale. The lifter makes the judgment.
+Estimate what you could do immediately with clean technique. Use extra reps at the same weight, the weight you could lift again for a heavy single or double, or extra time for a hold. These are examples for the lifter to judge.
+
+| Effort | Remaining | After 8 reps | After a 100 kg single |
+| --- | --- | --- | --- |
+| Like nothing | At least 100% | 8 or more | 100 kg or more |
+| Easy | About 75% | 6 | 75 kg |
+| Ok | About 50% | 4 | 50 kg |
+| Hard | 0-25% | 0-2 | 0-25 kg |
+
+A clean last rep with nothing left is Hard. A missed rep or a breakdown in technique is Failed. For a single, enter 1 if the rep was completed with poor form and 0 if it was missed. Missing a planned target alone does not determine effort. After a 60-second hold, an estimated 30 seconds left is 50% (Ok).
+
+The clock still counts on a missed attempt. At 0 reps volume is zero. Time under tension uses the measured duration, the current Movement tension percentage and the muscle share. A 5-second attempt at 75% tension and 80% pecs contributes 3 seconds to pecs. The recorded weight remains available for Max weight.
 
 The guide and selector share the five existing rating values, order and colors. The selector keeps its checkmark. An effort target stays separate from the actual rating, which still defaults to Ok.
 
 ## Verification
 
-The [effort flow](../../../tests/e2e/flows.ts) opens and closes help on an untouched set and a changed draft, then verifies the saved reps and rating. Fold7 captures cover English, Russian, large text and the bottom of the scrollable guide.
+The [input tests](../../../tests/unit/shared/schemas.test.ts) and [workload tests](../../../tests/unit/app/progress/report/workload.test.ts) cover both Failed singles. The [effort flow](../../../tests/e2e/flows.ts) opens and closes help on an untouched set and a changed draft, then verifies the saved reps and rating. Fold7 captures cover English, Russian, large text and the bottom of the scrollable guide.
 
 [Workout implementation order](../README.md#workout-implementation-order)
