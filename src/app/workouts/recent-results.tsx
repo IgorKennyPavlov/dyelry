@@ -6,6 +6,7 @@ import { Pressable, Text, View, Keyboard } from 'react-native'
 import { recentSets, copyMetrics, type IHistoryTarget, type ICopiedMetrics } from './recent-sets'
 
 import { DetailsSheet } from '@/shared/components/details-sheet'
+import { DrawerTrigger } from '@/shared/components/drawer-trigger'
 import { SidesReadable, FeelsReadable } from '@/shared/constants'
 import { useSessionsStore } from '@/store/sessions-store'
 interface IRecentResultsProps {
@@ -24,19 +25,17 @@ export const RecentResults = ({ title, target, timed = false, body = false, copy
   const label = t(copy ? 'recent.copy' : 'recent.view')
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
+      <DrawerTrigger
+        expanded={open}
         accessibilityLabel={label}
         onPress={() => {
           Keyboard.dismiss()
           setOpen(true)
         }}
-        className="flex-row items-center min-h-[48px] gap-2 px-2 active:opacity-60"
       >
         <Ionicons name={copy ? 'copy-outline' : 'time-outline'} size={21} className="!text-icon-indicator" accessible={false} />
         <Text className="flex-1 text-base font-semibold text-content-primary">{label}</Text>
-        <Ionicons name="chevron-up" size={18} className="!text-icon-indicator" accessible={false} />
-      </Pressable>
+      </DrawerTrigger>
       {open && (
         <DetailsSheet title={label} close={() => setOpen(false)}>
           <Text className="text-lg font-semibold text-content-primary">{title}</Text>

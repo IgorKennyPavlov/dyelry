@@ -6,6 +6,7 @@ import { PrescriptionText } from '../prescription-text'
 import { useSessionNavigation } from '../use-workout-navigation'
 
 import { DeleteButton } from '@/shared/components/delete-button'
+import { DrawerTrigger } from '@/shared/components/drawer-trigger'
 import { getCompletedSetSeconds } from '@/shared/helpers'
 import { changeMembership, sequenceRows, type TSequence, type TGroup } from '@/shared/sequences'
 import type { ISessionProps } from '@/shared/types'
@@ -25,19 +26,14 @@ export const GroupHistory = ({ workout, seq, group }: IProps) => {
   if (!rows.length) return null
   const dissolve = () => useSessionsStore.getState().editSession(workout.id, { sequences: changeMembership(workout, {}, [group.id]).sequences })
   return (
-    <View className="px-3 py-1 bg-surface-menu rounded-xl">
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={{ expanded }}
-        onPress={() => expand(!expanded)}
-        className="min-h-[48px] justify-center"
-      >
-        <Text className="text-content-primary text-base font-bold">
-          {group.title} · {rows.length} {expanded ? '▴' : '▾'}
+    <View className="bg-surface-menu rounded-xl">
+      <DrawerTrigger expanded={expanded} onPress={() => expand(!expanded)}>
+        <Text className="flex-1 text-content-primary text-base font-bold">
+          {group.title} · {rows.length}
         </Text>
-      </Pressable>
+      </DrawerTrigger>
       {expanded && (
-        <>
+        <View className="px-[12px] pb-1">
           {rows.map(({ exercise, set, number, round, index }) => {
             const load = set.bodyLoad
             const label = [round && t('sequence.round') + ' ' + round, exercise.title + ' #' + number].filter(Boolean).join(' · ')
@@ -61,7 +57,7 @@ export const GroupHistory = ({ workout, seq, group }: IProps) => {
             )
           })}
           <DeleteButton rounded title={t('sequence.dissolve') + ' · ' + group.title} onConfirm={dissolve} />
-        </>
+        </View>
       )}
     </View>
   )

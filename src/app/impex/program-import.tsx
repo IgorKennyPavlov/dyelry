@@ -13,6 +13,7 @@ import { useRootNavigation } from '@/app/use-root-navigation'
 import { attempt } from '@/shared/attempt'
 import { ActionButton } from '@/shared/components/action-button'
 import { DestructiveDialog } from '@/shared/components/destructive-dialog'
+import { DrawerTrigger } from '@/shared/components/drawer-trigger'
 import { Input } from '@/shared/components/forms/input'
 import { localProgram } from '@/shared/programs/program'
 import type { IProgramPreview } from '@/store/file-system'
@@ -55,18 +56,17 @@ export const ProgramImport = ({ preview }: IProps) => {
           </Text>
         )}
         {program.steps.map((s, i) => (
-          <View key={s.id} className="rounded-xl border border-outline-field px-3 pb-2">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: expand === s.id }}
-              className="min-h-[48px] justify-center"
-              onPress={() => setExpand(expand === s.id ? undefined : s.id)}
-            >
-              <Text className="text-lg font-semibold text-content-primary">
-                {i + 1}. {s.title} {expand === s.id ? '▴' : '▾'}
+          <View key={s.id} className="rounded-xl border border-outline-field">
+            <DrawerTrigger expanded={expand === s.id} onPress={() => setExpand(expand === s.id ? undefined : s.id)}>
+              <Text className="flex-1 text-lg font-semibold text-content-primary">
+                {i + 1}. {s.title}
               </Text>
-            </Pressable>
-            {expand === s.id && <StepPlan step={s} />}
+            </DrawerTrigger>
+            {expand === s.id && (
+              <View className="px-[12px] pb-2">
+                <StepPlan step={s} />
+              </View>
+            )}
           </View>
         ))}
         {!!rows.length && (

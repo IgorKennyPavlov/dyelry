@@ -13,6 +13,7 @@ import { useProgram, type TProgramParams } from './use-program'
 import { useRootNavigation } from '@/app/use-root-navigation'
 import { Choice } from '@/app/workouts/choice'
 import { ActionIcon } from '@/shared/components/action-icon'
+import { DrawerTrigger } from '@/shared/components/drawer-trigger'
 import { SearchField } from '@/shared/components/search-field'
 import { useProgramsStore } from '@/store/programs-store'
 
@@ -73,17 +74,11 @@ export const ProgramSteps = ({ route }: StaticScreenProps<TProgramParams>) => {
         keyboardShouldPersistTaps="handled"
         contentContainerClassName="px-4 pb-5 gap-3"
       >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: about }}
-          className="min-h-[48px] flex-row items-center gap-3"
-          onPress={() => detail(!about)}
-        >
+        <DrawerTrigger expanded={about} onPress={() => detail(!about)}>
           <View className="flex-1">
             <ProgramSummary program={p} hideTitle compact={!about} />
           </View>
-          <ActionIcon name={about ? 'chevron-up' : 'chevron-down'} size={20} />
-        </Pressable>
+        </DrawerTrigger>
         <SearchField
           label={t('program.stepsSearch')}
           placeholder={t('program.find')}

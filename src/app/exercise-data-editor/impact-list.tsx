@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, Text, TextInput, View } from 'react-native'
+import { Text, TextInput, View } from 'react-native'
 
 import { loadFormula } from '@/shared/body-load'
+import { DrawerTrigger } from '@/shared/components/drawer-trigger'
 import { SidesReadable } from '@/shared/constants'
 import { losing, type TConsequence, type TMovementImpact } from '@/shared/movement-impact'
 import { formClasses } from '@/shared/styles/form-common-styles'
@@ -50,11 +51,9 @@ export const ImpactList = ({ impact }: IImpactProps) => {
         const expanded = selected === action
         return (
           <View key={action} className="rounded-xl border border-outline-field">
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded }}
+            <DrawerTrigger
+              expanded={expanded}
               accessibilityHint={t('impact.results')}
-              className="flex-row gap-2 min-h-[52px] px-3 py-2 items-center"
               onPress={() => {
                 setQuery('')
                 setDate('')
@@ -64,10 +63,8 @@ export const ImpactList = ({ impact }: IImpactProps) => {
               <Text className={'text-base font-semibold flex-1 ' + (losing(action) ? 'text-action-danger' : 'text-content-primary')}>
                 {t('impact.' + action)}
               </Text>
-              <Text className="text-lg font-bold text-content-primary">
-                {count} {expanded ? '▴' : '▾'}
-              </Text>
-            </Pressable>
+              <Text className="text-lg font-bold text-content-primary">{count}</Text>
+            </DrawerTrigger>
             {expanded && (
               <View className="p-3 gap-2">
                 {count > 10 && (
