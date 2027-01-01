@@ -240,11 +240,18 @@ All nine migration work items are recorded as specs. The table records their ori
 
 ## Dependency updates
 
-The [Bun dependency audit](specs/2026-12-29-audit-bun-dependencies.md) checks the lockfile in GitHub Actions. See the [January 1 SDK 58 review](specs/2027-01-01-review-expo-dependencies.md) for the current audit and native update trial.
+The [Bun dependency audit](specs/2026-12-29-audit-bun-dependencies.md) checks the lockfile in GitHub Actions. See the [January 1 SDK 58 review](specs/2027-01-01-review-expo-dependencies.md) for the baseline and the [SDK 58 update](specs/2027-01-01-update-expo-sdk-58.md) for the applied changes and verification.
+
+Recheck these open tasks when their releases reach seven days. Times are in UTC, rounded up to the next minute.
+
+- [Build and lint file matchers](tasks/2027-01-01-refresh-file-matchers.md) - January 1, 2027 at 21:30.
+- [EAS archive handling](tasks/2027-01-01-refresh-eas-archives.md) - January 3 at 01:00.
+- [Expo and EAS signing dependencies](tasks/2027-01-01-refresh-signing-dependencies.md) - January 3 at 18:30.
+- [SVG and build tool parents](tasks/2027-01-01-review-dependency-parents.md) - when compatible parent releases or backports qualify.
 
 Recheck release ages, peer ranges and current advisories before implementation. Use exact direct pins, respect the [seven-day release age](../../bunfig.toml) and review lockfile changes. Run a frozen-lockfile install, `bun run check` and `bun test` for each implementation. For security work, compare the unfiltered audit before and after the update.
 
-The [December 28 review](specs/2026-12-28-refresh-project-dependencies.md) covers Bun, security fixes and application and development dependencies. Recheck the Expo SDK 58 package group separately from December 30. Verify native compatibility before adopting framework, styling and toolchain changes.
+The [December 28 review](specs/2026-12-28-refresh-project-dependencies.md) covers Bun, security fixes and application and development dependencies. Verify native compatibility before adopting framework, styling and toolchain changes.
 
 | Work item | Focus |
 | --- | --- |
