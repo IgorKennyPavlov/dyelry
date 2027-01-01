@@ -42,6 +42,8 @@ Compare like-for-like work without requiring a goal. Use the [recorded sets](../
 
 Use [XP](../questions.md#how-should-work-earn-xp) for accumulated activity. A day of twenty-rep squats can earn more activity credit than a day with a new best single. Keep both achievements visible on their own terms.
 
+See the [comparison trial](comparisons.md) for the proposed rules and synthetic cases.
+
 ## Monthly medal trial
 
 [Pareto dominance](https://pure.manchester.ac.uk/ws/portalfiles/portal/197034459/FULL_TEXT.PDF#page=59) can recognize an improvement when at least one relevant measure improves and the others hold or improve. Apply it to individual achievements. A lift can earn ordinary XP even if there is no comparison. Equipment geometry can vary the resistance through a lift, as illustrated by [variable-cam machines](https://www.tandfonline.com/doi/abs/10.1080/02640410701370663). Any coefficient used to tune XP is a game design choice.
