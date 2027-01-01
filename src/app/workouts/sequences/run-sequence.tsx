@@ -24,7 +24,7 @@ export const RunSequence = ({ route }: StaticScreenProps<TParams>) => {
   if (!workout || !seq)
     return (
       <SafeAreaView>
-        <ActionButton title={t('action.back')} onPress={navigation.goBack} />
+        <ActionButton icon="arrow-back" title={t('action.back')} onPress={navigation.goBack} />
       </SafeAreaView>
     )
   const { rows, next, pending } = progress(workout, seq, data)
@@ -38,7 +38,7 @@ export const RunSequence = ({ route }: StaticScreenProps<TParams>) => {
   const controls = (
     <View className="mt-3 gap-2 w-full">
       {!!pending.length && (
-        <ActionButton rounded title={t('sequence.pending') + ' · ' + pending.length} onPress={() => edit(pending[0])} tone="secondary" />
+        <ActionButton rounded icon="edit" title={t('sequence.pending') + ' · ' + pending.length} onPress={() => edit(pending[0])} tone="secondary" />
       )}
       {next && <ChangeButton workout={workout} title={t('sequence.end')} remove={{ end: seq.id }} onConfirm={end} />}
     </View>
@@ -50,7 +50,7 @@ export const RunSequence = ({ route }: StaticScreenProps<TParams>) => {
           {seq.title} · {t('sequence.finish')}
         </Text>
         {controls}
-        <ActionButton title={t('action.back')} rounded onPress={navigation.goBack} />
+        <ActionButton icon="arrow-back" title={t('action.back')} rounded onPress={navigation.goBack} />
       </SafeAreaView>
     )
   const stop = () => {

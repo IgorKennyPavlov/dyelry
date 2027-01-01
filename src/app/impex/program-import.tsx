@@ -131,6 +131,7 @@ export const ProgramImport = ({ preview }: IProps) => {
           <ActionButton
             rounded
             tone="secondary"
+            icon="archive-outline"
             title={t('impact.backup')}
             onPress={() => root.navigate('Export', { initial: ['programs', 'exerciseData', 'sessions', 'templates'] })}
           />
@@ -141,11 +142,18 @@ export const ProgramImport = ({ preview }: IProps) => {
             {t('impact.' + reason)}
           </Text>
         )}
-        <ActionButton rounded disabled={!!errors.size || !!reason} title={action} onPress={() => (destructive ? setConfirm(true) : apply())} />
-        <ActionButton tone="secondary" rounded title={t('action.cancel')} onPress={() => root.goBack()} />
+        <ActionButton
+          rounded
+          disabled={!!errors.size || !!reason}
+          icon="download-outline"
+          title={action}
+          onPress={() => (destructive ? setConfirm(true) : apply())}
+        />
+        <ActionButton tone="secondary" rounded icon="close" title={t('action.cancel')} onPress={() => root.goBack()} />
       </ScrollView>
       {confirm && (
         <DestructiveDialog
+          icon="warning-outline"
           title={t('impact.review')}
           message={t('impact.loss')}
           action={t('impact.apply')}

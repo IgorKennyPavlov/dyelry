@@ -15,7 +15,7 @@ interface IActionButtonProps extends Pick<ButtonProps, 'title' | 'onPress' | 'di
   accessibilityLabel?: string
   rounded?: boolean
   fillRow?: boolean
-  icon?: ComponentProps<typeof ActionIcon>['name']
+  icon: ComponentProps<typeof ActionIcon>['name']
   tone?: Exclude<keyof typeof tones, 'disabled'>
 }
 
@@ -30,7 +30,7 @@ export const ActionButton = ({ title, accessibilityLabel, onPress, tone = 'prima
       onPress={onPress}
       className={`${fillRow ? 'flex-1' : ''} ${rounded ? 'rounded-[14px]' : ''} min-h-[62px] flex-row items-center justify-center gap-2 px-3 py-3 active:opacity-75 ${background}`}
     >
-      {icon && <ActionIcon name={icon} size={21} className={iconColor} />}
+      <ActionIcon name={icon} size={21} className={iconColor} />
       <Text className={`shrink text-center text-lg font-bold ${foreground}`}>{title}</Text>
     </Pressable>
   )

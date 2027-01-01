@@ -67,6 +67,7 @@ export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => 
                   </Text>
                   <ActionButton
                     rounded
+                    icon="arrow-forward"
                     title={t('impact.go')}
                     onPress={() => {
                       cancel()
@@ -98,6 +99,7 @@ export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => 
               {(merge || destructive || remove) && <Text className="text-base text-content-primary">{t('impact.loss')}</Text>}
               <ActionButton
                 rounded
+                icon="archive-outline"
                 title={t('impact.backup')}
                 tone="secondary"
                 onPress={() => root.navigate('Export', { initial: ['programs', 'exerciseData', 'sessions', 'templates'] })}
@@ -106,9 +108,15 @@ export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => 
           )}
         </ScrollView>
         <View className="px-4 pb-2 gap-2">
-          <ActionButton rounded title={t('action.cancel')} tone="secondary" onPress={cancel} />
+          <ActionButton rounded icon="close" title={t('action.cancel')} tone="secondary" onPress={cancel} />
           {!reason && (
-            <ActionButton rounded title={t(action())} tone={destructive || remove || merge ? 'destructive' : 'primary'} onPress={confirm} />
+            <ActionButton
+              rounded
+              icon={merge ? 'git-merge-outline' : remove ? 'trash-outline' : 'checkmark'}
+              title={t(action())}
+              tone={destructive || remove || merge ? 'destructive' : 'primary'}
+              onPress={confirm}
+            />
           )}
         </View>
       </SafeAreaView>

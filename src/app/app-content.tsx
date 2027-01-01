@@ -26,7 +26,7 @@ export const AppContent = () => {
         <StatusBar barStyle={appearance === 'dark' ? 'light-content' : 'dark-content'} />
         <Text className="text-content-primary">{t('alert.usersLoadFailed')}</Text>
         <Text className="text-content-primary">{usersError}</Text>
-        <ActionButton title={t('action.retry')} onPress={retry} />
+        <ActionButton icon="refresh-outline" title={t('action.retry')} onPress={retry} />
       </View>
     )
   }

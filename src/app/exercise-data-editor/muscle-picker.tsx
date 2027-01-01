@@ -45,7 +45,7 @@ export const MusclePicker = ({ assigned, onSelect }: IMusclePickerProps) => {
           <Text className="text-lg text-content-primary">+ {t(label)}</Text>
         </Pressable>
       ))}
-      <ActionButton rounded tone="secondary" title={t('action.cancel')} onPress={() => setQuery(null)} />
+      <ActionButton rounded tone="secondary" icon="close" title={t('action.cancel')} onPress={() => setQuery(null)} />
     </View>
   )
 }

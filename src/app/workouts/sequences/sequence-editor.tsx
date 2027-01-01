@@ -92,7 +92,13 @@ export const SequenceEditor = ({ route }: StaticScreenProps<TParams>) => {
               <Text className="font-semibold text-base text-content-primary">
                 {g.title} · {order.flatMap((p, i) => (p.groups.includes(g.id) ? [i + 1] : [])).join(', ')}
               </Text>
-              <ActionButton title={label('dissolve')} rounded tone="secondary" onPress={() => replace(compact(seq, order, [g.id]))} />
+              <ActionButton
+                icon="unlink-outline"
+                title={label('dissolve')}
+                rounded
+                tone="secondary"
+                onPress={() => replace(compact(seq, order, [g.id]))}
+              />
             </View>
           ))}
         {!choices.length && <Text className="text-base text-content-primary">{label('empty')}</Text>}
@@ -154,7 +160,14 @@ export const SequenceEditor = ({ route }: StaticScreenProps<TParams>) => {
         {mode === 'groups' && (
           <>
             <Input name="name" form={form} label={label('group')} />
-            <ActionButton rounded tone="secondary" title={label('groupAdd')} onPress={addGroup} disabled={!checked.length || !name.trim()} />
+            <ActionButton
+              rounded
+              tone="secondary"
+              icon="add"
+              title={label('groupAdd')}
+              onPress={addGroup}
+              disabled={!checked.length || !name.trim()}
+            />
           </>
         )}
         {current && <DeleteButton rounded title={label('delete')} onConfirm={() => write(other)} />}

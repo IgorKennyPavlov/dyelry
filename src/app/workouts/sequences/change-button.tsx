@@ -27,6 +27,7 @@ export const ChangeButton = ({ workout, remove, title, onConfirm, fillRow }: IPr
   return (
     <>
       <ActionButton
+        icon={remove.end ? 'stop-outline' : 'trash-outline'}
         title={title}
         tone="danger"
         fillRow={fillRow}
@@ -55,6 +56,7 @@ export const ChangeButton = ({ workout, remove, title, onConfirm, fillRow }: IPr
           ))}
           <ActionButton
             rounded
+            icon={remove.end ? 'stop-outline' : 'trash-outline'}
             title={title}
             tone="destructive"
             onPress={() => {

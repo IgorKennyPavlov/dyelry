@@ -74,6 +74,7 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
                           rounded
                           key={seq.id}
                           tone="secondary"
+                          icon={isTemplate ? 'edit' : 'play'}
                           title={seq.title + ' · ' + seq.order.length}
                           onPress={() =>
                             isTemplate
@@ -105,6 +106,7 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
           {isTemplate && (
             <ActionButton
               rounded
+              icon="swap-horizontal-outline"
               title={t('superset.add')}
               onPress={() => {
                 close()
@@ -115,6 +117,7 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
           {isTemplate && (
             <ActionButton
               rounded
+              icon="list-outline"
               title={t('sequence.new')}
               onPress={() => {
                 close()
@@ -122,7 +125,7 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
               }}
             />
           )}
-          <ActionButton rounded title={t('plan.insert')} onPress={() => setPanel('insert')} />
+          <ActionButton rounded icon="duplicate-outline" title={t('plan.insert')} onPress={() => setPanel('insert')} />
         </DetailsSheet>
       )}
       {panel === 'insert' && targetSession && (

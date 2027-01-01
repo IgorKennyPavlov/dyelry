@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { type ComponentProps, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
@@ -9,11 +9,12 @@ interface IDestructiveDialogProps {
   title: string
   message: string
   action: string
+  icon: ComponentProps<typeof ActionButton>['icon']
   onCancel: () => void
   onConfirm: () => void
 }
 
-export const DestructiveDialog = ({ title, message, action, onCancel, onConfirm }: IDestructiveDialogProps) => {
+export const DestructiveDialog = ({ title, message, action, icon, onCancel, onConfirm }: IDestructiveDialogProps) => {
   const { t } = useTranslation()
   const answered = useRef(false)
   const answer = (callback: () => void) => {
@@ -33,8 +34,8 @@ export const DestructiveDialog = ({ title, message, action, onCancel, onConfirm 
               {title}
             </Text>
             <Text className="text-lg text-content-primary">{message}</Text>
-            <ActionButton rounded title={t('action.cancel')} tone="secondary" onPress={cancel} />
-            <ActionButton rounded title={action} tone="destructive" onPress={() => answer(onConfirm)} />
+            <ActionButton rounded icon="close" title={t('action.cancel')} tone="secondary" onPress={cancel} />
+            <ActionButton rounded icon={icon} title={action} tone="destructive" onPress={() => answer(onConfirm)} />
           </ScrollView>
         </View>
       </SafeAreaView>

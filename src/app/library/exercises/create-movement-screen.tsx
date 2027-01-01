@@ -39,6 +39,7 @@ export const CreateMovementScreen = () => {
         <ActionButton
           rounded
           tone={existing ? 'primary' : 'secondary'}
+          icon={existing ? 'open-outline' : 'settings-outline'}
           title={t(existing ? 'movement.open' : 'movement.configure')}
           onPress={() => save(true)}
         />

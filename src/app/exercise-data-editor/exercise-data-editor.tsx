@@ -114,6 +114,7 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
             <ActionButton
               rounded
               tone="secondary"
+              icon="git-merge-outline"
               title={t('rename.title')}
               onPress={() => navigation.replace('RenameMovement', { source: exerciseTitle })}
             />
@@ -232,7 +233,7 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
             !hasChanges &&
             !retained &&
             (!!impact.occurrences || programs.some((p) => p.steps.some((s) => s.exercises.some((e) => e.title === exerciseTitle)))) && (
-              <ActionButton rounded tone="secondary" title={t('impact.retained')} onPress={() => apply({ nameOnly: true })} />
+              <ActionButton rounded tone="secondary" icon="bookmark-outline" title={t('impact.retained')} onPress={() => apply({ nameOnly: true })} />
             )}
         </View>
       </EditorScrollView>

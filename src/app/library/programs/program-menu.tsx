@@ -31,6 +31,7 @@ export const ProgramMenu = ({ program: p, close }: IProps) => {
   if (confirm)
     return (
       <DestructiveDialog
+        icon={confirm === 'remove' ? 'trash-outline' : 'square-outline'}
         title={p.title}
         message={t(confirm === 'remove' ? 'program.survive' : 'program.clearHelp')}
         action={t('program.' + confirm)}
@@ -59,13 +60,14 @@ export const ProgramMenu = ({ program: p, close }: IProps) => {
       <ActionButton
         tone="secondary"
         rounded
+        icon="play-skip-back-outline"
         title={t('program.reset')}
         onPress={() => {
           close()
           update(p, { ...p, next: 0 })
         }}
       />
-      <ActionButton tone="secondary" rounded title={t('program.clear')} onPress={() => setConfirm('clear')} />
+      <ActionButton tone="secondary" rounded icon="square-outline" title={t('program.clear')} onPress={() => setConfirm('clear')} />
       <ActionButton tone="danger" rounded title={t('program.remove')} icon="trash-outline" onPress={() => setConfirm('remove')} />
     </DetailsSheet>
   )

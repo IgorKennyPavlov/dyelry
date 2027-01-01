@@ -34,7 +34,7 @@ export const DetailsSheet = ({ title, close, children }: IDetailsSheetProps) => 
           <ScrollView bounces={false} className="shrink" contentContainerClassName="gap-3 pb-2">
             {children}
           </ScrollView>
-          <ActionButton rounded tone="secondary" title={t('action.close')} onPress={close} />
+          <ActionButton rounded tone="secondary" icon="close" title={t('action.close')} onPress={close} />
         </View>
       </SafeAreaView>
     </Modal>

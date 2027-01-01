@@ -124,6 +124,7 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
       {show && (
         <DetailsSheet title={t('plan.more')} close={() => menu(false)}>
           <ActionButton
+            icon="trending-down-outline"
             title={t('drop.add')}
             rounded
             onPress={() => {

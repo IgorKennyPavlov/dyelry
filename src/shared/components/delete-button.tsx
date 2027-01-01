@@ -21,6 +21,7 @@ export const DeleteButton = ({ title, message, onConfirm, rounded, fillRow }: ID
       <ActionButton title={title} tone="danger" icon="trash-outline" rounded={rounded} fillRow={fillRow} onPress={() => setOpen(true)} />
       {open && (
         <DestructiveDialog
+          icon="trash-outline"
           title={title}
           message={message ?? t('areYouSure')}
           action={title}

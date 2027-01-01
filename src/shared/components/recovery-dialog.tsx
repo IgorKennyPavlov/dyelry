@@ -62,8 +62,8 @@ export const RecoveryDialog = ({ issues, onCancel, onRetry }: IRecoveryDialogPro
               )
             })}
             <View className="flex-row gap-2">
-              <ActionButton fillRow rounded tone="secondary" disabled={sharing} title={t('action.cancel')} onPress={onCancel} />
-              <ActionButton fillRow rounded tone="secondary" disabled={sharing} title={t('action.retry')} onPress={onRetry} />
+              <ActionButton fillRow rounded tone="secondary" disabled={sharing} icon="close" title={t('action.cancel')} onPress={onCancel} />
+              <ActionButton fillRow rounded tone="secondary" disabled={sharing} icon="refresh-outline" title={t('action.retry')} onPress={onRetry} />
             </View>
           </ScrollView>
         </View>

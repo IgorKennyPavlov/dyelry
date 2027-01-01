@@ -57,6 +57,7 @@ export const ManageDataScreen = () => {
       })}
       {request?.id === id && (
         <DestructiveDialog
+          icon="trash-outline"
           title={t('backup.clear', { label: t('backup.' + request.key) })}
           message={t('backup.clearConfirm', { name, label: t('backup.' + request.key) })}
           action={t('action.delete')}

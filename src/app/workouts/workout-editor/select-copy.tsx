@@ -64,7 +64,7 @@ export const SelectCopy = ({ source, close, save }: IProps) => {
           onChange={(m) => form.setFieldValue('choice', m)}
         />
       )}
-      <ActionButton rounded title={t('plan.save')} onPress={submit} disabled={!!exercises.length && !selected.length} />
+      <ActionButton rounded icon="add" title={t('plan.save')} onPress={submit} disabled={!!exercises.length && !selected.length} />
     </DetailsSheet>
   )
 }

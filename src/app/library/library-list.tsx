@@ -138,8 +138,8 @@ export const LibraryList = <T,>({ section, select, renderItem, keyExtractor }: I
             </View>
           </ScrollView>
           <View className="flex-row flex-wrap">
-            <ActionButton fillRow tone="secondary" title={t('library.clear')} onPress={clear} />
-            <ActionButton fillRow title={t('library.done')} onPress={close} />
+            <ActionButton fillRow tone="secondary" icon="refresh-outline" title={t('library.clear')} onPress={clear} />
+            <ActionButton fillRow icon="checkmark" title={t('library.done')} onPress={close} />
           </View>
         </SafeAreaView>
       </Modal>

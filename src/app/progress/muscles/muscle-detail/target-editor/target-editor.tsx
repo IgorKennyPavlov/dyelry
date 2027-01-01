@@ -85,10 +85,10 @@ export const TargetEditor = ({ owner, targets, muscle, metric, label, cancel }: 
         </Text>
       )}
       <View className="flex-row gap-2">
-        <ActionButton rounded fillRow title={t('action.save')} onPress={save} />
-        <ActionButton rounded fillRow tone="secondary" title={t('action.cancel')} onPress={cancel} />
+        <ActionButton rounded fillRow icon="checkmark" title={t('action.save')} onPress={save} />
+        <ActionButton rounded fillRow tone="secondary" icon="close" title={t('action.cancel')} onPress={cancel} />
       </View>
-      {range && <ActionButton rounded tone="danger" title={t('progress.removeTarget')} onPress={() => commit()} />}
+      {range && <ActionButton rounded tone="danger" icon="trash-outline" title={t('progress.removeTarget')} onPress={() => commit()} />}
     </View>
   )
 }

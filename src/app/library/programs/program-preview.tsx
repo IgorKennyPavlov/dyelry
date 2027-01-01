@@ -61,6 +61,7 @@ export const ProgramPreview = ({ route }: StaticScreenProps<TStepParams>) => {
         <ActionButton
           rounded
           tone="secondary"
+          icon="list-outline"
           title={t('program.all')}
           onPress={() => {
             const state = root.getState()
@@ -72,12 +73,13 @@ export const ProgramPreview = ({ route }: StaticScreenProps<TStepParams>) => {
           rounded
           tone="secondary"
           disabled={p.next === index}
+          icon="play-skip-forward-outline"
           title={t('program.suggest')}
           onPress={() => useProgramsStore.getState().update(p, { ...p, next: index })}
         />
         <ActionButton rounded tone="secondary" icon="edit" title={t('program.editStep')} onPress={() => root.navigate('EditStep', route.params)} />
       </ScrollView>
-      <ActionButton title={t('program.create')} disabled={!!missing.length} onPress={take} />
+      <ActionButton icon="add" title={t('program.create')} disabled={!!missing.length} onPress={take} />
     </SafeAreaView>
   )
 }

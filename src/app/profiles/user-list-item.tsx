@@ -35,6 +35,7 @@ export const UserListItem = (props: ListRenderItemInfo<TProfile>) => {
       </Pressable>
       {confirming && (
         <DestructiveDialog
+          icon="trash-outline"
           title={title}
           message={t('alert.confirmDeleteUser.text')}
           action={t('action.delete')}
