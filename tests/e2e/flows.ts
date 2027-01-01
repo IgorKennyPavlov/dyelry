@@ -344,9 +344,11 @@ function effort(device: Device) {
   device.tap('Bench')
   device.tap('#1')
   device.wait('Ok', { checked: true, scrollDown: true })
-  const help = () => device.tap('Effort guide', { scrollDown: true })
+  const help = () => {
+    device.tap('Effort guide', { scrollDown: true })
+    device.wait('How much more')
+  }
   help()
-  device.wait('How much more')
   device.back()
   device.wait('Save set')
   device.back()
