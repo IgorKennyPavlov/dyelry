@@ -30,7 +30,7 @@ export const ManageDataScreen = () => {
     if (!result.ok) Alert.alert(t('backup.clearFailed'), String(result.error))
   }
   return (
-    <ScrollView contentContainerClassName="gap-3 px-4 pt-4" contentContainerStyle={{ paddingBottom: bottom + 16 }}>
+    <ScrollView style={{ marginBottom: bottom }} contentContainerClassName="gap-3 p-4">
       <Text className="text-xl font-bold text-content-primary">{name}</Text>
       {PROFILE_STORES.map((key) => {
         const entry = entries[key]
@@ -50,13 +50,14 @@ export const ManageDataScreen = () => {
               onPress={() => setRequest({ id, key })}
               className="w-[52px] min-h-[52px] items-center justify-center active:opacity-70"
             >
-              <ActionIcon name="trash-outline" size={24} className={empty ? '!text-action-unavailable' : '!text-action-danger'} />
+              <ActionIcon name="delete" size={24} className={empty ? '!text-action-unavailable' : '!text-action-danger'} />
             </Pressable>
           </View>
         )
       })}
       {request?.id === id && (
         <DestructiveDialog
+          icon="delete"
           title={t('backup.clear', { label: t('backup.' + request.key) })}
           message={t('backup.clearConfirm', { name, label: t('backup.' + request.key) })}
           action={t('action.delete')}

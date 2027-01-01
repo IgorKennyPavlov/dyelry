@@ -11,8 +11,9 @@
 | `sessions` | Version 3 [Sessions envelope](../../../src/store/workout-json.ts) | Sessions |
 | `templates` | Version 3 Templates envelope | Templates |
 | `exerciseData` | Version 3 Exercise Data envelope | Exercise titles |
+| `programs` | Version 3 [Programs](2026-12-28-share-training-programs.md#sharing-and-backup) envelope with Next and Taken | Programs |
 | `preferences` | Version 1 with explicit `weeklyTargets` | Configured muscle and metric pairs |
-| `settings` | Version 1 with appearance, language and prefill | Values shared by every profile |
+| `settings` | Version 1 with appearance, language, prefill and optional Stop and cue choices | Values shared by every profile |
 
 Empty selected collections remain explicit. Omitted keys leave the corresponding destination untouched. No profile list, local profile ID, active sign-in or other profile data travels with the file. [Target ranges](2026-12-27-edit-weekly-muscle-targets.md) retain their stable muscle IDs, integral bounds and seconds for tension.
 
@@ -34,7 +35,7 @@ The backup version describes the container. Each collection has its own version.
 
 ## Import preview
 
-The [picker](../../../src/store/file-system.ts) captures the active UUID and reads the user's selected file once. Import accepts only portable DYELry backups. Standalone workout files, including raw copies from local storage, cannot open a preview. Malformed JSON, unsupported outer versions and unrecognized formats stop before confirmation.
+The [picker](../../../src/store/file-system.ts) captures the active UUID and reads the user's selected file once. The picker also recognizes [standalone Programs](2026-12-28-share-training-programs.md#import-and-revisions) and routes them to their own preview. Standalone workout files, including raw copies from local storage, cannot open a preview. Malformed JSON, unsupported outer versions and unrecognized formats stop before confirmation.
 
 The [preview](../../../src/app/impex/import-screen.tsx) shows the filename, export date and receiving profile. Each [collection row](../../../src/app/impex/collection-row.tsx) compares local and incoming values. Missing or invalid collections are disabled. An unsupported workout version disables only that collection. Valid siblings remain usable. An empty incoming collection starts unchecked if it would clear existing or unreadable local data.
 
@@ -44,7 +45,7 @@ The [preview](../../../src/app/impex/import-screen.tsx) shows the filename, expo
 
 The [restore operation](../../../src/store/restore.ts) checks the captured UUID again, prepares live values from the validated preview, then stages and verifies the selected files in one [transaction](2026-12-30-isolate-profile-storage.md#first-launch-and-recovery). A failed or interrupted batch restores previous files and removes newly created ones. Only a committed batch updates live workout stores, targets and shared settings. A new profile with the same name has a different ID.
 
-Manage data shows the four profile collections. Each trash button requests confirmation for that name and collection. Cancel or a profile change prevents deletion. App settings stay intact. [Raw recovery](2026-12-30-recover-unreadable-workout-files.md) is separate from portable backups.
+Manage data shows the five profile collections. Each trash button requests confirmation for that name and collection. Cancel or a profile change prevents deletion. App settings stay intact. [Raw recovery](2026-12-30-recover-unreadable-workout-files.md) is separate from portable backups.
 
 ## Verification
 

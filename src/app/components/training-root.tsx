@@ -11,7 +11,7 @@ import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 interface ITrainingRootProps {
   children: ReactNode
   titleKey: 'sessionList' | 'library' | 'stats'
-  section?: 'template' | 'exercise-data'
+  section?: 'template' | 'exercise-data' | 'programs'
 }
 
 export const TrainingRoot = ({ children, titleKey, section }: ITrainingRootProps) => {
@@ -32,7 +32,7 @@ export const TrainingRoot = ({ children, titleKey, section }: ITrainingRootProps
         </View>
         {section && (
           <View className="mx-4 mb-2 flex-row rounded-[14px] bg-action-secondary p-1">
-            {(['template', 'exercise-data'] as const).map((name) => {
+            {(['template', 'exercise-data', 'programs'] as const).map((name) => {
               const selected = section === name
               return (
                 <Pressable
@@ -40,12 +40,17 @@ export const TrainingRoot = ({ children, titleKey, section }: ITrainingRootProps
                   accessibilityRole="tab"
                   accessibilityState={{ selected }}
                   onPress={() => {
-                    if (!selected) navigation.dispatch(TabActions.jumpTo(name === 'template' ? 'Templates' : 'Exercises'))
+                    if (!selected)
+                      navigation.dispatch(TabActions.jumpTo(name === 'template' ? 'Templates' : name === 'programs' ? 'Programs' : 'Exercises'))
                   }}
                   className={`min-h-[48px] flex-1 items-center justify-center rounded-xl px-1 ${selected ? 'bg-action-primary' : ''}`}
                 >
-                  <Text className={`text-center text-base font-bold ${selected ? 'text-action-ink' : 'text-content-primary'}`}>
-                    {t(name === 'template' ? 'header.templates' : 'header.exercises')}
+                  <Text
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    className={`text-center text-base font-bold ${selected ? 'text-action-ink' : 'text-content-primary'}`}
+                  >
+                    {t(name === 'template' ? 'header.templates' : name === 'programs' ? 'backup.programs' : 'header.exercises')}
                   </Text>
                 </Pressable>
               )

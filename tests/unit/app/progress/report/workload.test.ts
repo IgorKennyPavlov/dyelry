@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import { getWeeklyStats } from '@/app/progress/report/workload'
-import { Sides, TrackingModes } from '@/shared/constants'
+import { Feels, Sides, TrackingModes } from '@/shared/constants'
 import type { IExerciseDataProps, ISessionProps } from '@/shared/types'
 
 const now = new Date('2026-12-06T16:00:00Z')
@@ -39,6 +39,20 @@ test('calculates the logged squat and hang in a mixed week using current Exercis
   expect(quads?.tension[1]).toBe(quads?.tension[0])
   expect(quads?.exposure[1]).toBe(quads?.exposure[0])
   expect(getWeeklyStats(sessions, exerciseData, end(8 * 86400))).toBeUndefined()
+})
+
+test('a missed single and a completed single with poor form both earn tension but only the completed rep adds volume', () => {
+  const bench = { trackingMode: TrackingModes.Reps, tensionPercentage: 75, loadingDistribution: { Pecs: 80 } }
+
+  const attempt = (reps: number) => {
+    const set = { id: 'attempt', start, end: end(5), weight: 100, reps, feels: Feels.Failed }
+    const session = { id: 'workout', exercises: [{ id: 'press', title: 'Bench', sets: [set] }] }
+
+    return getWeeklyStats([session], { Bench: bench }, now)?.[0]
+  }
+
+  expect(attempt(0)).toEqual({ muscle: 'Pecs', sets: 1, tension: [3, 3], exposure: [300, 300], volume: [0, 0] })
+  expect(attempt(1)).toEqual({ muscle: 'Pecs', sets: 1, tension: [3, 3], exposure: [300, 300], volume: [80, 80] })
 })
 
 test('recalculates a recorded hold for tension, muscle share and tracking mode only', () => {

@@ -3,21 +3,22 @@ import type { TWorkoutMutationOutcome } from './create-workout-store'
 import { EXERCISE_DATA } from './keys'
 
 import type { TMuscle } from '@/shared/constants'
+import type { TSavedMovement, TMovements } from '@/shared/movements'
 import type { IExerciseDataProps } from '@/shared/types'
 
 interface IExerciseDataStore {
-  [EXERCISE_DATA]: Record<string, IExerciseDataProps>
-  addExerciseData: (title: string, data: IExerciseDataProps) => TWorkoutMutationOutcome
+  [EXERCISE_DATA]: TMovements
+  addExerciseData: (title: string, data: TSavedMovement) => TWorkoutMutationOutcome
   editExerciseData: (title: string, editedExerciseData: Partial<IExerciseDataProps>) => TWorkoutMutationOutcome
   deleteExerciseData: (title: string) => TWorkoutMutationOutcome
   clearExerciseData: () => void
 }
 
-export const useExerciseDataStore = createWorkoutStore<IExerciseDataStore>()(EXERCISE_DATA, (mutate) => ({
-  [EXERCISE_DATA]: {} as Record<string, IExerciseDataProps>,
-  addExerciseData: (title: string, data: IExerciseDataProps) =>
+export const useExerciseDataStore = createWorkoutStore<IExerciseDataStore>(EXERCISE_DATA, (mutate) => ({
+  [EXERCISE_DATA]: {} as TMovements,
+  addExerciseData: (title: string, data: TSavedMovement) =>
     mutate((state) => {
-      state[EXERCISE_DATA][title] = data
+      state[EXERCISE_DATA] = { ...state[EXERCISE_DATA], [title]: data }
     }),
   editExerciseData: (title, editedExerciseData) =>
     mutate((state) => {
@@ -25,6 +26,7 @@ export const useExerciseDataStore = createWorkoutStore<IExerciseDataStore>()(EXE
       if (!Object.hasOwn(exercises, title)) return false
 
       const data = exercises[title]
+      if ('nameOnly' in data) return false
       const { loadingDistribution, ...changes } = editedExerciseData
       Object.assign(data, changes)
       if (!Object.hasOwn(editedExerciseData, 'loadingDistribution')) return

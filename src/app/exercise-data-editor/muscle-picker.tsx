@@ -4,6 +4,7 @@ import { View, TextInput, Pressable, Text } from 'react-native'
 
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 import { ActionButton } from '@/shared/components/action-button'
+import { ActionIcon } from '@/shared/components/action-icon'
 import { MusclesReadable, type TMuscle } from '@/shared/constants'
 import { formClasses } from '@/shared/styles/form-common-styles'
 
@@ -36,16 +37,18 @@ export const MusclePicker = ({ assigned, onSelect }: IMusclePickerProps) => {
         <Pressable
           key={key}
           accessibilityRole="button"
-          className="min-h-[48px] justify-center rounded-[14px] px-3 py-2 bg-surface-autocomplete active:opacity-70"
+          accessibilityLabel={'+ ' + t(label)}
+          className="min-h-[48px] flex-row gap-2 items-center rounded-[14px] px-3 py-2 bg-surface-autocomplete active:opacity-70"
           onPress={() => {
             onSelect(key)
             setQuery(null)
           }}
         >
-          <Text className="text-lg text-content-primary">+ {t(label)}</Text>
+          <ActionIcon name="add" size={21} className="!text-content-primary" />
+          <Text className="shrink text-lg text-content-primary">{t(label)}</Text>
         </Pressable>
       ))}
-      <ActionButton rounded tone="secondary" title={t('action.cancel')} onPress={() => setQuery(null)} />
+      <ActionButton rounded tone="secondary" icon="close" title={t('action.cancel')} onPress={() => setQuery(null)} />
     </View>
   )
 }

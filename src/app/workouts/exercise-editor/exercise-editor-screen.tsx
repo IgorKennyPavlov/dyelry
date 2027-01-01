@@ -4,15 +4,14 @@ import { useMemo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { View, ScrollView } from 'react-native'
 
+import { ChangeButton } from '../sequences/change-button'
 import { useWorkoutNavigation } from '../use-workout-navigation'
 import { useIsTemplate } from '../workout-browse-provider'
-import { useAllSessionData } from './use-all-session-data'
 
+import { useMovementNames } from '@/app/use-movement-names'
 import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/shared/components/action-button'
-import { DeleteButton } from '@/shared/components/delete-button'
 import { Input } from '@/shared/components/forms/input'
-import { getUniqueExerciseTitles } from '@/shared/helpers'
 import { useEditorDraft } from '@/shared/hooks/use-editor-draft'
 import { useKeyboard } from '@/shared/hooks/use-keyboard'
 import { exerciseFormSchema } from '@/shared/schemas'
@@ -28,7 +27,7 @@ export const ExerciseEditorScreen = ({ route }: StaticScreenProps<TEditExerciseP
   const navigation = useWorkoutNavigation()
   const { t } = useTranslation()
   const { isKeyboardVisible } = useKeyboard()
-  const allSessions = useAllSessionData()
+  const uniqueExerciseTitles = useMovementNames()
 
   const storeKey = isTemplate ? TEMPLATES : SESSIONS
   const useStore = isTemplate ? useTemplatesStore : useSessionsStore
@@ -41,10 +40,13 @@ export const ExerciseEditorScreen = ({ route }: StaticScreenProps<TEditExerciseP
 
   const targetExercise = useMemo(() => targetSession?.exercises?.find((e: IExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
 
-  const { form, closeAfterWrite } = useEditorDraft({
-    title: targetExercise?.title ?? '',
-    comment: targetExercise?.comment ?? '',
-  })
+  const { form, closeAfterWrite } = useEditorDraft(
+    {
+      title: targetExercise?.title ?? '',
+      comment: (isTemplate ? targetExercise?.guidance : undefined) ?? targetExercise?.comment ?? '',
+    },
+    (v) => [targetExercise?.title ?? '', v.title.trim()],
+  )
 
   const closeToSession = navigation.goBack
   const saveExercise = useCallback(() => {
@@ -63,7 +65,8 @@ export const ExerciseEditorScreen = ({ route }: StaticScreenProps<TEditExerciseP
     if (exerciseID) {
       const changes = {
         ...(title !== targetExercise?.title && { title: title.trim() }),
-        ...(comment !== (targetExercise?.comment ?? '') && { comment: comment.trim() }),
+        ...(comment !== ((isTemplate ? targetExercise?.guidance : undefined) ?? targetExercise?.comment ?? '') &&
+          (isTemplate ? { guidance: comment.trim(), comment: undefined } : { comment: comment.trim() })),
       }
       if (editExercise(sessionID, exerciseID, changes) !== 'success') return
       closeAfterWrite(closeToSession)
@@ -71,15 +74,15 @@ export const ExerciseEditorScreen = ({ route }: StaticScreenProps<TEditExerciseP
     }
 
     const id = uuid.v4()
-    if (addExercise(sessionID, { id, title: title.trim(), comment: comment.trim() }) !== 'success') return
+    if (addExercise(sessionID, { id, title: title.trim(), [isTemplate ? 'guidance' : 'comment']: comment.trim() }) !== 'success') return
     closeAfterWrite(() => {
       navigation.replace('Exercise', { sessionID, exerciseID: id })
     })
-  }, [navigation, addExercise, closeAfterWrite, closeToSession, editExercise, form, exerciseID, sessionID, t, targetExercise])
+  }, [isTemplate, navigation, addExercise, closeAfterWrite, closeToSession, editExercise, form, exerciseID, sessionID, t, targetExercise])
 
-  const remove = () => {
+  const remove = (dissolve: string[]) => {
     if (!sessionID || !exerciseID) return
-    if (deleteExercise(sessionID, exerciseID) === 'success') closeAfterWrite(closeToSession)
+    if (deleteExercise(sessionID, exerciseID, dissolve) === 'success') closeAfterWrite(closeToSession)
   }
 
   const title = useMemo(() => {
@@ -92,25 +95,25 @@ export const ExerciseEditorScreen = ({ route }: StaticScreenProps<TEditExerciseP
     return (isTemplate ? '*' : '') + res
   }, [t, exerciseID, targetExercise?.title, isTemplate])
 
-  const uniqueExerciseTitles = useMemo(() => getUniqueExerciseTitles(allSessions), [allSessions])
-
   useScreenTitle(title)
   return (
     <>
       <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerClassName="px-4 pb-4">
         <Input form={form} name="title" className="mt-5" label={t('label.title')} autocomplete={uniqueExerciseTitles} required />
-        <Input form={form} name="comment" className="mt-5" label={t('label.comment')} />
+        <Input form={form} name="comment" className="mt-5" label={t(isTemplate ? 'plan.instruction' : 'label.comment')} />
       </ScrollView>
 
       {!isKeyboardVisible && (
         <View className="flex-row">
           <ActionButton
             fillRow
-            icon={targetExercise ? 'checkmark' : 'add'}
+            icon={targetExercise ? 'confirm' : 'add'}
             title={targetExercise ? t('action.updateExercise') : t('action.addExercise')}
             onPress={saveExercise}
           />
-          {targetExercise && <DeleteButton fillRow title={t('action.deleteExercise')} onConfirm={remove} />}
+          {targetExercise && (
+            <ChangeButton workout={targetSession} remove={{ exerciseID }} fillRow title={t('action.deleteExercise')} onConfirm={remove} />
+          )}
         </View>
       )}
     </>

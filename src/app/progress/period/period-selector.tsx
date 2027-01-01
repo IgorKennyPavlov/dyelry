@@ -34,6 +34,7 @@ export const PeriodSelector = () => {
   return (
     <View className="mb-3">
       <PeriodNavigator
+        expanded={open}
         label={label}
         accessibilityLabel={t('list.stats.period.title') + ', ' + label}
         previousLabel={t('list.stats.period.previous')}
@@ -88,8 +89,8 @@ export const PeriodSelector = () => {
                   {t('list.stats.period.invalid')}
                 </Text>
               )}
-              <ActionButton rounded title={t('list.stats.period.apply')} disabled={!draft} onPress={() => draft && apply(draft)} />
-              <ActionButton rounded tone="secondary" title={t('action.cancel')} onPress={close} />
+              <ActionButton rounded icon="confirm" title={t('list.stats.period.apply')} disabled={!draft} onPress={() => draft && apply(draft)} />
+              <ActionButton rounded tone="secondary" icon="close" title={t('action.cancel')} onPress={close} />
             </ScrollView>
           </View>
         </Modal>

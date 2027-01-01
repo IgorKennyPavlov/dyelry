@@ -17,21 +17,79 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 
 ## Ideas
 
-- [Share and follow training programs](ideas/2026-12-28-share-training-programs.md) explores an open file format and how to follow the same workouts on a calendar or at your own pace.
 - [Explore gamification](ideas/2026-12-29-explore-gamification.md) asks whether experience points and levels would make it more rewarding to keep training.
 - [Explore fitness tracker integration](ideas/2026-12-29-explore-fitness-tracker-integration.md) looks at what a tracker and DYELry could share to save duplicate entry.
+- [Compare program targets and results](ideas/2026-12-30-compare-program-targets-and-results.md) asks whether a report across Sessions would help lifters review a program.
+- [Share selected training history](ideas/2026-12-31-share-selected-training-history.md) explores sending a coach selected Sessions or exercises with optional notes and prescribed targets.
+
+## Open tasks
+
+- [Investigate React Compiler](tasks/2027-01-01-investigate-react-compiler.md) before deciding whether to enable it or remove manual memoization.
 
 ## Navigation prototype
 
 [React Navigation comparison](specs/2026-12-29-prototype-react-navigation.md) records this branch's screen ownership, measured code and bundle size, Android checks and incoming link limitations. Earlier verification sections describe their original builds, including the Expo Router paths on main.
 
-## Active stories
+## Workout implementation and active stories
 
+- [Workout implementation order](#workout-implementation-order) covers the nine stories below and their combined review.
 - [Control the set timer by voice](stories/2026-12-07-control-set-timer-by-voice/README.md) covers hands-free GO and STOP, stop timing, and gym testing.
+
+### Workout implementation order
+
+These nine changes build on [previous-set prefill](specs/2026-12-27-prefill-set-details.md). The linked specs describe the integrated local build. Voice control remains a separate story.
+
+| Order | Current spec | Behavior |
+| --- | --- | --- |
+| 1 | [Introduce Movements](specs/2026-12-31-introduce-movements.md) | One set of names for Library, workout entry and saved definitions. |
+| 2 | [Protect changes to Movement settings](specs/2026-12-31-protect-movement-settings.md) | Preview actual effects, offer backup and confirm losses before applying changes. |
+| 3 | [Rename and merge Movements](specs/2026-12-31-rename-and-merge-exercises.md) | Compare both configurations and protect existing history. Reuse the comparison during Program import. |
+| 4 | [Explain the set effort scale](specs/2026-12-31-explain-set-effort.md) | Keep five ratings and offer examples in the ordinary editor. |
+| 5 | [Copy set values from history](specs/2026-12-30-copy-set-values-from-history.md) | Read the latest ten sets before Start and copy compatible values after Stop. |
+| 6 | [Compose workouts from Templates](specs/2026-12-31-compose-workouts-from-templates.md) | Optional prescriptions, independent copies, guided sequences, deferred entry and history groups. |
+| 7 | [Record drop sets](specs/2026-12-31-record-drop-sets.md) | Apply the sequence controls to consecutive stages in one Exercise. |
+| 8 | [Alternate exercises in supersets](specs/2026-12-31-alternate-exercises-in-supersets.md) | Use the same controls across Exercises, including rounds with drop sets. |
+| 9 | [Share and follow training programs](specs/2026-12-28-share-training-programs.md) | Exchange a portable program, resolve conflicts and take self-paced steps into independent Sessions. |
+
+The [Template work](specs/2026-12-31-compose-workouts-from-templates.md#implementation) has separate specs for targets and copying, sequence construction, then recording, history and recovery. [Programs](specs/2026-12-28-share-training-programs.md#implementation) has separate specs for format and validation, storage and exchange, Library and Session creation, then target display, cues and end-to-end checks.
+
+### One review for all nine stories
+
+The [redesign checks](#redesign-checks) cover one integrated build. Review all nine changes together. Try history copying, Template target choices, a grouped sequence, deferred results across rounds, interruption, resumption and taking a Program step. Check the initial stage count, round count, preferred copy mode, single-member group retention and the destination after Save.
+
+The local gallery uses synthetic data. For each changed screen compare the same profile and viewport before and after. New controls appear in the order of use. The English captures use 411 dp and the dark theme. The Russian captures use 320 dp, 130% text and the light theme.
+
+| Gallery section | Include |
+| --- | --- |
+| Movements and recording | Name-only creation, settings removal, a merge conflict and its loss preview, effort help, prefill and deliberate copying. |
+| Planning and lifting | Template insertion, Order, Results and Groups, stage and round timers, pending details, resumption, early exit and expanded history. |
+| Programs | Import preview, conflicting definitions, Next and Taken, the end of a program, targets beside actual results and a successful share and reimport. |
+
+The silent local video follows [Upper + Lower](../programs/v1/upper-lower.dyelry.json) through import, one guided round and the saved results. The gallery also shows every step.
+
+### Integrated verification
+
+The Android QA build uses `9becb68` on top of local main `3cb74e3`. The comparison build uses `0d6292a`, before scoped prefill. Both use a separate test package. Their Android permissions match.
+
+Type checking, lint, formatting, local workflow links and 323 Bun tests passed. The [Android suite](../../README.md#android-checks) passed 16 cases at each width, including the scoped suggestions, effort help, backup and recovery and taking Program steps.
+
+All 42 capture runs passed on disposable Fold7 API 36 emulators with synthetic data. The gallery has 228 integrated screens and 22 matching baseline screens. An offline receiver checked the exact shared Program bytes on both layouts. Importing the file again created an independent copy with no personal marks.
+
+Android logged the [timed cues](specs/2026-12-31-guide-program-recording.md), with audio output disabled. Audible quality, background delivery, TalkBack speech, physical devices and iOS remain unverified. The defaults and guided Save destination await the combined trial.
+
+### Controls and effort review
+
+The January 1 follow-up uses local QA build `ecac9b7`. The [phone UI](specs/2026-12-27-redesign-phone-ui.md) now documents the shared icons, selects, drawers and bottom tabs. The [effort guide](specs/2026-12-31-explain-set-effort.md) gives percentage examples and distinguishes a missed single from a completed rep with poor form.
+
+Type checks, lint, formatting and 325 Bun tests passed. Targeted Fold7 runs across the review commits covered both widths, including English dark and Russian light with enlarged text. Checks included recording both Failed cases, copying from history, moving between stages, selecting targets, expanding groups, reviewing Movement changes and resolving a Program import conflict. The full suite results above belong to the December build.
+
+The [Max weight correction](specs/2026-12-27-calculate-exercise-trends.md) is in local QA build `481aba5`. All 328 Bun tests and local checks passed. On both Fold7 layouts a completed 90 kg single marked Failed kept the period high over misses at 100 and 110 kg. The session with only the 110 kg miss showed a gap and retained the recorded set.
+
+Build `cf2f73b` moves Close into the [shared sheet header](../../src/shared/components/details-sheet.tsx). At 411 dp in English and 320 dp in Russian with enlarged text, the X had a 48 x 48 dp tap target. After dismissing both history sheets, reopening Copy from history and choosing 65 kg x 8, the draft kept both values through opening and closing the effort guide. On the narrow screen the header stayed in place while the guide scrolled. The checks also covered the Template picker, copy options, stage and superset targets and the Program menu.
 
 ## Profile storage and ImpEx
 
-The first launch with UUID storage starts with an empty profile list and default settings. Closed testers start fresh. Old internal files stay untouched. Import accepts only portable DYELry backups with current collection formats.
+The first launch with UUID storage starts with an empty profile list and default settings. Closed testers start fresh. Old internal files stay untouched. Import distinguishes [shared Programs](specs/2026-12-28-share-training-programs.md) from portable backups with current collection formats.
 
 1. [Profile storage](specs/2026-12-30-isolate-profile-storage.md) keeps each profile's workouts and weekly targets under its own UUID. Shared settings live in `settings.json`.
 2. [Selective backup and restore](specs/2026-12-28-back-up-profile-preferences.md) covers the portable format, preview, atomic replacement and Settings > Manage data.
@@ -88,7 +146,7 @@ The numbers suggest an implementation order. "Requires" lists the direct depende
 | 8 | [Enter and correct set details](specs/2026-12-27-redesign-set-entry.md) | Weight, reps, time, side, effort and corrections | 6 |
 | 9 | [Choose the reporting period in Progress](specs/2026-12-27-choose-progress-period.md) | Whole local calendar days, custom dates and adjacent periods | 2 |
 | 10 | [Inspect sets by muscle and exercise](specs/2026-12-27-inspect-training-progress.md) | Muscle and exercise reports, breakdowns and coverage | 5, 9 |
-| 11 | [Prefill set details from workout history](specs/2026-12-27-prefill-set-details.md) | Weight and reps from the same exercise and, for unilateral sets, the same side. Enabled by default. | 8 |
+| 11 | [Prefill from previous set](specs/2026-12-27-prefill-set-details.md) | Weight and reps from this Exercise and, for unilateral sets, the same side. Enabled by default. | 8 |
 | 12 | [Show adjacent workout levels on wide screens](specs/2026-12-27-adapt-workouts-to-wide-screens.md) | Adjacent levels on wide windows, including the unfolded Fold7 | 7, 8 |
 
 ### Redesign checks

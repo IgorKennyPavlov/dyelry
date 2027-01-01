@@ -3,8 +3,8 @@ import { expect, test } from 'bun:test'
 import { getExerciseTrends } from '@/app/progress/exercises/exercise-detail/exercise-trend-chart/exercise-trends'
 import { getReport } from '@/app/progress/report/workload'
 import { achievedRate } from '@/app/workouts/workout-detail/achieved-rate'
-import { convertBodyLoads } from '@/shared/body-load'
 import { loadIssues } from '@/shared/load-issues'
+import { movementImpact } from '@/shared/movement-impact'
 import type { IExerciseDataProps, ISessionProps, ISetProps } from '@/shared/types'
 
 const start = new Date(1000)
@@ -31,14 +31,19 @@ test('enabling bodyweight keeps ordinary weights consistent across reports', () 
 })
 
 test('re-enabling bodyweight applies the new rate only to structured sets', () => {
-  const { converted } = convertBodyLoads([session([set('first', 10)])], 'Dip', 65)
+  const { sessions: converted } = movementImpact(
+    { sessions: [session([set('first', 10)])], templates: [], exerciseData: { Dip: { ...exercise, bodyWeightRate: 65 } } },
+    { source: 'Dip' },
+  )
   const sets = converted[0].exercises![0].sets!
   expect(sets[0].weight).toBe(62)
-  sets.push(set('second', 10))
-  const [point] = getExerciseTrends(converted, 'Dip', 'Reps', undefined, 70)
+
+  const updated = [session([...sets, set('second', 10)])]
+  expect(sets).toHaveLength(1)
+  const [point] = getExerciseTrends(updated, 'Dip', 'Reps', undefined, 70)
   expect(point.sets.map((entry) => entry.weight)).toEqual([62, 66])
   expect(point.totalVolume[0].value).toBe(1024)
-  const report = getReport(converted, { Dip: { ...exercise, bodyWeightRate: 70 } })
+  const report = getReport(updated, { Dip: { ...exercise, bodyWeightRate: 70 } })
   expect(report.muscles[0]).toMatchObject({ volume: [512, 512], exposure: [1920, 1920] })
 })
 
@@ -67,6 +72,16 @@ test('exclude only negative effective loads and locate the affected side', () =>
   expect(loadIssues(sessions, { Dip: { ...exercise, bodyWeightRate: 70 } })).toEqual([])
   expect(getExerciseTrends([session([sets[0], set('b', -50)])], 'Dip', 'Reps', undefined, 65)[0].totalVolume[0].value).toBe(352)
 })
+
+test('a missed assisted rep cannot make Max weight partial or trigger its warning', () => {
+  const sessions = [session([set('lift', -10), { ...set('miss', -55), reps: 0 }])]
+  const [point] = getExerciseTrends(sessions, 'Dip', 'Reps', undefined, 65)
+
+  expect(point.maxWeight[0]).toMatchObject({ value: 42, partial: false })
+  expect(loadIssues(sessions, data, { metric: 'weight' })).toEqual([])
+  expect(loadIssues(sessions, data)).toMatchObject([{ setID: 'miss', kg: -3 }])
+})
+
 test('missing rate, zero and excluded values remain distinct', () => {
   const records = [session([set('a', -55)])]
   expect(getReport(records, data).muscles[0].volume).toEqual([null, null])

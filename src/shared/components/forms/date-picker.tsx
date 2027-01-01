@@ -2,11 +2,13 @@ import RNDateTimePicker, { type DateTimePickerEvent } from '@react-native-commun
 import { useState, useCallback, type ReactNode } from 'react'
 import { View, Text, Pressable } from 'react-native'
 
+import { SelectChevron } from '../select-chevron'
+
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 import { formClasses } from '@/shared/styles/form-common-styles'
 
 interface IDatePickerProps {
-  renderTrigger?: (open: () => void) => ReactNode
+  renderTrigger?: (open: () => void, expanded: boolean) => ReactNode
   name?: string
   value: Date
   onChange: (event: DateTimePickerEvent, date?: Date) => void
@@ -41,15 +43,17 @@ export const DatePicker = (props: IDatePickerProps) => {
       )}
 
       {props.renderTrigger ? (
-        props.renderTrigger(open)
+        props.renderTrigger(open, showDatePicker)
       ) : (
         <Pressable
           accessibilityRole="button"
+          accessibilityState={{ expanded: showDatePicker }}
           accessibilityLabel={`${label || name || ''} ${displayValue}`}
-          className={`${formClasses.field} active:bg-surface-menu`}
+          className={`${formClasses.field} flex-row items-center gap-2 active:bg-surface-menu`}
           onPress={open}
         >
-          <Text className="text-content-primary text-xl tabular-nums">{displayValue}</Text>
+          <Text className="flex-1 text-content-primary text-xl tabular-nums">{displayValue}</Text>
+          <SelectChevron expanded={showDatePicker} />
         </Pressable>
       )}
 

@@ -10,7 +10,8 @@ export const timerState = (exercise: IExerciseProps | undefined, id?: string) =>
   return { number: index + 1, start: set?.start }
 }
 
-export const formatElapsed = (seconds: number) => {
+export const formatElapsed = (seconds: number): string => {
+  if (!Number.isInteger(seconds)) return formatElapsed(Math.floor(seconds)) + String(seconds).slice(String(Math.floor(seconds)).length)
   const minutes = Math.floor(seconds / 60)
   const parts = minutes >= 60 ? [Math.floor(minutes / 60), minutes % 60] : [minutes]
   return [...parts, seconds % 60].map((part) => String(part).padStart(2, '0')).join(':')

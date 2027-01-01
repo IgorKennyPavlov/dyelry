@@ -1,15 +1,14 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useFocusEffect } from '@react-navigation/native'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Modal, Pressable, ScrollView, Text, View } from 'react-native'
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { formatProfileName } from './profile-name'
 
+import { useImport } from '@/app/impex/use-import'
 import { useRootNavigation } from '@/app/use-root-navigation'
-import { attemptAsync } from '@/shared/attempt'
-import { pickBackup } from '@/store/file-system'
+import { ActionIcon } from '@/shared/components/action-icon'
 import { getActiveProfileId, getActiveUsername, useUsersStore } from '@/store/users-store'
 
 export const ProfileMenu = () => {
@@ -25,15 +24,13 @@ export const ProfileMenu = () => {
 
   useFocusEffect(useCallback(() => close, [close]))
 
+  const openFile = useImport()
   if (!username || !id) return null
-  const startImport = async () => {
-    close()
-    const result = await attemptAsync(() => pickBackup(id))
-    if (getActiveProfileId(useUsersStore.getState()) !== id) return
-    if (!result.ok) return Alert.alert(t('backup.badFile'), t('backup.fileHelp'))
-    if (result.value) navigation.navigate('Import', { preview: result.value })
-  }
 
+  const startImport = () => {
+    close()
+    return openFile()
+  }
   const { initials } = formatProfileName(username)
 
   return (
@@ -77,7 +74,7 @@ export const ProfileMenu = () => {
                 navigation.navigate('Settings')
               }}
             >
-              <Ionicons name="settings-outline" size={20} className="!text-icon-affordance" />
+              <ActionIcon name="settings" size={20} className="!text-icon-affordance" />
               <Text className="text-content-primary shrink text-base">{t('header.settings')}</Text>
             </Pressable>
             <Pressable
@@ -89,7 +86,7 @@ export const ProfileMenu = () => {
                 navigation.navigate('Export')
               }}
             >
-              <Ionicons name="share-outline" size={20} className="!text-icon-affordance" />
+              <ActionIcon name="share" size={20} className="!text-icon-affordance" />
               <Text className="text-content-primary shrink text-base">{t('backup.export')}</Text>
             </Pressable>
             <Pressable
@@ -98,7 +95,7 @@ export const ProfileMenu = () => {
               className="min-h-[48px] flex-row items-center gap-3 px-3"
               onPress={startImport}
             >
-              <Ionicons name="download-outline" size={20} className="!text-icon-affordance" />
+              <ActionIcon name="import" size={20} className="!text-icon-affordance" />
               <Text className="text-content-primary shrink text-base">{t('backup.import')}</Text>
             </Pressable>
             <Pressable
@@ -110,7 +107,7 @@ export const ProfileMenu = () => {
                 signOut()
               }}
             >
-              <Ionicons name="exit-outline" size={20} className="!text-icon-affordance" />
+              <ActionIcon name="signOut" size={20} className="!text-icon-affordance" />
               <Text className="text-content-primary shrink text-base">{t('action.signOut')}</Text>
             </Pressable>
           </ScrollView>

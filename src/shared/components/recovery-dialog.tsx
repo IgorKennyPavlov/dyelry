@@ -51,7 +51,7 @@ export const RecoveryDialog = ({ issues, onCancel, onRetry }: IRecoveryDialogPro
                         disabled={sharing}
                         title={t('recovery.save')}
                         accessibilityLabel={t('recovery.save') + ', ' + label}
-                        icon="share-outline"
+                        icon="share"
                         onPress={() => save(issue)}
                       />
                     </>
@@ -62,8 +62,8 @@ export const RecoveryDialog = ({ issues, onCancel, onRetry }: IRecoveryDialogPro
               )
             })}
             <View className="flex-row gap-2">
-              <ActionButton fillRow rounded tone="secondary" disabled={sharing} title={t('action.cancel')} onPress={onCancel} />
-              <ActionButton fillRow rounded tone="secondary" disabled={sharing} title={t('action.retry')} onPress={onRetry} />
+              <ActionButton fillRow rounded tone="secondary" disabled={sharing} icon="close" title={t('action.cancel')} onPress={onCancel} />
+              <ActionButton fillRow rounded tone="secondary" disabled={sharing} icon="retry" title={t('action.retry')} onPress={onRetry} />
             </View>
           </ScrollView>
         </View>

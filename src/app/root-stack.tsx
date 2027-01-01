@@ -2,8 +2,14 @@ import { createStaticNavigation } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { useTranslation } from 'react-i18next'
 
+import { ExerciseDataEditorScreen } from './exercise-data-editor/exercise-data-editor-screen'
 import { ExportScreen } from './impex/export-screen'
 import { ImportScreen } from './impex/import-screen'
+import { ProgramEditorScreen } from './library/programs/program-editor-screen'
+import { ProgramPickerScreen } from './library/programs/program-picker-screen'
+import { ProgramPreviewScreen } from './library/programs/program-preview-screen'
+import { ProgramStepEditorScreen } from './library/programs/program-step-editor-screen'
+import { ProgramStepsScreen } from './library/programs/program-steps-screen'
 import { ProfilePickerScreen } from './profiles/profile-picker-screen'
 import { ManageDataScreen } from './settings/manage-data-screen'
 import { SettingsScreen } from './settings/settings-screen'
@@ -21,6 +27,12 @@ export const RootStack = createNativeStackNavigator({
     Training: { if: useHasProfile, screen: TrainingTabs, options: { headerShown: false } },
     Settings: SettingsScreen,
     Export: { if: useHasProfile, screen: ExportScreen },
+    ProgramPicker: { if: useHasProfile, screen: ProgramPickerScreen },
+    ProgramSteps: { if: useHasProfile, screen: ProgramStepsScreen },
+    ProgramPreview: { if: useHasProfile, screen: ProgramPreviewScreen },
+    EditProgram: { if: useHasProfile, screen: ProgramEditorScreen },
+    EditStep: { if: useHasProfile, screen: ProgramStepEditorScreen },
+    ProgramMovement: { if: useHasProfile, screen: ExerciseDataEditorScreen },
     Import: { if: useHasProfile, screen: ImportScreen },
     ManageData: { if: useHasProfile, screen: ManageDataScreen },
   },
@@ -31,6 +43,12 @@ export const RootStack = createNativeStackNavigator({
     Settings: t('header.settings'),
     Profiles: t('header.userSelect'),
     Training: '',
+    ProgramPicker: t('program.from'),
+    ProgramSteps: t('program.all'),
+    ProgramPreview: t('program.preview'),
+    EditProgram: t('program.edit'),
+    EditStep: t('program.editStep'),
+    ProgramMovement: t('header.exerciseData'),
     Import: t('backup.import'),
     Export: t('backup.export'),
     ManageData: t('backup.manage'),

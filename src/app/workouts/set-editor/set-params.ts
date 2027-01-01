@@ -1,1 +1,1 @@
-export type TSetParams = { sessionID: string; exerciseID: string; setID: string }
+export type TSetParams = { sessionID: string; exerciseID: string; setID: string; guided?: boolean }

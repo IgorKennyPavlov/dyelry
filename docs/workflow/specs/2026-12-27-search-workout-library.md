@@ -1,8 +1,8 @@
-# Find templates and exercises in Library
+# Find Templates, Movements and Programs in Library
 
 The [Library selector](2026-12-27-organize-training-tabs.md) stays above the active [list](../../../src/app/library/library-list.tsx). The [search field](../../../src/shared/components/search-field.tsx) and the Filters and sort button share one row with space between controls and above the first result.
 
-Templates and Exercises each retain their query, filters, sort and scroll position. The badge counts selected filters only. Search and sort do not increase the count. A custom sort highlights the icon. The search field's clear button removes only the query. Clear in Filters and sort resets the active list. The search accessibility hint gives the result count. A distinct no-match message separates filtered results from an empty collection.
+Templates and Movements each retain their query, filters, sort and scroll position. The badge counts selected filters only. Search and sort do not increase the count. A custom sort highlights the icon. The search field's clear button removes only the query. Clear in Filters and sort resets the active list. The search accessibility hint gives the result count. A distinct no-match message separates filtered results from an empty collection.
 
 [Search and sorting](../../../src/app/library/catalog.ts) operate on the full collection and preserve stored order. Search ignores case. Exercise identity uses the exact title. Template actions use IDs even when names match.
 
@@ -10,13 +10,17 @@ Templates and Exercises each retain their query, filters, sort and scroll positi
 
 [Templates](../../../src/app/library/templates/template-list.tsx) match by name or contained exercise, filter by muscle and sort by name or descending set count. Ties retain stored order. Each [row](../../../src/app/library/templates/template-row.tsx) shows exercise and planned set counts. Tap the title to inspect. Edit, Duplicate and Create session each pair an icon with a label. The actions wrap when their labels need more room. Add opens a blank editor.
 
-The row and [editor](../../../src/app/workouts/workout-editor/workout-editor-screen.tsx) [duplicate the saved template](../../../src/app/workouts/copy-to-template.ts) with a localized copy suffix and fresh IDs. Copies retain exercise titles, set positions and sides. The row opens the copy for editing. The editor requests a return to the list and protects dirty drafts. [Create session](../../../src/app/workouts/copy-template-to-session.ts) creates planned sets and switches to Sessions only after a successful write.
+The row and [editor](../../../src/app/workouts/workout-editor/workout-editor-screen.tsx) [duplicate the saved template](../../../src/app/workouts/copy-to-template.ts) with a localized copy suffix and fresh IDs. Copies retain exercise titles, set positions, sides and [optional prescriptions and sequences](2026-12-31-compose-workouts-from-templates.md). The row opens the copy for editing. The editor requests a return to the list and protects dirty drafts. [Create session](../../../src/app/workouts/copy-template-to-session.ts) creates planned sets and switches to Sessions only after a successful write.
 
-## Exercises
+## Movements
 
-[Exercises](../../../src/app/library/exercises/exercise-data.tsx) includes titles from Sessions and Templates. Search matches title fragments and localized names of configured muscles, including zero and legacy null shares. Filters cover muscle, missing distribution, Reps or Time and unilateral status. Rows show mode and configured muscles and open Exercise Data.
+The [Movement list](../../../src/app/library/exercises/exercise-data.tsx) includes [independent saves](2026-12-31-introduce-movements.md), Session and Template references and Program steps. Search matches title fragments and localized names of configured muscles, including zero and legacy null shares. Filters cover muscle, missing distribution, Reps or Time and unilateral status. Rows open Movement settings. Saving a name alone does not assign muscles.
 
 Default order puts titles without metadata first, then orders each group by title. Name sorting uses locale comparison. Recent use takes the latest valid start of a non-planned session set. Ties and unused titles follow default order.
+
+## Programs
+
+[Programs](../../../src/app/library/programs/program-list.tsx) searches the plan title, author and Movement names. Switch between recent use and name. The title opens all steps in Library. [Add session](2026-12-28-share-training-programs.md#choosing-a-workout) can open the next step directly. The visible placeholder is short and the accessibility label names the collection.
 
 ## Verification
 

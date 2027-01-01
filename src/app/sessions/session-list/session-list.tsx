@@ -1,4 +1,3 @@
-import AntIcon from '@expo/vector-icons/AntDesign'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -23,6 +22,7 @@ import { useWorkoutNavigation } from '@/app/workouts/use-workout-navigation'
 import { useWorkoutBrowse } from '@/app/workouts/workout-browse-provider'
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 import { ActionButton } from '@/shared/components/action-button'
+import { ActionIcon } from '@/shared/components/action-icon'
 import { DatePicker } from '@/shared/components/forms/date-picker'
 import { PeriodNavigator } from '@/shared/components/period-navigator'
 import type { ISessionProps } from '@/shared/types'
@@ -108,8 +108,9 @@ export const SessionList = ({ selectedID }: TWeeklyProps) => {
                 className="mx-4"
                 value={targetDate}
                 onChange={selectDate}
-                renderTrigger={(open) => (
+                renderTrigger={(open, expanded) => (
                   <PeriodNavigator
+                    expanded={expanded}
                     label={targetWeek}
                     previousLabel={t('action.previousWeek')}
                     nextLabel={t('action.nextWeek')}
@@ -140,7 +141,7 @@ export const SessionList = ({ selectedID }: TWeeklyProps) => {
                     className="w-[48px] min-h-[48px] items-center justify-center active:opacity-60"
                     onPress={() => setQuery('')}
                   >
-                    <AntIcon name="close" size={22} className="!text-icon-affordance" />
+                    <ActionIcon name="close" size={22} className="!text-icon-affordance" />
                   </Pressable>
                 )}
               </View>

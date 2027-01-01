@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react'
-import { View, Text, TextInput, type TextInputContentSizeChangeEvent, Pressable, ScrollView, type InputModeOptions } from 'react-native'
+import { View, Text, TextInput, type TextInputContentSizeChangeEvent, type InputModeOptions } from 'react-native'
 
+import { AutocompleteList } from './autocomplete-list'
 import type { TFormWithField } from './form-types'
 
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
@@ -36,34 +37,9 @@ export const Input = (props: IFormInputProps) => {
   return (
     <form.Field name={name}>
       {(field) => {
-        const renderAutocompleteList = (options: string[]) => {
-          const filtered = options.filter((option) => option.toLowerCase().includes(field.state.value.trim().toLowerCase()))
-
-          if (!filtered.length) return
-
-          return (
-            <>
-              <Pressable className="absolute min-h-screen min-w-[100vw]" onPress={() => setValueChanged(false)} />
-              <ScrollView
-                keyboardShouldPersistTaps="handled"
-                nestedScrollEnabled
-                className="absolute top-full z-[9] w-full max-h-[200px] border border-t-0 bg-surface-autocomplete border-outline-field rounded-b-lg"
-              >
-                {filtered.map((option, idx) => (
-                  <Pressable
-                    key={idx}
-                    className="min-h-[48px] justify-center px-3 py-2 active:bg-surface-menu"
-                    onPress={() => {
-                      setValueChanged(false)
-                      field.handleChange(option)
-                    }}
-                  >
-                    <Text className="text-content-primary text-xl">{option}</Text>
-                  </Pressable>
-                ))}
-              </ScrollView>
-            </>
-          )
+        const selectOption = (option: string) => {
+          setValueChanged(false)
+          field.handleChange(option)
         }
 
         return (
@@ -88,7 +64,9 @@ export const Input = (props: IFormInputProps) => {
               onBlur={field.handleBlur}
               onContentSizeChange={updateHeight}
             />
-            {autocomplete && field.state.value.trim() && valueChanged && renderAutocompleteList(autocomplete)}
+            {autocomplete && valueChanged && (
+              <AutocompleteList options={autocomplete} query={field.state.value} onDismiss={() => setValueChanged(false)} onSelect={selectOption} />
+            )}
           </View>
         )
       }}

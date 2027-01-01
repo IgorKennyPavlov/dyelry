@@ -13,14 +13,16 @@ import { TrendFrame } from '@/app/progress/trends/trend-frame'
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 import { loadFormula } from '@/shared/body-load'
 import { Sides, TrackingModes, type TTrackingMode } from '@/shared/constants'
+import { groupBy } from '@/shared/group-by'
 import { loadIssues } from '@/shared/load-issues'
-import type { ISessionProps, IExerciseDataProps } from '@/shared/types'
+import { configuration, type TMovements } from '@/shared/movements'
+import type { ISessionProps } from '@/shared/types'
 
 interface IChartProps {
   sessions: ISessionProps[]
   title: string
   range?: IRange
-  exerciseData: Record<string, IExerciseDataProps>
+  exerciseData: TMovements
   mode?: TTrackingMode
 }
 const timed = ['maxWeight', 'maxTime', 'totalTime'] as const
@@ -38,7 +40,7 @@ export const ExerciseTrendChart = ({ sessions, title, range, exerciseData, mode 
   const [choice, setChoice] = useState<TMeasure>()
   const measure = options.find((key) => key === choice) ?? (time ? 'maxTime' : 'maxWeight')
   const [id, setId] = useState<string>()
-  const rate = exerciseData[title]?.bodyWeightRate
+  const rate = configuration(exerciseData, title)?.bodyWeightRate
   const points = useMemo(() => getExerciseTrends(sessions, title, mode, range, rate), [sessions, title, mode, range, rate])
   const issues = useMemo(
     () =>
@@ -48,15 +50,11 @@ export const ExerciseTrendChart = ({ sessions, title, range, exerciseData, mode 
     [measure, sessions, range, exerciseData, title],
   )
   const highs = useMemo(() => {
-    const bestBySide = new Map<IExerciseReading['side'], IExerciseReading>()
-    points.forEach((point) =>
-      point[measure].forEach((reading) => {
-        const best = bestBySide.get(reading.side)
-        if (!best || (reading.value !== null && (best.value === null || reading.value > best.value))) bestBySide.set(reading.side, reading)
-      }),
-    )
-    return Array.from(bestBySide.values())
+    const readings = points.flatMap((point) => point[measure])
+    const bySide = groupBy(readings, (reading) => reading.side)
+    return Array.from(bySide.values(), highestReading)
   }, [points, measure])
+
   const index = selectedIndex(points, id)
   const selected = points[index]
   if (!selected) return null
@@ -183,3 +181,6 @@ export const ExerciseTrendChart = ({ sessions, title, range, exerciseData, mode 
     </View>
   )
 }
+
+const highestReading = (readings: IExerciseReading[]) =>
+  readings.reduce((best, reading) => ((reading.value ?? -Infinity) > (best.value ?? -Infinity) ? reading : best))

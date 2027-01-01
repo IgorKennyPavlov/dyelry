@@ -2,10 +2,13 @@ import { AndroidConfig, withDangerousMod, XML, type ConfigPlugin } from 'expo/co
 
 // Expo's android.blockedPermissions would also block Metro and developer overlays in debug builds.
 const blockedReleasePermissions = [
+  'android.permission.ACCESS_NETWORK_STATE',
   'android.permission.INTERNET',
+  'android.permission.MODIFY_AUDIO_SETTINGS',
   'android.permission.READ_EXTERNAL_STORAGE',
   'android.permission.SYSTEM_ALERT_WINDOW',
   'android.permission.VIBRATE',
+  'android.permission.WAKE_LOCK',
   'android.permission.WRITE_EXTERNAL_STORAGE',
 ]
 

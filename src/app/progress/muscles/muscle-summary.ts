@@ -21,16 +21,15 @@ export const summarizeMuscles = (report: ReturnType<typeof getReport>, range: IR
   const average = (value: number | null) => (value === null ? null : (value * 7) / days)
   const weeklySides = ([left, right]: TSideTotals): TSideTotals => [average(left), average(right)]
   const recorded = new Map(report.muscles.map((row) => [row.muscle, row]))
-  const summaries = new Map<TMuscle, IMuscleSummary>()
 
-  MusclesReadable.forEach((_, muscle) => {
+  const summaryFor = (muscle: TMuscle): IMuscleSummary => {
     const row = recorded.get(muscle)
     const total: IWork = row ? { sets: row.sets, volume: [...row.volume], tension: [...row.tension] } : { sets: 0, volume: [0, 0], tension: [0, 0] }
-    const summary: IMuscleSummary = { total }
-    if (days > 7) {
-      summary.weekly = { sets: (total.sets * 7) / days, volume: weeklySides(total.volume), tension: weeklySides(total.tension) }
-    }
-    summaries.set(muscle, summary)
-  })
-  return summaries
+    if (days <= 7) return { total }
+
+    const weekly = { sets: (total.sets * 7) / days, volume: weeklySides(total.volume), tension: weeklySides(total.tension) }
+    return { total, weekly }
+  }
+
+  return new Map(Array.from(MusclesReadable.keys(), (muscle) => [muscle, summaryFor(muscle)]))
 }

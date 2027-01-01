@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 
 import { getWeeklyStats } from '@/app/progress/report/workload'
 import { TrackingModes } from '@/shared/constants'
+import { configuration } from '@/shared/movements'
 import { setFormSchema } from '@/shared/schemas'
 import type { ISetProps } from '@/shared/types'
 import { EXERCISE_DATA, SESSIONS, TEMPLATES, USERS, WORKOUT_STORES, getWorkoutStoreKey } from '@/store/keys'
@@ -172,15 +173,15 @@ const { useTemplatesStore } = await import('@/store/templates-store')
 const { getActiveUsername, useUsersStore } = await import('@/store/users-store')
 const { replaceStoreFile, resolveStoreFile } = await import('@/store/store-files')
 
-const { pickBackup, shareBackup } = await import('@/store/file-system')
+const { pickFile, shareBackup } = await import('@/store/file-system')
 const { restore, currentEntries, clearCollection } = await import('@/store/restore')
 const { decodeBackup, encodeBackup, defaultSelection, collections, erasesData } = await import('@/store/backup')
 const { attemptAsync } = await import('@/shared/attempt')
 
 const importBackup = async (id = owner, confirm: (filename: string) => Promise<boolean>) => {
   const outcome = await attemptAsync(async () => {
-    const preview = await pickBackup(id)
-    if (!preview) return
+    const preview = await pickFile(id)
+    if (!preview || 'program' in preview) return
     const selection = defaultSelection(preview.entries)
     if (!selection.length) {
       const invalid = Object.values(preview.entries)[0]
@@ -195,7 +196,9 @@ const exportBackup = async (collection: TWorkoutStore) => {
   if (entries[collection]?.status === 'valid') await shareBackup(owner, entries, [collection])
 }
 const exportedCollection = (i: number) => Object.values(JSON.parse(sharedText(i)).collections)[0]
-const stores = { [SESSIONS]: useSessionsStore, [TEMPLATES]: useTemplatesStore, [EXERCISE_DATA]: useExerciseDataStore }
+
+const { useProgramsStore } = await import('@/store/programs-store')
+const stores = { programs: useProgramsStore, [SESSIONS]: useSessionsStore, [TEMPLATES]: useTemplatesStore, [EXERCISE_DATA]: useExerciseDataStore }
 const start: ISerializedDate = { revivingType: 'data', value: '2026-12-05T06:15:00.000Z' }
 const end: ISerializedDate = { revivingType: 'data', value: '2026-12-05T06:15:30.000Z' }
 const repDefaults = { trackingMode: TrackingModes.Reps, tensionPercentage: 75 }
@@ -409,6 +412,30 @@ describe('workout store actions', () => {
   })
 })
 
+test('saved names and configured defaults survive independent restore, reload and failed saves', async () => {
+  const store = useExerciseDataStore
+  const expected = { Fly: { nameOnly: true as const }, Press: { ...repDefaults, loadingDistribution: {} } }
+  const untouched = seedFile(EXERCISE_DATA, raw(EXERCISE_DATA, {}), other)
+  store.load()
+  const { addExerciseData, clearExerciseData } = store.getState()
+
+  expect(addExerciseData('Press', expected.Press)).toBe('success')
+  failAfterWriting = true
+
+  expect(addExerciseData('Fly', { nameOnly: true })).toBe('failure')
+  expect(store.getState().exerciseData.Fly).toBeUndefined()
+  failAfterWriting = false
+
+  expect(addExerciseData('Fly', { nameOnly: true })).toBe('success')
+  await exportBackup(EXERCISE_DATA)
+  clearExerciseData()
+  pick(sharedText(0))
+  await importBackup(owner, confirmImport)
+  store.load()
+
+  expect(store.getState().exerciseData).toEqual(expected)
+  expect(readFile(untouched)).toEqual(raw(EXERCISE_DATA, {}))
+})
 describe('versioned workout data', () => {
   for (const collection of [SESSIONS, TEMPLATES] as const) {
     test(`preserves ${collection} sides, optional fields, dates and unrelated metadata without rewriting on load`, () => {
@@ -680,7 +707,7 @@ describe('rejections', () => {
       files.set(key, invalid)
       expect(() => store.load()).toThrow(reason)
       if (collection === EXERCISE_DATA) stores[collection].getState().clearExerciseData()
-      else stores[collection].getState().clearSessions()
+      else if (collection !== 'programs') stores[collection].getState().clearSessions()
       expect(store.getState()).toBe(live)
       await exportBackup(collection)
       expect(shared).toHaveLength(0)
@@ -959,7 +986,7 @@ test('weekly totals handle unavailable metrics and ignore bodyweight rates for r
 
 describe('bodyweight conversion', () => {
   const setup = async (amount = 10) => {
-    const { previewConversion } = await import('@/store/convert-loads')
+    const { previewMovement } = await import('@/store/convert-loads')
     const a = seedFile(
       SESSIONS,
       raw(
@@ -974,18 +1001,41 @@ describe('bodyweight conversion', () => {
     )
     useSessionsStore.load()
     useExerciseDataStore.load()
-    return { a, b, preview: previewConversion('Dip', {}) }
+    useTemplatesStore.load()
+
+    return { a, b, preview: previewMovement({ source: 'Dip', result: { tensionPercentage: 75, loadingDistribution: { Pecs: 50 } } }) }
   }
+
+  test('checks drafts at confirmation time and ignores unrelated editors', async () => {
+    const { preview } = await setup()
+    const { registerMovementDraft } = await import('@/store/movement-drafts')
+    const release = registerMovementDraft(Symbol(), ['Dip'])
+
+    try {
+      expect(preview.blocked()).toBe('dirty')
+      expect(preview.confirm()).toBe(false)
+    } finally {
+      release()
+    }
+
+    const unrelated = registerMovementDraft(Symbol(), ['Other'])
+
+    try {
+      expect(preview.confirm()).toBe(true)
+    } finally {
+      unrelated()
+    }
+  })
   test('cancel and stale confirmations cannot convert data', async () => {
     const { preview } = await setup()
-    expect(preview).toMatchObject({ count: 1, affected: 1, example: 42 })
+    expect(preview.impact.affected).toMatchObject([{ effects: ['convert'], weight: 42 }])
     useSessionsStore.getState().editSession('s', { title: 'Later' })
     expect(preview.confirm()).toBe(false)
-    expect(useExerciseDataStore.getState().exerciseData.Dip.bodyWeightRate).toBe(65)
+    expect(configuration(useExerciseDataStore.getState().exerciseData, 'Dip')?.bodyWeightRate).toBe(65)
   })
   test('preview identifies signed weights before their reporting behavior changes', async () => {
     const { preview } = await setup(55)
-    expect(preview.excluded).toMatchObject([{ sessionID: 's', exerciseID: 'e', setID: 'm', kg: -3 }])
+    expect(preview.impact.affected).toMatchObject([{ sessionID: 's', exerciseID: 'e', setID: 'm', weight: -3 }])
     expect(preview.confirm()).toBe(true)
     expect(useSessionsStore.getState().sessions[0].exercises?.[0].sets).toEqual([{ id: 'm', weight: -3 }])
   })
@@ -1057,6 +1107,7 @@ describe('portable backups', () => {
       sessions: envelope(SESSIONS, workout(currentSets), 3),
       templates: envelope(TEMPLATES, [], 3),
       exerciseData: envelope(EXERCISE_DATA, {}, 3),
+      programs: envelope('programs', [], 3),
       preferences,
       settings,
     },
@@ -1076,7 +1127,7 @@ describe('portable backups', () => {
   test('disables outdated workouts independently from current collections and preferences', () => {
     const { entries } = decode({ ...backup, collections: { ...backup.collections, sessions: envelope(SESSIONS, [], 2) } })
     expect(entries.sessions?.status).toBe('invalid')
-    expect(defaultSelection(entries)).toEqual(['templates', 'exerciseData', 'preferences', 'settings'])
+    expect(defaultSelection(entries)).toEqual(['templates', 'exerciseData', 'programs', 'preferences', 'settings'])
   })
 
   test('exports one portable document for all or any subset, without device identity', async () => {
@@ -1146,7 +1197,8 @@ describe('portable backups', () => {
     const { entries } = decode(backup)
     restore(owner, entries, collections)
     seedFile(SESSIONS, 'other', other)
-    for (const key of [SESSIONS, EXERCISE_DATA, TEMPLATES, 'preferences'] as const) {
+
+    for (const key of [SESSIONS, EXERCISE_DATA, TEMPLATES, 'programs', 'preferences'] as const) {
       const before = currentEntries(owner)
       clearCollection(owner, key)
       const after = currentEntries(owner)
@@ -1156,7 +1208,8 @@ describe('portable backups', () => {
     expect(readFile(path(SESSIONS, other))).toBe('other')
     expect(() => clearCollection(other, 'preferences')).toThrow()
   })
-  for (const step of ['sessions', 'templates', 'exercise-data', 'preferences', 'settings']) {
+
+  for (const step of ['sessions', 'templates', 'exercise-data', 'programs', 'preferences', 'settings']) {
     test('rolls back and retries a failed ' + step + ' install, including previously absent files', () => {
       const { entries } = decode(backup)
       const source = seedFile(SESSIONS, raw(SESSIONS, [], 3))
@@ -1252,4 +1305,187 @@ describe('original file recovery', () => {
     await expect(shareOriginal(issue)).rejects.toThrow()
     expect(shared).toHaveLength(0)
   })
+})
+
+test('an interrupted merge restores all three originals and retry survives reloading', async () => {
+  const { previewMovement } = await import('@/store/convert-loads')
+  const source = seedFile(SESSIONS, raw(SESSIONS, workout(currentSets)))
+  const plan = seedFile(TEMPLATES, raw(TEMPLATES, workout([{ id: 'planned', side: 'Left' }])))
+
+  const definitions = seedFile(
+    EXERCISE_DATA,
+    raw(EXERCISE_DATA, { Press: { ...repDefaults, unilateral: true, loadingDistribution: {} }, Other: { nameOnly: true } }),
+  )
+
+  const paths = [source, plan, definitions]
+  const before = paths.map(readFile)
+
+  const load = () => {
+    useSessionsStore.load()
+    useTemplatesStore.load()
+    useExerciseDataStore.load()
+  }
+
+  load()
+
+  const preview = () => previewMovement({ source: 'Press', destination: 'Other', result: { ...repDefaults, loadingDistribution: {} }, merge: true })
+
+  interceptMove = (from, to) => {
+    if (from.endsWith('.pending') && to === plan) throw Error('Write failed')
+  }
+
+  expect(() => preview().confirm()).toThrow()
+  interceptMove = undefined
+  load()
+
+  expect(paths.map(readFile)).toEqual(before)
+  const pending = preview()
+
+  expect(pending.impact.affected).toHaveLength(3)
+  expect(pending.confirm()).toBe(true)
+  load()
+
+  expect(useSessionsStore.getState().sessions[0].exercises?.[0].title).toBe('Other')
+  expect(useTemplatesStore.getState().templates[0].exercises?.[0]).toMatchObject({ title: 'Other', sets: [{ id: 'planned' }] })
+  expect(Object.keys(useExerciseDataStore.getState().exerciseData)).toEqual(['Other'])
+})
+
+test('imports definitions and programs atomically, takes once, repeats and restores separately from sessions', async () => {
+  const { prepareProgram, takeStep } = await import('@/store/program-actions')
+  const { readProgram } = await import('@/shared/programs/format')
+  const { localProgram } = await import('@/shared/programs/program')
+  const { copyTemplateToSession } = await import('@/app/workouts/copy-template-to-session')
+  const { restoreWarnings } = await import('@/store/backup')
+
+  const input = {
+    format: 'DYELryProgram',
+    version: 1,
+    title: 'Start',
+    exerciseData: { Hang: { trackingMode: 'Time' } },
+    steps: ['A', 'B'].map((title) => ({ title, exercises: [{ title: 'Hang', sets: [{ duration: 45 }] }] })),
+  }
+
+  pick(JSON.stringify(input))
+
+  expect(await pickFile(owner)).toMatchObject({ program: input, id: owner })
+
+  const id = () => crypto.randomUUID()
+
+  const item = localProgram(readProgram(input), id)
+
+  const reload = () => Object.values(stores).forEach((store) => store.load())
+
+  reload()
+  const plan = prepareProgram(owner, item)
+  const review = plan.review(plan.comparison.rows.map((r) => r.initial))
+
+  const stop = (from: string, to: string) => {
+    if (from.endsWith('.pending') && to === path('programs')) throw Error('interrupt')
+  }
+
+  interceptMove = stop
+
+  expect(review.save).toThrow()
+  interceptMove = undefined
+  reload()
+
+  expect(useProgramsStore.getState().programs).toHaveLength(0)
+  expect(useExerciseDataStore.getState().exerciseData).toEqual({})
+  expect(review.save).toThrow()
+  const ready = prepareProgram(owner, item)
+  ready.review(ready.comparison.rows.map((r) => r.initial)).save()
+
+  const current = () => useProgramsStore.getState().programs[0]
+  const take = (i: number) => takeStep(owner, current(), i, (s) => copyTemplateToSession(s, id))
+
+  interceptMove = stop
+
+  expect(() => take(0)).toThrow()
+  interceptMove = undefined
+  reload()
+
+  expect(current().next).toBe(0)
+  expect(useSessionsStore.getState().sessions).toHaveLength(0)
+  take(1)
+
+  expect(current().next).toBe(null)
+  expect(take(0)).not.toBe(take(0))
+  reload()
+
+  expect(current().next).toBe(1)
+  expect(current().steps.every((s) => s.taken)).toBe(true)
+  const logged = useSessionsStore.getState().sessions
+
+  expect(logged).toHaveLength(3)
+  const planned = logged[0].exercises?.[0].sets?.[0]
+
+  expect(planned).toMatchObject({ planned: true, prescription: { duration: 45 } })
+  expect(planned?.start).toBeUndefined()
+  const saved = currentEntries(owner)
+  const programOnly = decodeBackup(encodeBackup(saved, ['programs'], new Date())).entries
+  clearCollection(owner, 'programs')
+  clearCollection(owner, 'exerciseData')
+
+  expect(restoreWarnings(programOnly, currentEntries(owner), ['programs'])).toEqual(['Hang'])
+  restore(owner, programOnly, ['programs'])
+
+  expect(() => take(0)).toThrow()
+  restore(owner, saved, ['exerciseData'])
+
+  expect(current().next).toBe(1)
+  expect(useSessionsStore.getState().sessions).toBe(logged)
+  expect(() => take(0)).not.toThrow()
+})
+
+test('Program actions share untouched steps, reject stale edits and skip unchanged writes', () => {
+  const steps = ['A', 'B'].map((id) => ({
+    id,
+    title: id,
+    taken: false,
+    exercises: [{ id: id + 'e', title: 'Lift', sets: [{ id: id + 's' }] }],
+  }))
+  const file = seedFile('programs', raw('programs', [{ id: 'p', title: 'Plan', steps, requirements: {}, next: 0 }]))
+  useProgramsStore.load()
+  const actions = useProgramsStore.getState()
+  const current = () => useProgramsStore.getState().programs[0]
+  const initial = current()
+
+  expect(actions.clearTaken(initial)).toBe('success')
+  expect(actions.setNextStep(initial, 0)).toBe('success')
+  expect(actions.toggleStepTaken(initial, 'missing')).toBe('failure')
+  expect(actions.setNextStep(initial, 5)).toBe('failure')
+  expect(useProgramsStore.getState()).toBe(actions)
+  expect(moves).toHaveLength(0)
+
+  expect(actions.toggleStepTaken(initial, 'A')).toBe('success')
+  const marked = current()
+  expect(marked.steps[0].taken).toBe(true)
+  expect(initial.steps[0].taken).toBe(false)
+  expect(marked.steps[0].exercises).toBe(initial.steps[0].exercises)
+  expect(marked.steps[1]).toBe(initial.steps[1])
+
+  const saved = readFile(file)
+  expect(actions.toggleStepTaken(initial, 'A')).toBe('failure')
+  expect(actions.deleteProgram(initial)).toBe('failure')
+  expect(actions.clearTaken(initial)).toBe('failure')
+  expect(actions.setNextStep(initial, 1)).toBe('failure')
+  expect(actions.editDetails(initial, { title: 'Old' })).toBe('failure')
+  expect(actions.saveStep(initial, initial)).toBe('failure')
+  expect(readFile(file)).toBe(saved)
+
+  failAfterWriting = true
+  expect(actions.clearTaken(marked)).toBe('failure')
+  expect(current()).toBe(marked)
+  expect(readFile(file)).toBe(saved)
+  failAfterWriting = false
+
+  expect(actions.clearTaken(marked)).toBe('success')
+  expect(current().steps[1]).toBe(initial.steps[1])
+  expect(actions.editDetails(current(), { title: 'New' })).toBe('success')
+  expect(current().steps[1]).toBe(initial.steps[1])
+  expect(actions.setNextStep(current(), 1)).toBe('success')
+  useProgramsStore.load()
+  expect(current()).toMatchObject({ title: 'New', next: 1, steps })
+  expect(actions.deleteProgram(current())).toBe('success')
+  expect(useProgramsStore.getState().programs).toHaveLength(0)
 })

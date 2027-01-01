@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Alert } from 'react-native'
@@ -5,7 +6,8 @@ import { Alert } from 'react-native'
 import { attempt } from '@/shared/attempt'
 import { useAppSettings, reloadSettings } from '@/store/app-settings'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
-import { EXERCISE_DATA, PREFERENCES, SESSIONS, TEMPLATES } from '@/store/keys'
+import { EXERCISE_DATA, PROGRAMS, PREFERENCES, SESSIONS, TEMPLATES } from '@/store/keys'
+import { useProgramsStore } from '@/store/programs-store'
 import { captureFailure, type TFailure } from '@/store/recovery'
 import { useSessionsStore } from '@/store/sessions-store'
 import { useTemplatesStore } from '@/store/templates-store'
@@ -14,6 +16,7 @@ import { getActiveProfileId, useUsersStore } from '@/store/users-store'
 const workoutStores = [
   [SESSIONS, useSessionsStore],
   [TEMPLATES, useTemplatesStore],
+  [PROGRAMS, useProgramsStore],
   [EXERCISE_DATA, useExerciseDataStore],
 ] as const
 
@@ -47,24 +50,11 @@ export const useHydrated = () => {
   useEffect(() => {
     if (!startup || startup.usersError) return
 
-    const errors: string[] = []
-    const failed: TFailure[] = []
-    if (useAppSettings.getState().failed) errors.push(i18n.t('alert.settingsFailed'))
-    if (profileId) {
-      if (!useUsersStore.getState().targets) {
-        const issue = captureFailure(profileId, PREFERENCES)
-        if (issue) failed.push(issue)
-        else errors.push(i18n.t('alert.preferencesFailed'))
-      }
-      workoutStores.forEach(([collection, store]) => {
-        const result = attempt(() => store.load(profileId))
-        if (result.ok) return
-        const issue = captureFailure(profileId, collection)
-        if (issue) failed.push(issue)
-        else errors.push(String(result.error))
-      })
-    }
-    setIssues(failed)
+    const settings = useAppSettings.getState().failed ? [i18n.t('alert.settingsFailed')] : []
+    const failures = profileId ? loadProfile(profileId, i18n.t) : []
+    const errors = [...settings, ...failures.filter((item) => typeof item === 'string')]
+
+    setIssues(failures.filter((item) => typeof item !== 'string'))
     setLoaded({ profileId, startup })
 
     if (errors.length) {
@@ -83,4 +73,16 @@ export const useHydrated = () => {
     usersError: startup?.usersError,
     retry,
   }
+}
+
+const loadProfile = (profileId: string, t: TFunction) => {
+  const preferenceError = useUsersStore.getState().targets ? undefined : (captureFailure(profileId, PREFERENCES) ?? t('alert.preferencesFailed'))
+  const issues = workoutStores.flatMap<TFailure | string>(([collection, store]) => {
+    const result = attempt(() => store.load(profileId))
+    if (result.ok) return []
+
+    return [captureFailure(profileId, collection) ?? String(result.error)]
+  })
+
+  return preferenceError === undefined ? issues : [preferenceError, ...issues]
 }

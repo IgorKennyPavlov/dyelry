@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useForm } from '@tanstack/react-form'
 import { useCallback, useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +8,7 @@ import { UserListItem } from './user-list-item'
 
 import { useRootNavigation } from '@/app/use-root-navigation'
 import { ActionButton } from '@/shared/components/action-button'
+import { ActionIcon } from '@/shared/components/action-icon'
 import { Input } from '@/shared/components/forms/input'
 import { userFormSchema } from '@/shared/schemas'
 import type { TProfile } from '@/store/users-json'
@@ -61,7 +61,7 @@ export const ProfilePickerScreen = () => {
           className="h-[48px] w-[48px] active:opacity-60 items-center justify-center"
           onPress={() => navigation.navigate('Settings')}
         >
-          <Ionicons name="settings-outline" className="!text-header-foreground" size={24} />
+          <ActionIcon name="settings" className="!text-header-foreground" size={24} />
         </Pressable>
       ),
     })
@@ -71,8 +71,8 @@ export const ProfilePickerScreen = () => {
     <FlatList
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
-      contentContainerClassName="px-4"
-      contentContainerStyle={{ paddingBottom: bottom + 16 }}
+      style={{ marginBottom: bottom }}
+      contentContainerClassName="px-4 pb-4"
       ListHeaderComponent={
         <View className="gap-3 pb-4">
           <Input form={form} name="newUser" className="mt-5" label={t('label.newUser')} inputMode="text" required />

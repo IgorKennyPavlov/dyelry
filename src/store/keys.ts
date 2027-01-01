@@ -5,7 +5,8 @@ export const SESSIONS = 'sessions'
 export const TEMPLATES = 'templates'
 export const EXERCISE_DATA = 'exerciseData'
 
-export const WORKOUT_STORES = [SESSIONS, TEMPLATES, EXERCISE_DATA] as const
+export const PROGRAMS = 'programs'
+export const WORKOUT_STORES = [SESSIONS, TEMPLATES, EXERCISE_DATA, PROGRAMS] as const
 export const PROFILE_STORES = [...WORKOUT_STORES, PREFERENCES] as const
 export type TWorkoutStore = (typeof WORKOUT_STORES)[number]
 export type TProfileStore = (typeof PROFILE_STORES)[number]

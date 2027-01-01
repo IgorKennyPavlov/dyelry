@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Pressable, Text, TextInput, View } from 'react-native'
 
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
+import { ActionIcon } from '@/shared/components/action-icon'
 import type { TFormWithField } from '@/shared/components/forms/form-types'
 import { formClasses } from '@/shared/styles/form-common-styles'
 
@@ -44,7 +45,7 @@ export const MetricInput = ({ form, name, required, suggestion, label: customLab
                 onPress={() => adjust(-step)}
                 className="w-14 min-h-[56px] items-center justify-center rounded-xl bg-surface-menu active:opacity-60"
               >
-                <Text className="text-3xl text-content-primary">-</Text>
+                <ActionIcon name="decrease" size={26} className="!text-content-primary" />
               </Pressable>
               <TextInput
                 accessibilityLabel={label}
@@ -62,7 +63,7 @@ export const MetricInput = ({ form, name, required, suggestion, label: customLab
                 onPress={() => adjust(step)}
                 className="w-14 min-h-[56px] items-center justify-center rounded-xl bg-surface-menu active:opacity-60"
               >
-                <Text className="text-3xl text-content-primary">+</Text>
+                <ActionIcon name="increase" size={26} className="!text-content-primary" />
               </Pressable>
             </View>
           </View>

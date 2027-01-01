@@ -7,7 +7,7 @@ import { ProgressScreen } from './progress-screen'
 import { ReviewSetScreen } from './review-set-screen'
 
 import { nestedStackScreenOptions } from '@/app/components/nested-stack-header'
-import { ExerciseDataEditor } from '@/app/exercise-data-editor/exercise-data-editor'
+import { ExerciseDataEditorScreen } from '@/app/exercise-data-editor/exercise-data-editor-screen'
 
 export const ProgressStack = createNativeStackNavigator({
   screenOptions: nestedStackScreenOptions,
@@ -16,7 +16,7 @@ export const ProgressStack = createNativeStackNavigator({
     ProgressHome: { screen: ProgressScreen, options: { headerShown: false } },
     MuscleDetail: MuscleDetailScreen,
     ExerciseDetail: ExerciseDetailScreen,
-    ExerciseData: ExerciseDataEditor,
+    ExerciseData: ExerciseDataEditorScreen,
     ReviewSet: ReviewSetScreen,
   },
 })

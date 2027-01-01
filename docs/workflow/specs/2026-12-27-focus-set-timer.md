@@ -6,7 +6,7 @@ The [timer](../../../src/app/sessions/set-timer/timer-attempt.tsx) fills the scr
 
 - [Set selection](../../../src/app/sessions/set-timer/timer-state.ts) follows the [exercise history](2026-12-27-navigate-workout-details.md). An omitted ID adds a set on successful Start. A planned set retains its ID and details and clears its planned marker on successful Start. A running set blocks other starts on that exercise. Missing and finished targets show an unavailable state with Back.
 - The clock derives elapsed time from the persisted start on focus, foreground and each active second. It displays minutes and seconds, adding hours at 60 minutes. Back leaves the interval resumable.
-- Stop opens a cancelable confirmation. Cancel continues the interval. Confirmation records the end and [replaces the timer with that set's details after a successful write](2026-12-07-navigate-after-successful-workout-writes.md). Failed writes allow retry. Actions recheck the current set before writing.
+- By default Stop opens a cancelable confirmation. Settings can disable the prompt. [Guided sequences](2026-12-31-compose-workouts-from-templates.md#follow-or-end-a-sequence) can defer details after a successful Stop. Cancel continues the interval. Confirmation records the end and [replaces the timer with that set's details after a successful write](2026-12-07-navigate-after-successful-workout-writes.md). Failed writes allow retry. Actions recheck the current set before writing.
 
 ## Verification
 

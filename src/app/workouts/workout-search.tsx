@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { TextInput, View, Pressable, Text } from 'react-native'
+import { TextInput, View, Pressable } from 'react-native'
 
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
+import { ActionIcon } from '@/shared/components/action-icon'
 
 interface IWorkoutSearchProps {
   label: string
@@ -30,7 +31,7 @@ export const WorkoutSearch = ({ label, query, onChange }: IWorkoutSearchProps) =
           className="w-[48px] min-h-[48px] justify-center items-center"
           onPress={() => onChange('')}
         >
-          <Text className="text-content-primary text-xl">×</Text>
+          <ActionIcon name="close" size={22} />
         </Pressable>
       )}
     </View>

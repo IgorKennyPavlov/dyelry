@@ -10,6 +10,7 @@ import { ActionIcon } from '@/shared/components/action-icon'
 import { TrackingModes } from '@/shared/constants'
 import { getIntervalSeconds } from '@/shared/helpers'
 import { loadIssues } from '@/shared/load-issues'
+import { configuration } from '@/shared/movements'
 import { listItemClasses } from '@/shared/styles/list-item-common-styles'
 import type { IExerciseProps } from '@/shared/types'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
@@ -26,15 +27,13 @@ export const ExerciseListItem = (props: TExerciseListItemProps) => {
   const { t } = useTranslation()
   const { title } = targetExercise
   const settings = useExerciseDataStore((state) => state.exerciseData)
-  const rate = settings[title]?.bodyWeightRate
+  const rate = configuration(settings, title)?.bodyWeightRate
   const session = useSessionsStore((state) => (isTemplate ? undefined : state.sessions.find((item) => item.id === sessionID)))
   const issues = useMemo(
     () => (session ? loadIssues([session], settings, { exerciseID: targetExercise.id }) : []),
     [session, settings, targetExercise.id],
   )
-  const isTimed = useExerciseDataStore(
-    ({ [EXERCISE_DATA]: exercises }) => Object.hasOwn(exercises, title) && exercises[title].trackingMode === TrackingModes.Time,
-  )
+  const isTimed = useExerciseDataStore(({ [EXERCISE_DATA]: exercises }) => configuration(exercises, title)?.trackingMode === TrackingModes.Time)
 
   const duration = useMemo(() => {
     if (!targetExercise) return 0

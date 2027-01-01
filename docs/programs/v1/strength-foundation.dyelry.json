@@ -1,0 +1,116 @@
+{
+  "format": "DYELryProgram",
+  "version": 1,
+  "title": "Strength Foundation",
+  "author": "Coach",
+  "description": "Two sessions with a rest day between them.",
+  "source": "https://example.com/strength-foundation",
+  "license": "CC BY 4.0",
+  "revision": "December 2026",
+  "comment": "Record how each set felt.",
+  "exerciseData": {
+    "Bench press": {
+      "loadingDistribution": {
+        "Pecs": 80,
+        "Tris": 40
+      },
+      "tensionPercentage": 75
+    },
+    "Dumbbell row": {
+      "unilateral": true
+    },
+    "Pull-up": {
+      "bodyWeightRate": 100
+    },
+    "Dead hang": {
+      "trackingMode": "Time",
+      "bodyWeightRate": 100
+    }
+  },
+  "steps": [
+    {
+      "title": "Lower A",
+      "restDaysAfter": 1,
+      "exercises": [
+        {
+          "title": "Squat",
+          "sets": [
+            {
+              "weight": 80,
+              "reps": 8
+            },
+            {
+              "weight": 80,
+              "reps": 8
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Upper A",
+      "comment": "Warm up before the first working set.",
+      "exercises": [
+        {
+          "title": "Bench press",
+          "comment": "Pause at the bottom.",
+          "sets": [
+            {
+              "weight": 60,
+              "reps": 8,
+              "effort": "hard",
+              "restAfter": 120,
+              "comment": "Leave one clean rep in reserve."
+            },
+            {
+              "weight": 60,
+              "reps": "max",
+              "effort": "failed"
+            }
+          ]
+        },
+        {
+          "title": "Dumbbell row",
+          "sets": [
+            {
+              "side": "left",
+              "weight": 30,
+              "reps": 10
+            },
+            {
+              "side": "right",
+              "weight": 30,
+              "reps": 10
+            }
+          ]
+        },
+        {
+          "title": "Pull-up",
+          "sets": [
+            {
+              "bodyLoad": {
+                "kind": "assisted",
+                "amount": "min"
+              },
+              "reps": 5
+            }
+          ]
+        },
+        {
+          "title": "Dead hang",
+          "sets": [
+            {
+              "bodyLoad": {
+                "kind": "only"
+              },
+              "duration": [
+                30,
+                45
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

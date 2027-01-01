@@ -9,6 +9,7 @@ import { useReportKeyboard } from '../report/use-report-keyboard'
 import type { IMovement } from '../report/workload'
 import { useProgressNavigation } from '../use-progress-navigation'
 
+import { ActionIcon } from '@/shared/components/action-icon'
 import { SearchField } from '@/shared/components/search-field'
 
 interface IExerciseOverviewProps {
@@ -64,14 +65,15 @@ export const ExerciseOverview = ({ header }: IExerciseOverviewProps) => {
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ selected: mode === 'missing' }}
-                className={`min-h-[48px] justify-center rounded-[14px] p-2 ${mode === 'missing' ? 'bg-action-primary' : 'bg-surface-menu'}`}
+                className={`flex-row items-center gap-2 min-h-[48px] justify-center rounded-[14px] p-2 ${mode === 'missing' ? 'bg-action-primary' : 'bg-surface-menu'}`}
                 onPress={() => {
                   setMode(mode === 'missing' ? 'exercises' : 'missing')
                   setSelection(undefined)
                   setQuery('')
                 }}
               >
-                <Text className={`text-center font-semibold ${mode === 'missing' ? 'text-action-ink' : 'text-content-primary'}`}>
+                <ActionIcon name="filter" size={21} className={mode === 'missing' ? '!text-action-ink' : '!text-content-primary'} />
+                <Text className={`shrink text-center font-semibold ${mode === 'missing' ? 'text-action-ink' : 'text-content-primary'}`}>
                   {t('progress.missing')}
                 </Text>
               </Pressable>

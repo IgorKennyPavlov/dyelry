@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
@@ -8,6 +7,7 @@ import { useProgressNavigation } from '@/app/progress/use-progress-navigation'
 import { setHistoryRoutes } from '@/app/workouts/set-history-routes'
 import { useSessionNavigation } from '@/app/workouts/use-workout-navigation'
 import { loadFormula } from '@/shared/body-load'
+import { ActionIcon } from '@/shared/components/action-icon'
 import { SidesReadable } from '@/shared/constants'
 import type { ILoadIssue } from '@/shared/load-issues'
 
@@ -39,7 +39,7 @@ export const LoadWarning = ({ issues, progress }: IWarningProps) => {
           setOpen(true)
         }}
       >
-        <Ionicons name="information-circle-outline" size={28} className="!text-action-danger" />
+        <ActionIcon name="info" size={28} className="!text-action-danger" />
         {progress && <Text className="flex-1 text-base font-semibold text-action-danger">{label}</Text>}
       </Pressable>
       {open && (
@@ -56,7 +56,7 @@ export const LoadWarning = ({ issues, progress }: IWarningProps) => {
                   className="min-h-[48px] min-w-[48px] items-center justify-center"
                   onPress={close}
                 >
-                  <Ionicons name="close" size={26} className="!text-icon-affordance" />
+                  <ActionIcon name="close" size={26} className="!text-icon-affordance" />
                 </Pressable>
               </View>
               <Text className="text-base text-content-primary mb-3">{t('bodyweight.negative')}</Text>
@@ -96,7 +96,10 @@ export const LoadWarning = ({ issues, progress }: IWarningProps) => {
                           }
                         }}
                       >
-                        <Text className="font-semibold text-base text-content-primary">{description} ›</Text>
+                        <View className="flex-row items-center gap-2">
+                          <Text className="flex-1 font-semibold text-base text-content-primary">{description}</Text>
+                          <ActionIcon name="goTo" size={21} />
+                        </View>
                         <Text className="text-base text-content-primary">
                           {loadFormula(load, rate, i18n.language)} = {t('workout.kg', { value: String(kg) })}
                         </Text>
@@ -110,7 +113,10 @@ export const LoadWarning = ({ issues, progress }: IWarningProps) => {
                             reports.push('ExerciseData', { exerciseTitle: title })
                           }}
                         >
-                          <Text className="text-base font-bold text-content-primary">{t('bodyweight.data')} ›</Text>
+                          <View className="flex-row items-center gap-2">
+                            <ActionIcon name="edit" size={24} />
+                            <Text className="shrink text-base font-bold text-content-primary">{t('bodyweight.data')}</Text>
+                          </View>
                         </Pressable>
                       )}
                     </View>

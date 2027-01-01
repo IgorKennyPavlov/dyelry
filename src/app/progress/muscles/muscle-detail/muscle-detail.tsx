@@ -97,10 +97,10 @@ export const MuscleDetail = ({ muscle, name, summary, weekly, volumeWarning, chi
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('action.cancel')}
-                  className="min-h-[48px] min-w-[48px] justify-center"
+                  className="min-h-[48px] min-w-[48px] items-center justify-center"
                   onPress={cancel}
                 >
-                  <Text className="text-center text-2xl text-content-primary">×</Text>
+                  <ActionIcon name="close" size={24} />
                 </Pressable>
               </View>
               {owner && targets ? (

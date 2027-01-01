@@ -1,124 +1,120 @@
 import type { TAdjustment } from '@/shared/body-load'
 import type { TSide } from '@/shared/constants'
+import { suggestedMetric } from '@/shared/prescription'
 import type { ISessionProps, ISetProps } from '@/shared/types'
 
 interface IPrefillRequest {
-  sessions: ISessionProps[]
-  sessionID: string
+  session: ISessionProps
   exerciseID: string
-  title: string
   target: ISetProps
   timed: boolean
   unilateral: boolean
+  enabled?: boolean
   side?: TSide
 }
 
 interface ISuggestion {
-  source: 'sameSession' | 'previousSession'
-  weight: string
+  weight?: string
   reps?: string
 }
 
-export const suggestSet = ({ sessions, sessionID, exerciseID, title, target, timed, unilateral, side }: IPrefillRequest): ISuggestion | undefined => {
-  const cutoff = Number(target.start)
-  if (
-    target.planned ||
-    !(Number(target.end) >= cutoff) ||
-    !Number.isFinite(cutoff) ||
-    target.bodyLoad ||
-    target.weight !== undefined ||
-    target.reps !== undefined ||
-    target.feels !== undefined ||
-    target.comment !== undefined ||
-    (unilateral && !side)
-  )
-    return
-
-  let latest = -Infinity
-  let suggestion: ISuggestion | undefined
-  sessions.forEach((session) => {
-    const same = session.id === sessionID
-    session.exercises?.forEach((exercise) => {
-      if (exercise.title !== title) return
-      exercise.sets?.forEach((set) => {
-        const end = Number(set.end)
-        if (
-          (same && exercise.id === exerciseID && set.id === target.id) ||
-          set.planned ||
-          (unilateral && set.side !== side) ||
-          !(Number(set.start) <= end && end <= cutoff) ||
-          !Number.isFinite(set.weight) ||
-          (!timed && !Number.isFinite(set.reps))
-        )
-          return
-        const source = same ? 'sameSession' : 'previousSession'
-        if (!same && suggestion?.source === 'sameSession') return
-        if (suggestion?.source === source && end <= latest) return
-        latest = end
-        suggestion = { source, weight: String(set.weight), ...(!timed && { reps: String(set.reps) }) }
-      })
-    })
-  })
-  return suggestion
-}
-
-type THintSource = ISuggestion['source']
 interface IBodySuggestion {
-  bodySource?: THintSource
-  adjustmentSource?: THintSource
-  repsSource?: THintSource
   body?: string
   kind?: TAdjustment
   amount?: string
   reps?: string
 }
 
-export const suggestBodySet = ({
-  sessions,
-  sessionID,
-  exerciseID,
-  title,
-  target,
-  timed,
-  unilateral,
-  side,
-}: IPrefillRequest): IBodySuggestion | undefined => {
-  const cutoff = Number(target.start)
-  if (target.planned || !Number.isFinite(cutoff) || !(Number(target.end) >= cutoff) || target.weight !== undefined) return
-  const candidates = sessions
-    .flatMap(
-      (session) =>
-        session.exercises?.flatMap(
-          (exercise) =>
-            exercise.sets?.flatMap((set) => {
-              const end = Number(set.end)
-              const local = session.id === sessionID
-              if (set.planned || !(Number(set.start) <= end && end <= cutoff) || (local && exercise.id === exerciseID && set.id === target.id))
-                return []
-              const matches = exercise.title === title && (!unilateral || (!!side && set.side === side))
-              return [{ set, local, matches, end }]
-            }) ?? [],
-        ) ?? [],
-    )
-    .sort((a, b) => Number(b.local) - Number(a.local) || b.end - a.end)
-  const mass = candidates.find((x) => x.set.bodyLoad)
-  const adjustment = candidates.find((x) => x.matches && x.set.bodyLoad)
-  const repetitions = candidates.find((x) => x.matches && Number.isFinite(x.set.reps))
-  const source = (local: boolean): THintSource => (local ? 'sameSession' : 'previousSession')
+const completed = (set: ISetProps) =>
+  !set.planned && Number.isFinite(Number(set.start)) && Number.isFinite(Number(set.end)) && Number(set.start) <= Number(set.end)
+
+const previousSets = ({ session, exerciseID, target, unilateral, side }: IPrefillRequest) => {
+  if (unilateral && !side) return []
+
+  const exercise = session.exercises?.find((entry) => entry.id === exerciseID)
+
+  return (
+    exercise?.sets?.filter(
+      (set) => set.id !== target.id && (!unilateral || set.side === side) && completed(set) && Number(set.end) <= Number(target.start),
+    ) ?? []
+  )
+}
+
+const latest = (sets: ISetProps[], matches: (set: ISetProps) => boolean) =>
+  sets.reduce<ISetProps | undefined>((best, set) => (matches(set) && (!best || Number(set.end) > Number(best.end)) ? set : best), undefined)
+
+export const suggestSet = (request: IPrefillRequest): ISuggestion | undefined => {
+  const { target, timed } = request
+  if (target.prescription && completed(target) && !target.bodyLoad) {
+    const sets = request.enabled === false ? [] : previousSets(request)
+
+    const previous = (key: 'weight' | 'reps') => {
+      if (target[key] !== undefined) return
+
+      const old = latest(sets, (s) => Number.isFinite(s[key]))?.[key]
+
+      return suggestedMetric(target.prescription?.[key], typeof old !== 'number' ? undefined : String(old))
+    }
+
+    const weight = previous('weight'),
+      reps = timed ? undefined : previous('reps')
+
+    return weight === undefined && reps === undefined ? undefined : { weight, reps }
+  }
+  if (
+    request.enabled === false ||
+    !completed(target) ||
+    target.bodyLoad ||
+    target.weight !== undefined ||
+    target.reps !== undefined ||
+    target.feels !== undefined ||
+    target.comment !== undefined
+  )
+    return
+
+  const previous = latest(previousSets(request), (set) => Number.isFinite(set.weight) && (timed || Number.isFinite(set.reps)))
+  if (!previous) return
+
+  return { weight: String(previous.weight), ...(!timed && { reps: String(previous.reps) }) }
+}
+
+// The lifter's own measurement can come from another exercise or side in this session.
+const latestBodyWeight = ({ session, exerciseID, target }: IPrefillRequest) => {
+  const measurements =
+    session.exercises?.flatMap(
+      (exercise) => exercise.sets?.filter((set) => set.bodyLoad && (exercise.id !== exerciseID || set.id !== target.id)) ?? [],
+    ) ?? []
+
+  return latest(measurements, (set) => completed(set) && Number(set.end) <= Number(target.start))?.bodyLoad?.body
+}
+
+export const suggestBodySet = (request: IPrefillRequest): IBodySuggestion | undefined => {
+  const { target, timed } = request
+  if (!completed(target) || target.weight !== undefined) return
+
+  const sets = request.enabled === false ? [] : previousSets(request)
   const values: IBodySuggestion = {}
-  if (!target.bodyLoad && mass?.set.bodyLoad) {
-    values.body = String(mass.set.bodyLoad.body)
-    values.bodySource = source(mass.local)
+  if (!target.bodyLoad) {
+    const body = request.enabled === false ? undefined : latestBodyWeight(request)
+    if (body !== undefined) values.body = String(body)
+    const load = latest(sets, (set) => !!set.bodyLoad)?.bodyLoad
+    const spec = target.prescription?.bodyLoad
+    if (spec) {
+      values.kind = spec.kind
+      if (spec.kind !== 'only') {
+        const prev = load?.kind === spec.kind ? String(load.amount) : undefined
+        values.amount = suggestedMetric(spec.amount, prev)
+      }
+    } else if (load) {
+      values.kind = load.kind
+      if (load.kind !== 'only') values.amount = String(load.amount)
+    }
   }
-  if (!target.bodyLoad && adjustment?.set.bodyLoad) {
-    const load = adjustment.set.bodyLoad
-    values.kind = load.kind
-    values.adjustmentSource = source(adjustment.local)
-    if (load.kind !== 'only') values.amount = String(load.amount)
-  }
-  if (!timed && target.reps === undefined && typeof repetitions?.set.reps === 'number') {
-    values.reps = String(repetitions.set.reps)
-    values.repsSource = source(repetitions.local)
+
+  if (!timed && target.reps === undefined) {
+    const previous = latest(sets, (set) => Number.isFinite(set.reps))
+    const reps = suggestedMetric(target.prescription?.reps, previous ? String(previous.reps) : undefined)
+    if (reps !== undefined) values.reps = reps
   }
   return Object.keys(values).length ? values : undefined
 }

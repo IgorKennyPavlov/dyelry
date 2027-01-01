@@ -1,12 +1,16 @@
+import { produce } from 'immer'
 import { z } from 'zod'
 
-import { EXERCISE_DATA, SESSIONS, TEMPLATES } from './keys'
+import { PROGRAMS, EXERCISE_DATA, SESSIONS, TEMPLATES } from './keys'
 import type { TWorkoutStore } from './keys'
 
 import { attempt } from '@/shared/attempt'
 import { bodyLoadSchema } from '@/shared/body-load'
 import { Feels, Muscles, Sides, TrackingModes } from '@/shared/constants'
+import { prescriptionSchema } from '@/shared/prescription'
+import { programsSchema } from '@/shared/programs/program'
 import { tensionPercentageSchema } from '@/shared/schemas'
+import { sequenceSchema, validSequences } from '@/shared/sequences'
 
 export const WORKOUT_VERSION = 3
 
@@ -25,6 +29,7 @@ const setSchema = z.object({
   id: z.string(),
   start: datePayload,
   end: datePayload,
+  prescription: prescriptionSchema.optional(),
   planned: z.boolean().optional(),
   bodyLoad: bodyLoadSchema.optional(),
   weight: storedMetric.optional(),
@@ -36,6 +41,7 @@ const setSchema = z.object({
 const exerciseSchema = z.object({
   id: z.string(),
   title: z.string(),
+  guidance: z.string().optional(),
   sets: z.array(setSchema).optional(),
   comment: z.string().optional(),
 })
@@ -43,10 +49,14 @@ const sessionsSchema = z.array(
   z.object({
     id: z.string(),
     title: z.string().optional(),
+    guidance: z.string().optional(),
+    sequences: z.array(sequenceSchema).optional(),
     exercises: z.array(exerciseSchema).optional(),
     comment: z.string().optional(),
   }),
 )
+
+const savedName = z.strictObject({ nameOnly: z.literal(true) })
 const exerciseDataSchema = z.object({
   trackingMode: z.enum(TrackingModes).optional(),
   tensionPercentage: tensionPercentageSchema,
@@ -86,27 +96,40 @@ const visitWorkoutSets = (collection: unknown, visit: (set: Record<string, unkno
 }
 
 const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown) => {
-  if (collection === EXERCISE_DATA) {
-    const exercises = record.parse(value)
-    Object.entries(exercises).forEach(([title, entry]) => {
-      const result = exerciseDataSchema.safeParse(entry)
-      if (!result.success) throw new Error(`Invalid exercise data for ${JSON.stringify(title)}: ${result.error.message}`)
-      Object.entries(result.data.loadingDistribution).forEach(([key, percentage]) => {
-        if (!muscleValues.has(key)) throw new Error(`Unknown loadingDistribution key ${JSON.stringify(key)} for ${JSON.stringify(title)}`)
-        if (!storedMetric.safeParse(percentage).success) {
-          throw new Error(`Invalid loadingDistribution percentage for ${JSON.stringify(title)}, key ${JSON.stringify(key)}`)
-        }
-      })
-    })
+  if (collection === PROGRAMS) {
+    programsSchema.parse(value)
     return
   }
-  sessionsSchema.parse(value)
+  if (collection === EXERCISE_DATA) {
+    Object.entries(record.parse(value)).forEach(([title, entry]) => validateDefinition(title, entry))
+    return
+  }
+
+  if (!sessionsSchema.parse(value).every(validSequences)) throw new Error('Invalid sequence order, groups or membership')
   visitWorkoutSets(value, (set) => {
     if (Object.hasOwn(set, 'bodyLoad') && (collection !== SESSIONS || set.planned || Object.hasOwn(set, 'weight'))) {
       throw new Error('Unexpected or conflicting bodyweight measurement')
     }
-    if (collection === TEMPLATES && Object.keys(set).some((field) => field !== 'id' && field !== 'side')) {
-      throw new Error('Templates contain only set positions and sides')
+
+    if (collection === TEMPLATES && Object.keys(set).some((field) => field !== 'id' && field !== 'side' && field !== 'prescription')) {
+      throw new Error('Templates contain only set positions and sides with optional prescriptions')
+    }
+  })
+}
+
+const validateDefinition = (title: string, entry: unknown) => {
+  if (entry && typeof entry === 'object' && Object.hasOwn(entry, 'nameOnly')) {
+    savedName.parse(entry)
+    return
+  }
+
+  const result = exerciseDataSchema.safeParse(entry)
+  if (!result.success) throw new Error(`Invalid exercise data for ${JSON.stringify(title)}: ${result.error.message}`)
+
+  Object.entries(result.data.loadingDistribution).forEach(([key, percentage]) => {
+    if (!muscleValues.has(key)) throw new Error(`Unknown loadingDistribution key ${JSON.stringify(key)} for ${JSON.stringify(title)}`)
+    if (!storedMetric.safeParse(percentage).success) {
+      throw new Error(`Invalid loadingDistribution percentage for ${JSON.stringify(title)}, key ${JSON.stringify(key)}`)
     }
   })
 }
@@ -127,19 +150,21 @@ export const reviveWorkoutCollection = (collection: TWorkoutStore, envelope: IWo
   const value = envelope.state[collection]
   if (collection !== SESSIONS) return value
   const sessions: unknown = JSON.parse(JSON.stringify(value))
-  const dateFields = ['start', 'end'] as const
   visitWorkoutSets(sessions, (set) => {
-    dateFields.forEach((field) => {
-      const date = set[field]
-      if (typeof date === 'string') {
-        set[field] = new Date(date)
-      } else if (date && typeof date === 'object') {
-        if ('value' in date) set[field] = new Date(date.value as string)
-        else delete set[field]
-      }
-    })
+    reviveDate(set, 'start')
+    reviveDate(set, 'end')
   })
+
   return sessions
+}
+
+const reviveDate = (set: Record<string, unknown>, field: 'start' | 'end') => {
+  const date = set[field]
+  if (typeof date === 'string') set[field] = new Date(date)
+  else if (date && typeof date === 'object') {
+    if ('value' in date) set[field] = new Date(date.value as string)
+    else delete set[field]
+  }
 }
 
 export const encodeWorkoutCollection = (collection: TWorkoutStore, envelope: IWorkoutEnvelope, value: unknown) => {
@@ -151,8 +176,9 @@ export const encodeWorkoutCollection = (collection: TWorkoutStore, envelope: IWo
     return item
   }
 
-  const state = { ...envelope.state, [collection]: JSON.parse(JSON.stringify(value, replacer)) }
-  const updated = { ...envelope, state }
-  validateWorkoutCollection(collection, state[collection])
-  return updated
+  const stored = JSON.parse(JSON.stringify(value, replacer))
+  validateWorkoutCollection(collection, stored)
+  return produce(envelope, (draft) => {
+    draft.state[collection] = stored
+  })
 }

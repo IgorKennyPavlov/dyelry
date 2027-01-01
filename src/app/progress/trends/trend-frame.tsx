@@ -1,10 +1,11 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
 
 import type { trendWindow } from './trend'
+
+import { ActionIcon } from '@/shared/components/action-icon'
 
 interface IFrameProps {
   interval?: boolean
@@ -31,7 +32,7 @@ export const TrendFrame = ({ interval, index, count, select, window, date, times
         className={`w-[48px] min-h-[48px] items-center justify-center rounded-[14px] bg-surface-menu active:opacity-70 ${disabled ? 'opacity-40' : ''}`}
         onPress={() => select(index + step)}
       >
-        <Ionicons name={step < 0 ? 'chevron-back' : 'chevron-forward'} size={24} className="!text-icon-affordance" />
+        <ActionIcon name={step < 0 ? 'previous' : 'next'} size={24} className="!text-icon-affordance" />
       </Pressable>
     )
   }

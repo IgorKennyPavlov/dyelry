@@ -1,4 +1,5 @@
 import { DarkTheme, DefaultTheme } from '@react-navigation/native'
+import { NavigationBar } from 'expo-navigation-bar'
 import { vars } from 'nativewind'
 import { createContext, use, type PropsWithChildren } from 'react'
 import { useColorScheme, View } from 'react-native'
@@ -18,6 +19,15 @@ const themes = {
 
 const makeTheme = (appearance: TAppearance) => {
   const { palette, navigation } = themes[appearance]
+  const colors = {
+    ...navigation.colors,
+    background: palette.surface.app,
+    card: palette.surface.autocomplete,
+    text: palette.content.primary,
+    border: palette.outline.separator,
+    primary: palette.tab.active,
+  }
+
   return {
     palette,
     variables: vars(
@@ -25,17 +35,7 @@ const makeTheme = (appearance: TAppearance) => {
         Object.entries(palette).flatMap(([group, roles]) => Object.entries(roles).map(([role, color]) => [paletteVariableName(group, role), color])),
       ),
     ),
-    navigation: {
-      ...navigation,
-      colors: {
-        ...navigation.colors,
-        background: palette.surface.app,
-        card: palette.surface.autocomplete,
-        text: palette.content.primary,
-        border: palette.outline.separator,
-        primary: palette.tab.active,
-      },
-    },
+    navigation: { ...navigation, colors },
   }
 }
 
@@ -69,6 +69,7 @@ export const AppearanceProvider = ({ children }: PropsWithChildren) => {
   const changeAppearance = async (next: TAppearancePreference) => updateSettings({ appearance: next })
   return (
     <AppearanceContext value={{ preference, appearance, colors: palette, navigation, changeAppearance }}>
+      <NavigationBar style={appearance === 'dark' ? 'light' : 'dark'} />
       <View className="flex-1 bg-surface-app" style={variables}>
         {children}
       </View>

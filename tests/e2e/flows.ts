@@ -1,15 +1,17 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 
 import type { Device } from './device'
 import { fixtures, SOURCE, type TFixture } from './fixtures'
 
 const COPY = 'Alpha(copy)'
 
-function copy(device: Device) {
+const copy = (device: Device) => {
   device.tap('Edit Alpha,')
   device.type(SOURCE, 'Draft')
   device.wait('AlphaDraft', { field: true })
   device.tap('To templates')
+  device.tap('Create template', { scrollDown: true })
   device.wait('Templates', { selected: true })
   device.type('Template or movement', 'Alpha')
   device.wait('Create session, ' + COPY)
@@ -34,15 +36,15 @@ function copy(device: Device) {
   assert.deepEqual(Object.keys(set).sort(), ['id', 'planned'], 'Planned set retained a measurement')
 }
 
-function copyAfterLibraryVisit(device: Device) {
+const copyAfterLibraryVisit = (device: Device) => {
   device.tap('Library')
-  device.tap('Exercises')
-  device.wait('Exercise or muscle')
+  device.tap('Movements')
+  device.wait('Movement or muscle')
   device.tap('Sessions')
   copy(device)
 }
 
-function cancel(device: Device) {
+const cancel = (device: Device) => {
   device.tap('Edit Alpha,')
   device.tap('Delete session')
   device.tap('Cancel')
@@ -51,7 +53,7 @@ function cancel(device: Device) {
   assert.deepEqual(device.read('sessions'), fixtures('base').sessions, 'Cancel changed the original')
 }
 
-function search(device: Device) {
+const search = (device: Device) => {
   device.tap('Library')
   device.type('Template or movement', 'Plan11')
   device.tap('Plan11, Exercises')
@@ -60,7 +62,7 @@ function search(device: Device) {
   device.wait('Edit, Plan11')
 }
 
-function bodyweight(device: Device) {
+const bodyweight = (device: Device) => {
   device.tap('Review negative load')
   device.wait('Check these sets')
   device.tap('80 × 65% - 55 = -3 kg')
@@ -89,25 +91,25 @@ function bodyweight(device: Device) {
   assert(!('weight' in saved), 'Expected measured inputs without derived weight')
   assert(!device.last.includes('Review negative load'), 'Warning persisted after correction')
   device.tap('Library')
-  device.tap('Exercises')
+  device.tap('Movements')
   device.tap('Bench, Reps')
-  device.wait('Bodyweight exercise', { checked: true })
+  device.wait('Bodyweight exercise', { checked: true, scrollDown: true })
   device.tap('Bodyweight exercise')
   device.wait('Bodyweight exercise', { checked: false })
   device.tap('Save')
-  device.wait('Convert to weight?')
+  device.wait('Review changes')
   device.tap('Cancel')
   assert('bodyLoad' in readSet(), 'Cancel converted the measurement')
   device.tap('Save')
-  device.tap('Convert to weight')
-  device.wait('Exercise or muscle')
+  device.tap('Save and remove data')
+  device.wait('Movement or muscle')
   device.restart()
   const converted = readSet()
   assert(converted.weight === 2 && !('bodyLoad' in converted), 'Expected exactly one ordinary weight after confirmation')
   assert(!('bodyWeightRate' in device.read('exerciseData').Bench), 'Stale percentage')
 }
 
-function draft(device: Device) {
+const draft = (device: Device) => {
   device.tap('Edit Alpha,')
   device.type(SOURCE, 'Draft')
   device.wait('AlphaDraft', { field: true })
@@ -125,7 +127,7 @@ function draft(device: Device) {
   assert.deepEqual(device.read('sessions'), fixtures('base').sessions, 'Discard changed the saved Session')
 }
 
-function progress(device: Device) {
+const progress = (device: Device) => {
   device.tap('Progress')
   device.wait('Muscles')
   device.tap('Volume')
@@ -143,7 +145,7 @@ function progress(device: Device) {
   device.wait('Edit Alpha,')
 }
 
-function details(device: Device) {
+const details = (device: Device) => {
   device.tap('Progress')
   device.tap('Reporting period')
   device.tap('Last 30 days', { exact: true })
@@ -177,14 +179,14 @@ function details(device: Device) {
   device.wait('Bench', { selected: true })
 }
 
-function assignment(device: Device) {
+const assignment = (device: Device) => {
   device.tap('Progress')
   device.tap('Exercises', { exact: true })
   device.tap('Review unassigned')
   device.tap('Bench')
   device.wait('Max weight', { selected: true })
   device.tap('Bench, Unassigned', { scrollDown: true })
-  device.wait('Exercise Data', { exact: true })
+  device.wait('Movement settings', { exact: true })
   device.back()
   device.tap('Bench, Unassigned', { scrollDown: true })
   device.tap('Add muscle group', { scrollDown: true })
@@ -195,10 +197,10 @@ function assignment(device: Device) {
   assert(!device.last.includes('Review unassigned'), 'Last assignment left the missing list open')
 }
 
-function profiles(device: Device) {
+const profiles = (device: Device) => {
   device.tap('Settings')
-  device.tap('Prefill new sets', { scrollDown: true, checked: true })
-  device.wait('Prefill new sets', { checked: false })
+  device.tap('Prefill from previous set', { scrollDown: true, checked: true })
+  device.wait('Prefill from previous set', { checked: false })
   device.back()
   device.type('New profile', 'Alex%sB')
   device.tap('Add profile')
@@ -229,14 +231,14 @@ function profiles(device: Device) {
   device.restart('Edit Trial1,')
   device.tap(second.name)
   device.tap('Settings')
-  device.wait('Prefill new sets', { checked: false, scrollDown: true })
+  device.wait('Prefill from previous set', { checked: false, scrollDown: true })
   assert.equal(index().activeId, second.id)
   assert.deepEqual(JSON.parse(device.contents(base + second.id + '/preferences.json')).weeklyTargets.Pecs.sets, [1, 5])
   assert.equal(device.contents('files/dyelry/users/users.json'), JSON.stringify({ version: 0, state: { users: { Legacy: true } } }))
   assert.equal(device.contents('cache/sessions-Legacy/sessions-Legacy.json'), JSON.stringify({ version: 2, state: { sessions: [] } }))
 }
 
-function backup(device: Device) {
+const backup = (device: Device) => {
   const original = device.read('templates')
   device.tap('QA')
   device.tap('Export', { exact: true })
@@ -246,7 +248,8 @@ function backup(device: Device) {
   Bun.sleepSync(1100)
   const copy = device.sharedCopy('DYELry-QA-')
   const data = JSON.parse(copy.toString())
-  assert.deepEqual(Object.keys(data.collections), ['templates', 'exerciseData', 'preferences', 'settings'])
+
+  assert.deepEqual(Object.keys(data.collections), ['templates', 'exerciseData', 'programs', 'preferences', 'settings'])
   device.back()
   device.wait('Export selected')
   device.back()
@@ -264,7 +267,7 @@ function backup(device: Device) {
   device.wait('Settings')
   device.back()
   const single = device.pickJSON(Buffer.from(JSON.stringify(data.collections.templates)))
-  device.wait('Could not open the backup')
+  device.wait('Could not open file')
   device.tap('OK', { exact: true })
   device.removeFixture(single)
   assert.deepEqual(device.read('templates'), [])
@@ -282,7 +285,7 @@ function backup(device: Device) {
   assert.deepEqual(device.read('sessions'), fixtures('base').sessions)
 }
 
-function recovery(device: Device) {
+const recovery = (device: Device) => {
   const { path, payload } = device.damageProfile()
   const title = 'Could not load data for QA'
   device.restart(title)
@@ -307,7 +310,7 @@ function recovery(device: Device) {
   device.wait('Export selected')
   device.back()
   const file = device.pickJSON(copy)
-  device.wait('Could not open the backup')
+  device.wait('Could not open file')
   device.tap('OK', { exact: true })
   device.removeFixture(file)
   device.restart(title)
@@ -337,7 +340,136 @@ interface IFlow {
   run: (device: Device) => void
 }
 
+const effort = (device: Device) => {
+  device.tap('Alpha')
+  device.tap('Bench')
+  device.tap('#1')
+  device.wait('Ok', { checked: true, scrollDown: true })
+
+  const help = () => {
+    device.tap('Effort guide', { scrollDown: true })
+    device.wait('How much more')
+  }
+
+  help()
+  device.back()
+  device.wait('Save set')
+  device.back()
+  device.wait('Add set')
+  device.tap('#1')
+  device.tap('Increase Reps', { scrollDown: true })
+  device.tap('Hard', { scrollDown: true })
+  help()
+  const close = device.wait('Close', { exact: true })
+  const heading = device.wait('Effort guide', { exact: true })
+  assert(close.x > heading.x && close.y >= heading.top && close.y <= heading.bottom, 'Close must be beside the sheet title')
+  device.wait('Timed holds', { scrollDown: true })
+
+  assert.deepEqual(device.wait('Close', { exact: true }), close, 'Close moved while scrolling the guide')
+  device.tap('Close', { exact: true })
+  device.wait('Hard', { checked: true, scrollDown: true })
+  help()
+  device.back()
+  device.tap('Save set')
+  device.wait('Add set')
+  const saved = device.read('sessions')[0].exercises?.[0].sets?.[0]
+
+  assert.equal(saved?.feels, 'Hard')
+  assert.equal(saved?.reps, 9)
+}
+
+const prefill = (device: Device) => {
+  device.tap('Alpha')
+  device.tap('Bench')
+  device.tap('#3', { scrollDown: true })
+  device.wait('From target', { scrollDown: true })
+  assert(device.last.some((v) => v.includes('From this exercise') && v.includes('Weight (kg)')))
+  device.tap('Save set')
+  device.wait('Add set')
+
+  const saved = () => device.read('sessions')[0].exercises?.[0].sets?.[2]
+
+  assert.equal(saved()?.weight, 70)
+  assert.equal(saved()?.reps, 9)
+  assert.equal(saved()?.side, 'Left')
+  device.tap('#3', { scrollDown: true })
+  device.tap('Copy from history', { scrollDown: true })
+  device.tap('78 kg', { scrollDown: true })
+  device.wait('Save set')
+
+  assert.equal(saved()?.weight, 70)
+  device.tap('Save set')
+  device.wait('Add set')
+
+  assert.equal(saved()?.weight, 78)
+  assert.equal(saved()?.reps, 7)
+  assert.equal(saved()?.side, 'Left')
+  assert.deepEqual(saved()?.prescription, { weight: [60, 80], reps: 9 })
+}
+
+const program = (device: Device) => {
+  const path = device.pickJSON(readFileSync('docs/programs/v1/upper-lower.dyelry.json'))
+  device.wait('Upper + Lower')
+  device.tap('Import program', { scrollDown: true })
+  device.wait('Program added')
+  device.tap('OK')
+  device.removeFixture(path)
+  device.tap('Library')
+  device.tap('Programs')
+  device.tap('Upper + Lower')
+  device.tap('1. Upper A', { scrollDown: true })
+  device.tap('Create session')
+  device.wait('Push + pull')
+  const session = device.read('sessions').at(-1)
+
+  assert.equal(session?.sequences?.length, 2)
+  const bench = session?.exercises?.[0].sets?.[0]
+
+  assert.equal(bench?.start, undefined)
+  assert.equal(bench?.weight, undefined)
+  assert.equal(bench?.prescription?.weight, 80)
+  device.restart()
+  device.tap('Add session')
+  device.tap('From program')
+  device.tap('Upper + Lower')
+  device.wait('2. Lower A')
+  device.tap('Create session')
+  device.wait('Squat')
+
+  assert.equal(device.read('sessions').length, 3)
+}
+
+const steps = (device: Device) => {
+  const open = () => {
+    device.tap('Library')
+    device.tap('Programs')
+    device.tap('Extended')
+    device.wait('Jump to Next · 32')
+  }
+
+  const taken = 'Taken, 32. Series'
+  const search = 'Number, title or movement'
+  open()
+  device.wait(taken, { checked: true })
+  device.wait(search, { field: true, scrollUp: true })
+  device.type(search, 'Pullover')
+  device.wait('94. Series')
+  device.tap('Jump to Next · 32')
+  device.wait('→ Next')
+  device.tap(taken, { checked: true })
+  device.wait(taken, { checked: false })
+  device.restart()
+  open()
+  device.wait(taken, { checked: false })
+
+  assert.equal(device.read('programs')?.[0].next, 31)
+}
+
 export const flows = {
+  steps: { fixture: 'steps', run: steps },
+  prefill: { fixture: 'prefill', run: prefill },
+  program: { fixture: 'base', run: program },
+  effort: { fixture: 'effort', run: effort },
   recovery: { fixture: 'completed', run: recovery },
   backup: { fixture: 'base', run: backup },
   copy: { fixture: 'base', run: copyAfterLibraryVisit },

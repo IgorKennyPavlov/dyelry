@@ -1,21 +1,14 @@
 import { View } from 'react-native'
 import Svg, { G, Path } from 'react-native-svg'
 
-import { mirroredHalf, type TResult } from '../target-comparison'
 import { figures } from './muscle-geometry'
+import { MuscleHalf, type IMuscleState } from './muscle-half'
 
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
-import type { TMuscle } from '@/shared/constants'
 
-interface IMapProps {
-  results: Map<TMuscle, TResult>
-  selection?: TMuscle
-  open: (id: TMuscle) => void
-}
-
-export const MuscleMap = ({ results, selection, open }: IMapProps) => {
+export const MuscleMap = ({ results, selection, open }: IMuscleState) => {
   const { colors } = useAppAppearance()
-  const { surface, outline, content } = colors
+  const { surface, outline } = colors
   return (
     <View
       className="self-center w-full max-w-[356px]"
@@ -25,7 +18,7 @@ export const MuscleMap = ({ results, selection, open }: IMapProps) => {
     >
       <Svg width="100%" height="100%" viewBox="0 0 474 475">
         {(['front', 'back'] as const).map((view) => {
-          const { center, half } = figures[view]
+          const { center } = figures[view]
           return (
             <G
               key={view}
@@ -43,43 +36,8 @@ export const MuscleMap = ({ results, selection, open }: IMapProps) => {
               {center.map(({ d, head }) => (
                 <Path key={d} d={d} fill={head ? outline.field : outline.separator} pointerEvents="none" />
               ))}
-              {(['left', 'right'] as const).map((side) => {
-                const mirrored = mirroredHalf(view, side)
-                return (
-                  <G key={side} scaleX={mirrored ? -1 : 1}>
-                    {half
-                      .filter((path) => !path.line)
-                      .map(({ d, muscle }) => {
-                        if (!muscle) return <Path key={d} d={d} pointerEvents="none" />
-                        const result = results.get(muscle)
-                        const status = result?.[side === 'left' ? 0 : 1] ?? result?.[0]
-                        return (
-                          <Path
-                            key={d}
-                            d={d}
-                            strokeWidth={1.65}
-                            fill={status && status !== 'unavailable' ? colors.comparison[status] : outline.separator}
-                            onPress={() => open(muscle)}
-                          />
-                        )
-                      })}
-                    {half
-                      .filter((path) => path.line)
-                      .map(({ d }) => (
-                        <Path key={d} d={d} fill="none" strokeWidth={1.2} opacity={0.75} pointerEvents="none" />
-                      ))}
-                    {selection &&
-                      half
-                        .filter((path) => path.muscle === selection)
-                        .map(({ d }) => (
-                          <G key={`outline-${d}`} fill="none" pointerEvents="none">
-                            <Path d={d} stroke={content.primary} strokeWidth={5} />
-                            <Path d={d} stroke={surface.app} strokeWidth={2.5} />
-                          </G>
-                        ))}
-                  </G>
-                )
-              })}
+              <MuscleHalf view={view} side="left" results={results} selection={selection} open={open} />
+              <MuscleHalf view={view} side="right" results={results} selection={selection} open={open} />
             </G>
           )
         })}

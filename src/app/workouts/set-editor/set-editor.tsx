@@ -1,44 +1,50 @@
-import { useFocusEffect, useNavigation } from '@react-navigation/native'
+import { useFocusEffect } from '@react-navigation/native'
 import { useStore as useFormState } from '@tanstack/react-form'
 import { useCallback, useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, View, useWindowDimensions } from 'react-native'
 
+import { PrescriptionText } from '../prescription-text'
+import { RecentResults } from '../recent-results'
+import type { ICopiedMetrics } from '../recent-sets'
+import { useSessionNavigation } from '../use-workout-navigation'
 import { readBodyDraft } from './body-draft'
 import { BodyFields } from './body-fields'
 import { EffortField } from './effort-field'
 import { MetricInput } from './metric-input'
-import { suggestBodySet, suggestSet } from './set-prefill'
-import { SideField } from './side-field'
+import { ResultTimes } from './result-times'
 import { ExerciseDetail } from '../exercise-detail/exercise-detail'
 import { setHistory } from '../exercise-detail/set-history'
 import { WorkoutPanes } from '../workout-panes'
 import type { TSetParams } from './set-params'
+import { suggestBodySet, suggestSet } from './set-prefill'
+import { SideField } from './side-field'
+import { ChangeButton } from '../sequences/change-button'
+import { reviewPosition } from '../sequences/follow'
+import { ResultNavigation } from '../sequences/result-navigation'
 
 import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/shared/components/action-button'
-import { DeleteButton } from '@/shared/components/delete-button'
 import { EditorScrollView } from '@/shared/components/forms/editor-scroll-view'
 import { Input } from '@/shared/components/forms/input'
 import { Feels, TrackingModes } from '@/shared/constants'
 import { getCompletedSetSeconds, getIntervalSeconds } from '@/shared/helpers'
 import { useEditorDraft } from '@/shared/hooks/use-editor-draft'
 import { useKeyboard } from '@/shared/hooks/use-keyboard'
-import { templateSideSchema, setFormSchema, timedSetFormSchema } from '@/shared/schemas'
+import { configuration } from '@/shared/movements'
+import { setFormSchema, timedSetFormSchema } from '@/shared/schemas'
 import type { ISessionProps, IExerciseProps } from '@/shared/types'
 import { useAppSettings } from '@/store/app-settings'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
-import { EXERCISE_DATA, TEMPLATES, SESSIONS } from '@/store/keys'
+import { EXERCISE_DATA } from '@/store/keys'
 import { useSessionsStore } from '@/store/sessions-store'
-import { useTemplatesStore } from '@/store/templates-store'
 
 interface ISetEditorProps extends TSetParams {
-  isTemplate?: boolean
   fromProgress?: boolean
 }
 
-export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgress }: ISetEditorProps) => {
-  const navigation = useNavigation()
+export const SetEditor = ({ sessionID, exerciseID, setID, guided, fromProgress }: ISetEditorProps) => {
+  const navigation = useSessionNavigation()
   const { fontScale } = useWindowDimensions()
   const checkWidth = 22 * fontScale
   const { t } = useTranslation()
@@ -46,55 +52,55 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
 
   const { [EXERCISE_DATA]: exerciseData } = useExerciseDataStore()
 
-  const storeKey = isTemplate ? TEMPLATES : SESSIONS
-  const useStore = isTemplate ? useTemplatesStore : useSessionsStore
-  const store = useStore()
-  const sessions = (store as unknown as Record<string, unknown>)[storeKey] as ISessionProps[]
-  const { editSet, deleteSet } = store
-
+  const { sessions, editSet, deleteSet } = useSessionsStore()
   const targetSession = useMemo(() => sessions.find((s: ISessionProps) => s.id === sessionID), [sessions, sessionID])
 
   const targetExercise = useMemo(() => targetSession?.exercises?.find((e: IExerciseProps) => e.id === exerciseID), [targetSession, exerciseID])
 
   const [timer, setTimer] = useState(0)
 
-  const exerciseSettings = targetExercise && Object.hasOwn(exerciseData, targetExercise.title) ? exerciseData[targetExercise.title] : undefined
+  const exerciseSettings = targetExercise && configuration(exerciseData, targetExercise.title)
   const trackingMode = exerciseSettings?.trackingMode ?? TrackingModes.Reps
   const isTimed = trackingMode === TrackingModes.Time
   const row = useMemo(
-    () => setHistory(targetSession, exerciseID, !!isTemplate, isTimed, sessions).find(({ set }) => set.id === setID),
-    [targetSession, exerciseID, isTemplate, isTimed, sessions, setID],
+    () => setHistory(targetSession, exerciseID, false, isTimed, sessions).find(({ set }) => set.id === setID),
+    [targetSession, exerciseID, isTimed, sessions, setID],
   )
   const targetSet = row?.set
   const liveSince = row?.status === 'details' ? row.liveSince : undefined
-  const duration = !isTemplate && targetSet ? getCompletedSetSeconds(targetSet) : undefined
+  const duration = targetSet ? getCompletedSetSeconds(targetSet) : undefined
 
   const rate = exerciseSettings?.bodyWeightRate
   const saved = targetSet?.bodyLoad
   const usesBody = !!saved || (targetSet?.weight === undefined && typeof rate === 'number')
-  const [history] = useState(() =>
-    !isTemplate && useAppSettings.getState().settings.prefillNewSets && targetExercise && targetSet
-      ? {
-          sessions,
-          sessionID,
-          exerciseID,
-          title: targetExercise.title,
-          target: targetSet,
-          timed: isTimed,
-          unilateral: !!exerciseSettings?.unilateral,
-        }
-      : undefined,
+  const history = useMemo(
+    () =>
+      targetSession && targetExercise && targetSet
+        ? {
+            session: targetSession,
+            enabled: useAppSettings.getState().settings.prefillNewSets,
+            exerciseID,
+            target: targetSet,
+            timed: isTimed,
+            unilateral: !!exerciseSettings?.unilateral,
+          }
+        : undefined,
+    [targetSession, targetExercise, targetSet, exerciseID, isTimed, exerciseSettings],
   )
-  const { form, closeAfterWrite } = useEditorDraft({
-    body: saved?.body.toString(),
-    kind: saved?.kind,
-    amount: saved && saved.kind !== 'only' ? String(saved.amount) : undefined,
-    weight: targetSet?.weight === undefined ? undefined : String(targetSet.weight ?? ''),
-    reps: targetSet?.reps === undefined ? undefined : String(targetSet.reps ?? ''),
-    feels: targetSet?.feels ?? Feels.Ok,
-    comment: targetSet?.comment ?? '',
-    side: targetSet?.side,
-  })
+
+  const { form, closeAfterWrite } = useEditorDraft(
+    {
+      body: saved?.body.toString(),
+      kind: saved?.kind,
+      amount: saved && saved.kind !== 'only' ? String(saved.amount) : undefined,
+      weight: targetSet?.weight === undefined ? undefined : String(targetSet.weight ?? ''),
+      reps: targetSet?.reps === undefined ? undefined : String(targetSet.reps ?? ''),
+      feels: targetSet?.feels ?? Feels.Ok,
+      comment: targetSet?.comment ?? '',
+      side: targetSet?.side,
+    },
+    () => [targetExercise?.title ?? ''],
+  )
 
   // Undefined means untouched. Even an empty string is a manual override.
   const draft = useFormState(form.store, (state) => state.values)
@@ -109,18 +115,53 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
   )
   const kind = draft.kind ?? bodyHint?.kind ?? 'only'
   const bodyLoad = usesBody ? readBodyDraft(kind, draft.body ?? bodyHint?.body, draft.amount ?? bodyHint?.amount) : undefined
-  const hints =
-    suggestion && (draft.weight === undefined || (!isTimed && draft.reps === undefined))
-      ? [t(`setEntry.${suggestion.source}`)]
-      : (['sameSession', 'previousSession'] as const).flatMap((source) => {
-          const fields = [
-            bodyHint?.bodySource === source && draft.body === undefined && t('bodyweight.body'),
-            bodyHint?.adjustmentSource === source && draft.kind === undefined && draft.amount === undefined && t('bodyweight.' + kind),
-            bodyHint?.repsSource === source && draft.reps === undefined && t('label.reps'),
-          ].filter(Boolean)
-          return fields.length ? [t(`setEntry.${source}`) + ' · ' + fields.join(', ')] : []
-        })
+  const plan = targetSet?.prescription
+  const weights = suggestion?.weight !== undefined && draft.weight === undefined && t('setEntry.weight')
+  const reps = (bodyHint?.reps ?? suggestion?.reps) !== undefined && draft.reps === undefined && t('label.reps')
+  const adjustment = bodyHint?.kind && draft.kind === undefined && draft.amount === undefined && t('bodyweight.' + kind)
+  const byPlan = [typeof plan?.weight === 'number' && weights, typeof plan?.reps === 'number' && reps, plan?.bodyLoad && adjustment].filter(Boolean)
 
+  const exerciseFields = [
+    typeof plan?.weight !== 'number' && weights,
+    typeof plan?.reps !== 'number' && reps,
+    !plan?.bodyLoad && adjustment,
+    plan?.bodyLoad &&
+      plan.bodyLoad.kind !== 'only' &&
+      Array.isArray(plan.bodyLoad.amount) &&
+      bodyHint?.amount !== undefined &&
+      draft.amount === undefined &&
+      t('plan.amount'),
+  ].filter(Boolean)
+
+  const [copied, setCopied] = useState<ICopiedMetrics>({})
+  const historyTarget = useMemo(() => ({ sessionID, exerciseID, setID, start: targetSet?.start }), [sessionID, exerciseID, setID, targetSet?.start])
+
+  const applyHistory = (next: ICopiedMetrics) => {
+    if (next.kind !== undefined) {
+      form.setFieldValue('kind', next.kind)
+      form.setFieldValue('amount', next.amount)
+    }
+
+    if (next.weight !== undefined) form.setFieldValue('weight', next.weight)
+    if (next.reps !== undefined) form.setFieldValue('reps', next.reps)
+    setCopied((old) => ({ ...old, ...next }))
+  }
+
+  const copiedFields = [
+    copied.weight !== undefined && draft.weight === copied.weight && t('setEntry.weight'),
+    copied.reps !== undefined && draft.reps === copied.reps && t('label.reps'),
+    copied.kind && draft.kind === copied.kind && draft.amount === copied.amount && t('bodyweight.' + copied.kind),
+  ].filter(Boolean)
+
+  const hints = [
+    copiedFields.length > 0 && t('recent.copied') + ' · ' + copiedFields.join(', '),
+    byPlan.length > 0 && t('plan.source') + ' · ' + byPlan.join(', '),
+    bodyHint?.body !== undefined && draft.body === undefined && t('setEntry.sameSession') + ' · ' + t('bodyweight.body'),
+    exerciseFields.length > 0 && t('setEntry.sameExercise') + ' · ' + exerciseFields.join(', '),
+  ].filter(Boolean)
+
+  const review = reviewPosition(targetSession, { exerciseID, setID }, exerciseData)
+  const following = guided ? review?.remaining[0] : undefined
   const closeToExercise = navigation.goBack
 
   useFocusEffect(
@@ -138,12 +179,6 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
   const editSetParams = useCallback(() => {
     if (!sessionID || !exerciseID || !setID) return
 
-    if (isTemplate) {
-      const parsed = templateSideSchema.safeParse(form.state.values.side)
-      if (!parsed.success || (isUnilateral && !parsed.data)) return alert(t('alert.selectSideForUnilateral'))
-      if (editSet(sessionID, exerciseID, setID, { side: parsed.data }) === 'success') closeAfterWrite(closeToExercise)
-      return
-    }
     if (usesBody && !bodyLoad) return alert(t('alert.fillRequired'))
     const current = suggestion
     const { weight = current?.weight ?? '', reps = bodyHint?.reps ?? current?.reps ?? '', ...formValues } = form.state.values
@@ -175,10 +210,17 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
 
     if (editSet(sessionID, exerciseID, setID, updatedSet) !== 'success') return
 
-    closeAfterWrite(closeToExercise)
+    closeAfterWrite(() => {
+      if (following) navigation.replace('EditSet', { sessionID, exerciseID: following.exerciseID, setID: following.setID, guided: true })
+      else if (guided && review?.next) navigation.replace('RunSequence', { sessionID, sequenceID: review.seq.id })
+      else closeToExercise()
+    })
   }, [
+    guided,
+    following,
+    review,
+    navigation,
     t,
-    isTemplate,
     suggestion,
     bodyLoad,
     usesBody,
@@ -195,9 +237,9 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
     isTimed,
   ])
 
-  const remove = () => {
+  const remove = (dissolve: string[]) => {
     if (!sessionID || !exerciseID || !setID) return
-    if (deleteSet(sessionID, exerciseID, setID) === 'success') closeAfterWrite(closeToExercise)
+    if (deleteSet(sessionID, exerciseID, setID, dissolve) === 'success') closeAfterWrite(closeToExercise)
   }
 
   const number = (targetExercise?.sets?.findIndex((set) => set.id === setID) ?? -1) + 1
@@ -206,63 +248,49 @@ export const SetEditor = ({ sessionID, exerciseID, setID, isTemplate, fromProgre
   useScreenTitle(title)
   return (
     <>
-      <WorkoutPanes
-        parent={!fromProgress && <ExerciseDetail sessionID={sessionID} exerciseID={exerciseID} isTemplate={isTemplate} selectedID={setID} />}
-      >
+      <WorkoutPanes parent={!fromProgress && <ExerciseDetail sessionID={sessionID} exerciseID={exerciseID} selectedID={setID} />}>
         <EditorScrollView>
+          {!fromProgress && review && <ResultNavigation review={review} sessionID={sessionID} guided={guided} />}
           <Text className="text-xl font-bold text-content-primary">{targetExercise?.title}</Text>
-          {!isTemplate && (
-            <View className="flex-row flex-wrap gap-x-5 mt-2">
-              <Text className="text-lg text-content-primary tabular-nums">
-                {t('label.duration')}{' '}
-                {duration === undefined ? '--' : t('units.seconds', { value: isTimed ? Math.round(duration) : Math.floor(duration) })}
-              </Text>
-              {!!liveSince && (
-                <Text className="text-lg tabular-nums text-timer-rest">
-                  {t('workout.rest')} {t('units.seconds', { value: timer })}
-                </Text>
-              )}
-            </View>
+          <ResultTimes duration={duration} isTimed={isTimed} timer={liveSince ? timer : undefined} restAfter={plan?.restAfter} />
+          <PrescriptionText value={plan} />
+          {targetExercise && targetSet?.end && (
+            <RecentResults title={targetExercise.title} target={historyTarget} timed={isTimed} body={usesBody} copy={applyHistory} />
           )}
           {isUnilateral && <SideField form={form} checkWidth={checkWidth} />}
-          {isTemplate ? (
-            !isUnilateral && <Text className="mt-4 text-content-primary">{t('bodyweight.sideOnly')}</Text>
-          ) : (
-            <>
-              {hints.length > 0 && (
-                <Text accessibilityLiveRegion="polite" className="mt-3 text-base text-content-primary">
-                  {hints.join('\n')}
-                </Text>
-              )}
-              {usesBody ? (
-                <BodyFields
-                  form={form}
-                  rate={rate}
-                  kind={kind}
-                  body={bodyHint?.body}
-                  amount={bodyHint?.amount}
-                  load={bodyLoad}
-                  change={(value) => {
-                    form.setFieldValue('kind', value)
-                    form.setFieldValue('amount', '')
-                  }}
-                />
-              ) : (
-                <MetricInput form={form} suggestion={suggestion?.weight} name="weight" required={targetSet?.weight !== null} />
-              )}
-              {!isTimed && (
-                <MetricInput form={form} name="reps" suggestion={bodyHint?.reps ?? suggestion?.reps} required={targetSet?.reps !== null} />
-              )}
-              <EffortField form={form} checkWidth={checkWidth} />
-              <Input form={form} name="comment" className="mt-5" label={t('label.comment')} multiline />
-            </>
-          )}
+
+          <>
+            {hints.length > 0 && (
+              <Text accessibilityLiveRegion="polite" className="mt-3 text-base text-content-primary">
+                {hints.join('\n')}
+              </Text>
+            )}
+            {usesBody ? (
+              <BodyFields
+                form={form}
+                rate={rate}
+                kind={kind}
+                body={bodyHint?.body}
+                amount={bodyHint?.amount}
+                load={bodyLoad}
+                change={(value) => {
+                  form.setFieldValue('kind', value)
+                  form.setFieldValue('amount', '')
+                }}
+              />
+            ) : (
+              <MetricInput form={form} suggestion={suggestion?.weight} name="weight" required={targetSet?.weight !== null} />
+            )}
+            {!isTimed && <MetricInput form={form} name="reps" suggestion={bodyHint?.reps ?? suggestion?.reps} required={targetSet?.reps !== null} />}
+            <EffortField form={form} checkWidth={checkWidth} />
+            <Input form={form} name="comment" className="mt-5" label={t('label.comment')} multiline />
+          </>
         </EditorScrollView>
 
         {!isKeyboardVisible && (
           <View className="flex-row">
-            <ActionButton fillRow title={t('action.saveSet')} icon="checkmark" onPress={editSetParams} />
-            <DeleteButton fillRow title={t('action.deleteSet')} onConfirm={remove} />
+            <ActionButton fillRow title={t(following ? 'sequence.saveNext' : 'action.saveSet')} icon="confirm" onPress={editSetParams} />
+            <ChangeButton workout={targetSession} remove={{ exerciseID, setID }} fillRow title={t('action.deleteSet')} onConfirm={remove} />
           </View>
         )}
       </WorkoutPanes>
