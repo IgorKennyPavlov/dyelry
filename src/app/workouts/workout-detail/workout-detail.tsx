@@ -81,7 +81,7 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
                           title={seq.title + ' · ' + seq.order.length}
                           onPress={() =>
                             isTemplate
-                              ? navigation.push('SequenceEditor', { sessionID, sequenceID: seq.id })
+                              ? navigation.push('EditSequence', { sessionID, sequenceID: seq.id })
                               : sessionsNav.push('RunSequence', { sessionID, sequenceID: seq.id })
                           }
                         />
@@ -114,7 +114,7 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
               title={t('superset.add')}
               onPress={() => {
                 close()
-                navigation.push('SupersetEditor', { sessionID })
+                navigation.push('EditSuperset', { sessionID })
               }}
             />
           )}
@@ -126,7 +126,7 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
               title={t('sequence.new')}
               onPress={() => {
                 close()
-                navigation.push('SequenceEditor', { sessionID })
+                navigation.push('EditSequence', { sessionID })
               }}
             />
           )}

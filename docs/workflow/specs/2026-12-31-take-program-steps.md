@@ -1,6 +1,6 @@
 # Take program steps
 
-[The step list](../../../src/app/library/programs/program-steps.tsx) distinguishes Next and Taken. [Preview](../../../src/app/library/programs/program-preview.tsx) provides a way to resolve missing settings. [Taking a step](../../../src/store/program-actions.ts) checks compatibility and saves the independent Session and updated progress together.
+[The step list](../../../src/app/library/programs/program-steps-screen.tsx) distinguishes Next and Taken. [Preview](../../../src/app/library/programs/program-preview-screen.tsx) provides a way to resolve missing settings. [Taking a step](../../../src/store/program-actions.ts) checks compatibility and saves the independent Session and updated progress together.
 
 See the [full behavior](2026-12-28-share-training-programs.md#choosing-a-workout) and the [combined review](../README.md#one-review-for-all-nine-stories).
 

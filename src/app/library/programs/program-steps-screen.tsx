@@ -17,7 +17,7 @@ import { DrawerTrigger } from '@/shared/components/drawer-trigger'
 import { SearchField } from '@/shared/components/search-field'
 import { useProgramsStore } from '@/store/programs-store'
 
-export const ProgramSteps = ({ route }: StaticScreenProps<TProgramParams>) => {
+export const ProgramStepsScreen = ({ route }: StaticScreenProps<TProgramParams>) => {
   const p = useProgram(route.params)
   const { t } = useTranslation()
   const root = useRootNavigation()

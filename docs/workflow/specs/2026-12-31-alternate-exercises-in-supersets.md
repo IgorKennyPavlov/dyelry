@@ -2,7 +2,7 @@
 
 ## Prepare one round
 
-Open [Add superset](../../../src/app/workouts/sequences/superset-editor.tsx) beside Add exercise in a Template. Start with two rows and two rounds. Require at least two rows and one whole round. A row names a Movement and can include one or more stages. Choose the performed side during recording.
+Open [Add superset](../../../src/app/workouts/sequences/superset-editor-screen.tsx) beside Add exercise in a Template. Start with two rows and two rounds. Require at least two rows and one whole round. A row names a Movement and can include one or more stages. Choose the performed side during recording.
 
 [Movement autocomplete](../../../src/app/use-movement-names.ts) offers saved names and names from Sessions, Templates and Programs. A weight button beside each ordinary name opens targets for that position. Its accessible name includes the position and Movement. Entering a name enables the button. Saved targets appear underneath. A nested drop set shows the number of stages and expands to individual weight buttons.
 

@@ -1,6 +1,6 @@
 # Configure bodyweight exercises
 
-The shared [Exercise Data editor](../../../src/app/exercise-data-editor/exercise-data-editor.tsx) shows a Bodyweight exercise checkbox. New exercises start unchecked. Enabling reveals the percentage used and defaults to 100%. A saved numeric rate enables the checkbox. New percentages must be greater than zero and at most 100. Draft toggles preserve the entered rate. Editing a rate recalculates reports without modifying the measurements.
+The shared [Exercise Data editor](../../../src/app/exercise-data-editor/exercise-data-editor-screen.tsx) shows a Bodyweight exercise checkbox. New exercises start unchecked. Enabling reveals the percentage used and defaults to 100%. A saved numeric rate enables the checkbox. New percentages must be greater than zero and at most 100. Draft toggles preserve the entered rate. Editing a rate recalculates reports without modifying the measurements.
 
 ## Turning off bodyweight tracking
 

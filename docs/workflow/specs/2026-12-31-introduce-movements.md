@@ -10,7 +10,7 @@ The [name rules](../../../src/shared/movements.ts) trim typed names, reject empt
 
 [Library > Movements](../../../src/app/library/exercises/exercise-data.tsx) and [autocomplete](../../../src/app/use-movement-names.ts) combine independent saves with references in all workouts, including untaken Program steps. An exact name appears once. A reference alone disappears when its last occurrence goes away.
 
-[Create movement](../../../src/app/library/exercises/create-movement-screen.tsx) can save just the name. A duplicate opens the existing definition. Typing the same name in a workout adds a fresh occurrence. All configuration shortcuts open the [Movement editor](../../../src/app/exercise-data-editor/exercise-data-editor.tsx).
+[Create movement](../../../src/app/library/exercises/create-movement-screen.tsx) can save just the name. A duplicate opens the existing definition. Typing the same name in a workout adds a fresh occurrence. All configuration shortcuts open the [Movement editor](../../../src/app/exercise-data-editor/exercise-data-editor-screen.tsx).
 
 A name-only entry in Exercise Data uses `{ "nameOnly": true }`. It keeps ordinary recording defaults and contributes no muscle assignments. Saving the defaults explicitly counts as a configuration. Both independent saves survive deletion of their last reference and travel in the Exercise Data collection.
 

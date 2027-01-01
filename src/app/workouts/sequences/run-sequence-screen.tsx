@@ -16,7 +16,7 @@ import { useSessionsStore } from '@/store/sessions-store'
 
 type TParams = { sessionID: string; sequenceID: string }
 
-export const RunSequence = ({ route }: StaticScreenProps<TParams>) => {
+export const RunSequenceScreen = ({ route }: StaticScreenProps<TParams>) => {
   const { sessionID, sequenceID } = route.params
   const { t } = useTranslation()
   const navigation = useSessionNavigation()

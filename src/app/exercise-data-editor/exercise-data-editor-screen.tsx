@@ -35,7 +35,7 @@ import { useSessionsStore } from '@/store/sessions-store'
 import { useTemplatesStore } from '@/store/templates-store'
 
 type TExerciseDataParams = { exerciseTitle: string; library?: boolean; destination?: string; preferred?: string }
-export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataParams>) => {
+export const ExerciseDataEditorScreen = ({ route }: StaticScreenProps<TExerciseDataParams>) => {
   const { destination, preferred, library } = route.params
   const exerciseTitle = useMovementTitle(route.params.exerciseTitle)
   const navigation = useNavigation<NativeStackNavigationProp<StaticParamList<typeof ExercisesStack>>>()

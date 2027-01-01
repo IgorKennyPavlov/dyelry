@@ -6,7 +6,7 @@ React `19.3.0` satisfies the peer ranges declared by React Form and React Store.
 
 ## Form behavior
 
-The editors initialize and save through their existing defaults, validation, and store actions. The upgrade required no app source changes. React Form refreshes field bindings when a field name changes, and form-core preserves sibling fields whose names share a prefix during deletion. Form-core now gives explicit field-level defaults precedence during resets. DYELry's editors supply their defaults at the form level, including the indexed Exercise Data rows. [React adapter changelog](https://github.com/TanStack/form/blob/main/packages/react-form/CHANGELOG.md) [Form-core changelog](https://github.com/TanStack/form/blob/main/packages/form-core/CHANGELOG.md) [Exercise Data editor](../../../src/app/exercise-data-editor/exercise-data-editor.tsx)
+The editors initialize and save through their existing defaults, validation, and store actions. The upgrade required no app source changes. React Form refreshes field bindings when a field name changes, and form-core preserves sibling fields whose names share a prefix during deletion. Form-core now gives explicit field-level defaults precedence during resets. DYELry's editors supply their defaults at the form level, including the indexed Exercise Data rows. [React adapter changelog](https://github.com/TanStack/form/blob/main/packages/react-form/CHANGELOG.md) [Form-core changelog](https://github.com/TanStack/form/blob/main/packages/form-core/CHANGELOG.md) [Exercise Data editor](../../../src/app/exercise-data-editor/exercise-data-editor-screen.tsx)
 
 ## Verification
 

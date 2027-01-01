@@ -20,7 +20,7 @@ import { useTemplatesStore } from '@/store/templates-store'
 
 type TParams = { sessionID: string; exerciseID: string }
 
-export const DropEditor = ({ route }: StaticScreenProps<TParams>) => {
+export const DropSetEditorScreen = ({ route }: StaticScreenProps<TParams>) => {
   const { sessionID, exerciseID } = route.params
   const { t } = useTranslation()
   useScreenTitle(t('drop.add'))

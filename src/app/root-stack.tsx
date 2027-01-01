@@ -2,14 +2,14 @@ import { createStaticNavigation } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import { useTranslation } from 'react-i18next'
 
-import { ExerciseDataEditor } from './exercise-data-editor/exercise-data-editor'
+import { ExerciseDataEditorScreen } from './exercise-data-editor/exercise-data-editor-screen'
 import { ExportScreen } from './impex/export-screen'
 import { ImportScreen } from './impex/import-screen'
-import { EditProgram } from './library/programs/edit-program'
-import { EditStep } from './library/programs/edit-step'
-import { ProgramPicker } from './library/programs/program-picker'
-import { ProgramPreview } from './library/programs/program-preview'
-import { ProgramSteps } from './library/programs/program-steps'
+import { ProgramEditorScreen } from './library/programs/program-editor-screen'
+import { ProgramPickerScreen } from './library/programs/program-picker-screen'
+import { ProgramPreviewScreen } from './library/programs/program-preview-screen'
+import { ProgramStepEditorScreen } from './library/programs/program-step-editor-screen'
+import { ProgramStepsScreen } from './library/programs/program-steps-screen'
 import { ProfilePickerScreen } from './profiles/profile-picker-screen'
 import { ManageDataScreen } from './settings/manage-data-screen'
 import { SettingsScreen } from './settings/settings-screen'
@@ -27,12 +27,12 @@ export const RootStack = createNativeStackNavigator({
     Training: { if: useHasProfile, screen: TrainingTabs, options: { headerShown: false } },
     Settings: SettingsScreen,
     Export: { if: useHasProfile, screen: ExportScreen },
-    ProgramPicker: { if: useHasProfile, screen: ProgramPicker },
-    ProgramSteps: { if: useHasProfile, screen: ProgramSteps },
-    ProgramPreview: { if: useHasProfile, screen: ProgramPreview },
-    EditProgram: { if: useHasProfile, screen: EditProgram },
-    EditStep: { if: useHasProfile, screen: EditStep },
-    ProgramMovement: { if: useHasProfile, screen: ExerciseDataEditor },
+    ProgramPicker: { if: useHasProfile, screen: ProgramPickerScreen },
+    ProgramSteps: { if: useHasProfile, screen: ProgramStepsScreen },
+    ProgramPreview: { if: useHasProfile, screen: ProgramPreviewScreen },
+    EditProgram: { if: useHasProfile, screen: ProgramEditorScreen },
+    EditStep: { if: useHasProfile, screen: ProgramStepEditorScreen },
+    ProgramMovement: { if: useHasProfile, screen: ExerciseDataEditorScreen },
     Import: { if: useHasProfile, screen: ImportScreen },
     ManageData: { if: useHasProfile, screen: ManageDataScreen },
   },

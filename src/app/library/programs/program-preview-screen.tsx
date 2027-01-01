@@ -17,7 +17,7 @@ import { takeStep } from '@/store/program-actions'
 import { useProgramsStore } from '@/store/programs-store'
 import { getActiveProfileId, useUsersStore } from '@/store/users-store'
 
-export const ProgramPreview = ({ route }: StaticScreenProps<TStepParams>) => {
+export const ProgramPreviewScreen = ({ route }: StaticScreenProps<TStepParams>) => {
   const { t } = useTranslation()
   const root = useRootNavigation()
   const p = useProgram(route.params)

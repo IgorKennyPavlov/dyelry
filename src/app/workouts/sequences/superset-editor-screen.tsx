@@ -29,7 +29,7 @@ type TParams = { sessionID: string }
 
 const blank = (drop = false): TRoundDraft => ({ title: '', targets: drop ? [{}, {}, {}] : [{}] })
 
-export const SupersetEditor = ({ route }: StaticScreenProps<TParams>) => {
+export const SupersetEditorScreen = ({ route }: StaticScreenProps<TParams>) => {
   const { sessionID } = route.params
   const { t } = useTranslation()
   useScreenTitle(t('superset.add'))

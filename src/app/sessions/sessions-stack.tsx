@@ -4,7 +4,7 @@ import { SessionsScreen } from './sessions-screen'
 import { SetTimerScreen } from './set-timer/set-timer-screen'
 
 import { nestedStackScreenOptions } from '@/app/components/nested-stack-header'
-import { RunSequence } from '@/app/workouts/sequences/run-sequence'
+import { RunSequenceScreen } from '@/app/workouts/sequences/run-sequence-screen'
 import { WorkoutBrowseProvider } from '@/app/workouts/workout-browse-provider'
 import { workoutScreens } from '@/app/workouts/workout-screens'
 
@@ -14,7 +14,7 @@ export const SessionsStack = createNativeStackNavigator({
   screens: {
     SessionsHome: { screen: SessionsScreen, options: { headerShown: false } },
     ...workoutScreens,
-    RunSequence: { screen: RunSequence, options: { headerShown: false } },
+    RunSequence: { screen: RunSequenceScreen, options: { headerShown: false } },
     SetTimer: { screen: SetTimerScreen, options: { headerShown: false } },
   },
 })

@@ -130,7 +130,7 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
             rounded
             onPress={() => {
               menu(false)
-              workoutNav.push('DropEditor', { sessionID, exerciseID })
+              workoutNav.push('EditDropSet', { sessionID, exerciseID })
             }}
           />
         </DetailsSheet>

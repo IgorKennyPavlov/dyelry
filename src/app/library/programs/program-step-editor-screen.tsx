@@ -21,7 +21,7 @@ import { programsSchema, programTitles, type TStep } from '@/shared/programs/pro
 import { useExerciseDataStore } from '@/store/exercise-data-store'
 import { useProgramsStore } from '@/store/programs-store'
 
-export const EditStep = ({ route }: StaticScreenProps<TStepParams>) => {
+export const ProgramStepEditorScreen = ({ route }: StaticScreenProps<TStepParams>) => {
   const { t } = useTranslation()
   const root = useRootNavigation()
   const p = useProgram(route.params)

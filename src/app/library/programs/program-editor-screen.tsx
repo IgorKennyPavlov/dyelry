@@ -12,7 +12,7 @@ import { useEditorDraft } from '@/shared/hooks/use-editor-draft'
 import { storedProgram } from '@/shared/programs/program'
 import { useProgramsStore } from '@/store/programs-store'
 
-export const EditProgram = ({ route }: StaticScreenProps<TProgramParams>) => {
+export const ProgramEditorScreen = ({ route }: StaticScreenProps<TProgramParams>) => {
   const { t } = useTranslation()
   const p = useProgram(route.params)
   const root = useRootNavigation()

@@ -24,7 +24,7 @@ type TParams = { sessionID: string; sequenceID?: string }
 
 const modes = ['order', 'results', 'groups'] as const
 
-export const SequenceEditor = ({ route }: StaticScreenProps<TParams>) => {
+export const SequenceEditorScreen = ({ route }: StaticScreenProps<TParams>) => {
   const { sessionID, sequenceID } = route.params
   const { templates, editSession } = useTemplatesStore()
   const workout = templates.find((item) => item.id === sessionID)
