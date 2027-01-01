@@ -10,11 +10,11 @@ During that cycle I was happy to let my squat drop from 140 kg for five, provide
 
 - Open Progress on Overview. Keep Muscles, Exercises, their detail screens and the seven-day weekly target map available.
 - Keep the first screen simple. Give one short answer about the work the lifter cares about and let the existing reports explain the details. Counting wins and losses across unrelated lifts can bury a year of successful focused training under "Mixed".
-- A focus can be as broad as biceps or pecs. A lifter can also be experimenting with a Movement across rep ranges. In both cases the lifter may have no number in mind at the start. Use intent to choose what to examine. The same recorded work deserves the same credit however ambitious the target.
-- A lifter can judge a muscle cycle by a combination of appearance, performance under load and how much training they can handle. Body measurements are optional. Show what the log can support and leave appearance and recovery to the lifter. [How to summarize that evidence](questions.md#what-should-the-headline-say) is open.
-- A maintenance goal asks whether the lifter can still meet the minimum at the end of the cycle. Earlier checks help the lifter adjust while there is time. A missing final check leaves the outcome unknown.
+- How much a Movement matters depends on the lifter's intention. A pull-up can matter greatly in one cycle and little in the next. Explore [an overview that works without goals](questions.md#can-overview-work-without-saved-goals). The same recorded work deserves the same credit however ambitious the target.
+- Show what the log can support about performance under load and repeated work. Leave appearance and recovery to the lifter. Photos, measurements and physique tracking are outside this story. [How to summarize the evidence](questions.md#what-should-the-headline-say) is open.
+- If maintenance goals are included, the end of the cycle is when the lifter wants to demonstrate the minimum. Earlier checks help the lifter adjust while there is time. A missing final check leaves the outcome unknown.
 - Use recorded results under comparable conditions. Load, reps, hold duration, rest and effort can change the interpretation. A gap in training tells us how long it has been since the last observation. It cannot tell us how much performance changed.
-- Award 10 XP once per training day, including days recorded before this feature shipped. Compute levels from cumulative XP. Each successive level costs more XP. Celebrate achievements without paying XP for declaring or reaching an easier or harder goal. Rest weeks and deloads carry no penalty. Trust the log.
+- Credit attendance once per training day, including days recorded before this feature shipped. The [amount and possible volume and tension credits](questions.md#how-should-work-earn-xp) are open. Compute progressively more expensive levels from cumulative XP. Celebrate achievements without paying XP for choosing or meeting a target. Rest weeks and deloads carry no penalty. Trust the log.
 
 This covers spontaneous Sessions and work taken from Templates and Programs. A [Program step](../../specs/2026-12-28-share-training-programs.md#what-a-session-keeps) marked Taken only creates a Session. A missed prescription says little about progress. Leave compliance scoring and inferred physiological ratings out.
 
@@ -22,6 +22,9 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 
 | Earlier sessions | Recent sessions | What I expect to learn |
 | --- | --- | --- |
+| No goal entered | Same reps, load and reported effort with a minute less total rest | See the comparison without planning a cycle. |
+| Three sets of eight | Two sets of eight at the same weight and rest per break | The ratios rose because one set disappeared. Show the reduction in work. |
+| Barbell curls, hammer curls and pull-ups | Heavier barbell curls, steady hammer curls, fewer pull-ups | Show the changes by Movement. Avoid a verdict on biceps or a score based on muscle shares. |
 | Biceps are the focus | More curl reps at the same load, rest and effort. A squat personal best too. | Show the curl result and leave room for the squat surprise. Neither result measures arm size. |
 | Curls, 3 x 8 at 30 kg | 4 x 8 at 32.5 kg under the same conditions in each of the last three Sessions | Show the heavier load and extra set together. Say how often the lifter repeated them. |
 | Same starting curls | Same recent work, but rests grew from two minutes to three | Mention the longer rests alongside the extra work. |
@@ -39,6 +42,6 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | Squats last recorded 42 days ago | No new squat result | Last recorded 42 days ago. Current ability is unknown. |
 | Target is 3 x 6 at 100 kg with shorter rests | 3 x 5 at 100 kg with shorter rests | Fewer reps make this a different test. Keep the last comparable result. |
 | No history for this movement | First recorded sets | New baseline, no percentage change |
-| Two Sessions on the same day | More sets later that day | 10 attendance XP for that day in total |
+| Two Sessions on the same day | More sets later that day | One attendance award. Count each eligible set once if work earns XP. |
 
-[Decisions to discuss](questions.md) · [Implementation plan](plan/implementation.md) · [Original gamification idea](https://github.com/IgorKennyPavlov/dyelry/issues/6) · [Sharing](../2027-01-01-share-progress-reports/README.md)
+[Decisions to discuss](questions.md) · [Research and worked comparisons](plan/evidence.md) · [Implementation plan](plan/implementation.md) · [Original gamification idea](https://github.com/IgorKennyPavlov/dyelry/issues/6) · [Sharing](../2027-01-01-share-progress-reports/README.md)

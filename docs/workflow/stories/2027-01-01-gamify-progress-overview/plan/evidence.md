@@ -1,0 +1,41 @@
+# What can a workout log tell us about progress?
+
+The strongest use of this log is a comparison with the same lifter doing the same Movement. The studies below distinguish training performed, the immediate response to it and changes in performance over time. I found no validated coefficient that combines all three into a goal-independent rating across arbitrary workouts. This is a targeted literature review. The proposed app rules and XP weights are design choices.
+
+## Two ways to use the rest timer
+
+**Exercise density.** [Marston et al.](https://www.nature.com/articles/s41598-017-05953-2) divided volume load (the sum of load times completed reps) by the sum of inter-set rest in seconds. They also tested a version based on mechanical work, which requires displacement data. In 20 participants performing two different protocols, the density measures were moderately associated with the acute change in blood lactate. That study did not test whether a change in density predicts long-term progress.
+
+**Training efficiency.** [Weakley et al.](https://link.springer.com/article/10.1007/s00421-017-3680-3) divided volume load by elapsed training minutes. They studied traditional sets, supersets and tri-sets with matched volume in 14 male rugby players. This answers how much lifting fit into the time available. Changing the arrangement alone can change the answer.
+
+### Bench example
+
+Apply the two session measures to one uninterrupted exercise as a design experiment. Use 100 kg, eight reps per set, 30 seconds per set and the same reported effort. Count only the gaps between sets. Elapsed time runs from the first start to the final stop.
+
+| Sets | Each rest | Volume load | Total rest | Elapsed | Density per rest second | Volume load per minute |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | 150 s | 2,400 kg | 300 s | 6:30 | 8.00 | 369.2 |
+| 3 | 120 s | 2,400 kg | 240 s | 5:30 | 10.00 | 436.4 |
+| 2 | 150 s | 1,600 kg | 150 s | 3:30 | 10.67 | 457.1 |
+
+The middle row saves a minute. Rest falls 20%, density rises 25% and throughput rises 18.2%. All three describe the same change. The last row wins both ratios despite a third less lifting. The useful headline is "Same 3 x 8 at 100 kg, one minute less rest." A shorter rest prescription alone establishes nothing about actual strength gains. [Review of randomized trials on rest intervals](https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2026.2032957/full)
+
+## What else fits our data?
+
+- **Repeated sets.** [Ribeiro et al.](https://johk.pl/wp-content/uploads/2023/03/10.2478_hukin-2014-0071.pdf) tested bench press and arm curls before and after 16 weeks. They used four sets to voluntary exhaustion at 80% of current 1RM with two-minute rests. They tracked total reps and the percentage drop in load times reps from set one to set four. With constant load, 8/7/6/4 gives a 50% drop. At 8/8/7/6 it is 25%. Deliberately stopping at four sets of five also gives a zero drop. For ordinary logs, show the actual rep sequence and total. Reserve fatigue claims for a standardized test.
+- **Strength.** A [meta-regression of 7,289 people](https://link.springer.com/article/10.1007/s40279-023-01937-7) found variation across lifters and exercises in reps to failure at a percentage of maximum. [Reynolds et al.](https://pubmed.ncbi.nlm.nih.gov/16937972/) tested repetition maxima on bench and leg press. An ordinary set of eight can end well before a maximum. Start with observed best loads for comparable reps, effort and side. Keep singles and sets of twenty distinct.
+- **Real app data.** A [StrengthLog study of 31,321 lift-specific breaks](https://journals.sagepub.com/doi/10.1177/17479541261519336) used estimated one-rep maxima from working sets of 1-10 reps on four lifts. The researchers excluded special sets and acknowledged that choosing easier work after a break could resemble strength loss. A [review of direct 1RM tests](https://link.springer.com/article/10.1186/s40798-020-00260-z) also found test-to-test variation. Show a best immediately and distinguish it from repeated performances. No universal change threshold follows from these studies.
+- **Muscles.** In [67 studies analyzed by Pelland et al.](https://pubmed.ncbi.nlm.nih.gov/41343037/), counting indirect sets as half a set fit the group-level dose-response data better than counting them fully or ignoring them. This concerns training exposure. It cannot assign half a pull-up performance change to the biceps, validate a personal muscle percentage or measure growth.
+- **Tension.** [Tran and Docherty](https://jssm.org/volume05/iss4/cap/jssm-05-707.pdf) varied volume load and time under tension in elbow flexion protocols with ten trained men. Both affected acute fatigue. The study supplies no exchange rate between kilograms and seconds. DYELry estimates tension from the timer and a configurable percentage. Raw set duration can include setup. A slower set alone is ambiguous.
+
+## What would require more input?
+
+**Effort.** [Research on estimating remaining reps](https://pubmed.ncbi.nlm.nih.gov/34542869/) found substantial variation in prediction accuracy. DYELry's [Effort](../../../specs/2026-12-31-explain-set-effort.md) defaults to Ok. Hard spans several possible reserves. Failed includes a form breakdown. Keep the label as context. Avoid converting it into an exact number of extra reps. Session RPE times minutes requires a separate whole-session rating, as in [Weakley et al.](https://link.springer.com/article/10.1007/s00421-017-3680-3).
+
+**Critical load.** This is an interesting exercise-specific estimate of sustainable load. [A leg press study](https://pubmed.ncbi.nlm.nih.gov/26868642/) used several exhaustive bouts at different loads. [A deadlift study](https://pubmed.ncbi.nlm.nih.gov/32796415/) used four loads on separate visits. Normal programming, warm-ups and submaximal sets do not supply that protocol.
+
+## First experiment
+
+Compare like-for-like work without requiring a goal. Use the [recorded sets](../../../../../src/shared/types.ts), [effective load](../../../../../src/shared/body-load.ts) and [actual timestamps](../../../../../src/shared/helpers.ts). Match set count and reps when comparing rest. Exclude missing or nonpositive rest, interleaved work and sequence transitions from that calculation. For holds, compare time at comparable load. A fixed template can hide additional ability. Say "same recorded work" when capacity is unknown.
+
+Use [XP](../questions.md#how-should-work-earn-xp) for accumulated activity. A day of twenty-rep squats can earn more activity credit than a day with a new best single. Keep both achievements visible on their own terms.

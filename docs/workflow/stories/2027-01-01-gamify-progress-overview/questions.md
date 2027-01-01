@@ -1,35 +1,35 @@
 # Overview decisions
 
-These proposals are open. See the [plan](plan/implementation.md) for the agreed attendance and level rules.
+These proposals are open. See the [research](plan/evidence.md) and [implementation plan](plan/implementation.md).
 
-## How should a lifter describe a cycle?
+## Can Overview work without saved goals?
 
-Try letting the lifter choose a muscle or Movement and a start date. "Bring up my biceps" or "Try squats from sets of twenty down to singles" should be enough to begin. Allow a change of focus without rewriting the previous cycle. With no focus selected, try showing one recent highlight.
+Try opening straight into the most recent comparable performances. Let the lifter narrow the report to a muscle or Movement when they care about it. Changing the selection changes which results appear. Avoid asking the lifter to define success in advance or assigning one score to a whole muscle.
 
-Try the same idea retrospectively. Pick a past date range and a focus to review the work already logged. For example, open the squat history from a later record to see the earlier block of twenty-rep sets. Leave the original Sessions and earned XP untouched.
+Would the existing date selector cover a cycle review? Try selecting a past date range and a Movement to see the work already logged. Leave Sessions and earned XP untouched.
 
-Keep numerical goals optional. When the lifter knows the target or has a minimum to keep, choose a measure, a limit such as "at least" or "at most", and comparable conditions. An earlier workout can supply those conditions.
-
-For example, aim for both rests between three sets of six at 100 kg on bench to be at most 2:00, at Hard or easier. If the longer rest fell from 2:30 to 2:10, show "Bench - 20 seconds less rest. 10 seconds to go." For maintenance, show "Squat - minimum met 6 days ago." Keep the two results separate.
+Keep saved cycles, improvement targets and maintenance checks as a possible extension. For example, an earlier workout could supply conditions for a target of two rests of at most 2:00 between three sets of six at 100 kg. Existing weekly muscle targets stay available.
 
 ## What should the headline say?
 
-Try answering "What have I started doing regularly?" Compare one relevant Movement early in the cycle with recent work. Call out a first achievement immediately. When the lifter repeats it, say how often. If it took longer rests or more effort, say so in the same breath. If the evidence is sparse, show the latest result and what is missing.
+Try answering "What have I started doing regularly?" Compare similar efforts on the same Movement. Call out a first achievement immediately. When the lifter repeats it, say how often. If it took longer rests or more effort, say so in the same breath. If the evidence is sparse, show the latest result and what is missing.
 
-Should the lifter pick a representative Movement for a muscle, or should Overview suggest the one with the most comparable history? Try a suggestion the lifter can change. The biggest improvement may be an outlier. The examples use three Sessions to explore repeatability. The comparison window is still open.
+Try ordering comparable results by recency. The biggest improvement may be an outlier. When Movements disagree, name each one. How many recent Sessions make the answer useful without hiding an earlier decline? The examples use three to explore repeatability.
 
 ## Which unexpected wins deserve a line?
 
 Try one extra line for a new heaviest completed lift outside the focus. Compare with the profile's earlier records, even those outside the selected period. A first observation supplies a baseline. A later record can prompt a look back at earlier training without assigning credit to a particular cycle.
 
-## Which result counts as the final check?
+## If we keep maintenance, which result counts as the final check?
 
 Try showing the last confirmation date throughout the cycle. At the end, suggest a qualifying result from the final week and let the lifter confirm it or choose the actual test. Only count a result below the minimum as a missed check when the lifter identifies it as a test. Leave light days alone. Would a dated result suffice between checks, or is a periodic reminder useful?
 
+## How should work earn XP?
+
+Compare the earlier 10 XP per training day with a trial that gives one XP per kilogram per completed rep, 10 XP per estimated second under tension and 10,000 XP once per training day. These rates are game design choices. A day with 5,000 kg of volume load and 300 seconds of tension earns 18,000 XP. One set can contribute both volume and time. A timed hold contributes time alone.
+
+The tradeoff shows up in a squat cycle. Three sets of twenty at 60 kg with 180 seconds under tension earn 15,400 XP. Three singles at 160 kg with 18 seconds earn 10,660 XP, even on a record day. Is that the balance we want? If historical rates change, should XP follow corrected report totals? Try recalculating from current settings and the log so backup and restore stay deterministic.
+
 ## How quickly should levels get more expensive?
 
-Try starting at level 1 with 0 XP. Charge 50 XP for level 2, then add 10 XP to the price of each subsequent level. The cumulative thresholds would be 50, 110, 180 and 260 XP. At 150 XP the lifter is level 3 with 40 of the next 70 XP earned.
-
-## Is attendance enough for the first release?
-
-Try the agreed 10 XP per training day alone. The same pull-ups could count differently under a weekly focus bonus just because the lifter selected biceps. Keep milestones visible in the result itself. Any future bonus should be explainable from the recorded work without knowing the target.
+Tune costs after choosing the XP unit. For the workload trial, start at level 1, charge 50,000 XP for level 2 and add 10,000 to each subsequent price. At 18,000 XP per training day, levels 2, 3 and 4 arrive on days 3, 7 and 10. Keep the 50 XP starting price and 10 XP increments as the attendance-only comparison.
