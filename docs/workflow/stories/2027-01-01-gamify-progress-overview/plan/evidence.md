@@ -81,7 +81,19 @@ For a synthetic 100 kg set of eight lasting 40 seconds at 75% tension, the full 
 
 The XP split uses relative shares. If this is the only muscle assigned, it gets the full set's XP. At coefficient 1 that is 800 volume XP and 300 tension XP. If this is the only work that day, the match brings it to 2,200 XP. Test [the allocation](implementation.md#workload-and-xp-maps) with several contributing muscles too.
 
-An isolated Bun trial compared a descending-load scan with checking every pair for dominance. Include ties, a heavier set with more reps, a lighter set with more reps and a missed single. Deleting a leading set must reveal previously beaten results. Check the [Hall rules](comparisons.md#hall-of-fame-trial) independently of timer-based records. A longer timer can win exposure even when another set moved more weight for more reps.
+An isolated Bun trial compared a descending-load scan with checking every pair for dominance. The resulting lists included many intermediate combinations. The [Hall](comparisons.md#hall-of-fame) keeps three set records so a lifter can see the extremes at a glance. A longer timer can win exposure even when another set moved more weight for more reps.
+
+### Calf balance check
+
+How often a muscle leads the monthly XP map depends on the other exercises and training frequency. Check a different question for balance. Group all sets of one Movement by training date, compare median base XP per active date, then compare contributions on dates when both Movements were trained. Count both legs as logged. Compare standing and machine raises separately. Report sample sizes. Recompute the full daily match once for each candidate and check that allocated XP reconciles. A small sample from one lifter can inform game balance without establishing a universal conversion.
+
+A synthetic calf-only Movement at 100 kg x 20 with 30 tension seconds earns 1,300 base XP at 0.5, 700 at 0.2 or 600 at 0.15. All three include the same 300 tension XP. Changing the coefficient also affects compound lifts in proportion to their calf assignment.
+
+### Exercise record checks
+
+Compare [the Exercise candidates](comparisons.md#exercise-record-trial) on synthetic work. At 50 kg, sets of 10, 5, 10 and 8 reps total 1,650 kg. The best three consecutive sets give 1,250 kg. Picking the three largest would incorrectly skip the second set and give 1,400 kg.
+
+A 600 kg block in two minutes beats a 2,400 kg block in ten minutes on kg per minute. A ten-minute volume record rewards the latter. Count only whole sets that fit. An isolated Bun trial checked the moving window against an independent scan of possible start positions. Test an exact boundary, a one-millisecond overrun, a later winning start, a single set and a set longer than the window. Keep the ten-minute interval a game design proposal.
 
 ## Medal corrections
 

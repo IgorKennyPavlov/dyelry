@@ -2,9 +2,17 @@
 
 ## What should the map show?
 
-Try [four workload maps](plan/implementation.md#workload-and-xp-maps) in Muscles for every period. Can we retire target colors on the figure and leave seven-day comparisons in the rows? For Overview with Gamification off, try Tension. With it on, show earned XP and offer Refresh before the first result.
+Try [four workload maps](plan/implementation.md#workload-and-xp-maps) in Muscles for every period. For Overview with Gamification off, try Tension. With it on, show earned XP and offer Refresh before the first result.
 
-Does the proposed XP split make sense? Divide each set across positive assignments, applying the muscle coefficients only to volume. Give each contribution its share of the daily match. Preserve unassigned XP. Keep the calf volume coefficient at 0.5 for playtesting.
+Does the proposed XP split make sense? Divide each set across positive assignments, applying the muscle coefficients only to volume. Give each contribution its share of the daily match. Preserve unassigned XP.
+
+## Should we retire weekly targets?
+
+Propose removing weekly muscle ranges, their editor and status labels. Keep the seven-day report and weekly averages. A lifter who never trains against weekly thresholds still gets the full workload map. This [also affects profile preferences and backup](plan/implementation.md#weekly-target-retirement-proposal). Workout prescriptions and timer cues are separate.
+
+## How much XP should calves earn?
+
+Try 0.15 for the calf share of volume, with 0.2 and the original 0.5 as comparisons. Keep full tension credit. Compare [XP by Movement and day](plan/evidence.md#calf-balance-check) before the daily match. Where should a typical day of calf raises sit relative to squats and deadlifts?
 
 ## What should the headline say?
 
@@ -12,8 +20,10 @@ Use the selected period for the headline just as for the map. Try [comparing vis
 
 If the period contains only one visit, show the result on its own or label a comparison with the previous period explicitly? The first option keeps the default report and its export inside the selection.
 
-## Which records belong in the Hall of Fame?
+## Which Exercise records should we add?
 
-Try [unbeaten sets](plan/comparisons.md#hall-of-fame-trial) for every Movement, including actual singles, plus maximum single-set volume and load exposure. Should we feature exposure for rep sets as well as holds? A long pause during a set can win the kg·s record. Show the timer and effort beside the result.
+Try [most total volume, best three consecutive sets and best ten minutes](plan/comparisons.md#exercise-record-trial). Keep total load exposure for holds and show it in the details for rep work. Does this capture the difference between doing more, repeating hard sets and getting work done quickly?
 
-Try All time for standing records and "Records set in this period" for a date range. Should a first observation be labeled as a baseline until it is beaten? Keep ordinary period bests in the reports.
+## Which dates should the Hall show?
+
+Try All time for standing records and "Records set in this period" for a date range. Label a first observation as a baseline. Keep ordinary period bests in the reports.

@@ -10,21 +10,33 @@ Use the recorded results to describe what changed. Follow the medal rules below.
 - For bodyweight Movements, use the configured fraction of body weight plus added load or minus assistance. A rise in body weight alone can raise the effective load moved for the same reps. No separate change in added load or assistance is required.
 - Use the full log for lifetime records and training XP. Keep a dated all-time best even when the corresponding medal expires. Overview reads current training results independently of earned XP.
 
-## Hall of Fame trial
+## Hall of Fame
 
-Give every Movement a record list. Group by side, tracking mode and loading method using the [same inputs](#evidence). Keep the actual set, date, effort and link to the Session. Recompute from current history when opened, independently of Refresh. A record carries no extra XP and has no expiry.
+Give the Hall its own screen beside Medals. Group by Movement, side, tracking mode and loading method using the [same inputs](#evidence). Read current history independently of XP and medal refresh. Records carry no extra XP and never expire.
 
-**Which sets still stand?** For reps, keep each pair of effective load and completed reps for which no other set matched or exceeded both and surpassed at least one. For holds, use load and measured seconds together. Sort by descending load and then descending reps or seconds. Keep a row only if it exceeds the best count or duration already seen. Group identical performances, with the first date and repeat count. Keep the supporting sets available.
+Keep at most three set records per comparable group. Each record opens the source set with its date, effort and previous best when available. Keep ties accessible without listing every load and rep combination. One set can hold several records.
 
-For example, 115 kg x 1, 110 kg x 6 and 95 kg x 10 all stand. A set of 105 kg x 5 drops out because 110 kg x 6 beats it both ways. A new 110 kg x 7 replaces the six without touching the single or the ten. Show a best recorded single only for an actual set of one. If a heavier double beats that single, keep the single in the detail and show the double as the heaviest completed lift. Do not estimate a one-rep maximum.
+| Record | Calculation |
+| --- | --- |
+| Heaviest recorded single | Greatest effective load for exactly one completed rep. Omit when there is no single. Do not estimate a maximum from a multi-rep set. |
+| Most volume in one set | Effective kg times completed reps. Rep work only. |
+| Most [load exposure](../../../../../src/app/progress/report/workload.ts) in one set | Effective kg times measured seconds times the configured tension fraction. Use this for rep work and timed holds. Show the timer and estimated tension alongside the result. |
 
-**Which sets stand out for other reasons?** Evaluate these independently across all eligible sets before filtering the list. A set can win several distinctions. Show it once with every reason. Keep co-holders accessible.
+Use full Movement load before muscle shares or XP multipliers. Compare exposure before rounding. A long pause can raise the estimate. Show the evidence without assuming continuous effort or automatically correcting the time. Include completed reps marked Failed. A missed attempt with zero completed reps earns no Hall record, even when measured tension earns XP. A timed hold uses duration regardless of the rep field. Missing timing affects only timing-dependent records. Keep the existing [medal comparisons](#single-set-records) separate.
 
-- Most volume in one set equals effective kg times completed reps. This applies only to rep work.
-- Most [load exposure](../../../../../src/app/progress/report/workload.ts) in one set equals effective kg times measured set seconds times the configured tension fraction. Use the full Movement load before any muscle attribution or XP multipliers. Keep full precision until display. Show the timer and estimated tension seconds, especially for rep sets with pauses. Trial this for both modes. A recorded exposure cannot establish continuous effort.
-- Include completed work marked Failed. Exclude missed attempts with zero reps from the Hall, including its exposure record. Keep their ordinary tension and eligible XP. A hold uses time even if its stored rep count is zero. Missing timing disqualifies only measures that require it.
+Try [All time and selected dates](../questions.md#which-dates-should-the-hall-show). For All time, show the highest result for each category. For selected dates, show records established then. Compare each training day's best with all prior dates for that Movement, including earlier history outside the selection. Distinguish a first observation from a strict improvement. A tie keeps the original date. A later record can replace a standing one without rewriting a past achievement. Rebuild the chain after an edit or deletion.
 
-**When was the record set?** Try All time for today's standing records. For selected dates, try "Records set in this period". Evaluate each training date against its own earlier history, including dates before the period. Group same-day results before comparison. Show new unbeaten pairs, and strict increases in best single, volume or exposure. Count repeat performances on separate training dates. A tie adds a repeat. Label the first observed baseline separately. Later performances can replace a standing record while leaving its original achievement in that period. A correction to earlier evidence can change both views. Filtering to a Movement selects its records without changing their qualifying history.
+## Exercise record trial
+
+These [candidates](../questions.md#which-exercise-records-should-we-add) apply to one logged Exercise occurrence. Keep its set order, including warm-ups. Never combine separate entries just because the Movement matches. Keep the winning sets together with their actual rests and elapsed time. Try these three for rep work.
+
+- **Most volume** sums effective kg times completed reps for the whole Exercise. A missed attempt contributes zero. Require at least two completed sets and sufficient load and rep data for the total.
+- **Best three** takes the largest sum of volume across exactly three consecutive completed sets. Show the three actual results and elapsed time. Never select the best three from scattered positions.
+- **Best ten minutes** takes the most volume in two or more consecutive sets whose full timers fit within 600 seconds from first start to last stop. Include rests in the elapsed time. Try each possible starting set. Use actual timestamps, with no rounding, prorating or extrapolation. An exact ten minutes qualifies.
+
+Test ordinary uninterrupted Exercises first. Keep sides and modes separate. Never bridge a missing set, a missed attempt or a change of side for a consecutive record. Require valid, ordered times for the ten-minute test. Reject overlaps, interleaving and grouped sequences for this first timing trial. Missing times leave a known volume intact. Show whole-Exercise kg per minute as context when all timing is valid. Divide total volume by elapsed minutes including rests. A short entry can win on rate alone. See [trial checks](evidence.md#exercise-record-checks).
+
+For timed holds, try summing exposure across the Exercise. For rep work, try it as supporting detail. Sum each set's effective load times its own tension seconds. Multiplying total time by the heaviest load would credit the entire block at that weight.
 
 ## Rolling medals
 
@@ -40,7 +52,7 @@ A single moving filter on all evidence has a surprising result. Imagine five rep
 
 ## Single-set records
 
-For a medal, compare a set with earlier days in its own lookback. Use the [Hall trial](#hall-of-fame-trial) for lifetime records. Reject a medal if another set that day or earlier was at least as heavy for at least as many reps or seconds, with one measure strictly greater. For example, 105 kg for five after 110 kg for six cannot earn a new record just because an old five-rep set used 100 kg. Equal results on the same date count once.
+For a medal, compare a set with earlier days in its own lookback. Use the [Hall](#hall-of-fame) for lifetime records. Reject a medal if another set that day or earlier was at least as heavy for at least as many reps or seconds, with one measure strictly greater. For example, 105 kg for five after 110 kg for six cannot earn a new record just because an old five-rep set used 100 kg. Equal results on the same date count once.
 
 | Category | Qualification |
 | --- | --- |

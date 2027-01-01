@@ -6,9 +6,9 @@ I have been benching 100 kg for two months. My max weight hasn't moved. Last mon
 
 ## What belongs here
 
-Open Progress on Overview. Use one selected period for the map, headline and recent results. Show the dates of any comparison. Keep Muscles, Exercises, their details and weekly workload targets. Review [the map](questions.md#what-should-the-map-show) and [the headline](questions.md#what-should-the-headline-say) together.
+Open Progress on Overview. Use one selected period for the map, headline and recent results. Show the dates of any comparison. Keep Muscles, Exercises and their details. Review [the map](questions.md#what-should-the-map-show) and [the headline](questions.md#what-should-the-headline-say) together.
 
-I want to see where the work went. Try the same body map for Sets, Volume, Tension and Load exposure in Muscles in any period. Color by recorded work. Keep seven-day target status in the rows while we test the workload colors on the map.
+I want to see where the work went. Try the same body map for Sets, Volume, Tension and Load exposure in Muscles in any period. Color by recorded work. Consider [retiring weekly workload targets](questions.md#should-we-retire-weekly-targets). Keep the seven-day report and weekly averages either way.
 
 Use the recorded history without asking the lifter to define a goal. A filter can focus the report on one muscle or Movement. Keep saved goals, cycles, maintenance tests, reminders and physique tracking out of this release.
 
@@ -18,8 +18,9 @@ Compare like with like. Name the Movement, result and any change in conditions. 
 
 - Gamification starts off. The map, recent training results, comparisons and report sharing work either way.
 - When enabled, use the Overview map to show how earned XP is distributed across muscles for the selected dates. Show a level and XP bar, period XP and a link to a dedicated Medals screen. Keep lifetime progress independent of the date filter.
-- Give every Movement a place in a [Hall of Fame](plan/comparisons.md#hall-of-fame-trial). I want to see which sets still stand across different loads and rep counts, the most volume in one set and the most load sustained over time. Keep all records traceable to actual sets. Trial the [record rules and dates](questions.md#which-records-belong-in-the-hall-of-fame) separately from expiring medals.
-- Count [weighted volume and estimated tension](plan/implementation.md#credit-recorded-work) across recorded history. Credit whatever can be calculated from an incomplete set. Double the first 2,500 XP per local training day. A high-volume day can earn more than a record single. Keep the record visible. Rest weeks and deloads carry no penalty.
+- Open the [Hall of Fame](plan/comparisons.md#hall-of-fame) on its own screen alongside Medals. Give each Movement up to three set records. Show the heaviest recorded single, highest volume and highest load exposure. Tap a record to inspect the source set, date, effort and previous best. Leave intermediate weight and rep combinations in the training history.
+- Trial [Exercise records](plan/comparisons.md#exercise-record-trial) for whole performances. A lifetime best for three consecutive sets can come from a different workout than the most total volume.
+- Count [weighted volume and estimated tension](plan/implementation.md#credit-recorded-work) across recorded history. Credit whatever can be calculated from an incomplete set. Double the first 2,500 XP per local training day. Review [calf weighting](questions.md#how-much-xp-should-calves-earn) against whole exercises. A high-volume day can earn more than a record single. Keep the record visible. Rest weeks and deloads carry no penalty.
 - Start at level 1. [Level 2 costs 50,000 XP](plan/implementation.md#derive-the-level-from-lifetime-xp). Each subsequent level costs 2,500 XP more than the previous one. Carry over any extra XP.
 - Recognize [six medal categories](plan/implementation.md#4-refresh-xp-and-medals). One Refresh action and one interval cover XP and medals together. Default to Manual. Daily, Weekly and Monthly are optional. Show the last successful check date. A newly saved workout appears in reports immediately. Its XP, level and medals wait for the same manual or scheduled refresh. Keep Refresh available at any time.
 - [Medals](plan/comparisons.md#rolling-medals) recognize recent achievements and carry zero XP. Judge each performance against the previous 30 days at the time of the lift. A medal stays active for 30 days including the day it was earned. Expiry leaves lifetime XP, level and dated records intact.
@@ -54,9 +55,11 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | 1,500 base XP in the morning | 1,500 more that evening | Earn 5,500 XP that day, including one 2,500 XP match. |
 | A recorded set at 80 kg x 10 with a volume factor of 1 | Duration unavailable | Credit 800 base XP for volume. Leave tension unavailable. |
 | Level 1 before importing history | Refresh with 103,000 lifetime XP | Reach level 3 with 500 XP toward level 4. |
-| Seven-day targets change | Identical logged work | In the map trial only the target labels change. The workload colors stay the same. |
+| Same work logged | Seven days or a custom period selected | Show the workload map even when there are no weekly targets. |
 | A 110 kg set for six before the month | A monthly best of 105 kg for five | The monthly report keeps the lift. It did not break the earlier record. |
-| 110 kg for six and 95 kg for ten | 115 kg for one | In the Hall trial all three results still stand. I can open each original set. |
+| 110 kg for six and 95 kg for ten | 115 kg for one | Show the new single and the 950 kg volume record. Show the 110 kg set only if it wins exposure. |
+| A 100 kg single | A 105 kg single marked Failed | Tap the new single to see the date, effort, source set and previous 100 kg single. |
+| A slow triple | Six faster reps with the same load | The triple can retain the exposure record. The six can win volume. |
 | A past month selected | A new best today | Keep that month's map, headline and records set then unchanged. Refreshing medals still uses the refresh date. |
 | Gamification off | Open Progress | See recorded work and comparisons. Hide the Hall, XP, levels, medals and celebrations. |
 | Gamification on | Change dates | Update period XP. Leave the lifetime bar intact. Open the medal collection on its own screen. |
