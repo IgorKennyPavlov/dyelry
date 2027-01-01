@@ -19,13 +19,3 @@ Try one extra line for a new heaviest completed lift outside the focus. Compare 
 ## Which refresh interval should be the default?
 
 Try Manual initially. Daily, Weekly and Monthly would check on the first suitable visit in each new local calendar period after the first successful refresh.
-
-## How should work earn XP?
-
-The [capped volume bonus](plan/implementation.md#1-calculate-experience-from-the-active-profile) is the starting rule. Should doubling the first 2,500 points per day cover attendance on its own? Try it without a separate flat award.
-
-For missing data, try counting only the contributions we can calculate. A set with known load and reps but no duration can still earn volume XP. Is this enough for partial records?
-
-## How quickly should levels get more expensive?
-
-Start at level 1 and try 50,000 XP for level 2. Compare adding 2,500 to each subsequent price with adding 10,000. Check the time between levels for a returning lifter as well as a new one.

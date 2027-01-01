@@ -40,7 +40,7 @@ A synthetic check with the existing [workload report](../../../../../src/app/pro
 
 Compare like-for-like work without requiring a goal. Use the [recorded sets](../../../../../src/shared/types.ts), [effective load](../../../../../src/shared/body-load.ts) and [actual timestamps](../../../../../src/shared/helpers.ts). Match set count and reps when comparing rest. Exclude missing or nonpositive rest, interleaved work and sequence transitions from that calculation. For holds, compare time at comparable load. A fixed template can hide additional ability. Say "same recorded work" when capacity is unknown.
 
-Use [XP](../questions.md#how-should-work-earn-xp) for accumulated activity. A day of twenty-rep squats can earn more activity credit than a day with a new best single. Keep both achievements visible on their own terms.
+Use [XP](implementation.md#1-calculate-experience-from-the-active-profile) for accumulated activity. A day of twenty-rep squats can earn more activity credit than a day with a new best single. Keep both achievements visible on their own terms.
 
 See the [comparison rules](comparisons.md) for the medal window, proposed thresholds and synthetic cases.
 
@@ -71,7 +71,7 @@ Muscle percentages in [Progress](../../../../../src/app/progress/report/workload
 
 A weighted average keeps the factor between the smallest and largest assigned coefficients. It still responds to changing the mix. With a fallback of 1, removing the only assignment at 0.5 doubles volume XP. Another option we considered gave half credit for volume beyond 5,000 kg per Movement on a training date. That leaves muscle tags out of the calculation but also affects high-volume days on other lifts.
 
-Start with a small bonus for several contributing muscles. It gives extra credit for a larger total assignment while limiting the effect of adding tags. Each 10 percentage points above 100% adds 1% to the weighted volume credit, up to a 20% bonus. Leave tension XP alone. Totals of 80%, 150% and 320% give bonus factors of 1, 1.05 and 1.20. Scaling every percentage preserves the average but can change this bonus. Compare with the same lifts before and after adding a minor muscle assignment.
+The initial XP rules use a small bonus for several contributing muscles. It gives extra credit for a larger total assignment while limiting the effect of adding tags. Each 10 percentage points above 100% adds 1% to the weighted volume credit, up to a 20% bonus. Leave tension XP alone. Totals of 80%, 150% and 320% give bonus factors of 1, 1.05 and 1.20. Scaling every percentage preserves the average but can change this bonus. Compare with the same lifts before and after adding a minor muscle assignment.
 
 The average sets the XP per kilogram per rep. Equal factors can still produce different XP for different loads, reps and times. Compare matched rep counts as well as all sets. The total assignment is a description of the lift. None of these experiments measures exhaustion.
 

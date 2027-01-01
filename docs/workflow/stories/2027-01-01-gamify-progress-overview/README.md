@@ -16,7 +16,8 @@ Compare like with like. Name the Movement, result and any change in conditions. 
 
 - Gamification starts off. The map, recent training results, comparisons and report sharing work either way.
 - When enabled, show a level and XP bar, XP earned during the selected period and a link to a dedicated Medals screen. Keep lifetime progress independent of the date filter.
-- Credit work including earlier history. Start with [weighted volume and a capped bonus](plan/implementation.md#1-calculate-experience-from-the-active-profile). Apply the bonus only to volume. Try [doubling the first part of each day's XP](questions.md#how-should-work-earn-xp). A high-volume day can earn more than a record single. Keep the record visible. Rest weeks and deloads carry no penalty.
+- Count [weighted volume and estimated tension](plan/implementation.md#credit-recorded-work) across recorded history. Credit whatever can be calculated from an incomplete set. Double the first 2,500 XP per local training day. A high-volume day can earn more than a record single. Keep the record visible. Rest weeks and deloads carry no penalty.
+- Start at level 1. [Level 2 costs 50,000 XP](plan/implementation.md#derive-the-level-from-lifetime-xp). Each subsequent level costs 2,500 XP more than the previous one. Carry over any extra XP.
 - Recognize [six medal categories](plan/implementation.md#4-refresh-xp-and-medals). One Refresh action and one interval cover XP and medals together. Show the last successful check date. A newly saved workout appears in reports immediately. Its XP, level and medals wait for the same manual or scheduled refresh. Keep Refresh available at any time.
 - [Medals](plan/comparisons.md#rolling-medals) recognize recent achievements and carry zero XP. Judge each performance against the previous 30 days at the time of the lift. A medal stays active for 30 days including the day it was earned. Expiry leaves lifetime XP, level and dated records intact.
 - A single set can earn multiple medals. Show both Strength and Repetitions when the set [breaks both records](plan/comparisons.md#single-set-records). Include each kind once in the recap.
@@ -47,7 +48,9 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | Squats last recorded 42 days ago | No new squat result | Last recorded 42 days ago. Current ability is unknown. |
 | Target is 3 x 6 at 100 kg with shorter rests | 3 x 5 at 100 kg with shorter rests | Fewer reps make this a different test. Keep the last comparable result. |
 | No history for this movement | First recorded sets | New baseline, no percentage change |
-| Two Sessions on the same day | More sets later that day | Combine both Sessions for the daily bonus. Count each eligible set once. |
+| 1,500 base XP in the morning | 1,500 more that evening | Earn 5,500 XP that day, including one 2,500 XP match. |
+| A recorded set at 80 kg x 10 with a volume factor of 1 | Duration unavailable | Credit 800 base XP for volume. Leave tension unavailable. |
+| Level 1 before importing history | Refresh with 103,000 lifetime XP | Reach level 3 with 500 XP toward level 4. |
 | Gamification off | Open Progress | See the map, achievements and evidence without levels, XP, medals or a celebration. |
 | Gamification on | Change dates | Update period XP. Leave the lifetime bar intact. Open the medal collection on its own screen. |
 | Earlier bests of 100 kg x 8 and 105 kg x 7 | 105 kg x 8 | See Strength and Repetitions together. |

@@ -2,15 +2,33 @@
 
 ## 1. Calculate experience from the active profile
 
-- Credit attendance once per local training date. Include recorded work imported or logged before release. Derive the dates from existing history so a restored profile receives the same credit as a profile with the same history entered by hand. No streak penalties or anti-cheat checks.
-- For the trial, add one XP per effective kilogram per completed rep and ten per estimated second of tension. Match the first 2,500 base XP per local day. A day with 800 base points earns 1,600. A day with 8,000 earns 10,500. Splitting a Session on the same date cannot increase the match. Keep the underlying load, time, muscle assignments and reports intact.
-- Use the [capped volume bonus](evidence.md#muscle-weighting-trial) as the starting rule. Keep coefficients in the app. Start with 0.5 for calves and 1 for every other muscle. Let S be the sum of positive assignments in percentage points. Ignore nulls and zeros. The weighted average is the sum of each percentage times its coefficient divided by S. Use 1 when S is zero.
-- Multiply volume XP once by the weighted average and by `1 + min(0.2, max(0, S - 100) / 1000)`. Apply this before the daily match. Leave tension XP, workload reports and performance comparisons unchanged. Keep the coefficients and cap together so they can be rebalanced later.
-- Apply current Movement settings and balance rules to all history at the next [shared refresh](#4-refresh-xp-and-medals). Explain the effect of a Movement edit before saving. Identify the calculation version in [shared reports](../../2027-01-01-share-progress-reports/plan/implementation.md).
-- Keep daily credit separate from level progression. Give the level calculation total XP as its input. Each successive level requires more XP. Carry any excess into the next level and show the remaining distance. Compare the proposed [level costs](../questions.md#how-quickly-should-levels-get-more-expensive).
-- For the workload trial, count each recorded set once before [muscle and side allocation](../../../../../src/app/progress/report/workload.ts). Use effective kg times completed reps for rep work, and completed seconds times the configured tension fraction for both modes. Exclude rest. Never invent a load, rep count or tension rate. Keep unavailable contributions distinguishable from zero. Sum before rounding. Resolve [partial credit](../questions.md#how-should-work-earn-xp) before implementation.
-- Keep daily credits by local training date. Sum the selected days for period XP. Only training XP and its daily match count toward the total. Derive the level from lifetime XP. Time away from the gym alone never reduces XP.
-- Keep declared ambition out of XP and performance calculations. The same recorded work earns the same credit regardless of prescription.
+Use one versioned set of XP rules. Keep the coefficients, caps and level costs together so they can be adjusted after playtesting. Apply current Movement settings and rules to the whole profile on the next [successful refresh](#4-refresh-xp-and-medals). Explain the effect of a Movement edit before saving. Include the calculation version in [shared reports](../../2027-01-01-share-progress-reports/plan/implementation.md).
+
+### Credit recorded work
+
+Count each recorded set once before [muscle and side allocation](../../../../../src/app/progress/report/workload.ts). Include imported and earlier history. Exclude plans, running timers and rest. The same work earns the same credit regardless of the prescription.
+
+- **Volume** earns 1 XP per effective kilogram per completed rep, multiplied by the Movement factor below. Use [effective load](../../../../../src/shared/body-load.ts). Timed holds and missed attempts with zero completed reps earn no volume XP.
+- **Tension** earns 10 XP per estimated second in either tracking mode. Multiply the measured duration by the configured tension fraction. This includes measured time on missed attempts.
+- **Partial records** earn each contribution that has enough data. A recorded set without a usable duration can still earn volume XP. A set without a known load can still earn tension XP. Keep unavailable values distinct from recorded zeros. Never invent a missing input.
+
+For the [Movement factor](evidence.md#muscle-weighting-trial), use 0.5 for calves and 1 for every other muscle. Let S be the sum of positive muscle assignments in percentage points. Ignore missing and zero assignments. Use a factor of 1 when S is zero.
+
+1. Compute the weighted mean by multiplying each assignment by its coefficient, summing the products and dividing by S.
+2. Multiply the mean by `1 + min(0.2, max(0, S - 100) / 1000)`. Each ten percentage points above 100 adds 1% to the bonus, up to 20%.
+3. Apply the factor once to volume XP. Leave tension XP, recorded loads, workload reports and performance comparisons unchanged.
+
+### Match the first 2,500 XP each day
+
+Sum volume and tension XP across all Sessions on the same local training date. If the base is B, the day earns `B + min(B, 2500)`. This match is the entire attendance reward. There is no flat award or streak penalty. Preserve fractional credit through the calculation and round only for display.
+
+For example, 800 base XP earns 1,600 XP. Two Sessions worth 1,500 base XP each on the same date earn 5,500 XP together. On separate dates they earn 6,000 XP. Keep credits by date so the selected period can sum its own XP.
+
+### Derive the level from lifetime XP
+
+Start at level 1 with zero XP. Moving from level L to the next costs `50000 + 2500 * (L - 1)` XP. Carry excess XP forward across every threshold and show the amount remaining. At 50,000 lifetime XP the lifter reaches level 2. At 102,500 they reach level 3. At 103,000 they have 500 of the 55,000 XP needed for level 4.
+
+Only training XP and the daily match contribute to lifetime XP. Time away, changing the report period and medal expiry leave it intact.
 
 ## 2. Establish the evidence
 
@@ -71,9 +89,10 @@ Show changes in one skippable recap after saving. Respect reduced motion and kee
 - Cover a muscle with several contributing Movements and a change of focus. Reviewing past work must leave Sessions and lifetime XP intact. For any record highlight, try a first lift, tie, missed rep, heavier earlier result outside the visible period and a genuine new best during a different focus.
 - Compare the same extra work once, repeatedly and with longer rest. Check for an intervening weaker result, several occurrences in one Session and missing effort. Identical work with easier and harder targets must produce identical measured changes and XP.
 - Test Gamification off by default, old settings, explicit opt-in, restore and switching off during refresh. Check report access, recent results, the map, the separate Medals route, back navigation and period XP across date changes. Exercise both English and Russian labels.
-- Verify attendance after multiple Sessions on one day, a break, corrections, import, restore and a profile switch. Test zero XP, both sides of each level threshold, increasing costs and crossing multiple levels at once.
+- Verify the daily match after multiple Sessions on one day, a break, corrections, import, restore and a profile switch. Check 0, 2,499, 2,500 and 2,501 base XP give 0, 4,998, 5,000 and 5,001 XP respectively.
+- Test level 1 at zero, both sides of each threshold, exact equality and fractional carry across multiple levels. Check a refresh after a change in rules against a fresh calculation on the same history. Repeating the refresh must leave totals unchanged.
 - For workload XP, compare holds, bodyweight with assistance, a zero-rep attempt and a high-volume day against singles. Adding a zero share or changing the report period must leave XP unchanged. Check equal factors, mixed factors and removed assignments. Scaling all percentages together must preserve the weighted average. Test no assignments, 100%, 105%, 300% and totals above the cap. The bonus factors should be 1, 1, 1.005, 1.2 and 1.2 respectively. Check that only volume receives the bonus. Exercise a rate correction, missing timing and a split Session on the same date.
-- Cover the daily match below, at and above the threshold, medal duplicates, corrections, interrupted writes, profile switches, multiple missed months, year boundaries, late imports and returning on the first of a month. Compare time edits against both adjacent rest intervals. An outlier alone must never rewrite history.
+- Cover medal duplicates, corrections, interrupted writes, profile switches, multiple missed months, year boundaries, late imports and returning on the first of a month. Compare time edits against both adjacent rest intervals. An outlier alone must never rewrite history.
 - Verify no scan on first launch, first visit or import. Compare manual, daily, weekly and monthly refreshes after editing a baseline, changing a coefficient, deleting an entire month, moving a workout and changing only notes. Check interval changes and local date boundaries. A manual refresh covers the current interval. For the proposed schedule, the next automatic check waits for a new interval.
 - Run the [comparison cases](comparisons.md#regression-cases) against production calculations before release. Verify a new workout, a corrected timestamp and a changed Movement setting leave XP and medals untouched until the next successful refresh. Check that ordinary reports reflect the edit immediately.
 - Verify a new best from body weight alone, an equal effective load after a change in assistance and an increase at a partial bodyweight rate. Check that a rest day cannot turn a previous tie into a new win when an earlier record ages out.
