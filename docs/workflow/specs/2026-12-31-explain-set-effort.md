@@ -2,7 +2,7 @@
 
 ## Where to find the guide
 
-The information action beside [Effort](../../../src/app/workouts/set-editor/effort-field.tsx) opens a read-only [guide](../../../src/app/workouts/set-editor/effort-guide.tsx). The editor remains mounted. Close or Android Back returns to the current draft. Reading the guide cannot change the rating or save a result.
+The information action beside [Effort](../../../src/app/workouts/set-editor/effort-field.tsx) opens a read-only [guide](../../../src/app/workouts/set-editor/effort-guide.tsx). The editor remains mounted. The X beside the title stays visible while the guide scrolls. Tapping it or using Android Back returns to the current draft. Reading the guide cannot change the rating or save a result.
 
 ## What to explain
 
@@ -23,6 +23,6 @@ The guide and selector share the five existing rating values, order and colors. 
 
 ## Verification
 
-The [input tests](../../../tests/unit/shared/schemas.test.ts) and [workload tests](../../../tests/unit/app/progress/report/workload.test.ts) cover both Failed singles. The [effort flow](../../../tests/e2e/flows.ts) opens and closes help on an untouched set and a changed draft, then verifies the saved reps and rating. Fold7 captures cover English, Russian, large text and the bottom of the scrollable guide.
+The [input tests](../../../tests/unit/shared/schemas.test.ts) and [workload tests](../../../tests/unit/app/progress/report/workload.test.ts) cover both Failed singles. The [effort flow](../../../tests/e2e/flows.ts) opens and closes help on an untouched set and a changed draft, checks that Close stays beside the title after scrolling, then verifies the saved reps and rating. Fold7 captures cover English, Russian, large text and the bottom of the scrollable guide.
 
 [Workout implementation order](../README.md#workout-implementation-order)

@@ -81,6 +81,8 @@ Type checks, lint, formatting and 325 Bun tests passed. Targeted Fold7 runs acro
 
 The [Max weight correction](specs/2026-12-27-calculate-exercise-trends.md) is in local QA build `481aba5`. All 328 Bun tests and local checks passed. On both Fold7 layouts a completed 90 kg single marked Failed kept the period high over misses at 100 and 110 kg. The session with only the 110 kg miss showed a gap and retained the recorded set.
 
+Build `cf2f73b` moves Close into the [shared sheet header](../../src/shared/components/details-sheet.tsx). At 411 dp in English and 320 dp in Russian with enlarged text, the X had a 48 x 48 dp tap target. After dismissing both history sheets, reopening Copy from history and choosing 65 kg x 8, the draft kept both values through opening and closing the effort guide. On the narrow screen the header stayed in place while the guide scrolled. The checks also covered the Template picker, copy options, stage and superset targets and the Program menu.
+
 ## Profile storage and ImpEx
 
 The first launch with UUID storage starts with an empty profile list and default settings. Closed testers start fresh. Old internal files stay untouched. Import distinguishes [shared Programs](specs/2026-12-28-share-training-programs.md) from portable backups with current collection formats.
