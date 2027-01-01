@@ -1,10 +1,21 @@
 import { z } from 'zod'
 
-import { metadata, definition, titleSchema, programFileSchema, publicTargets, internalTargets, importSequences, type TProgramFile } from './format'
+import {
+  metadata,
+  definition,
+  titleSchema,
+  programFileSchema,
+  publicTargets,
+  internalTargets,
+  importSequences,
+  type TFileStep,
+  type TProgramFile,
+  type TWireTargets,
+} from './format'
 import { Sides } from '../constants'
 import { configuration, type TMovements } from '../movements'
 import { prescriptionSchema, compatible } from '../prescription'
-import { sequenceSchema, validSequences } from '../sequences'
+import { sequenceSchema, validSequences, type TSequence } from '../sequences'
 import type { ISessionProps } from '../types'
 
 const id = z.string().min(1)
@@ -43,41 +54,46 @@ export const localProgram = (file: TProgramFile, createID: () => string): TProgr
   const { steps, exerciseData, title, author, description, source, revision, license, comment } = file
   const info = { title, author, description, source, revision, license, comment }
 
-  const workouts = steps.map((step) => {
-    const exercises = step.exercises.map((ex) => ({
-      id: createID(),
-      title: ex.title,
-      guidance: ex.comment,
-      sets: ex.sets.map((raw) => {
-        const p = internalTargets(raw)
-        return { id: createID(), ...(p.side && { side: p.side }), ...(Object.keys(p).length && { prescription: p }) }
-      }),
-    }))
-
-    const sequences = importSequences(step, exercises, createID)
-
-    return {
-      id: createID(),
-      title: step.title,
-      guidance: step.comment,
-      restDaysAfter: step.restDaysAfter,
-      taken: false,
-      exercises,
-      ...(sequences && { sequences }),
-    }
-  })
+  const workouts = steps.map((step) => importStep(step, createID))
 
   return { id: createID(), ...info, next: 0, requirements: exerciseData ?? {}, steps: workouts }
 }
 
-export const missingSettings = (steps: TStep[], settings: TMovements) =>
-  Array.from(
-    new Set(
-      steps.flatMap((step) =>
-        step.exercises.filter((e) => e.sets.some((s) => !compatible(s.prescription ?? {}, configuration(settings, e.title)))).map((e) => e.title),
-      ),
-    ),
-  )
+const importStep = (step: TFileStep, createID: () => string): TStep => {
+  const exercises = step.exercises.map((exercise) => ({
+    id: createID(),
+    title: exercise.title,
+    guidance: exercise.comment,
+    sets: exercise.sets.map((target) => importSet(target, createID())),
+  }))
+  const sequences = importSequences(step, exercises, createID)
+
+  return {
+    id: createID(),
+    title: step.title,
+    guidance: step.comment,
+    restDaysAfter: step.restDaysAfter,
+    taken: false,
+    exercises,
+    ...(sequences && { sequences }),
+  }
+}
+
+const importSet = (target: TWireTargets, id: string) => {
+  const prescription = internalTargets(target)
+
+  return { id, ...(prescription.side && { side: prescription.side }), ...(Object.keys(prescription).length && { prescription }) }
+}
+
+export const missingSettings = (steps: TStep[], settings: TMovements) => {
+  const exercises = steps.flatMap((step) => step.exercises)
+  const missing = exercises.filter(({ title, sets }) => {
+    const local = configuration(settings, title)
+    return sets.some((set) => !compatible(set.prescription ?? {}, local))
+  })
+
+  return Array.from(new Set(missing.map(({ title }) => title)))
+}
 
 export const publicProgram = (program: TProgram, settings?: TMovements) => {
   const { title, author, description, source, revision, license, comment } = program
@@ -92,26 +108,7 @@ export const publicProgram = (program: TProgram, settings?: TMovements) => {
     return [[name, { ...details, ...(bodyWeightRate && { bodyWeightRate }), loadingDistribution: shares }]]
   })
 
-  const steps = program.steps.map((s) => {
-    const exercises = s.exercises.map((e) => ({ title: e.title, comment: e.guidance, sets: e.sets.map((set) => publicTargets(set.prescription)) }))
-    const sequences = s.sequences?.map((seq) => ({
-      title: seq.title,
-      groups: seq.groups.map(({ kind, title }) => ({ kind, title })),
-      order: seq.order.map((p) => {
-        const i = s.exercises.findIndex((e) => e.id === p.exerciseID)
-
-        return {
-          exercise: i + 1,
-          set: s.exercises[i].sets.findIndex((entry) => entry.id === p.setID) + 1,
-          entry: p.entry,
-          round: p.round,
-          groups: p.groups.map((id) => seq.groups.findIndex((g) => g.id === id) + 1),
-        }
-      }),
-    }))
-
-    return { title: s.title, comment: s.guidance, restDaysAfter: s.restDaysAfter, exercises, sequences }
-  })
+  const steps = program.steps.map(exportStep)
 
   return programFileSchema.parse({
     format: 'DYELryProgram',
@@ -128,30 +125,52 @@ export const publicProgram = (program: TProgram, settings?: TMovements) => {
   })
 }
 
+const exportStep = (step: TStep): TFileStep => {
+  const exercises = step.exercises.map((exercise) => ({
+    title: exercise.title,
+    comment: exercise.guidance,
+    sets: exercise.sets.map((set) => publicTargets(set.prescription)),
+  }))
+  const sequences = step.sequences?.map((sequence) => exportSequence(sequence, step))
+
+  return { title: step.title, comment: step.guidance, restDaysAfter: step.restDaysAfter, exercises, sequences }
+}
+
+const exportSequence = (sequence: TSequence, step: TStep) => {
+  const groups = sequence.groups.map(({ kind, title }) => ({ kind, title }))
+  const groupNumber = (id: string) => sequence.groups.findIndex((group) => group.id === id) + 1
+  const order = sequence.order.map((position) => {
+    const index = step.exercises.findIndex((exercise) => exercise.id === position.exerciseID)
+    const set = step.exercises[index].sets.findIndex((entry) => entry.id === position.setID)
+
+    return { exercise: index + 1, set: set + 1, entry: position.entry, round: position.round, groups: position.groups.map(groupNumber) }
+  })
+
+  return { title: sequence.title, groups, order }
+}
+
 export const programsSchema = z.array(storedProgram).refine((programs) => {
-  const ids = programs.flatMap((p) => [
-    p.id,
-    ...p.steps.flatMap((s) => [s.id, ...s.exercises.flatMap((e) => [e.id, ...e.sets.map((set) => set.id)])]),
-  ])
+  const ids = programs.flatMap(programIDs)
+  const titles = programs.map((program) => program.title)
 
-  return (
-    new Set(ids).size === ids.length &&
-    new Set(programs.map((p) => p.title)).size === programs.length &&
-    programs.every((p) => {
-      if (p.next !== null && p.next >= p.steps.length) return false
-
-      return p.steps.every((s) =>
-        s.exercises.every((e) =>
-          e.sets.every(
-            (set) =>
-              set.side === set.prescription?.side &&
-              compatible(
-                set.prescription ?? {},
-                e.originalRequirement ?? (Object.hasOwn(p.requirements, e.title) ? p.requirements[e.title] : undefined),
-              ),
-          ),
-        ),
-      )
-    })
-  )
+  return new Set(ids).size === ids.length && new Set(titles).size === titles.length && programs.every(validProgram)
 })
+
+const programIDs = (program: TProgram) => {
+  const exercises = program.steps.flatMap((step) => step.exercises)
+  const sets = exercises.flatMap((exercise) => exercise.sets)
+
+  return [program.id, ...program.steps.map((step) => step.id), ...exercises.map((exercise) => exercise.id), ...sets.map((set) => set.id)]
+}
+
+const validProgram = (program: TProgram) => {
+  if (program.next !== null && program.next >= program.steps.length) return false
+
+  const exercises = program.steps.flatMap((step) => step.exercises)
+  return exercises.every(({ title, sets, originalRequirement }) => {
+    const saved = Object.hasOwn(program.requirements, title) ? program.requirements[title] : undefined
+    const settings = originalRequirement ?? saved
+
+    return sets.every((set) => set.side === set.prescription?.side && compatible(set.prescription ?? {}, settings))
+  })
+}

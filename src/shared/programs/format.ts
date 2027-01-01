@@ -26,7 +26,7 @@ const sides = z.enum(['left', 'right']),
   efforts = z.enum(['likeNothing', 'easy', 'ok', 'hard', 'failed'])
 const targets = z.strictObject({ ...prescriptionSchema.shape, side: sides.optional(), effort: efforts.optional() })
 
-type TWireTargets = z.infer<typeof targets>
+export type TWireTargets = z.infer<typeof targets>
 
 export const internalTargets = ({ side: s, effort: e, ...rest }: TWireTargets): TPrescription => ({
   ...rest,
@@ -115,46 +115,50 @@ export const importSequences = (step: TFileStep, exercises: ILink[], createID: (
 }
 
 export const programFileSchema = publicFormat.superRefine((file, ctx) => {
-  let counter = 0
-
-  const id = () => String(++counter)
-
-  const used = new Set<string>()
-
-  file.steps.forEach((step, i) => {
-    const exercises = step.exercises.map((ex, j) => {
-      used.add(ex.title)
-      const settings = file.exerciseData && Object.hasOwn(file.exerciseData, ex.title) ? file.exerciseData[ex.title] : undefined
-
-      const sets = ex.sets.map((target, k) => {
-        const p = internalTargets(target)
-        const path = ['steps', i, 'exercises', j, 'sets', k]
-        if (!prescriptionSchema.safeParse(p).success || !compatible(p, settings))
-          ctx.addIssue({ code: 'custom', path, message: 'Invalid target or missing movement settings for ' + ex.title })
-
-        return { id: id() }
-      })
-
-      return { id: id(), sets }
-    })
-
-    const sequences = importSequences(step, exercises, id)
-
-    sequences?.forEach((s, index) => {
-      const result = sequenceSchema.safeParse(s)
-      if (!result.success || !validSequences({ exercises, sequences: sequences.slice(0, index + 1) }))
-        ctx.addIssue({
-          code: 'custom',
-          path: ['steps', i, 'sequences', index, ...(!result.success ? result.error.issues[0].path : [])],
-          message: 'Invalid order, set reference or group',
-        })
-    })
+  file.steps.forEach((step, index) => {
+    validateStepTargets(step, index, file.exerciseData, ctx)
+    validateStepSequences(step, index, ctx)
   })
+
+  const exercises = file.steps.flatMap((step) => step.exercises)
+  const used = new Set(exercises.map(({ title }) => title))
 
   Object.keys(file.exerciseData ?? {}).forEach((name) => {
     if (!used.has(name)) ctx.addIssue({ code: 'custom', path: ['exerciseData', name], message: 'Unused movement' })
   })
 })
+
+const validateStepTargets = (step: TFileStep, index: number, data: TProgramFile['exerciseData'], ctx: z.RefinementCtx) => {
+  step.exercises.forEach(({ title, sets }, exercise) => {
+    const settings = data && Object.hasOwn(data, title) ? data[title] : undefined
+
+    sets.forEach((target, set) => {
+      const prescription = internalTargets(target)
+      if (prescriptionSchema.safeParse(prescription).success && compatible(prescription, settings)) return
+
+      const path = ['steps', index, 'exercises', exercise, 'sets', set]
+      ctx.addIssue({ code: 'custom', path, message: 'Invalid target or missing movement settings for ' + title })
+    })
+  })
+}
+
+const validateStepSequences = (step: TFileStep, index: number, ctx: z.RefinementCtx) => {
+  if (!step.sequences?.length) return
+
+  // Temporary IDs let the stored sequence rules validate one-based file references.
+  let counter = 0
+  const id = () => String(++counter)
+  const exercises = step.exercises.map((exercise) => ({ id: id(), sets: exercise.sets.map(() => ({ id: id() })) }))
+  const sequences = importSequences(step, exercises, id) ?? []
+
+  sequences.forEach((sequence, position) => {
+    const result = sequenceSchema.safeParse(sequence)
+    if (result.success && validSequences({ exercises, sequences: sequences.slice(0, position + 1) })) return
+
+    const path = ['steps', index, 'sequences', position, ...(result.success ? [] : result.error.issues[0].path)]
+    ctx.addIssue({ code: 'custom', path, message: 'Invalid order, set reference or group' })
+  })
+}
 
 export const estimateDays = (steps: readonly Pick<TFileStep, 'restDaysAfter'>[]) => {
   const gaps = steps.slice(0, -1)

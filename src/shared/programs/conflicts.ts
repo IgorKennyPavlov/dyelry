@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { titleSchema } from './format'
 import { programTitles, missingSettings, type TProgram } from './program'
 import { getDefaultTensionPercentage } from '../constants'
-import { movementImpact, type IMovementRecords, type TMovementImpact } from '../movement-impact'
+import { movementImpact, type IMovementRecords, type IMovementChange } from '../movement-impact'
 import { compareSettings, configuration, movementNames } from '../movements'
 import type { IExerciseDataProps } from '../types'
 
@@ -61,44 +61,66 @@ export const compareImport = (program: TProgram, records: IMovementRecords, othe
 export type TComparison = ReturnType<typeof compareImport>
 
 export const resolveImport = (comparison: TComparison, choices: TDecision[]) => {
-  const { rows, program, reserved, title } = comparison
+  const { rows, reserved, title } = comparison
+  const decisions = resolveNames(rows, choices, reserved)
+  const errors = new Set(decisions.flatMap((decision, index) => (decision ? [] : [index])))
+  const renames = new Map(decisions.flatMap((item) => (item?.rename ? [item.rename] : [])))
+  const changes = decisions.flatMap((item) => item?.change ?? [])
+
+  const impacts = reviewInOrder(comparison.records, changes)
+  const program = renameImportedMovements(comparison.program, title, renames)
+
+  return { records: impacts.at(-1) ?? comparison.records, program, impacts, errors }
+}
+
+interface IImportDecision {
+  change?: IMovementChange
+  rename?: [original: string, replacement: string]
+}
+
+type TConflict = TComparison['rows'][number]
+
+const validateDecision = (row: TConflict, input: TDecision, reserved: Set<string>): IImportDecision | undefined => {
+  const parsed = decisionSchema.safeParse(input)
+  if (!parsed.success || !parsed.data.choice) return
+
+  const { choice, name } = parsed.data
+  if (choice === 'mine') return row.canKeep && row.local ? {} : undefined
+  if (choice === 'author') return { change: { source: row.name, result: row.author } }
+
+  const source = name.trim()
+  if (!titleSchema.safeParse(source).success || reserved.has(source)) return
+
+  return { rename: [row.name, source], change: { source, result: row.author } }
+}
+
+const resolveNames = (rows: TConflict[], choices: TDecision[], reserved: Set<string>) => {
   const occupied = new Set(reserved)
-  const renames = new Map<string, string>()
-  const impacts: TMovementImpact[] = []
-  const errors = new Set<number>()
-  let current = comparison.records
 
-  rows.forEach((row, i) => {
-    const parsed = decisionSchema.safeParse(choices[i])
-    if (!parsed.success || !parsed.data.choice) {
-      errors.add(i)
-      return
-    }
-
-    const { choice, name } = parsed.data
-    if (choice === 'mine') {
-      if (!row.canKeep || !row.local) errors.add(i)
-      return
-    }
-
-    const dest = choice === 'both' ? name.trim() : row.name
-    if (choice === 'both') {
-      if (!titleSchema.safeParse(dest).success || occupied.has(dest)) {
-        errors.add(i)
-        return
-      }
-
-      occupied.add(dest)
-      renames.set(row.name, dest)
-    }
-
-    const impact = movementImpact(current, { source: dest, result: row.author })
-    impacts.push(impact)
-    current = impact
+  return rows.map((row, index) => {
+    const decision = validateDecision(row, choices[index], occupied)
+    if (decision?.rename) occupied.add(decision.rename[1])
+    return decision
   })
+}
 
-  const steps = program.steps.map((s) => ({ ...s, exercises: s.exercises.map((e) => ({ ...e, title: renames.get(e.title) ?? e.title })) }))
-  const requirements = Object.fromEntries(Object.entries(program.requirements).map(([key, value]) => [renames.get(key) ?? key, value]))
+// Each conversion must see the edits made by earlier rows in this import.
+const reviewInOrder = (records: IMovementRecords, changes: IMovementChange[]) => {
+  let current = records
+  return changes.map((change) => {
+    const impact = movementImpact(current, change)
+    current = impact
+    return impact
+  })
+}
 
-  return { records: current, program: { ...program, title, steps, requirements }, impacts, errors }
+const renameImportedMovements = (program: TProgram, title: string, renames: Map<string, string>) => {
+  const renamed = (name: string) => renames.get(name) ?? name
+  const steps = program.steps.map((step) => ({
+    ...step,
+    exercises: step.exercises.map((exercise) => ({ ...exercise, title: renamed(exercise.title) })),
+  }))
+  const requirements = Object.fromEntries(Object.entries(program.requirements).map(([key, value]) => [renamed(key), value]))
+
+  return { ...program, title, steps, requirements }
 }

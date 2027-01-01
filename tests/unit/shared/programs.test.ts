@@ -98,3 +98,34 @@ test('conflicts distinguish reporting, recording, exact names, and collisions ac
   expect(programsSchema.safeParse(renamed.programs).success).toBe(true)
   expect(incompatibleTitles(renamed.programs[0], records.exerciseData)).toContain('Bench press')
 })
+
+test('import reserves the first new name and applies later conversions to the earlier results', () => {
+  const item = localProgram(example('strength-foundation'), id)
+  const records = { sessions: [], templates: [], exerciseData: {} }
+  const comparison = compareImport(item, records, [])
+  const choices = comparison.rows.map((row) => row.initial)
+
+  const first = { choice: 'both', name: 'Spare' } as const
+  const result = resolveImport(comparison, choices.with(0, first).with(1, first))
+
+  expect([...result.errors]).toEqual([1])
+  expect(result.records.exerciseData.Spare).toEqual(comparison.rows[0].author)
+  expect(result.records.exerciseData).not.toHaveProperty(comparison.rows[1].name)
+  expect(result.records.exerciseData[comparison.rows[2].name]).toEqual(comparison.rows[2].author)
+  expect(comparison.reserved.has('Spare')).toBe(false)
+  expect(records.exerciseData).toEqual({})
+})
+
+test('a repeated movement counts each occurrence but only one step and preserves untouched steps', () => {
+  const program = localProgram(example('upper-lower'), id)
+  const first = program.steps[0]
+  const exercise = first.exercises[0]
+  first.exercises.push({ ...exercise, id: id(), sets: exercise.sets.map((set) => ({ ...set, id: id() })) })
+
+  const preview = renamePrograms([program], exercise.title, 'New title')
+
+  expect(preview.occurrences).toBe(2)
+  expect(preview.steps).toBe(1)
+  expect(preview.programs[0].steps[1]).toBe(program.steps[1])
+  expect(preview.programs[0].steps[0].exercises.filter(({ title }) => title === 'New title')).toHaveLength(2)
+})

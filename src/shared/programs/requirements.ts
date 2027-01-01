@@ -1,58 +1,66 @@
+import type { TDefinition } from './format'
 import type { TProgram, TStep } from './program'
 import { configuration, type TMovements } from '../movements'
 import { compatible } from '../prescription'
 
-export const incompatibleTitles = (p: TProgram, settings: TMovements, steps = p.steps) => {
-  return Array.from(
-    new Set(
-      steps.flatMap((s) =>
-        s.exercises
-          .filter((e) => {
-            const local = configuration(settings, e.title)
-            const wanted = e.originalRequirement ?? (Object.hasOwn(p.requirements, e.title) ? p.requirements[e.title] : undefined)
+type TExercise = TStep['exercises'][number]
 
-            return (
-              (!local && (wanted?.unilateral || wanted?.bodyWeightRate || wanted?.trackingMode === 'Time')) ||
-              e.sets.some((set) => !compatible(set.prescription ?? {}, local))
-            )
-          })
-          .map((e) => e.title),
-      ),
-    ),
-  )
+export const incompatibleTitles = (program: TProgram, settings: TMovements, steps = program.steps) => {
+  const exercises = steps.flatMap((step) => step.exercises)
+  const incompatible = exercises.filter((exercise) => needsSettings(exercise, program, settings))
+
+  return Array.from(new Set(incompatible.map(({ title }) => title)))
 }
 
+const needsSettings = (exercise: TExercise, program: TProgram, settings: TMovements) => {
+  const local = configuration(settings, exercise.title)
+  const wanted = exercise.originalRequirement ?? requirementFor(program, exercise.title)
+  if (!local && (wanted?.unilateral || wanted?.bodyWeightRate || wanted?.trackingMode === 'Time')) return true
+
+  return exercise.sets.some((set) => !compatible(set.prescription ?? {}, local))
+}
+
+const requirementFor = (program: TProgram, title: string) => (Object.hasOwn(program.requirements, title) ? program.requirements[title] : undefined)
+
 export const renamePrograms = (programs: TProgram[], source: string, destination?: string) => {
-  let occurrences = 0,
-    steps = 0
-  const result = programs.map((p) => {
-    const before = occurrences
-    const requirements = { ...p.requirements }
-    const previous = Object.hasOwn(requirements, source) ? requirements[source] : undefined
-    const separate = !!destination && p.steps.some((s) => s.exercises.some((e) => e.title === destination))
+  const steps = programs.flatMap((program) => program.steps)
+  const counts = steps.map((step) => step.exercises.filter(({ title }) => title === source).length)
+  const occurrences = counts.reduce((total, count) => total + count, 0)
 
-    const next = p.steps.map((s): TStep => {
-      const start = occurrences
-      const exercises = s.exercises.map((e) => {
-        if (e.title !== source) return e
+  return {
+    programs: destination && occurrences ? programs.map((program) => renameInProgram(program, source, destination)) : programs,
+    steps: counts.filter(Boolean).length,
+    occurrences,
+  }
+}
 
-        occurrences++
-        if (!destination) return e
+const renameInProgram = (program: TProgram, source: string, destination: string) => {
+  const exercises = program.steps.flatMap((step) => step.exercises)
+  if (!exercises.some(({ title }) => title === source)) return program
 
-        return { ...e, title: destination, ...(separate && { originalRequirement: e.originalRequirement ?? previous ?? {} }) }
-      })
-      if (start === occurrences) return s
+  const previous = requirementFor(program, source)
+  const merging = exercises.some(({ title }) => title === destination)
+  const requirements = { ...program.requirements }
+  delete requirements[source]
 
-      steps++
+  // Merged occurrences keep their own requirements even when the destination differs.
+  const preserve = merging ? (previous ?? {}) : undefined
+  const steps = program.steps.map((step) => renameInStep(step, source, destination, preserve))
 
-      return { ...s, exercises }
-    })
-    if (before === occurrences || !destination) return p
+  return { ...program, steps, requirements: previous && !merging ? { ...requirements, [destination]: previous } : requirements }
+}
 
-    delete requirements[source]
+const renameInStep = (step: TStep, source: string, destination: string, preserve?: TDefinition): TStep => {
+  if (!step.exercises.some(({ title }) => title === source)) return step
 
-    return { ...p, steps: next, requirements: previous && !separate ? { ...requirements, [destination]: previous } : requirements }
+  const exercises = step.exercises.map((exercise) => {
+    if (exercise.title !== source) return exercise
+
+    const renamed = { ...exercise, title: destination }
+    if (!preserve) return renamed
+
+    return { ...renamed, originalRequirement: exercise.originalRequirement ?? preserve }
   })
 
-  return { programs: occurrences && destination ? result : programs, steps, occurrences }
+  return { ...step, exercises }
 }
