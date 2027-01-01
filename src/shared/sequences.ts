@@ -84,17 +84,26 @@ export const validSequences = (workout: IPositions) => {
     unique(used) &&
     unique(addresses) &&
     used.every((k) => keys.has(k)) &&
-    sequences.every((seq) => {
-      const names = new Set(seq.groups.map((g) => g.id))
-      if (!seq.order.at(-1)?.entry || !seq.order.every((p) => unique(p.groups) && p.groups.every((id) => names.has(id)))) return false
-
-      const sets = seq.groups.map((group) => seq.order.filter((p) => p.groups.includes(group.id)))
-
-      return sets.every(
-        (a) => a.length > 0 && sets.every((b) => !b.some((p) => a.includes(p)) || b.every((p) => a.includes(p)) || a.every((p) => b.includes(p))),
-      )
-    })
+    sequences.every(validGroups)
   )
+}
+
+const validGroups = ({ groups, order }: TSequence) => {
+  if (!order.at(-1)?.entry) return false
+
+  const ids = new Set(groups.map((group) => group.id))
+  const validReferences = (position: TPosition) => unique(position.groups) && position.groups.every((id) => ids.has(id))
+  if (!order.every(validReferences)) return false
+
+  const members = groups.map((group) => new Set(order.filter((position) => position.groups.includes(group.id))))
+  return members.every((group) => group.size > 0 && members.every((other) => nestedOrSeparate(group, other)))
+}
+
+const nestedOrSeparate = (first: Set<TPosition>, second: Set<TPosition>) => {
+  const positions = [...first]
+  if (!positions.some((position) => second.has(position))) return true
+
+  return positions.every((position) => second.has(position)) || [...second].every((position) => first.has(position))
 }
 
 export const compact = (seq: TSequence, order: TPosition[], dissolve: string[] = []): TSequence => {
@@ -126,37 +135,45 @@ export interface IRemoval {
 }
 
 export const changeMembership = (workout: ISessionProps, removal: IRemoval, dissolve: string[] = []) => {
-  const affected: string[] = []
-  const singles: TGroup[] = []
+  const changes = workout.sequences?.map((sequence) => reviewRemoval(workout, sequence, removal, dissolve))
 
-  const sequences = workout.sequences?.flatMap((seq) => {
-    const rows = sequenceRows(workout, seq)
-    const removed = rows.filter((r) =>
-      removal.end ? seq.id === removal.end && !r.set.start : r.exerciseID === removal.exerciseID && (!removal.setID || r.setID === removal.setID),
-    )
-    if (!removed.length && !dissolve.length) return [seq]
+  return {
+    sequences: changes?.map(({ sequence }) => sequence).filter((sequence) => sequence.order.length > 0),
+    affected: changes?.flatMap(({ affected }) => affected) ?? [],
+    singles: changes?.flatMap(({ singles }) => singles) ?? [],
+  }
+}
 
-    const keys = new Set(removed.map(keyOf))
+type TSequenceRow = ReturnType<typeof sequenceRows>[number]
 
-    removed.forEach((r) =>
-      affected.push([r.exercise.title + ' #' + r.number, r.round && '↻ ' + r.round, ...r.groups.map((g) => g.title)].filter(Boolean).join(' · ')),
-    )
+const reviewRemoval = (workout: ISessionProps, sequence: TSequence, removal: IRemoval, dissolve: string[]) => {
+  const rows = sequenceRows(workout, sequence)
+  const removed = rows.filter((row) => shouldRemove(row, sequence.id, removal))
+  if (!removed.length && !dissolve.length) return { sequence, affected: [], singles: [] }
 
-    const next = compact(
-      seq,
-      seq.order.filter((p) => !keys.has(keyOf(p))),
-      dissolve,
-    )
+  const keys = new Set(removed.map(keyOf))
+  const order = sequence.order.filter((position) => !keys.has(keyOf(position)))
+  const next = compact(sequence, order, dissolve)
+  const remaining = rows.filter((row) => !keys.has(keyOf(row)))
+  const affectedGroups = new Set(removed.flatMap((row) => row.groups.map((group) => group.id)))
 
-    next.groups.forEach((g) => {
-      if (!removed.some((r) => r.groups.some((group) => group.id === g.id))) return
+  return {
+    sequence: next,
+    affected: removed.map(describePosition),
+    singles: next.groups.filter((group) => affectedGroups.has(group.id) && hasSingleMember(remaining, group.id)),
+  }
+}
 
-      const remaining = rows.filter((r) => !keys.has(keyOf(r)) && r.groups.some((group) => group.id === g.id))
-      if (remaining.length === 1 || remaining.filter((r) => r.set.end).length === 1) singles.push(g)
-    })
+const shouldRemove = (row: TSequenceRow, sequenceID: string, removal: IRemoval) => {
+  if (removal.end) return sequenceID === removal.end && !row.set.start
 
-    return next.order.length ? [next] : []
-  })
+  return row.exerciseID === removal.exerciseID && (!removal.setID || row.setID === removal.setID)
+}
 
-  return { sequences, affected, singles }
+const describePosition = ({ exercise, number, round, groups }: TSequenceRow) =>
+  [exercise.title + ' #' + number, round && '↻ ' + round, ...groups.map((group) => group.title)].filter(Boolean).join(' · ')
+
+const hasSingleMember = (rows: TSequenceRow[], groupID: string) => {
+  const members = rows.filter((row) => row.groups.some((group) => group.id === groupID))
+  return members.length === 1 || members.filter((row) => row.set.end).length === 1
 }

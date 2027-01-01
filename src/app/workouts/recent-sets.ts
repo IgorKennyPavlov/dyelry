@@ -1,6 +1,6 @@
 import type { TAdjustment } from '@/shared/body-load'
 import { getCompletedSetSeconds } from '@/shared/helpers'
-import type { ISessionProps, ISetProps } from '@/shared/types'
+import type { IExerciseProps, ISessionProps, ISetProps } from '@/shared/types'
 
 export interface IPreviousSet {
   id: string
@@ -21,27 +21,26 @@ export const recentSets = (sessions: ISessionProps[], title: string, target?: IH
   const before = Math.min(now, target?.start?.valueOf() ?? now)
 
   return sessions
-    .flatMap(
-      (session) =>
-        session.exercises?.flatMap((exercise) => {
-          if (exercise.title !== title) return []
-
-          return (
-            exercise.sets?.flatMap<IPreviousSet>((set, index) => {
-              if (target && session.id === target.sessionID && exercise.id === target.exerciseID && set.id === target.setID) return []
-              if (set.planned || !set.end || !(set.end.valueOf() <= before)) return []
-
-              const duration = getCompletedSetSeconds(set)
-
-              return duration === undefined || !Number.isFinite(duration)
-                ? []
-                : [{ id: JSON.stringify([session.id, exercise.id, set.id]), set, end: set.end, duration, number: index + 1 }]
-            }) ?? []
-          )
-        }) ?? [],
-    )
+    .flatMap((session) => historyForMovement(session, title, before, target))
     .sort((a, b) => Number(b.end) - Number(a.end))
     .slice(0, 10)
+}
+
+const historyForMovement = (session: ISessionProps, title: string, before: number, target?: IHistoryTarget) =>
+  (session.exercises ?? []).filter((exercise) => exercise.title === title).flatMap((exercise) => completedSets(session.id, exercise, before, target))
+
+const completedSets = (sessionID: string, exercise: IExerciseProps, before: number, target?: IHistoryTarget) => {
+  const currentExercise = target?.sessionID === sessionID && target.exerciseID === exercise.id
+
+  return (exercise.sets ?? []).flatMap<IPreviousSet>((set, index) => {
+    if (currentExercise && set.id === target.setID) return []
+    if (set.planned || !set.end || !(set.end.valueOf() <= before)) return []
+
+    const duration = getCompletedSetSeconds(set)
+    if (duration === undefined) return []
+
+    return [{ id: JSON.stringify([sessionID, exercise.id, set.id]), set, end: set.end, duration, number: index + 1 }]
+  })
 }
 
 export interface ICopiedMetrics {
