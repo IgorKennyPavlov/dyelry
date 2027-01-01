@@ -1,6 +1,6 @@
 # Recover unreadable profile files
 
-A failed load or [Export](../../../src/app/impex/backup-selection.tsx) offers [recovery](../../../src/shared/components/recovery-dialog.tsx) for unreadable Sessions, Templates, Exercise Data, Programs and profile preferences. The dialog identifies the active profile and lists each failed collection separately. Cancel leaves it untouched. Retry checks storage again. Healthy files have no recovery controls.
+A failed load or [Export](../../../src/app/impex/backup-selection.tsx) offers [recovery](../../../src/shared/components/recovery-dialog.tsx) for unreadable Sessions, Templates, Exercise Data and Programs. The dialog identifies the active profile and lists each failed collection separately. Cancel leaves it untouched. Retry checks storage again. Healthy files have no recovery controls.
 
 ## Source and sharing
 
@@ -16,7 +16,7 @@ Place the whole repaired file object under the matching key in `collections`, as
 
 ## Verification
 
-[Integration tests](../../../tests/integration/workout-migration.test.ts) cover all four collections, invalid targets, unsupported versions, malformed JSON, pending and previous files, changed contents, interrupted transactions, failed copies and stale owners. The [Fold7 flow](../../../tests/e2e/flows.ts) exercises a malformed set side and invalid targets together. It compares the shared Sessions bytes, checks the preferences copy and verifies that direct import of a raw file fails without changing the original on restart. It then repairs the copies externally, imports both in one portable backup and verifies both after another restart.
+[Integration tests](../../../tests/integration/workout-migration.test.ts) cover all four collections, invalid Templates, unsupported versions, malformed JSON, pending and previous files, changed contents, interrupted transactions, failed copies and stale owners. The [Fold7 flow](../../../tests/e2e/flows.ts) exercises a malformed set side and invalid Templates together. It compares the shared Sessions bytes, checks the Templates copy and verifies that direct import of a raw file fails without changing the original on restart. It then repairs the copies externally, imports both in one portable backup and verifies both after another restart.
 
 The recovery flow passed at both widths on `dd6f989`. Its app and test files match `bbc2651` after restacking. Local checks and 284 Bun tests passed.
 

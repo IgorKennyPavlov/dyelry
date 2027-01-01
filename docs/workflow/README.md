@@ -19,10 +19,10 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 
 - [Explore fitness tracker integration](ideas/2026-12-29-explore-fitness-tracker-integration.md) is postponed.
 
-## Progress tasks
+## Progress overview and sharing
 
-1. [Gamified Progress overview](tasks/2027-01-01-gamify-progress-overview/README.md) adds Overview, XP, medals and records when the lifter enables Gamification. With it off, Progress opens on Muscles and also offers Exercises.
-2. [Export and share Progress](tasks/2027-01-01-share-progress-reports/README.md) shares any Progress report as a picture or as JSON with results and the data used to calculate them.
+1. [Gamified Progress overview](specs/2027-01-01-gamify-progress-overview/README.md) adds Overview, XP, medals and records when the lifter enables Gamification. With it off, Progress opens on Muscles and also offers Exercises.
+2. [Export and share Progress](specs/2027-01-01-share-progress-reports/README.md) shares any Progress report as a picture or as JSON with results and the data used to calculate them.
 
 ## Open tasks
 
@@ -93,7 +93,7 @@ Build `cf2f73b` moves Close into the [shared sheet header](../../src/shared/comp
 
 The first launch with UUID storage starts with an empty profile list and default settings. Closed testers start fresh. Old internal files stay untouched. Import distinguishes [shared Programs](specs/2026-12-28-share-training-programs.md) from portable backups with current collection formats.
 
-1. [Profile storage](specs/2026-12-30-isolate-profile-storage.md) keeps each profile's workouts and weekly targets under its own UUID. Shared settings live in `settings.json`.
+1. [Profile storage](specs/2026-12-30-isolate-profile-storage.md) keeps each profile's workouts and optional Progress snapshot under its own UUID. Shared settings live in `settings.json`.
 2. [Selective backup and restore](specs/2026-12-28-back-up-profile-preferences.md) covers the portable format, preview, atomic replacement and Settings > Manage data.
 3. [Original file recovery](specs/2026-12-30-recover-unreadable-workout-files.md) lets a user save unreadable profile files from a load or export error.
 
@@ -103,7 +103,7 @@ The three specs record local checks and the [full Android suite](../../README.md
 
 Keep this work outside the app and Git. Closed testers have no migration steps.
 
-1. Use private copies of the reviewed workout data. Check for any later workouts, edits, weekly targets or settings to retain. Keep the originals intact.
+1. Use private copies of the reviewed workout data. Check for any later workouts, edits or settings to retain. Keep the originals intact.
 2. Assemble a [portable backup](specs/2026-12-28-back-up-profile-preferences.md#portable-file) outside the app. Convert any outdated payloads to the current schema before wrapping them. Verify Import on a separate private emulator and compare the result after a cold restart. Keep personal files out of automated fixtures and test evidence.
 3. Before updating the phone, check for changes since verification. Refresh and verify the backup if needed. Create a profile on the new build, import the verified backup and compare it with the originals after restart.
 
@@ -161,19 +161,17 @@ The numbers suggest an implementation order. "Requires" lists the direct depende
 
 ## Progress redesign
 
-Keep the [reporting period](specs/2026-12-27-choose-progress-period.md), [recorded workload](specs/2026-12-07-track-tension-time.md#progress-metrics) and [existing reports](specs/2026-12-27-inspect-training-progress.md) intact. The new overview answers how much work each muscle received and how it compares with the current profile's own goals. Follow the [redesign checks](#redesign-checks) for every screen change. Historical trends and new workload formulas are separate work.
+Muscles shows how much work each muscle received for any period. The [Progress overview and sharing](#progress-overview-and-sharing) specs describe the current maps, filters, records and retirement of weekly muscle targets.
 
 | Order | Item | Outcome | Requires |
 | --- | --- | --- | --- |
-| 1 | [Summarize muscle progress](specs/2026-12-27-summarize-muscle-progress.md) | Period totals and weekly averages for Sets, Volume and Tension | Existing reports |
+| 1 | [Summarize muscle progress](specs/2026-12-27-summarize-muscle-progress.md) | Period totals and weekly averages for Sets, Volume, Tension and Load exposure | Existing reports |
 | 2 | [Browse muscle metrics](specs/2026-12-27-browse-muscle-metrics.md) | Metric switch, searchable list and one muscle detail | 1 |
-| 3 | [Explore the muscle map](specs/2026-12-27-explore-muscle-map.md) | Seven-day periods show front and back regions linked to the list | 2 |
-| 4 | [Edit weekly muscle targets](specs/2026-12-27-edit-weekly-muscle-targets.md) | Optional ranges per muscle and metric, isolated by profile | 2 |
-| 5 | [Compare muscle targets](specs/2026-12-27-compare-muscle-targets.md) | Weekly comparisons with separate side results for Volume and Tension | 3 and 4 |
+| 3 | [Explore the muscle map](specs/2026-12-27-explore-muscle-map.md) | Every period shows front and back regions linked to the list | 2 |
 
 ## Progression charts
 
-Progress opens on Muscles. Exercises shares the same dates. Keep one selected subject and one chart in focus on a phone. Preserve the weekly map and target comparisons for exactly seven local dates. Follow the [redesign checks](#redesign-checks) for screen changes.
+Progress opens on Muscles by default or Overview when Gamification is enabled. All views share the same reporting dates. Keep one selected subject and one chart in focus on a phone. Follow the [redesign checks](#redesign-checks) for screen changes.
 
 Both charts use the same selection controls. The table records the implementation order and dependencies.
 
@@ -183,7 +181,7 @@ Both charts use the same selection controls. The table records the implementatio
 | 2 | [Calculate muscle trends](specs/2026-12-27-calculate-muscle-trends.md) | Calendar totals, partial periods and traceable Sessions | Existing muscle reports |
 | 3 | [Organize Progress navigation](specs/2026-12-27-organize-progress-navigation.md) | Muscles and Exercises share a period and retain report details | Existing overview and reports |
 | 4 | [Chart exercise progress](specs/2026-12-27-chart-exercise-progress.md) | One selectable Session trend for each exercise measure | 1 and 3 |
-| 5 | [Chart muscle progress](specs/2026-12-27-chart-muscle-progress.md) | Inspect one muscle over time without changing the weekly map | 2, 3 and 4 |
+| 5 | [Chart muscle progress](specs/2026-12-27-chart-muscle-progress.md) | Inspect one muscle over time with the current metric | 2, 3 and 4 |
 
 ## Code-style migration
 

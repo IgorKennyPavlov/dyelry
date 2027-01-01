@@ -2,7 +2,7 @@
 
 ## Component ownership
 
-[Root Stack](../../../src/app/root-stack.tsx) selects the profile picker or [training tabs](../../../src/app/training-tabs.tsx). Each tab registers its screens in the same directory as the UI. For example, [Progress](../../../src/app/progress/progress-screen.tsx) renders [Muscle Overview](../../../src/app/progress/muscles/muscle-overview.tsx), which owns the [map and geometry](../../../src/app/progress/muscles/muscle-map/).
+[Root Stack](../../../src/app/root-stack.tsx) selects the profile picker or [training tabs](../../../src/app/training-tabs.tsx). Each tab registers its screens in the same directory as the UI. For example, [Progress](../../../src/app/progress/progress-screen.tsx) renders [Muscle Overview](../../../src/app/progress/muscles/muscle-overview.tsx), which owns the [map and geometry](../../../src/app/progress/muscle-map/).
 
 Feature-owned components and their private companions live under their closest shared owner in `src/app/`, with one component per module. The workout feature owns the components used by both session and template routes. Each list belongs to its own flow. The session flow owns the timer, and both set routes use the shared workout set editor. [Workout feature](../../../src/app/workouts) · [Session timer](../../../src/app/sessions/set-timer/set-timer-screen.tsx) · [Set editor](../../../src/app/workouts/set-editor/set-editor.tsx)
 

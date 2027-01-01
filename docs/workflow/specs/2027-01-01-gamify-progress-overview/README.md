@@ -4,7 +4,15 @@ I went into one cycle wanting to bring up my biceps. I also squatted for fun and
 
 I have been benching 100 kg for two months. My max weight hasn't moved. Last month I needed two and a half minutes between sets. Today I did the same reps at the same effort with two minutes of rest. With Gamification on, I want to see that win as soon as I open Progress.
 
-## What belongs here
+## Implementation
+
+[Progress](../../../../src/app/progress/progress-screen.tsx) opens on Muscles unless the lifter enables [Gamification](../../../../src/app/settings/game-settings.tsx). The shared [map](../../../../src/app/progress/muscle-map/muscle-map.tsx) uses the largest visible reading in the current selection. The [Overview](../../../../src/app/progress/overview/overview.tsx) filters the dated credits by Movement and muscle while retaining the original daily match.
+
+- The [XP rules](../../../../src/app/progress/overview/experience.ts) and [refresh](../../../../src/app/progress/overview/refresh.ts) calculate the profile's daily credits in batches. The [provider](../../../../src/app/progress/overview/game-provider.tsx) checks profile and input identity before replacing the saved result. The first check is manual. Calendar checks run when Progress is active, starting after the first successful check. Weeks start on Monday. Finish a running set before refreshing.
+- [Comparisons](../../../../src/app/progress/overview/comparison.ts) use the latest two training dates per Movement within the chosen period. A comparison requires matching structure and reliable timing. Review [records](../../../../src/app/progress/overview/records.ts) against historical bests through the chosen end date. The saved [medals](../../../../src/app/progress/overview/medals.ts) use their own rolling windows.
+- The snapshot stores credits, medal evidence, check date and rules version. Deleting the profile removes it. Training edits can leave this dated result out of sync until Refresh. The snapshot is excluded from backups. After a restart or training change, refresh to verify the original inputs before sharing XP or reopening the saved medal evidence in the live log.
+
+## Behavior
 
 Gamification starts off. Progress opens on Muscles and offers Exercises. When enabled, Overview becomes the first view alongside Muscles and Exercises. Keep one selected period across the available views and preserve access to the ordinary details and sharing in both modes.
 
@@ -29,7 +37,7 @@ Compare like with like. Name the Movement, result and any change in conditions. 
 - Compare each successful refresh with the previous one. Renew active medals quietly. Celebrate new medals and those earned again after an absence. Explain changes in one recap.
 - Use one sound switch. Off keeps the app silent. On keeps the training cues and gives a new medal the full guitar and cowbell celebration.
 
-Plan Overview and [report sharing](../2027-01-01-share-progress-reports/README.md) for the next hands-on release review. The [voice timer](../2026-12-07-control-set-timer-by-voice/README.md) stays on its own track.
+Overview and [report sharing](../2027-01-01-share-progress-reports/README.md) share one hands-on review. The [voice timer](../../stories/2026-12-07-control-set-timer-by-voice/README.md) stays on its own track.
 
 This covers spontaneous Sessions and work taken from Templates and Programs. A [Program step](../../specs/2026-12-28-share-training-programs.md#what-a-session-keeps) marked Taken only creates a Session. A missed prescription says little about progress. Leave compliance scoring and inferred physiological ratings out.
 
@@ -38,10 +46,10 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | Earlier sessions | Recent sessions | What I expect to learn |
 | --- | --- | --- |
 | No goal entered | Same reps, load and reported effort with a minute less total rest | See the comparison without planning a cycle. |
-| Three sets of eight | Two sets of eight at the same weight and rest per break | The ratios rose because one set disappeared. Show the reduction in work. |
+| Three sets of eight | Two sets of eight at the same weight and rest per break | The ratios rose because one set disappeared. Skip the headline and keep both workloads visible in detail. |
 | Barbell curls, hammer curls and pull-ups | Heavier barbell curls, steady hammer curls, fewer pull-ups | Show the changes by Movement. Avoid a verdict on biceps or a score based on muscle shares. |
 | Biceps are the focus | More curl reps at the same load, rest and effort. A squat personal best too. | Keep the curl result in focus. The squat belongs in the unfiltered results. Neither result measures arm size. |
-| Curls, 3 x 8 at 30 kg | 4 x 8 at 32.5 kg under the same conditions in each of the last three Sessions | Show the heavier load and extra set together. Say how often the lifter repeated them. |
+| Curls, 3 x 8 at 30 kg | 4 x 8 at 32.5 kg under the same conditions in each of the last three Sessions | Use the history to inspect both efforts. Different set counts exclude a direct headline. |
 | Same starting curls | Same recent work, but rests grew from two minutes to three | Mention the longer rests alongside the extra work. |
 | Bench rest goals of 2:00 and 2:15 | Identical bench work with 2:10 rests | The goals have different outcomes. The measured change and XP are identical. |
 | Focus switches from biceps to pecs | Fewer weeks with recorded pec work | Describe the training frequency. Leave the verdict on appearance or dedication to the lifter. |
@@ -91,3 +99,11 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | A rep set with an unusually long timer | The lifter corrects the time | Recheck affected XP and comparisons. Leave genuine long holds alone. |
 
 [Research and worked comparisons](plan/evidence.md) · [Implementation plan](plan/implementation.md) · [Original gamification idea](https://github.com/IgorKennyPavlov/dyelry/issues/6) · [Sharing](../2027-01-01-share-progress-reports/README.md)
+
+## Verification
+
+The January 2 Android trial used disposable Fold7 API 36 profiles. The initial integrated build passed Progress, detail navigation, assignment, profile isolation, backup and recovery at 411 dp dark and 320 dp light with 130% text. The final QA build at `00bd935` passed the Overview flow at both widths, including opt-in, refresh, recap, records, medals, JSON sharing and restart. The narrow case required scrolling to Inspect JSON in the test. The baseline gallery uses `00b680b`. English and Russian captures use synthetic training.
+
+An 18-day import with 270 sets reached level 5 with 243,896.34 lifetime XP and 97,113.22 XP for the selected seven days. An immediate repeat check left the level in place without a second celebration. The filtered Bench example compared 86 kg for 8 / 8 / 8 with 87 kg for 8 / 8 / 9 at 220 seconds of total rest each.
+
+Type checking, lint, formatting and 348 Bun tests passed. The emulator ran without sound. Audible playback, TalkBack speech, physical devices and iOS remain unverified. The large-history timing trial ran in Bun. Android responsiveness with a large history still needs a device trial.

@@ -1,6 +1,6 @@
 # Chart muscle progress
 
-[Muscle detail](../../../src/app/progress/muscles/muscle-detail/muscle-detail-screen.tsx) shares the overview's muscle, measure and reporting period. For seven local dates the map stays on the overview. Detail shows the weekly comparisons together. The metric switch in detail appears only when a trend chart has data. Other periods keep weekly targets editable and show full totals, applicable weekly averages, searchable exercise contributions and editor shortcuts. Target colors and comparisons apply only to the weekly view.
+[Muscle detail](../../../src/app/progress/muscles/muscle-detail/muscle-detail-screen.tsx) shares the overview's muscle, measure and reporting period. For seven dates, detail shows the totals without a chart. Other periods also show a trend when data exists. The metric selector controls sharing and the chart. Search narrows the contributing Movements and their results.
 
 The [chart](../../../src/app/progress/muscles/muscle-detail/muscle-trend-chart/muscle-trend-chart.tsx) reads the [calendar series](2026-12-27-calculate-muscle-trends.md) for one muscle. It omits the plot when there is no history. Days, weeks and months show actual inclusive dates. Clipped intervals have an asterisk and a localized partial label.
 
