@@ -2,6 +2,8 @@
 
 I have been benching 100 kg for two months. My max weight hasn't moved. Last month I needed two and a half minutes between sets. Today I did the same reps at the same effort with two minutes of rest. I want to see that win as soon as I open Progress.
 
+During that cycle I was happy to let my squat drop from 140 kg for five, provided I could still do five at 120 kg. I did five at 125 kg. The number went down and I kept exactly what I wanted to keep. I want Overview to reflect both parts of that cycle.
+
 ## What belongs here
 
 - Open Progress on Overview. Keep Muscles, Exercises, their detail screens and the seven-day weekly target map available.
@@ -16,7 +18,10 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | Earlier sessions | Recent sessions | What I expect to learn |
 | --- | --- | --- |
 | 100 kg, 3 x 6, Hard, 150 s rest | 100 kg, 3 x 6, Hard, 120 s rest | Same work with less rest |
-| Bench is the focus | Bench improves, squats decline | Celebrate bench progress. Keep the measured squat change available in Exercises. |
+| Bench is the focus, no squat goal | Bench improves, squats decline | Celebrate bench progress. Keep the measured squat change available in Exercises. |
+| Keep five squat reps at 120 kg or more | Five comparable reps at 125 kg, down from 140 kg | The squat met the minimum. The exact change is still in Exercises. |
+| Same squat minimum | Planned light day at 100 kg | Keep the last confirmation and its date. A lighter day tells us little about what I could lift. |
+| Same squat minimum | I tested 120 kg and managed four reps | Show that this test fell short, even if I beat the bench target. |
 | Squats last recorded 42 days ago | No new squat result | Last recorded 42 days ago. Current ability is unknown. |
 | Target is 3 x 6 at 100 kg with shorter rests | 3 x 5 at 100 kg with shorter rests | Fewer reps make this a different test. Keep the last comparable result. |
 | No history for this movement | First recorded sets | New baseline, no percentage change |
