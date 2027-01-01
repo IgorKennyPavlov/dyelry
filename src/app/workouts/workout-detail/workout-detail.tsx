@@ -99,7 +99,7 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
           <ExerciseListItem sessionID={sessionID} isTemplate={isTemplate} selected={selectedID === props.item.id} inPane={!!selectedID} {...props} />
         )}
       />
-      {!selectedID && <AddOptions title={t('action.addExercise')} add={addExercise} options={() => setPanel('menu')} />}
+      {!selectedID && <AddOptions expanded={panel === 'menu'} title={t('action.addExercise')} add={addExercise} options={() => setPanel('menu')} />}
       {panel === 'menu' && (
         <DetailsSheet title={t('plan.more')} close={close}>
           {isTemplate && (

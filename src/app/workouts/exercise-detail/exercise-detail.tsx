@@ -133,7 +133,7 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
           />
         </DetailsSheet>
       )}
-      {!selectedID && isTemplate && <AddOptions title={action} add={createSet} options={() => menu(true)} />}
+      {!selectedID && isTemplate && <AddOptions expanded={show} title={action} add={createSet} options={() => menu(true)} />}
       {!selectedID && !isTemplate && (
         <ActionButton
           title={action}

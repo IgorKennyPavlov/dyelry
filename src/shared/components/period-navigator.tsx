@@ -1,8 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Pressable, Text, View } from 'react-native'
 
+import { SelectChevron } from './select-chevron'
+
 interface IPeriodNavigatorProps {
   label: string
+  expanded: boolean
   accessibilityLabel?: string
   previousLabel: string
   nextLabel: string
@@ -11,7 +14,16 @@ interface IPeriodNavigatorProps {
   onSelect: () => void
 }
 
-export const PeriodNavigator = ({ label, accessibilityLabel, previousLabel, nextLabel, onPrevious, onNext, onSelect }: IPeriodNavigatorProps) => {
+export const PeriodNavigator = ({
+  label,
+  expanded,
+  accessibilityLabel,
+  previousLabel,
+  nextLabel,
+  onPrevious,
+  onNext,
+  onSelect,
+}: IPeriodNavigatorProps) => {
   const arrow = (direction: 'back' | 'forward', name: string, onPress?: () => void) => (
     <Pressable
       accessibilityRole="button"
@@ -30,11 +42,12 @@ export const PeriodNavigator = ({ label, accessibilityLabel, previousLabel, next
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? label}
-        className="min-h-[54px] flex-1 flex-row items-center justify-center gap-1 rounded-[14px] bg-surface-menu px-2 py-2 active:opacity-70"
+        accessibilityState={{ expanded }}
+        className="min-h-[54px] flex-1 flex-row items-center gap-1 rounded-[14px] bg-surface-menu px-[12px] py-2 active:opacity-70"
         onPress={onSelect}
       >
-        <Text className="shrink text-center text-base font-bold tabular-nums text-content-primary">{label}</Text>
-        <Ionicons name="chevron-down" size={20} className="!text-icon-affordance" />
+        <Text className="flex-1 text-center text-base font-bold tabular-nums text-content-primary">{label}</Text>
+        <SelectChevron expanded={expanded} />
       </Pressable>
       {arrow('forward', nextLabel, onNext)}
     </View>

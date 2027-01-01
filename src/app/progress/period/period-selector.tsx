@@ -34,6 +34,7 @@ export const PeriodSelector = () => {
   return (
     <View className="mb-3">
       <PeriodNavigator
+        expanded={open}
         label={label}
         accessibilityLabel={t('list.stats.period.title') + ', ' + label}
         previousLabel={t('list.stats.period.previous')}

@@ -108,8 +108,9 @@ export const SessionList = ({ selectedID }: TWeeklyProps) => {
                 className="mx-4"
                 value={targetDate}
                 onChange={selectDate}
-                renderTrigger={(open) => (
+                renderTrigger={(open, expanded) => (
                   <PeriodNavigator
+                    expanded={expanded}
                     label={targetWeek}
                     previousLabel={t('action.previousWeek')}
                     nextLabel={t('action.nextWeek')}
