@@ -65,7 +65,15 @@ export const getMuscleTrends = (sessions: ISessionProps[], exerciseData: TMoveme
       sessions: contributors,
     }
   }
-  return { unit, length, at, hasHistory: groups.size > 0 }
+  // A gap spanning centuries should not create thousands of empty SVG bars.
+  const exportBuckets = (selected: number) => {
+    if (length <= 512) return Array.from({ length }, (_, i) => at(i)!)
+    const indices = new Set([0, ...groups.keys(), selected, length - 1])
+    return Array.from(indices)
+      .sort((a, b) => a - b)
+      .map((i) => at(i)!)
+  }
+  return { unit, length, at, exportBuckets, hasHistory: groups.size > 0 }
 }
 
 const sessionWork = (session: ISessionProps, start: Date, data: TMovements, muscle: TMuscle): ISessionWork[] => {

@@ -5,7 +5,7 @@ export const QA_PACKAGE = 'com.ipdev.dyelry.e2e'
 export const QA_AVD = 'Fold7_DYELry_E2E'
 export const SOURCE = 'Alpha'
 
-export type TFixture = 'legacy' | 'base' | 'assisted' | 'completed' | 'unassigned' | 'effort' | 'prefill' | 'steps'
+export type TFixture = 'legacy' | 'base' | 'assisted' | 'completed' | 'unassigned' | 'effort' | 'prefill' | 'steps' | 'progression'
 
 export interface IFixtures {
   sessions: ISessionProps[]
@@ -24,6 +24,15 @@ const benchSet = (kind: TFixture): ISetProps => {
 
 export const fixtures = (kind: TFixture): IFixtures => {
   const bench: IExerciseDataProps = { trackingMode: 'Reps', tensionPercentage: 75, loadingDistribution: { Pecs: 80 } }
+  if (kind === 'progression') {
+    const sessions = [60, 65].map((weight, i) => {
+      const start = new Date(Date.now() - (1 - i) * 86400000 - 60000)
+      const set = { id: 'trial', reps: 8, weight, start, end: new Date(+start + 30000), feels: 'Ok' as const, comment: 'secret' }
+      return { id: 'trial' + i, title: SOURCE, exercises: [{ id: 'lift', title: 'Bench', sets: [set] }] }
+    })
+    return { sessions, templates: [], exerciseData: { Bench: bench } }
+  }
+
   if (kind === 'steps') {
     const steps = Array.from({ length: 96 }, (_, i) => ({
       id: 'workout' + i,

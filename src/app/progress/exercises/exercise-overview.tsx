@@ -9,6 +9,8 @@ import { useReportKeyboard } from '../report/use-report-keyboard'
 import type { IMovement } from '../report/workload'
 import { useProgressNavigation } from '../use-progress-navigation'
 
+import { ShareButton } from '@/app/progress/sharing/share-button'
+import { movementsReport } from '@/app/progress/sharing/workload'
 import { ActionIcon } from '@/shared/components/action-icon'
 import { SearchField } from '@/shared/components/search-field'
 
@@ -17,7 +19,8 @@ interface IExerciseOverviewProps {
 }
 
 export const ExerciseOverview = ({ header }: IExerciseOverviewProps) => {
-  const { report } = useProgress()
+  const source = useProgress()
+  const { report } = source
   const navigation = useProgressNavigation()
   const { t, i18n } = useTranslation()
   const { viewport, list, overlap, updateInset, revealField, offset } = useReportKeyboard<IMovement>(!!header)
@@ -78,6 +81,7 @@ export const ExerciseOverview = ({ header }: IExerciseOverviewProps) => {
                 </Text>
               </Pressable>
             )}
+            <ShareButton select={() => movementsReport(source, visible, t)} />
             <SearchField
               placeholder={t('progress.search')}
               label={t('progress.search') + ' - ' + t('progress.' + mode)}

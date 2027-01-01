@@ -1084,6 +1084,27 @@ describe('portable backups', () => {
     },
   }
   const decode = (data: unknown) => decodeBackup(JSON.stringify(data))
+  test('rejects Progress JSON on import and cleans up failed picture writes', async () => {
+    const { shareFile } = await import('@/store/file-system')
+    const report = { format: 'DYELryProgress', version: 1, metric: 'sets', rows: [], inputs: [] }
+    expect(() => decode(report)).toThrow()
+
+    const snapshot = new Map(files)
+    await expect(
+      shareFile(
+        'DYELry-Progress.png',
+        (file) => {
+          file.create()
+          file.writeSync('partial')
+          throw Error('incomplete image')
+        },
+        'png',
+      ),
+    ).rejects.toThrow('incomplete image')
+    expect(shared).toHaveLength(0)
+    expect(files).toEqual(snapshot)
+  })
+
   test('rejects standalone files, including current workouts, settings', async () => {
     const confirm = mock(confirmImport)
     for (const entry of Object.values(backup.collections)) {

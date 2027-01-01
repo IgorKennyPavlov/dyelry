@@ -13,6 +13,8 @@ import { useReportKeyboard } from '../report/use-report-keyboard'
 import { useProgressNavigation } from '../use-progress-navigation'
 
 import { LoadWarning } from '@/app/components/load-warning'
+import { ShareButton } from '@/app/progress/sharing/share-button'
+import { musclesReport } from '@/app/progress/sharing/workload'
 import { SearchField } from '@/shared/components/search-field'
 import { MusclesReadable, type TMuscle } from '@/shared/constants'
 import { loadIssues } from '@/shared/load-issues'
@@ -23,8 +25,9 @@ interface IMuscleOverviewProps {
 
 export const MuscleOverview = ({ header }: IMuscleOverviewProps) => {
   const { t, i18n } = useTranslation()
+  const source = useProgress()
   const navigation = useProgressNavigation()
-  const { summaries, metric, report, periodSessions, exerciseData } = useProgress()
+  const { summaries, metric, report, periodSessions, exerciseData } = source
   const [query, setQuery] = useState('')
   const [selection, setSelection] = useState<TMuscle>()
   const { viewport, list, overlap, updateInset, revealField, offset } = useReportKeyboard<ReturnType<typeof muscleRows>[number]>(!!header)
@@ -63,6 +66,7 @@ export const MuscleOverview = ({ header }: IMuscleOverviewProps) => {
               open={open}
             />
             {!report.count && <Text className="text-content-primary">{t('progress.empty')}</Text>}
+            <ShareButton select={() => musclesReport(source, metric, rows, t)} />
             <SearchField
               placeholder={t('progress.search')}
               label={t('progress.search') + ' - ' + t('progress.groups')}

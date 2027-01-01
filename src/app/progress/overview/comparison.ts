@@ -49,5 +49,5 @@ export const headline = (sets: TLift[]) => {
     return result ? [result] : []
   })
 
-  return changes.sort((a, b) => b.after[0].day - a.after[0].day)[0]
+  return changes.sort((a, b) => b.after[0].day - a.after[0].day).at(0)
 }

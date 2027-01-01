@@ -5,6 +5,7 @@ import { AccessibilityInfo, Animated, Text, View } from 'react-native'
 
 import { identity, type medalChanges } from './medals'
 
+import { ActionIcon } from '@/shared/components/action-icon'
 import { DetailsSheet } from '@/shared/components/details-sheet'
 import { useAppSettings } from '@/store/app-settings'
 
@@ -40,7 +41,8 @@ export const Recap = ({ changes, close }: IRecapProps) => {
   return (
     <DetailsSheet title={t(win ? 'game.congrats' : 'game.medals')} close={close}>
       {win && (
-        <View className="h-14 overflow-hidden" pointerEvents="none">
+        <View className="h-14 overflow-hidden items-center justify-center" pointerEvents="none">
+          <ActionIcon name="medal" size={44} />
           {Array.from({ length: 42 }, (_, i) => (
             <Animated.View
               key={i}

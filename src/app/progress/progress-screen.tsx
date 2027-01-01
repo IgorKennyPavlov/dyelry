@@ -25,7 +25,7 @@ export const ProgressScreen = () => {
 
   const header = (
     <>
-      <View className="flex-row gap-1">
+      <View className="flex-row flex-wrap gap-1">
         {tabs.map((key) => {
           const chosen = tab === key
           return (
@@ -33,7 +33,7 @@ export const ProgressScreen = () => {
               key={key}
               accessibilityRole="button"
               accessibilityState={{ selected: chosen }}
-              className={`flex-1 min-h-[48px] justify-center rounded-[14px] p-2 active:opacity-70 ${chosen ? 'bg-action-primary' : 'bg-surface-menu'}`}
+              className={`grow shrink min-h-[48px] justify-center rounded-[14px] p-2 active:opacity-70 ${chosen ? 'bg-action-primary' : 'bg-surface-menu'}`}
               onPress={() => {
                 Keyboard.dismiss()
                 setTab(key)

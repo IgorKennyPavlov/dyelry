@@ -48,7 +48,7 @@ const interleaved = (exercise: IExerciseProps, others: ISetProps[]) => {
   return others.some(({ start, end, planned }) => !planned && start && start < last && (!end || end > first))
 }
 
-export const evidence = (session: ISessionProps, data: TMovements): TLift[] => {
+export const evidence = (session: ISessionProps, data: TMovements, includeRunning = false): TLift[] => {
   const [date] = getSessionInterval(session)
   if (!date) return []
 
@@ -61,7 +61,7 @@ export const evidence = (session: ISessionProps, data: TMovements): TLift[] => {
     const interrupted = interleaved(exercise, others)
 
     return (exercise.sets ?? []).flatMap((set, position) => {
-      if (set.planned || (set.start && !set.end)) return []
+      if (set.planned || (!includeRunning && set.start && !set.end)) return []
       const seconds = getCompletedSetSeconds(set)
       const amount = timed ? seconds : (set.reps ?? undefined)
 

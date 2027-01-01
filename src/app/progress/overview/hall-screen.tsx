@@ -8,14 +8,17 @@ import { hall, rate, type IAttempt } from './records'
 import { SetEvidence } from './set-evidence'
 import { PeriodSelector } from '../period/period-selector'
 import { useProgress } from '../progress-provider'
+import { matches } from '../report/rank-results'
 
+import { hallReport } from '@/app/progress/sharing/game-reports'
+import { ShareButton } from '@/app/progress/sharing/share-button'
 import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionIcon } from '@/shared/components/action-icon'
 import { DetailsSheet } from '@/shared/components/details-sheet'
 import { SearchField } from '@/shared/components/search-field'
 import { SidesReadable, type TMuscle } from '@/shared/constants'
 
-type THallParams = { focus?: TMuscle }
+type THallParams = { focus?: TMuscle; query?: string }
 const keyOf = (row: IAttempt) => row.kind + sourceKey(row.sets[0])
 
 export const HallScreen = ({ route }: StaticScreenProps<THallParams>) => {
@@ -23,7 +26,7 @@ export const HallScreen = ({ route }: StaticScreenProps<THallParams>) => {
   useScreenTitle(t('game.hall'))
   const { focus } = route.params
   const { sessions, exerciseData, range } = useProgress()
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(route.params.query ?? '')
   const [selected, setSelected] = useState<string>()
 
   const records = useMemo(() => {
@@ -31,7 +34,7 @@ export const HallScreen = ({ route }: StaticScreenProps<THallParams>) => {
     return hall(focus ? lifts.filter((s) => s.distribution[focus] !== undefined) : lifts, range)
   }, [sessions, exerciseData, focus, range])
 
-  const rows = records.filter((row) => row.sets[0].movement.toLowerCase().includes(query.trim().toLowerCase()))
+  const rows = records.filter((row) => matches(row.sets[0].movement, query))
   const current = rows.find((row) => keyOf(row) === selected)
   const close = () => setSelected(undefined)
   const value = (row: IAttempt) => {
@@ -52,6 +55,7 @@ export const HallScreen = ({ route }: StaticScreenProps<THallParams>) => {
           <View className="gap-2">
             <PeriodSelector />
             <Text className="text-base font-semibold text-content-primary">{t(range ? 'game.established' : 'game.standing')}</Text>
+            <ShareButton select={() => hallReport(rows, t, range)} />
             <SearchField value={query} onChange={setQuery} placeholder={t('progress.search')} label={t('progress.search')} />
           </View>
         }
@@ -81,6 +85,7 @@ export const HallScreen = ({ route }: StaticScreenProps<THallParams>) => {
       />
       {current && (
         <DetailsSheet title={t('game.' + current.kind) + ' · ' + value(current)} close={close}>
+          <ShareButton select={() => hallReport([current], t, range)} />
           <SetEvidence sets={current.sets} close={close} />
           {!!rate(current) && <Text className="text-content-primary">{t('game.rate', { value: rate(current)!.toFixed(1) })}</Text>}
           {current.prior && (

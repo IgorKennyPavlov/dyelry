@@ -19,6 +19,7 @@ export const daySchema = z.object({
   day: z.int(),
   base: z.number().nonnegative(),
   match: z.number().nonnegative(),
+  movements: z.array(z.object({ name: z.string(), credits: z.record(z.string(), z.number().nonnegative()) })),
   credits: z.record(z.string(), z.number().nonnegative()),
 })
 export type TDay = z.infer<typeof daySchema>
@@ -48,16 +49,22 @@ const totals = (parts: IShare[]) =>
   )
 
 export const dailyCredit = (day: number, lifts: TLift[]): TDay => {
-  const parts = totals(lifts.flatMap(shares))
+  const allocations = Array.from(
+    groupBy(lifts, (s) => s.movement),
+    ([name, sets]) => ({ name, parts: totals(sets.flatMap(shares)) }),
+  )
+  const parts = totals(allocations.flatMap((a) => a.parts))
   const base = sum(parts.map((p) => p.value))
   const match = Math.min(base, rules.match)
   const multiplier = base ? 1 + match / base : 1
-  const credits = Object.fromEntries(parts.map(({ muscle, value }) => [muscle, value * multiplier]))
+  const matched = (amounts: IShare[]) => Object.fromEntries(amounts.map(({ muscle, value }) => [muscle, value * multiplier]))
+  const credits = matched(parts)
+  const movements = allocations.map(({ name, parts }) => ({ name, credits: matched(parts) }))
 
-  return { day, base, match, credits }
+  return { day, base, match, credits, movements }
 }
 
-export const creditsFor = (days: TDay[]) =>
+export const creditsFor = (days: Pick<TDay, 'credits'>[]) =>
   totals(days.flatMap((day) => Object.entries(day.credits).map(([muscle, value]) => ({ muscle, value })))).sort((a, b) => b.value - a.value)
 export const earned = (days: TDay[]) => sum(days.map((d) => d.base + d.match))
 

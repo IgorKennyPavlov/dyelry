@@ -8,7 +8,10 @@ import { useGame } from './game-provider'
 import { identity } from './medals'
 import { RefreshControl } from './refresh-control'
 import { SetEvidence } from './set-evidence'
+import { matches } from '../report/rank-results'
 
+import { medalsReport } from '@/app/progress/sharing/game-reports'
+import { ShareButton } from '@/app/progress/sharing/share-button'
 import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionIcon } from '@/shared/components/action-icon'
 import { DetailsSheet } from '@/shared/components/details-sheet'
@@ -20,7 +23,7 @@ export const MedalsScreen = () => {
   const { snapshot, verified } = useGame()
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<string>()
-  const rows = (snapshot?.medals ?? []).filter((row) => row.after[0].movement.toLowerCase().includes(query.trim().toLowerCase()))
+  const rows = (snapshot?.medals ?? []).filter((row) => matches(row.after[0].movement, query))
   const current = rows.find((row) => identity(row) === selected)
   const close = () => setSelected(undefined)
 
@@ -36,6 +39,7 @@ export const MedalsScreen = () => {
           <View className="gap-2">
             <RefreshControl />
             <Text className="text-content-primary">{t('game.recent')}</Text>
+            {snapshot && <ShareButton select={() => medalsReport(rows, snapshot.checked, t)} />}
             <SearchField value={query} onChange={setQuery} placeholder={t('progress.search')} label={t('progress.search')} />
           </View>
         }
@@ -59,6 +63,7 @@ export const MedalsScreen = () => {
       {current && (
         <DetailsSheet title={t('game.' + current.kind)} close={close}>
           <Text className="text-content-primary">{t('game.why' + current.kind)}</Text>
+          {snapshot && <ShareButton select={() => medalsReport([current], snapshot.checked, t)} />}
           <SetEvidence sets={current.after} archived={!verified} close={close} />
           <Text className="text-base font-bold text-content-primary">{t('game.previous')}</Text>
           {byDay(current.before).map((group) => (

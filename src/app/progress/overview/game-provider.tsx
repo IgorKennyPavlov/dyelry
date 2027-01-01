@@ -39,7 +39,7 @@ const useGameState = (owner: string) => {
   const enabled = useEnabled()
   const focused = useIsFocused()
   const schedule = useAppSettings((s) => s.settings.refresh)
-  const running = sessions.some((s) => s.exercises?.some((e) => e.sets?.some((set) => !!set.start && !set.end && !set.planned)))
+  const running = enabled && sessions.some((s) => s.exercises?.some((e) => e.sets?.some((set) => !!set.start && !set.end && !set.planned)))
   const date = calendarDay(today)
 
   useEffect(() => {
@@ -110,9 +110,12 @@ const useGameState = (owner: string) => {
 const Context = createContext<ReturnType<typeof useGameState> | null>(null)
 export const useGame = () => useContext(Context)!
 
-export const GameProvider = ({ children }: PropsWithChildren) => {
-  const owner = useUsersStore(getActiveProfileId)
-  const game = useGameState(owner ?? '')
+interface IProfileProps extends PropsWithChildren {
+  owner: string
+}
+
+export const GameProvider = ({ children, owner }: IProfileProps) => {
+  const game = useGameState(owner)
   return (
     <Context.Provider value={game}>
       {children}

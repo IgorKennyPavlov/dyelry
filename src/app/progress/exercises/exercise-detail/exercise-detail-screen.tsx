@@ -1,5 +1,5 @@
 import { useFocusEffect, useNavigation, type StaticScreenProps } from '@react-navigation/native'
-import { useCallback, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text } from 'react-native'
 
@@ -7,6 +7,7 @@ import { ExerciseTrendChart } from './exercise-trend-chart/exercise-trend-chart'
 
 import { useProgress } from '@/app/progress/progress-provider'
 import { Breakdown } from '@/app/progress/report/breakdown'
+import { matches } from '@/app/progress/report/rank-results'
 import { ReportDetail } from '@/app/progress/report/report-detail'
 import { configuration } from '@/shared/movements'
 
@@ -18,6 +19,15 @@ export const ExerciseDetailScreen = ({ route }: StaticScreenProps<TExerciseDetai
   const { sessions, range, exerciseData, report } = useProgress()
   const [filter, setFilter] = useState('')
   const selected = report.movements.find((row) => row.id === exerciseTitle)
+  const filtered = useMemo(() => {
+    if (!filter.trim() || !selected) return sessions
+    const ids = new Set(
+      Array.from(selected.sessions.values())
+        .filter((row) => matches(row.name, filter))
+        .map((row) => row.id),
+    )
+    return sessions.filter((s) => ids.has(s.id))
+  }, [filter, selected, sessions])
   const resolved = fromMissing && !!selected?.shares.size
   const navigation = useNavigation()
   // A saved assignment removes this row from the missing list. Wait for the editor to close first.
@@ -35,7 +45,7 @@ export const ExerciseDetailScreen = ({ route }: StaticScreenProps<TExerciseDetai
           </Text>
           <ExerciseTrendChart
             title={exerciseTitle}
-            sessions={sessions}
+            sessions={filtered}
             range={range}
             exerciseData={exerciseData}
             mode={configuration(exerciseData, exerciseTitle)?.trackingMode}

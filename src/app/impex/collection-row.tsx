@@ -29,6 +29,7 @@ export const CollectionRow = ({ collection, current, incoming, checked, importin
         t('appearance.' + appearance),
         language === 'ru-RU' ? 'Русский' : 'English',
         t(prefillNewSets ? 'backup.prefillOn' : 'backup.prefillOff'),
+        ...(entry.settings.gamification ? [t('game.enable') + ' · ' + t('game.' + (entry.settings.refresh ?? 'manual'))] : []),
       ].join(' · ')
     }
     return String(entry.count)
