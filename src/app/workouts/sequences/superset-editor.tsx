@@ -1,9 +1,10 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import type { StaticScreenProps } from '@react-navigation/native'
 import { useStore } from '@tanstack/react-form'
 import { uuid } from 'expo-modules-core'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 
 import { StageSheet } from './stage-sheet'
 import { Stages } from './stages'
@@ -15,6 +16,8 @@ import { useMovementNames } from '@/app/use-movement-names'
 import { useScreenTitle } from '@/app/use-screen-title'
 import { attempt } from '@/shared/attempt'
 import { ActionButton } from '@/shared/components/action-button'
+import { ActionIcon } from '@/shared/components/action-icon'
+import { DrawerTrigger } from '@/shared/components/drawer-trigger'
 import { EditorScrollView } from '@/shared/components/forms/editor-scroll-view'
 import { Input } from '@/shared/components/forms/input'
 import { useEditorDraft } from '@/shared/hooks/use-editor-draft'
@@ -59,22 +62,35 @@ export const SupersetEditor = ({ route }: StaticScreenProps<TParams>) => {
           <Text className="text-base text-content-primary">{t('superset.help')}</Text>
           {rows.map((row, i) => {
             const drop = row.targets.length > 1
+            const movement = t('superset.movement') + ' ' + (i + 1)
+            const title = row.title.trim()
+            const hasTarget = Object.keys(row.targets[0]).length > 0
             return (
               <View className="gap-2 border-t border-outline-row pt-3" key={i} style={{ zIndex: rows.length - i }}>
-                <Input name={'rows[' + i + '].title'} form={form} autocomplete={names} label={t('superset.movement') + ' ' + (i + 1)} />
-                <View className="flex-row flex-wrap gap-2">
-                  <ActionButton
-                    rounded
-                    title={drop ? t('drop.title') + ' · ' + row.targets.length : t('plan.title')}
-                    disabled={!row.title.trim()}
-                    tone="secondary"
-                    onPress={() => select(editing === i ? undefined : i)}
-                  />
+                <View className="flex-row items-end gap-2">
+                  <Input className="flex-1" name={`rows[${i}].title`} form={form} autocomplete={names} label={movement} />
+                  {!drop && (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={[t('plan.title'), movement, title].filter(Boolean).join(', ')}
+                      accessibilityState={{ disabled: !title }}
+                      disabled={!title}
+                      onPress={() => select(i)}
+                      className="w-[54px] min-h-[54px] items-center justify-center rounded-[14px] bg-action-secondary active:opacity-70"
+                    >
+                      <MaterialCommunityIcons
+                        name="weight"
+                        size={26}
+                        accessible={false}
+                        className={title ? '!text-content-primary' : '!text-action-unavailable'}
+                      />
+                    </Pressable>
+                  )}
                   {rows.length > 2 && (
-                    <ActionButton
-                      rounded
-                      title={t('superset.remove')}
-                      tone="danger"
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={[t('superset.remove'), movement, title].filter(Boolean).join(', ')}
+                      className="w-[48px] min-h-[54px] items-center justify-center active:opacity-70"
                       onPress={() => {
                         select(undefined)
                         form.setFieldValue(
@@ -82,12 +98,23 @@ export const SupersetEditor = ({ route }: StaticScreenProps<TParams>) => {
                           rows.filter((_, ix) => ix !== i),
                         )
                       }}
-                    />
+                    >
+                      <ActionIcon name="trash-outline" size={24} className="!text-action-danger" />
+                    </Pressable>
                   )}
                 </View>
-                {!drop && Object.keys(row.targets[0]).length > 0 && <PrescriptionText value={row.targets[0]} />}
+                {!drop && hasTarget && <PrescriptionText value={row.targets[0]} />}
+                {drop && (
+                  <View className="bg-action-secondary rounded-[14px]">
+                    <DrawerTrigger expanded={editing === i} disabled={!title} onPress={() => select(editing === i ? undefined : i)}>
+                      <Text className="flex-1 text-base font-bold text-content-primary">
+                        {t('drop.title')} · {row.targets.length}
+                      </Text>
+                    </DrawerTrigger>
+                  </View>
+                )}
                 {drop && editing === i && (
-                  <Stages stages={row.targets} settings={configuration(settings, row.title.trim())} side={false} update={(next) => update(i, next)} />
+                  <Stages stages={row.targets} settings={configuration(settings, title)} side={false} update={(next) => update(i, next)} />
                 )}
               </View>
             )
