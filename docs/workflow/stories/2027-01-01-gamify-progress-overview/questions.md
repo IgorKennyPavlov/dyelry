@@ -26,10 +26,16 @@ Try showing the last confirmation date throughout the cycle. At the end, suggest
 
 ## How should work earn XP?
 
-Compare the earlier 10 XP per training day with a trial that gives one XP per kilogram per completed rep, 10 XP per estimated second under tension and 10,000 XP once per training day. These rates are game design choices. A day with 5,000 kg of volume load and 300 seconds of tension earns 18,000 XP. One set can contribute both volume and time. A timed hold contributes time alone.
+Try the [daily bonus](plan/implementation.md#1-calculate-experience-from-the-active-profile) first. Does doubling the first 2,500 points feel right on light days and long workouts? If Movement settings change, should historical XP follow the corrected log? Prefer recalculation so restoring the same data gives the same answer.
 
-The tradeoff shows up in a squat cycle. Three sets of twenty at 60 kg with 180 seconds under tension earn 15,400 XP. Three singles at 160 kg with 18 seconds earn 10,660 XP, even on a record day. Is that the balance we want? If historical rates change, should XP follow corrected report totals? Try recalculating from current settings and the log so backup and restore stay deterministic.
+A heavy machine can dominate volume. Compare full credit with a Movement factor that starts at 1 and scales only volume XP. Try 0.5 on one machine exercise and check that the standing variation and compound lifts stay unchanged. A simpler alternative with no settings gives less credit for volume above a daily threshold per Movement. That also affects deliberately high-volume training. Keep these experiments out of the underlying reports.
 
 ## How quickly should levels get more expensive?
 
-Tune costs after choosing the XP unit. For the workload trial, start at level 1, charge 50,000 XP for level 2 and add 10,000 to each subsequent price. At 18,000 XP per training day, levels 2, 3 and 4 arrive on days 3, 7 and 10. Keep the 50 XP starting price and 10 XP increments as the attendance-only comparison.
+Start at level 1 and try 50,000 XP for level 2. Compare adding 2,500 to each subsequent price with adding 10,000. Check the time between levels for a returning lifter as well as a new one.
+
+## How should medals work?
+
+Try a monthly recap and 1,000 XP per distinct medal, outside the daily bonus. How should overlapping improvements count? Try one medal per Movement and kind per month. Decide whether multiple improvements in a single comparison count together. How often must a past best be repeated to become a new normal? What should a completed rep marked Failed qualify for?
+
+Try one in-app announcement on the first visit after month-end. Decide whether to include a separate opt-in sound and whether a corrected medal should be shown again. Prefer quiet recalculation for corrections and a single summary for imported history.

@@ -3,6 +3,7 @@
 ## 1. Calculate experience from the active profile
 
 - Credit attendance once per local training date. Include recorded work imported or logged before release. Derive the dates from existing history so a restored profile receives the same credit as a profile with the same history entered by hand. No streak penalties or anti-cheat checks.
+- For the trial, add one XP per effective kilogram per completed rep and ten per estimated second of tension. Match the first 2,500 base XP per local day. A day with 800 base points earns 1,600. A day with 8,000 earns 10,500. Splitting a Session on the same date cannot increase the match. Test [Movement factors](../questions.md#how-should-work-earn-xp) on volume credit only. Keep the underlying load, time, muscle assignments and reports intact.
 - Keep daily credit separate from level progression. Give the level calculation total XP as its input. Each successive level requires more XP. Carry any excess into the next level and show the remaining distance. The [weights and cost curve](../questions.md#how-should-work-earn-xp) are open.
 - For the workload trial, count each recorded set once before [muscle and side allocation](../../../../../src/app/progress/report/workload.ts). Use effective kg times completed reps for rep work, and completed seconds times the configured tension fraction for both modes. Exclude rest. Never invent a load, rep count or tension rate. Keep unavailable contributions distinguishable from zero. Sum before rounding. Confirm how rate edits and partial data affect credit before implementation.
 - Keep lifetime XP independent of the selected reporting period and current performance. Apply ordinary corrections to the underlying history. Time away from the gym alone never reduces XP.
@@ -30,7 +31,15 @@
 - The [weekly targets](../../../../../src/store/weekly-targets.ts) describe current per-muscle workload ranges. They have no goal history. If cycles are saved, define profile ownership, dates, baseline, edits, Movement rename and merge behavior, backup and restore. A historical result can establish a baseline.
 - Reuse the same results for [export](../../2027-01-01-share-progress-reports/README.md). Keep the scope of the comparison distinct from the history used to calculate XP.
 
-## 4. Verify before release
+## 4. Trial monthly medals
+
+- Apply [dominance](evidence.md#monthly-medal-trial) to comparable performances. A tradeoff leaves the training credit intact. Keep the regular Overview current even when the collection updates monthly. A medal can recognize a change without an explicit goal. Keep any medal XP outside the daily match.
+- On the first visit after a month closes, check the active profile's last completed month and rules version. Catch up missed months in order, carrying the previous performance of each Movement across month boundaries. On first use, walk older history once. Leave the open month pending.
+- Start after the initial screen is usable. Yield between small batches, suspend during a running set and discard stale work after a profile switch or history edit. Store results and the completed month together only after success. Derive the bonus from distinct awards so retrying cannot add it twice.
+- After a correction, deletion or backdated entry, replay from the earliest affected month with its previous baseline. Rebuild from history if a restore, merge, changed rule or missing checkpoint makes the baseline uncertain. Test incremental results against a fresh scan.
+- Separate earned awards from seen awards. Offer one recap for newly earned medals. Trial a skippable particle burst and opt-in guitar and cowbell sting. Honor reduced motion, keep a silent path and leave workout cues independent. Opening the collection should never interrupt a workout.
+
+## 5. Verify before release
 
 - Test the [worked examples](../README.md#review-examples), different rest and effort, sparse history, contradictory sides, repeated IDs, incomplete bodyweight and timed holds. Changing an unrelated exercise must leave the focused result intact.
 - Cover a muscle with several contributing Movements, a change of focus and a cycle without a target. Reviewing a past focus must leave Sessions and XP intact. For any record highlight, try a first lift, tie, missed rep, heavier earlier result outside the visible period and a genuine new best during a different focus.
@@ -38,5 +47,7 @@
 - For maintenance, compare a result exactly at the limit, an intentional light day, a missed test, a check with no result and a later successful retest. Check both minimum load and maximum rest. A prior success cannot fill in an absent final check. An intermediate miss cannot overrule a successful final check.
 - Verify attendance after multiple Sessions on one day, a break, corrections, import, restore and a profile switch. Test zero XP, both sides of each level threshold, increasing costs and crossing multiple levels at once.
 - For workload XP, compare holds, bodyweight with assistance, a zero-rep attempt and a high-volume day against singles. Verify that changing muscle shares, adding a second muscle or changing the report period never creates XP. Exercise a rate correction, missing timing and a split Session on the same date.
+- Cover the daily match below, at and above the threshold, medal duplicates, corrections, interrupted writes, profile switches, multiple missed months, year boundaries, late imports and returning on the first of a month. Compare time edits against both adjacent rest intervals. An outlier alone must never rewrite history.
+- Measure cold and incremental work in the release app with scrolling and transitions on both synthetic history sizes in the [timing trial](evidence.md#monthly-medal-trial). Check the celebration separately, including dismissal, audio off and reduced motion.
 - Preserve searches, scroll position and selection across detail navigation. Update [Android checks](../../../../../tests/e2e/flows.ts) that currently assume Muscles opens first. Check all three destinations and the original weekly map.
 - Run the [redesign checks](../../../README.md#redesign-checks), including before and after images on disposable Fold7 API 36 profiles at 411 dp and 320 dp with enlarged text. Verify both languages, light and dark themes, empty and partial results, long names and accessible labels.

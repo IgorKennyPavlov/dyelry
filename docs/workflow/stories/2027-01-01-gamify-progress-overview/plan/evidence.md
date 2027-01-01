@@ -39,3 +39,20 @@ The middle row saves a minute. Rest falls 20%, density rises 25% and throughput 
 Compare like-for-like work without requiring a goal. Use the [recorded sets](../../../../../src/shared/types.ts), [effective load](../../../../../src/shared/body-load.ts) and [actual timestamps](../../../../../src/shared/helpers.ts). Match set count and reps when comparing rest. Exclude missing or nonpositive rest, interleaved work and sequence transitions from that calculation. For holds, compare time at comparable load. A fixed template can hide additional ability. Say "same recorded work" when capacity is unknown.
 
 Use [XP](../questions.md#how-should-work-earn-xp) for accumulated activity. A day of twenty-rep squats can earn more activity credit than a day with a new best single. Keep both achievements visible on their own terms.
+
+## Monthly medal trial
+
+[Pareto dominance](https://pure.manchester.ac.uk/ws/portalfiles/portal/197034459/FULL_TEXT.PDF#page=59) can recognize an improvement when at least one relevant measure improves and the others hold or improve. Apply it to individual achievements. A lift can earn ordinary XP even if there is no comparison. Equipment geometry can vary the resistance through a lift, as illustrated by [variable-cam machines](https://www.tandfonline.com/doi/abs/10.1080/02640410701370663). Any coefficient used to tune XP is a game design choice.
+
+An isolated benchmark compared consecutive visits by Movement with equal set count, matched side and mode, and no increase in effort or total rest. It checked load, reps and hold time, including later-set improvements, and required ten seconds saved for a rest-only award. A key combined month, Movement and observed changes. Repeated-best awards, user interface, reading files, persistence and celebrations were outside this trial.
+
+The disposable Fold7 API 36 emulator ran optimized Hermes bytecode with synthetic days of ten sets across three Movements. An Android frame callback ran each calculation every frame as a stress test. Each of two runs measured 90 callbacks per case after warm-up. Control runs had a 16.67 ms median interval. Count a long gap when the interval exceeded 1.5 times the control median.
+
+| Work per callback | Median compute time across the two runs | Long gaps per 90 callbacks |
+| --- | --- | --- |
+| Control | 0.01 ms | 0 and 0 |
+| Scan 2,980 sets | 2.80 and 2.89 ms | 0 and 0 |
+| Scan 29,800 sets | 15.73 and 15.15 ms | 39 and 31 |
+| Scan 11 new days with previous results available | 0.40 and 0.39 ms | 0 and 0 |
+
+The trial ran directly in a frame callback. It cannot establish frame rates in a React Native screen or on a physical phone. The [React Native performance guide](https://reactnative.dev/docs/performance) discusses the available frame budget. [Expo background tasks](https://docs.expo.dev/versions/latest/sdk/background-task/) can be deferred by the OS. Checking completed months at app open avoids depending on exact scheduling.

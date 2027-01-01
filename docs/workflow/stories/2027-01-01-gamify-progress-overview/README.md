@@ -14,7 +14,8 @@ During that cycle I was happy to let my squat drop from 140 kg for five, provide
 - Show what the log can support about performance under load and repeated work. Leave appearance and recovery to the lifter. Photos, measurements and physique tracking are outside this story. [How to summarize the evidence](questions.md#what-should-the-headline-say) is open.
 - If maintenance goals are included, the end of the cycle is when the lifter wants to demonstrate the minimum. Earlier checks help the lifter adjust while there is time. A missing final check leaves the outcome unknown.
 - Use recorded results under comparable conditions. Load, reps, hold duration, rest and effort can change the interpretation. A gap in training tells us how long it has been since the last observation. It cannot tell us how much performance changed.
-- Credit attendance once per training day, including days recorded before this feature shipped. The [amount and possible volume and tension credits](questions.md#how-should-work-earn-xp) are open. Compute progressively more expensive levels from cumulative XP. Celebrate achievements without paying XP for choosing or meeting a target. Rest weeks and deloads carry no penalty. Trust the log.
+- Reward regular training and the work recorded each day, including earlier history. Try [doubling the first part of each day's XP](questions.md#how-should-work-earn-xp). A high-volume day can earn more than a record single. Keep the record visible. Compute progressively more expensive levels from cumulative XP. Celebrate achievements without paying XP for choosing or meeting a target. Rest weeks and deloads carry no penalty. Trust the log.
+- Recognize heavier loads, extra reps, shorter rests at the same workload, stronger later sets, longer holds and repeating a previous best. Explore a [monthly medal collection](questions.md#how-should-medals-work). Training still earns XP when results trade off or comparisons are unavailable.
 
 This covers spontaneous Sessions and work taken from Templates and Programs. A [Program step](../../specs/2026-12-28-share-training-programs.md#what-a-session-keeps) marked Taken only creates a Session. A missed prescription says little about progress. Leave compliance scoring and inferred physiological ratings out.
 
@@ -42,6 +43,8 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | Squats last recorded 42 days ago | No new squat result | Last recorded 42 days ago. Current ability is unknown. |
 | Target is 3 x 6 at 100 kg with shorter rests | 3 x 5 at 100 kg with shorter rests | Fewer reps make this a different test. Keep the last comparable result. |
 | No history for this movement | First recorded sets | New baseline, no percentage change |
-| Two Sessions on the same day | More sets later that day | One attendance award. Count each eligible set once if work earns XP. |
+| Two Sessions on the same day | More sets later that day | Combine both Sessions for the daily bonus. Count each eligible set once. |
+| Several closed months without opening Progress | The lifter opens the app again | Show one recap of new medals. Opening it twice leaves XP unchanged. |
+| A rep set with an unusually long timer | The lifter corrects the time | Recheck affected XP and comparisons. Leave genuine long holds alone. |
 
 [Decisions to discuss](questions.md) · [Research and worked comparisons](plan/evidence.md) · [Implementation plan](plan/implementation.md) · [Original gamification idea](https://github.com/IgorKennyPavlov/dyelry/issues/6) · [Sharing](../2027-01-01-share-progress-reports/README.md)
