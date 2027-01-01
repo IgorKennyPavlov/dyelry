@@ -2,9 +2,9 @@
 
 ## How should a long report fit in a picture?
 
-Keep the selected report, filters and date range. For a long report, try a single picture showing the main result, the complete chart or muscle map and the first few supporting rows in report order. For example, "3 of 8 Movements" makes the shorter list visible. Compute every total from the full permitted selection. Keep short reports complete. Preview the actual picture before sharing.
+Keep the [picture layout](plan/implementation.md#2-preview-and-share) with a main result, complete figure or chart and a count of visible rows.
 
-Is that enough, or should the picture include every row across multiple images? JSON carries all permitted results, rules and contributing records either way.
+Is one picture enough, or should there also be an option to include every row across multiple images? JSON carries all permitted results, rules and contributing records either way.
 
 ## What should remain when body weight is hidden?
 

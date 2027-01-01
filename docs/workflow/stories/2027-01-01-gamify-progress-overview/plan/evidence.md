@@ -75,6 +75,14 @@ The initial XP rules use a small bonus for several contributing muscles. It give
 
 The average sets the XP per kilogram per rep. Equal factors can still produce different XP for different loads, reps and times. Compare matched rep counts as well as all sets. The total assignment is a description of the lift. None of these experiments measures exhaustion.
 
+### Trial checks for the maps and records
+
+For a synthetic 100 kg set of eight lasting 40 seconds at 75% tension, the full Movement has 800 kg of volume, 30 estimated seconds and 3,000 kg·s of exposure. A muscle assigned 25% gets one set, 200 kg, 7.5 seconds and 750 kg·s in the ordinary report. A missing muscle assignment leaves the Movement record intact.
+
+The XP split uses relative shares. If this is the only muscle assigned, it gets the full set's XP. At coefficient 1 that is 800 volume XP and 300 tension XP. If this is the only work that day, the match brings it to 2,200 XP. Test [the allocation](implementation.md#workload-and-xp-maps) with several contributing muscles too.
+
+An isolated Bun trial compared a descending-load scan with checking every pair for dominance. Include ties, a heavier set with more reps, a lighter set with more reps and a missed single. Deleting a leading set must reveal previously beaten results. Check the [Hall rules](comparisons.md#hall-of-fame-trial) independently of timer-based records. A longer timer can win exposure even when another set moved more weight for more reps.
+
 ## Medal corrections
 
 An earlier experiment used bonus XP to test corrections. The [agreed rules](comparisons.md#rolling-medals) give medals zero XP. The isolated Bun prototype hashed the ordered inputs for each month, reused the unchanged prefix and replayed later months. A synthetic January curl set of eight followed by nine in February earned one candidate worth 1,000 trial XP. Changing January to nine removed both. Restoring January to eight reinstated one award. A full refresh kept the total at 1,000. Changing a comment caused no replay. Removing the baseline withdrew the award. The incremental and full scans agreed after each change.

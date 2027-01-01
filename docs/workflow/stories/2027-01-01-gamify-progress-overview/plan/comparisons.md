@@ -6,9 +6,25 @@ Use the recorded results to describe what changed. Follow the medal rules below.
 
 - Match Movement, side, tracking mode and loading method (external or bodyweight). Compare different local training dates. Use the actual result. Keep elapsed rest separate from a prescribed rest.
 - [Failed](../../../specs/2026-12-31-explain-set-effort.md) does not disqualify completed work. Eight completed reps followed by a miss count as eight. A missed single earns eligible tension XP and supplies no completed rep. For Time mode use measured seconds, even when the stored set also has a rep count.
-- Use positive known [effective load](../../../../../src/shared/body-load.ts) and positive completed reps or whole seconds for record comparisons. Round kg to six decimals for equality. This deliberately leaves unloaded or unmeasured work out of load comparisons. It does not change the workout, existing reports or XP rules.
+- Use positive known [effective load](../../../../../src/shared/body-load.ts) and positive completed reps or whole seconds for load and repetition or duration comparisons. Round kg to six decimals for equality. This deliberately leaves unloaded or unmeasured work out of load comparisons. It does not change the workout, existing reports or XP rules.
 - For bodyweight Movements, use the configured fraction of body weight plus added load or minus assistance. A rise in body weight alone can raise the effective load moved for the same reps. No separate change in added load or assistance is required.
 - Use the full log for lifetime records and training XP. Keep a dated all-time best even when the corresponding medal expires. Overview reads current training results independently of earned XP.
+
+## Hall of Fame trial
+
+Give every Movement a record list. Group by side, tracking mode and loading method using the [same inputs](#evidence). Keep the actual set, date, effort and link to the Session. Recompute from current history when opened, independently of Refresh. A record carries no extra XP and has no expiry.
+
+**Which sets still stand?** For reps, keep each pair of effective load and completed reps for which no other set matched or exceeded both and surpassed at least one. For holds, use load and measured seconds together. Sort by descending load and then descending reps or seconds. Keep a row only if it exceeds the best count or duration already seen. Group identical performances, with the first date and repeat count. Keep the supporting sets available.
+
+For example, 115 kg x 1, 110 kg x 6 and 95 kg x 10 all stand. A set of 105 kg x 5 drops out because 110 kg x 6 beats it both ways. A new 110 kg x 7 replaces the six without touching the single or the ten. Show a best recorded single only for an actual set of one. If a heavier double beats that single, keep the single in the detail and show the double as the heaviest completed lift. Do not estimate a one-rep maximum.
+
+**Which sets stand out for other reasons?** Evaluate these independently across all eligible sets before filtering the list. A set can win several distinctions. Show it once with every reason. Keep co-holders accessible.
+
+- Most volume in one set equals effective kg times completed reps. This applies only to rep work.
+- Most [load exposure](../../../../../src/app/progress/report/workload.ts) in one set equals effective kg times measured set seconds times the configured tension fraction. Use the full Movement load before any muscle attribution or XP multipliers. Keep full precision until display. Show the timer and estimated tension seconds, especially for rep sets with pauses. Trial this for both modes. A recorded exposure cannot establish continuous effort.
+- Include completed work marked Failed. Exclude missed attempts with zero reps from the Hall, including its exposure record. Keep their ordinary tension and eligible XP. A hold uses time even if its stored rep count is zero. Missing timing disqualifies only measures that require it.
+
+**When was the record set?** Try All time for today's standing records. For selected dates, try "Records set in this period". Evaluate each training date against its own earlier history, including dates before the period. Group same-day results before comparison. Show new unbeaten pairs, and strict increases in best single, volume or exposure. Count repeat performances on separate training dates. A tie adds a repeat. Label the first observed baseline separately. Later performances can replace a standing record while leaving its original achievement in that period. A correction to earlier evidence can change both views. Filtering to a Movement selects its records without changing their qualifying history.
 
 ## Rolling medals
 
@@ -24,7 +40,7 @@ A single moving filter on all evidence has a surprising result. Imagine five rep
 
 ## Single-set records
 
-For a medal, compare a set with earlier days in its own lookback. For an all-time record, compare with all earlier days. Reject an award if another set that day or earlier was at least as heavy for at least as many reps or seconds, with one measure strictly greater. For example, 105 kg for five after 110 kg for six cannot earn a new record just because an old five-rep set used 100 kg. Equal results on the same date count once.
+For a medal, compare a set with earlier days in its own lookback. Use the [Hall trial](#hall-of-fame-trial) for lifetime records. Reject a medal if another set that day or earlier was at least as heavy for at least as many reps or seconds, with one measure strictly greater. For example, 105 kg for five after 110 kg for six cannot earn a new record just because an old five-rep set used 100 kg. Equal results on the same date count once.
 
 | Category | Qualification |
 | --- | --- |
