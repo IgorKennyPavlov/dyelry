@@ -17,10 +17,12 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 
 ## Ideas
 
-- [Explore gamification](ideas/2026-12-29-explore-gamification.md) asks whether experience points and levels would make it more rewarding to keep training.
-- [Explore fitness tracker integration](ideas/2026-12-29-explore-fitness-tracker-integration.md) looks at what a tracker and DYELry could share to save duplicate entry.
-- [Compare program targets and results](ideas/2026-12-30-compare-program-targets-and-results.md) asks whether a report across Sessions would help lifters review a program.
-- [Share selected training history](ideas/2026-12-31-share-selected-training-history.md) explores sending a coach selected Sessions or exercises with optional notes and prescribed targets.
+- [Explore fitness tracker integration](ideas/2026-12-29-explore-fitness-tracker-integration.md) is postponed.
+
+## Progress stories
+
+1. [Gamified Progress overview](stories/2027-01-01-gamify-progress-overview/README.md) opens Progress with an answer to "Am I getting better?" and shows the training behind it.
+2. [Export and share Progress](stories/2027-01-01-share-progress-reports/README.md) shares any Progress report as a picture or as JSON with results and the data used to calculate them.
 
 ## Open tasks
 
