@@ -7,6 +7,7 @@ import type { TTargetDraft } from './target-draft'
 import type { TFormWithField } from '@/shared/components/forms/form-types'
 import { Input } from '@/shared/components/forms/input'
 import { SidesReadable, FeelsReadable } from '@/shared/constants'
+
 interface IProps {
   form: TFormWithField
   draft: TTargetDraft
@@ -15,12 +16,16 @@ interface IProps {
   body: boolean
   unilateral: boolean
 }
+
 export const TargetFields = ({ form, draft: d, change, timed, body, unilateral }: IProps) => {
   const { t } = useTranslation()
+
   const label = (item: string) => t('plan.' + item)
+
   const metric = (key: 'load' | 'count', name: string) => {
     const current = d[key]
     const extreme = key === 'load' && d.kind === 'assisted' ? 'min' : 'max'
+
     return (
       <View className="gap-2">
         <Choice
@@ -40,6 +45,7 @@ export const TargetFields = ({ form, draft: d, change, timed, body, unilateral }
       </View>
     )
   }
+
   return (
     <View className="gap-5 pb-5">
       {unilateral && (
@@ -51,6 +57,7 @@ export const TargetFields = ({ form, draft: d, change, timed, body, unilateral }
           onChange={(v) => change('side', v)}
         />
       )}
+
       {body && (
         <Choice
           label={label('load')}
@@ -63,6 +70,7 @@ export const TargetFields = ({ form, draft: d, change, timed, body, unilateral }
           }}
         />
       )}
+
       {(!body || d.kind === 'weighted' || d.kind === 'assisted') && metric('load', body ? 'amount' : 'weight')}
       {metric('count', timed ? 'seconds' : 'reps')}
       <Choice

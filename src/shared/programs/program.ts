@@ -11,6 +11,7 @@ const id = z.string().min(1)
 const guidance = z.string().optional()
 const set = z.strictObject({ id, prescription: prescriptionSchema.optional(), side: z.enum(Sides).optional() })
 const exercise = z.strictObject({ id, originalRequirement: definition.optional(), title: titleSchema, guidance, sets: z.array(set).nonempty() })
+
 export const stepSchema = z
   .strictObject({
     id,
@@ -22,7 +23,9 @@ export const stepSchema = z
     taken: z.boolean(),
   })
   .refine(validSequences)
+
 export type TStep = z.infer<typeof stepSchema>
+
 export const storedProgram = z.strictObject({
   id,
   ...metadata,
@@ -31,12 +34,15 @@ export const storedProgram = z.strictObject({
   lastUse: z.number().nonnegative().optional(),
   requirements: z.record(titleSchema, definition),
 })
+
 export type TProgram = z.infer<typeof storedProgram>
+
 export const programTitles = (steps: ISessionProps[]) => Array.from(new Set(steps.flatMap((s) => s.exercises?.map((e) => e.title) ?? [])))
 
 export const localProgram = (file: TProgramFile, createID: () => string): TProgram => {
   const { steps, exerciseData, title, author, description, source, revision, license, comment } = file
   const info = { title, author, description, source, revision, license, comment }
+
   const workouts = steps.map((step) => {
     const exercises = step.exercises.map((ex) => ({
       id: createID(),
@@ -47,7 +53,9 @@ export const localProgram = (file: TProgramFile, createID: () => string): TProgr
         return { id: createID(), ...(p.side && { side: p.side }), ...(Object.keys(p).length && { prescription: p }) }
       }),
     }))
+
     const sequences = importSequences(step, exercises, createID)
+
     return {
       id: createID(),
       title: step.title,
@@ -58,6 +66,7 @@ export const localProgram = (file: TProgramFile, createID: () => string): TProgr
       ...(sequences && { sequences }),
     }
   })
+
   return { id: createID(), ...info, next: 0, requirements: exerciseData ?? {}, steps: workouts }
 }
 
@@ -76,10 +85,13 @@ export const publicProgram = (program: TProgram, settings?: TMovements) => {
     const local = settings && configuration(settings, name)
     const saved = Object.hasOwn(program.requirements, name) ? program.requirements[name] : undefined
     if (!local) return saved ? [[name, saved]] : []
+
     const { bodyWeightRate, loadingDistribution, ...details } = local
     const shares = Object.fromEntries(Object.entries(loadingDistribution).filter(([, v]) => typeof v === 'number'))
+
     return [[name, { ...details, ...(bodyWeightRate && { bodyWeightRate }), loadingDistribution: shares }]]
   })
+
   const steps = program.steps.map((s) => {
     const exercises = s.exercises.map((e) => ({ title: e.title, comment: e.guidance, sets: e.sets.map((set) => publicTargets(set.prescription)) }))
     const sequences = s.sequences?.map((seq) => ({
@@ -87,6 +99,7 @@ export const publicProgram = (program: TProgram, settings?: TMovements) => {
       groups: seq.groups.map(({ kind, title }) => ({ kind, title })),
       order: seq.order.map((p) => {
         const i = s.exercises.findIndex((e) => e.id === p.exerciseID)
+
         return {
           exercise: i + 1,
           set: s.exercises[i].sets.findIndex((entry) => entry.id === p.setID) + 1,
@@ -96,8 +109,10 @@ export const publicProgram = (program: TProgram, settings?: TMovements) => {
         }
       }),
     }))
+
     return { title: s.title, comment: s.guidance, restDaysAfter: s.restDaysAfter, exercises, sequences }
   })
+
   return programFileSchema.parse({
     format: 'DYELryProgram',
     version: 1,
@@ -112,16 +127,19 @@ export const publicProgram = (program: TProgram, settings?: TMovements) => {
     steps,
   })
 }
+
 export const programsSchema = z.array(storedProgram).refine((programs) => {
   const ids = programs.flatMap((p) => [
     p.id,
     ...p.steps.flatMap((s) => [s.id, ...s.exercises.flatMap((e) => [e.id, ...e.sets.map((set) => set.id)])]),
   ])
+
   return (
     new Set(ids).size === ids.length &&
     new Set(programs.map((p) => p.title)).size === programs.length &&
     programs.every((p) => {
       if (p.next !== null && p.next >= p.steps.length) return false
+
       return p.steps.every((s) =>
         s.exercises.every((e) =>
           e.sets.every(

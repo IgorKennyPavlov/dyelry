@@ -30,7 +30,9 @@ const completed = (set: ISetProps) =>
 
 const previousSets = ({ session, exerciseID, target, unilateral, side }: IPrefillRequest) => {
   if (unilateral && !side) return []
+
   const exercise = session.exercises?.find((entry) => entry.id === exerciseID)
+
   return (
     exercise?.sets?.filter(
       (set) => set.id !== target.id && (!unilateral || set.side === side) && completed(set) && Number(set.end) <= Number(target.start),
@@ -45,13 +47,18 @@ export const suggestSet = (request: IPrefillRequest): ISuggestion | undefined =>
   const { target, timed } = request
   if (target.prescription && completed(target) && !target.bodyLoad) {
     const sets = request.enabled === false ? [] : previousSets(request)
+
     const previous = (key: 'weight' | 'reps') => {
       if (target[key] !== undefined) return
+
       const old = latest(sets, (s) => Number.isFinite(s[key]))?.[key]
+
       return suggestedMetric(target.prescription?.[key], typeof old !== 'number' ? undefined : String(old))
     }
+
     const weight = previous('weight'),
       reps = timed ? undefined : previous('reps')
+
     return weight === undefined && reps === undefined ? undefined : { weight, reps }
   }
   if (
@@ -67,6 +74,7 @@ export const suggestSet = (request: IPrefillRequest): ISuggestion | undefined =>
 
   const previous = latest(previousSets(request), (set) => Number.isFinite(set.weight) && (timed || Number.isFinite(set.reps)))
   if (!previous) return
+
   return { weight: String(previous.weight), ...(!timed && { reps: String(previous.reps) }) }
 }
 
@@ -76,12 +84,14 @@ const latestBodyWeight = ({ session, exerciseID, target }: IPrefillRequest) => {
     session.exercises?.flatMap(
       (exercise) => exercise.sets?.filter((set) => set.bodyLoad && (exercise.id !== exerciseID || set.id !== target.id)) ?? [],
     ) ?? []
+
   return latest(measurements, (set) => completed(set) && Number(set.end) <= Number(target.start))?.bodyLoad?.body
 }
 
 export const suggestBodySet = (request: IPrefillRequest): IBodySuggestion | undefined => {
   const { target, timed } = request
   if (!completed(target) || target.weight !== undefined) return
+
   const sets = request.enabled === false ? [] : previousSets(request)
   const values: IBodySuggestion = {}
   if (!target.bodyLoad) {
@@ -100,6 +110,7 @@ export const suggestBodySet = (request: IPrefillRequest): IBodySuggestion | unde
       if (load.kind !== 'only') values.amount = String(load.amount)
     }
   }
+
   if (!timed && target.reps === undefined) {
     const previous = latest(sets, (set) => Number.isFinite(set.reps))
     const reps = suggestedMetric(target.prescription?.reps, previous ? String(previous.reps) : undefined)

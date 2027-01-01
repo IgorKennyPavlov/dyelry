@@ -43,11 +43,14 @@ test('calculates the logged squat and hang in a mixed week using current Exercis
 
 test('a missed single and a completed single with poor form both earn tension but only the completed rep adds volume', () => {
   const bench = { trackingMode: TrackingModes.Reps, tensionPercentage: 75, loadingDistribution: { Pecs: 80 } }
+
   const attempt = (reps: number) => {
     const set = { id: 'attempt', start, end: end(5), weight: 100, reps, feels: Feels.Failed }
     const session = { id: 'workout', exercises: [{ id: 'press', title: 'Bench', sets: [set] }] }
+
     return getWeeklyStats([session], { Bench: bench }, now)?.[0]
   }
+
   expect(attempt(0)).toEqual({ muscle: 'Pecs', sets: 1, tension: [3, 3], exposure: [300, 300], volume: [0, 0] })
   expect(attempt(1)).toEqual({ muscle: 'Pecs', sets: 1, tension: [3, 3], exposure: [300, 300], volume: [80, 80] })
 })

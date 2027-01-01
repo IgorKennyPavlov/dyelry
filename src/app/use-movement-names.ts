@@ -11,5 +11,6 @@ export const useMovementNames = () => {
   const programs = useProgramsStore((s) => s.programs)
   const templates = useTemplatesStore((s) => s.templates)
   const data = useExerciseDataStore((s) => s.exerciseData)
+
   return useMemo(() => movementNames([...sessions, ...templates, ...programs.flatMap((p) => p.steps)], data), [sessions, templates, data, programs])
 }

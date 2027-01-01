@@ -5,7 +5,9 @@ import type { IExerciseDataProps, ISessionProps } from './types'
 type TNameOnly = { nameOnly: true }
 export type TSavedMovement = IExerciseDataProps | TNameOnly
 export type TMovements = Record<string, TSavedMovement>
+
 export const movementNameSchema = z.string().trim().min(1)
+
 export const configuration = (data: TMovements, title: string): IExerciseDataProps | undefined => {
   const value = Object.hasOwn(data, title) ? data[title] : undefined
   return value && !('nameOnly' in value) ? value : undefined
@@ -20,12 +22,15 @@ export interface IDefinition {
   title: string
   settings?: IExerciseDataProps
 }
+
 export type TComparison = [IDefinition, IDefinition]
 
 export const compareSettings = (first?: IExerciseDataProps, second?: IExerciseDataProps) => {
   if (!first || !second) return first === second
+
   const a = first.loadingDistribution,
     b = second.loadingDistribution
+
   return (
     (first.trackingMode ?? 'Reps') === (second.trackingMode ?? 'Reps') &&
     !!first.unilateral === !!second.unilateral &&

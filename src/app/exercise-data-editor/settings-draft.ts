@@ -1,10 +1,12 @@
 import type { TMuscle, TTrackingMode } from '@/shared/constants'
 import { bodyWeightRateSchema, exerciseDataFormSchema } from '@/shared/schemas'
 import type { IExerciseDataProps } from '@/shared/types'
+
 export interface ILoadingDistributionItem {
   key: TMuscle
   value: string
 }
+
 export interface ISettingsDraft {
   trackingMode: TTrackingMode
   tensionPercentage: string
@@ -13,17 +15,20 @@ export interface ISettingsDraft {
   bodyWeightRate: string
   loadingDistribution: ILoadingDistributionItem[]
 }
+
 export const parseSettings = (formValues: ISettingsDraft, targetExerciseData?: IExerciseDataProps): string | IExerciseDataProps => {
   const savedRate = targetExerciseData?.bodyWeightRate
   if (formValues.loadingDistribution.some(({ key, value }) => !value.trim() && targetExerciseData?.loadingDistribution[key] !== null)) {
     return 'alert.fillRequired'
   }
+
   const enabled = formValues.bodyweight
   const unchanged = typeof savedRate === 'number' && formValues.bodyWeightRate.trim() === String(savedRate)
   const parsed = bodyWeightRateSchema.safeParse(formValues.bodyWeightRate)
   if (enabled && !unchanged && !parsed.success) {
     return 'bodyweight.invalid'
   }
+
   const rate = enabled ? (unchanged ? savedRate : parsed.data) : savedRate === null ? null : undefined
   const result = exerciseDataFormSchema.safeParse({ ...formValues, bodyWeightRate: String(rate ?? '') })
 
@@ -42,6 +47,7 @@ export const parseSettings = (formValues: ISettingsDraft, targetExerciseData?: I
 
   const { trackingMode, tensionPercentage, unilateral, loadingDistribution } = result.data
   const distribution: IExerciseDataProps['loadingDistribution'] = {}
+
   loadingDistribution.forEach(({ key, value }) => {
     if (value.trim()) distribution[key] = Number(value)
     else if (targetExerciseData?.loadingDistribution[key] === null) distribution[key] = null

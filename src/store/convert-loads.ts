@@ -19,6 +19,7 @@ export const previewMovement = (change: IMovementChange, owner?: symbol) => {
   const update = renamePrograms(p.programs, change.source, change.destination)
   impact.occurrences += update.occurrences
   const names = [change.source, change.destination ?? change.source]
+
   const blocked = () => {
     if (
       !profile ||
@@ -29,23 +30,29 @@ export const previewMovement = (change: IMovementChange, owner?: symbol) => {
       d !== useExerciseDataStore.getState()
     )
       return 'changed'
+
     if (impact.running) return 'running'
     if (blockedDraft(names, owner)) return 'dirty'
     if (impact.unavailable) return 'unavailable'
   }
+
   const confirm = () => {
     if (blocked()) return false
+
     const files = [
       ...(update.programs !== p.programs ? [useProgramsStore.prepareReplacement(p, update.programs)] : []),
       ...(impact.sessions !== s.sessions ? [useSessionsStore.prepareReplacement(s, impact.sessions)] : []),
       ...(impact.templates !== t.templates ? [useTemplatesStore.prepareReplacement(t, impact.templates)] : []),
       useExerciseDataStore.prepareReplacement(d, impact.exerciseData),
     ]
+
     replaceStoreFiles(files)
     files.forEach((file) => file.publish())
     if (change.destination) renamed(change.source, change.destination)
     return true
   }
+
   return { impact, blocked, confirm, steps: update.steps }
 }
+
 export type TMovementReview = ReturnType<typeof previewMovement>

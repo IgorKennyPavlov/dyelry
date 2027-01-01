@@ -20,6 +20,7 @@ import { previewMovement, type TMovementReview } from '@/store/convert-loads'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
 
 type TRenameParams = { source: string }
+
 export const RenameMovementScreen = ({ route }: StaticScreenProps<TRenameParams>) => {
   const { source } = route.params
   const { t } = useTranslation()
@@ -27,28 +28,35 @@ export const RenameMovementScreen = ({ route }: StaticScreenProps<TRenameParams>
   useScreenTitle(t('rename.title'))
   const data = useExerciseDataStore((s) => s.exerciseData)
   const names = useMovementNames()
+
   const { form, owner, closeAfterWrite } = useEditorDraft({ name: '' }, (v) => [source, v.name.trim()])
   const entered = useStore(form.store, (s) => s.values.name.trim())
   const merge = source !== entered && names.includes(entered)
   const first = configuration(data, source),
     second = configuration(data, entered)
   const conflict = merge && !!first && !!second && !compareSettings(first, second)
+
   const [preview, setPreview] = useState<TMovementReview>()
+
   const review = (preferred?: string) => {
     const parsed = movementNameSchema.safeParse(form.state.values.name)
     if (!parsed.success || parsed.data === source) return
+
     const destination = parsed.data
     if (merge && preferred) {
       closeAfterWrite(() => nav.replace('ExerciseData', { exerciseTitle: source, destination, preferred }))
       return
     }
+
     setPreview(previewMovement({ source, destination, result: renameResult(data, source, destination), merge }, owner))
   }
+
   return (
     <>
       <EditorScrollView>
         <Text className="text-xl font-bold text-content-primary">{source}</Text>
         <Text className="mt-2 text-base text-content-primary">{t('rename.scope')}</Text>
+
         <Input
           form={form}
           className="mt-4"
@@ -57,6 +65,7 @@ export const RenameMovementScreen = ({ route }: StaticScreenProps<TRenameParams>
           label={t('rename.to')}
           autocomplete={merge ? [] : names.filter((n) => n !== source)}
         />
+
         <View className="gap-3 mt-5">
           {merge && (
             <>
@@ -74,6 +83,7 @@ export const RenameMovementScreen = ({ route }: StaticScreenProps<TRenameParams>
               ))}
             </>
           )}
+
           {!conflict && (
             <ActionButton
               disabled={!entered || entered === source}

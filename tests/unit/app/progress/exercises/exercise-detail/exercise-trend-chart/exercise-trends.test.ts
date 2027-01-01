@@ -53,6 +53,7 @@ test('excludes misses from Max weight and its ties while keeping completed Faile
     ],
     'Press',
   )
+
   expect(point.maxWeight[0]).toMatchObject({ value: 90, partial: false, setKeys: [key('lift')] })
   expect(point.sets[2]).toMatchObject({ weight: 100, reps: 0, volume: 0 })
   expect(point.totalVolume[0]).toMatchObject({ value: 90, partial: false })
@@ -61,9 +62,11 @@ test('excludes misses from Max weight and its ties while keeping completed Faile
 test('leaves a gap for a session with only misses and ignores rep counts in Time mode', () => {
   const history = [session([{ id: 'only', weight: 110, reps: 0, end: new Date(6000) }])]
   const [miss] = getExerciseTrends(history, 'Press')
+
   expect(miss.maxWeight[0]).toMatchObject({ value: null, partial: false, setKeys: [] })
   expect(miss.totalVolume[0].value).toBe(0)
   const [hold] = getExerciseTrends(history, 'Press', TrackingModes.Time)
+
   expect(hold.maxWeight[0]).toMatchObject({ value: 110, setKeys: [key('only')] })
   expect(hold.totalTime[0].value).toBe(5)
 })

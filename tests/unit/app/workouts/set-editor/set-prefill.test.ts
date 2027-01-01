@@ -11,6 +11,7 @@ const row = (end: number, fields: Partial<ISetProps> = {}): ISetProps => ({
   reps: 9,
   ...fields,
 })
+
 const session = (sets: ISetProps[], other: ISetProps[] = []) => ({
   id: 'today',
   exercises: [
@@ -48,6 +49,7 @@ test('skips invalid and incomplete sets and accepts zero at the cutoff', () => {
     row(93, { planned: true }),
     row(92, { end: undefined }),
   ]
+
   expect(suggestSet({ ...request, session: session(invalid) })).toBeUndefined()
 })
 
@@ -60,6 +62,7 @@ test('requires a matching side in this Exercise even when another Curl has that 
   expect(suggestSet(options)).toBeUndefined()
   expect(suggestSet({ ...options, side: 'Left' })).toBeUndefined()
   expect(suggestSet({ ...options, side: 'Right' })).toEqual({ weight: '22.5', reps: '11' })
+
   expect(suggestSet({ ...options, side: 'Left', session: session([row(80, { side: 'Left' }), row(90, { side: 'Right' })]) })).toEqual({
     weight: '80',
     reps: '9',
@@ -79,6 +82,7 @@ test('Time accepts weight alone and never suggests reps', () => {
 test('a new Exercise starts blank after a drop while another set in the same Exercise uses the latest load', () => {
   const drops = [row(50, { weight: 80 }), row(60, { weight: 60 }), row(70, { weight: 40, reps: 10 })]
   const options = { ...request, session: session([], drops) }
+
   expect(suggestSet(options)).toBeUndefined()
   expect(suggestSet({ ...options, exerciseID: 'first' })).toEqual({ weight: '40', reps: '10' })
 })
@@ -90,7 +94,9 @@ test('only body weight crosses Exercise boundaries, even with duplicate titles a
     row(96, { side: 'Right', weight: undefined, bodyLoad: { kind: 'assisted', amount: 10, body: 78 } }),
     row(98, { side: 'Left', weight: 88, reps: 11 }),
   ]
+
   const options = { ...request, unilateral: true, session: session(local, other) }
+
   expect(suggestBodySet(options)).toEqual({ body: '81' })
   expect(suggestBodySet({ ...options, side: 'Left', session: session([], other) })).toEqual({ body: '81' })
   expect(suggestBodySet({ ...options, side: 'Left' })).toEqual({ body: '81', kind: 'weighted', amount: '15', reps: '11' })
@@ -101,6 +107,7 @@ test('only body weight crosses Exercise boundaries, even with duplicate titles a
 test('an earlier body measurement from a different Movement is reusable only in its own Session', () => {
   const dip = { id: 'dip', title: 'Dip', sets: [row(80, { weight: undefined, bodyLoad: { kind: 'only' as const, body: 84 } })] }
   const otherSession = { id: 'yesterday', exercises: [dip, ...session([]).exercises] }
+
   expect(suggestBodySet({ ...request, session: otherSession })).toEqual({ body: '84' })
   expect(suggestBodySet({ ...request, session: session([]) })).toBeUndefined()
 })
@@ -115,6 +122,7 @@ test('only is explicit and overrides old adjustments, even when reps come from a
       row(105, { weight: undefined, bodyLoad: { kind: 'only', body: 86 } }),
     ]),
   }
+
   expect(suggestBodySet(options)).toEqual({ body: '84', kind: 'only', reps: '9' })
   expect(suggestBodySet({ ...options, target: { ...target, reps: 12 } })).toEqual({ body: '84', kind: 'only' })
   expect(suggestBodySet({ ...options, target: { ...target, bodyLoad: { kind: 'only', body: 87 } } })).toEqual({ reps: '9' })

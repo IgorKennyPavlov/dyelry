@@ -15,6 +15,7 @@ import { useProgramsStore } from '@/store/programs-store'
 interface IProps {
   picker?: boolean
 }
+
 export const ProgramList = ({ picker }: IProps) => {
   const programs = useProgramsStore((s) => s.programs)
   const [recent, setRecent] = useState(true)
@@ -22,9 +23,11 @@ export const ProgramList = ({ picker }: IProps) => {
   const { t } = useTranslation()
   const root = useRootNavigation()
   const open = useImport()
+
   const data = programs
     .filter((p) => [p.title, p.author, ...programTitles(p.steps)].some((v) => v?.toLowerCase().includes(query.trim().toLowerCase())))
     .sort((a, b) => (recent && (b.lastUse ?? 0) - (a.lastUse ?? 0)) || a.title.localeCompare(b.title))
+
   return (
     <View className="flex-1">
       {!!programs.length && (
@@ -47,6 +50,7 @@ export const ProgramList = ({ picker }: IProps) => {
           />
         </View>
       )}
+
       <FlatList
         data={data}
         contentContainerClassName="gap-3 p-4"
@@ -55,7 +59,9 @@ export const ProgramList = ({ picker }: IProps) => {
         ListEmptyComponent={<Text className="text-base text-content-primary">{t(programs.length ? 'program.none' : 'program.empty')}</Text>}
         renderItem={({ item: p }) => {
           const params = { programID: p.id }
+
           const list = () => root.navigate('ProgramSteps', params)
+
           return (
             <View className="flex-row items-center border border-outline-field rounded-2xl">
               <Pressable
@@ -63,6 +69,7 @@ export const ProgramList = ({ picker }: IProps) => {
                 accessibilityRole="button"
                 onPress={() => {
                   if (!picker || p.next === null) return list()
+
                   root.navigate('ProgramPreview', { ...params, stepID: p.steps[p.next].id })
                 }}
               >
@@ -71,6 +78,7 @@ export const ProgramList = ({ picker }: IProps) => {
                   {p.next === null ? t('program.end') : '→ ' + t('program.next') + ' · ' + (p.next + 1) + '. ' + p.steps[p.next].title}
                 </Text>
               </Pressable>
+
               {picker && (
                 <Pressable
                   accessibilityRole="button"

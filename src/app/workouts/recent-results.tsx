@@ -9,6 +9,7 @@ import { DetailsSheet } from '@/shared/components/details-sheet'
 import { DrawerTrigger } from '@/shared/components/drawer-trigger'
 import { SidesReadable, FeelsReadable } from '@/shared/constants'
 import { useSessionsStore } from '@/store/sessions-store'
+
 interface IRecentResultsProps {
   title: string
   target?: IHistoryTarget
@@ -16,13 +17,16 @@ interface IRecentResultsProps {
   body?: boolean
   copy?: (metrics: ICopiedMetrics) => void
 }
+
 export const RecentResults = ({ title, target, timed = false, body = false, copy }: IRecentResultsProps) => {
   const { t, i18n } = useTranslation()
   const sessions = useSessionsStore((s) => s.sessions)
   const [open, setOpen] = useState(false)
   const rows = useMemo(() => recentSets(sessions, title, target), [sessions, title, target])
   if (!rows.length) return null
+
   const label = t(copy ? 'recent.copy' : 'recent.view')
+
   return (
     <>
       <DrawerTrigger
@@ -40,9 +44,12 @@ export const RecentResults = ({ title, target, timed = false, body = false, copy
         <DetailsSheet title={label} close={() => setOpen(false)}>
           <Text className="text-lg font-semibold text-content-primary">{title}</Text>
           {copy && <Text className="text-base text-content-primary">{t('recent.hint')}</Text>}
+
           {rows.map(({ id, set, end, duration, number }) => {
             const kg = (value: number) => t('workout.kg', { value })
+
             const load = set.bodyLoad
+
             const details = [
               load && kg(load.body) + (load.kind === 'only' ? '' : (load.kind === 'weighted' ? ' + ' : ' - ') + kg(load.amount)),
               typeof set.weight === 'number' && kg(set.weight),
@@ -52,10 +59,13 @@ export const RecentResults = ({ title, target, timed = false, body = false, copy
             ]
               .filter(Boolean)
               .join(' · ')
+
             const when = [end.toLocaleDateString(i18n.language), '#' + number, set.side && t(SidesReadable.get(set.side)!)]
               .filter(Boolean)
               .join(' · ')
+
             const values = copyMetrics(set, timed, body)
+
             const content = (
               <View className="gap-1 py-2 border-t border-outline-field">
                 <Text className="text-base text-content-primary">{when}</Text>
@@ -63,6 +73,7 @@ export const RecentResults = ({ title, target, timed = false, body = false, copy
               </View>
             )
             if (!copy || !Object.keys(values).length) return <View key={id}>{content}</View>
+
             return (
               <Pressable
                 key={id}

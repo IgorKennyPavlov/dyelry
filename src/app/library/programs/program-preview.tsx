@@ -24,19 +24,24 @@ export const ProgramPreview = ({ route }: StaticScreenProps<TStepParams>) => {
   const id = useUsersStore(getActiveProfileId)
   const settings = useExerciseDataStore((s) => s.exerciseData)
   if (!p || !id) return null
+
   const index = p.steps.findIndex((s) => s.id === route.params.stepID)
   const step = p.steps[index]
   if (!step) return null
+
   const missing = incompatibleTitles(p, settings, [step])
+
   const take = () => {
     const result = attempt(() => takeStep(id, p, index, (s) => copyTemplateToSession(s, uuid.v4)))
     if (!result.ok) return Alert.alert(t('alert.workoutSaveFailed'))
+
     root.navigate(
       'Training',
       { screen: 'Sessions', params: { screen: 'Workout', params: { sessionID: result.value }, initial: false } },
       { pop: true },
     )
   }
+
   return (
     <SafeAreaView className="flex-1" edges={['bottom']}>
       <ScrollView contentContainerClassName="p-4 gap-4">
@@ -47,6 +52,7 @@ export const ProgramPreview = ({ route }: StaticScreenProps<TStepParams>) => {
           {index + 1}. {step.title}
         </Text>
         {!!missing.length && <Text className="text-base text-content-primary">{t('backup.programWarning')}</Text>}
+
         {missing.map((name) => (
           <ActionButton
             key={name}
@@ -57,6 +63,7 @@ export const ProgramPreview = ({ route }: StaticScreenProps<TStepParams>) => {
             onPress={() => root.navigate('ProgramMovement', { exerciseTitle: name })}
           />
         ))}
+
         <StepPlan step={step} />
         <ActionButton
           rounded
@@ -79,6 +86,7 @@ export const ProgramPreview = ({ route }: StaticScreenProps<TStepParams>) => {
         />
         <ActionButton rounded tone="secondary" icon="edit" title={t('program.editStep')} onPress={() => root.navigate('EditStep', route.params)} />
       </ScrollView>
+
       <ActionButton icon="add" title={t('program.create')} disabled={!!missing.length} onPress={take} />
     </SafeAreaView>
   )

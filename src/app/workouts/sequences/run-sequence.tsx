@@ -13,7 +13,9 @@ import { ActionButton } from '@/shared/components/action-button'
 import { changeMembership, type TRef, keyOf } from '@/shared/sequences'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
 import { useSessionsStore } from '@/store/sessions-store'
+
 type TParams = { sessionID: string; sequenceID: string }
+
 export const RunSequence = ({ route }: StaticScreenProps<TParams>) => {
   const { sessionID, sequenceID } = route.params
   const { t } = useTranslation()
@@ -27,14 +29,18 @@ export const RunSequence = ({ route }: StaticScreenProps<TParams>) => {
         <ActionButton icon="back" title={t('action.back')} onPress={navigation.goBack} />
       </SafeAreaView>
     )
+
   const { rows, next, pending } = progress(workout, seq, data)
+
   const edit = ({ exerciseID, setID }: TRef) => navigation.replace('EditSet', { sessionID, exerciseID, setID, guided: true })
+
   const end = (dissolve: string[]) => {
     const { sequences } = changeMembership(workout, { end: sequenceID }, dissolve)
     if (useSessionsStore.getState().editSession(sessionID, { sequences }) !== 'success') return
     if (pending.length) edit(pending[0])
     else navigation.goBack()
   }
+
   const controls = (
     <View className="mt-3 gap-2 w-full">
       {!!pending.length && (
@@ -53,9 +59,11 @@ export const RunSequence = ({ route }: StaticScreenProps<TParams>) => {
         <ActionButton icon="back" title={t('action.back')} rounded onPress={navigation.goBack} />
       </SafeAreaView>
     )
+
   const stop = () => {
     if (next.entry) edit(pending[0] ?? next)
   }
+
   const info = (
     <View className="items-center gap-1 pb-1">
       <Text className="text-lg text-content-primary font-bold">
@@ -69,6 +77,7 @@ export const RunSequence = ({ route }: StaticScreenProps<TParams>) => {
       {!next.set.start && <Rest sessionID={sessionID} />}
     </View>
   )
+
   return (
     <TimerAttempt
       key={keyOf(next)}

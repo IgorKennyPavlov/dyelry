@@ -5,8 +5,11 @@ import type { IExerciseDataProps } from './types'
 
 const bounds = (value: z.ZodNumber) =>
   z.tuple([value.nullable(), value.nullable()]).refine(([lo, hi]) => (lo === null ? hi !== null : hi === null || lo <= hi))
+
 const target = (value: z.ZodNumber) => z.union([value, bounds(value), z.literal('max')])
+
 const kg = z.number().positive()
+
 const body = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('only') }),
   z.strictObject({ kind: z.literal('weighted'), amount: target(kg) }),
@@ -31,6 +34,7 @@ export const prescriptionSchema = z
     if (typeof amount === 'string' && (reps ?? duration ?? 'max') === 'max')
       ctx.addIssue({ code: 'custom', path: [bodyLoad ? 'bodyLoad' : 'weight'], message: 'Specify reps or duration for a maximal load' })
   })
+
 export type TPrescription = z.infer<typeof prescriptionSchema>
 export type TTarget = TPrescription['weight'] | 'min'
 
@@ -45,6 +49,8 @@ export const suggestedMetric = (target: TTarget, previous?: string) => {
   if (typeof target === 'number') return String(target)
   if (target === undefined) return previous
   if (!Array.isArray(target) || previous === undefined) return
+
   const [lo, hi] = target
+
   return (lo === null || Number(previous) >= lo) && (hi === null || Number(previous) <= hi) ? previous : undefined
 }

@@ -9,8 +9,10 @@ import { FeelsReadable, FeelColorRoles } from '@/shared/constants'
 interface IEffortGuideProps {
   close: () => void
 }
+
 export const EffortGuide = ({ close }: IEffortGuideProps) => {
   const { t } = useTranslation()
+
   return (
     <DetailsSheet title={t('effort.title')} close={close}>
       <Text className="text-lg font-semibold text-content-primary">{t('effort.question')}</Text>

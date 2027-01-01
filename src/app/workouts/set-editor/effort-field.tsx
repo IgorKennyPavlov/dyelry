@@ -25,6 +25,7 @@ export const EffortField = ({ form, checkWidth }: IEffortFieldProps) => {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const trigger = useRef<ComponentRef<typeof View>>(null)
+
   const close = () => {
     setOpen(false)
     setTimeout(() => {
@@ -62,6 +63,7 @@ export const EffortField = ({ form, checkWidth }: IEffortFieldProps) => {
               <ActionIcon name="info" size={23} className="!text-icon-indicator" />
             </Pressable>
           </View>
+
           {open && <EffortGuide close={close} />}
           <View className="flex-row flex-wrap gap-2">
             {feelingOptions.map(({ value, label, role }) => {

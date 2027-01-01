@@ -35,6 +35,7 @@ export const BackupSelection = ({ id, preview, initial }: IBackupSelectionProps)
   }
   const [{ local, issues }, refresh] = useState(inspect)
   const [recovering, setRecovering] = useState(true)
+
   const [selected, setSelected] = useState(() =>
     preview ? defaultSelection(preview.entries, local) : defaultSelection(local).filter((k) => !initial || initial.includes(k)),
   )
@@ -55,6 +56,7 @@ export const BackupSelection = ({ id, preview, initial }: IBackupSelectionProps)
     navigation.goBack()
     Alert.alert(t('backup.restored'))
   }
+
   const warnings = preview ? restoreWarnings(preview.entries, local, selected) : []
   const confirmation = () => {
     if (!preview) return ''
@@ -97,6 +99,7 @@ export const BackupSelection = ({ id, preview, initial }: IBackupSelectionProps)
             onPress={() => toggle(key)}
           />
         ))}
+
         {issues.length > 0 && <ActionButton rounded tone="secondary" icon="recover" title={t('recovery.open')} onPress={() => setRecovering(true)} />}
       </ScrollView>
       {recovering && issues.length > 0 && (

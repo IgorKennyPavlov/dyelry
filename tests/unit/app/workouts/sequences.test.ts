@@ -5,6 +5,7 @@ import { progress, currentRest, reviewPosition } from '@/app/workouts/sequences/
 import { changeMembership, compact, sequenceRows, validSequences, type TSequence } from '@/shared/sequences'
 import { TEMPLATES } from '@/store/keys'
 import { decodeWorkout } from '@/store/workout-json'
+
 const seq: TSequence = {
   id: 'one',
   title: 'Finishers',
@@ -18,6 +19,7 @@ const seq: TSequence = {
     { exerciseID: 'B', setID: '1', entry: true, groups: ['a'] },
   ],
 }
+
 const workout = {
   id: 'old',
   exercises: [
@@ -26,18 +28,23 @@ const workout = {
   ],
   sequences: [seq],
 }
+
 let serial = 0
+
 const id = () => String(++serial)
+
 test('insertion remaps every ID, even for repeated titles and IDs in different exercises', () => {
   const full = appendTemplate(appendTemplate(workout, workout, id, false), workout, id, false)
   expect(full.sequences).toHaveLength(3)
   expect(validSequences(full)).toBe(true)
   expect(sequenceRows(full, full.sequences![2]).map((row) => row.exerciseNumber)).toEqual([5, 5, 6])
   const copy = copyToTemplate(workout, id, 'copy', { selected: ['A'] })
+
   expect(copy.sequences?.[0].order.map((p) => p.entry)).toEqual([false, true])
   expect(validSequences(copy)).toBe(true)
   expect(seq.order[1].entry).toBe(false)
 })
+
 test('rejects dangling or repeated membership, lost final entry and crossing groups', () => {
   const bad = [
     { ...seq, order: seq.order.slice(0, 1) },
@@ -45,20 +52,25 @@ test('rejects dangling or repeated membership, lost final entry and crossing gro
     { ...seq, order: [{ ...seq.order[2], exerciseID: 'missing' }] },
     { ...seq, order: seq.order.map((p, i) => (i === 0 ? { ...p, groups: ['b'] } : p)) },
   ]
+
   for (const sequence of bad) {
     const candidate = { ...workout, sequences: [sequence] }
     expect(validSequences(candidate)).toBe(false)
     expect(() => decodeWorkout(JSON.stringify({ version: 3, state: { templates: [candidate] } }), TEMPLATES, 'backup')).toThrow()
   }
+
   expect(validSequences({ ...workout, sequences: [seq, { ...seq, id: 'two', groups: [] }] })).toBe(false)
 })
+
 test('ending or deleting trims only affected memberships and retains final entry', () => {
   const trial = {
     ...workout,
     exercises: [{ ...workout.exercises[0], sets: [{ id: '1', start: new Date(0), end: new Date(1) }, { id: '2' }] }, workout.exercises[1]],
   }
+
   expect(changeMembership(trial, { end: 'one' }).singles).toHaveLength(2)
   const changed = changeMembership(trial, { end: 'one' }, ['a'])
+
   expect(changed.sequences?.[0].order).toEqual([{ ...seq.order[0], entry: true, groups: ['b'] }])
   expect(seq.groups).toHaveLength(2)
   expect(changeMembership(trial, { exerciseID: 'A' }).sequences?.[0].groups).toHaveLength(1)
@@ -79,12 +91,15 @@ test('resumes the first untimed position and keeps pending details in execution 
       workout.exercises[1],
     ],
   }
+
   const first = progress(trial, seq, {})
+
   expect(first.pending.map((r) => r.setID)).toEqual(['2', '1'])
   expect(first.next?.exerciseID).toEqual('B')
   expect(currentRest([trial])?.id).toBe('1')
   expect(reviewPosition(trial, seq.order[1], {})?.remaining[0].setID).toBe('1')
   const active = { ...trial, exercises: [...trial.exercises.slice(0, 1), { ...workout.exercises[1], sets: [{ id: '1', start: new Date(4000) }] }] }
+
   expect(currentRest([active])).toBeUndefined()
   expect(progress(active, seq, {}).next?.set.start).toEqual(new Date(4000))
 })

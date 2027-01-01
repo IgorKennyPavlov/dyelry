@@ -25,6 +25,7 @@ interface IFilter {
   side?: TSide
   metric?: 'weight' | 'volume' | 'exposure'
 }
+
 export const loadIssues = (sessions: ISessionProps[], data: TMovements, filter: IFilter = {}): ILoadIssue[] =>
   sessions.flatMap(
     (session) =>
@@ -45,6 +46,7 @@ export const loadIssues = (sessions: ISessionProps[], data: TMovements, filter: 
               (filter.side && set.side && set.side !== filter.side)
             )
               return []
+
             if (filter.metric === 'weight' && !countsForMaxWeight(set.reps, settings.trackingMode)) return []
             if (filter.metric === 'volume' && (settings.trackingMode === TrackingModes.Time || typeof set.reps !== 'number')) return []
             if (filter.metric === 'exposure' && getCompletedSetSeconds(set) === undefined) return []

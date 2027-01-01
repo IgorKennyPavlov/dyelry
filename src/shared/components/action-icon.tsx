@@ -65,6 +65,7 @@ interface IActionIconProps {
 
 export const ActionIcon = ({ name, size = 32, className = '!text-icon-affordance' }: IActionIconProps) => {
   const icon = icons[name]
+
   return typeof icon === 'string' ? (
     <Ionicons name={icon} size={size} className={className} accessible={false} />
   ) : (

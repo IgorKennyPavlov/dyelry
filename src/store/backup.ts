@@ -58,6 +58,7 @@ export const inspectEntry = (read: () => IValid): TEntry => {
 }
 
 export const decodeBackup = (text: string): IBackup => readBackup(JSON.parse(text))
+
 export const readBackup = (input: unknown): IBackup => {
   const { exportedAt, collections: source } = portable.parse(input)
   const keys = collections.filter((key) => Object.hasOwn(source, key))
@@ -88,10 +89,13 @@ export const defaultSelection = (incoming: TEntries, local?: TEntries) =>
 
 export const restoreWarnings = (incoming: TEntries, local: TEntries, selected: TCollection[]) => {
   if (!selected.includes('programs') && !selected.includes('exerciseData')) return []
+
   const movements = (selected.includes('exerciseData') ? incoming : local).exerciseData
   const programs = (selected.includes('programs') ? incoming : local).programs
   if (programs?.status !== 'valid') return []
+
   const data = movements?.status === 'valid' ? JSON.parse(movements.text).state.exerciseData : {}
   const values: TProgram[] = JSON.parse(programs.text).state.programs
+
   return Array.from(new Set(values.flatMap((p) => incompatibleTitles(p, data))))
 }

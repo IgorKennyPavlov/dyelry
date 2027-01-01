@@ -13,14 +13,17 @@ interface IPicker {
   select: (t: ISessionProps) => void
   close: () => void
 }
+
 export const TemplatePicker = ({ exclude, select, close }: IPicker) => {
   const { t } = useTranslation()
   const [query, search] = useState('')
+
   const templates = useTemplatesStore((s) => s.templates).filter(
     (item) =>
       item.id !== exclude &&
       [item.title, ...(item.exercises?.map((e) => e.title) ?? [])].some((v) => v?.toLowerCase().includes(query.toLowerCase()) || !query),
   )
+
   return (
     <DetailsSheet title={t('plan.template')} close={close}>
       <WorkoutSearch label={t('workout.find')} query={query} onChange={search} />

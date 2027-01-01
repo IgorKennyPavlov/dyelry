@@ -87,6 +87,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, guided, fromProgress }
         : undefined,
     [targetSession, targetExercise, targetSet, exerciseID, isTimed, exerciseSettings],
   )
+
   const { form, closeAfterWrite } = useEditorDraft(
     {
       body: saved?.body.toString(),
@@ -119,6 +120,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, guided, fromProgress }
   const reps = (bodyHint?.reps ?? suggestion?.reps) !== undefined && draft.reps === undefined && t('label.reps')
   const adjustment = bodyHint?.kind && draft.kind === undefined && draft.amount === undefined && t('bodyweight.' + kind)
   const byPlan = [typeof plan?.weight === 'number' && weights, typeof plan?.reps === 'number' && reps, plan?.bodyLoad && adjustment].filter(Boolean)
+
   const exerciseFields = [
     typeof plan?.weight !== 'number' && weights,
     typeof plan?.reps !== 'number' && reps,
@@ -130,22 +132,27 @@ export const SetEditor = ({ sessionID, exerciseID, setID, guided, fromProgress }
       draft.amount === undefined &&
       t('plan.amount'),
   ].filter(Boolean)
+
   const [copied, setCopied] = useState<ICopiedMetrics>({})
   const historyTarget = useMemo(() => ({ sessionID, exerciseID, setID, start: targetSet?.start }), [sessionID, exerciseID, setID, targetSet?.start])
+
   const applyHistory = (next: ICopiedMetrics) => {
     if (next.kind !== undefined) {
       form.setFieldValue('kind', next.kind)
       form.setFieldValue('amount', next.amount)
     }
+
     if (next.weight !== undefined) form.setFieldValue('weight', next.weight)
     if (next.reps !== undefined) form.setFieldValue('reps', next.reps)
     setCopied((old) => ({ ...old, ...next }))
   }
+
   const copiedFields = [
     copied.weight !== undefined && draft.weight === copied.weight && t('setEntry.weight'),
     copied.reps !== undefined && draft.reps === copied.reps && t('label.reps'),
     copied.kind && draft.kind === copied.kind && draft.amount === copied.amount && t('bodyweight.' + copied.kind),
   ].filter(Boolean)
+
   const hints = [
     copiedFields.length > 0 && t('recent.copied') + ' · ' + copiedFields.join(', '),
     byPlan.length > 0 && t('plan.source') + ' · ' + byPlan.join(', '),
@@ -251,6 +258,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, guided, fromProgress }
             <RecentResults title={targetExercise.title} target={historyTarget} timed={isTimed} body={usesBody} copy={applyHistory} />
           )}
           {isUnilateral && <SideField form={form} checkWidth={checkWidth} />}
+
           <>
             {hints.length > 0 && (
               <Text accessibilityLiveRegion="polite" className="mt-3 text-base text-content-primary">

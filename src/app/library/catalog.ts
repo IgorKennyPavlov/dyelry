@@ -60,6 +60,7 @@ export const findExercises = (
       }),
     ),
   )
+
   const titles = movementNames([...sessions, ...templates], data)
   const rows = Array.from(titles, (title) => describe(title, data)).filter(
     (item) =>

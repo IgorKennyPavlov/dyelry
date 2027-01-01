@@ -3,14 +3,18 @@ import { Text, View } from 'react-native'
 
 import { PrescriptionText } from '@/app/workouts/prescription-text'
 import type { TStep } from '@/shared/programs/program'
+
 interface IProps {
   step: TStep
 }
+
 export const StepPlan = ({ step }: IProps) => {
   const { t } = useTranslation()
+
   return (
     <View className="gap-3">
       {!!step.guidance && <Text className="text-base text-content-primary">{step.guidance}</Text>}
+
       {step.exercises.map((e) => (
         <View key={e.id} className="border-t border-outline-field pt-3">
           <Text className="text-lg font-bold text-content-primary">{e.title}</Text>
@@ -29,6 +33,7 @@ export const StepPlan = ({ step }: IProps) => {
           ))}
         </View>
       ))}
+
       {step.sequences?.map((seq) => (
         <View key={seq.id} className="rounded-xl p-3 bg-action-secondary">
           <Text className="text-lg font-bold text-content-primary">{seq.title}</Text>
@@ -42,6 +47,7 @@ export const StepPlan = ({ step }: IProps) => {
           </Text>
         </View>
       ))}
+
       {step.restDaysAfter !== undefined && (
         <Text className="text-base font-semibold text-content-primary">{t('program.rest', { n: step.restDaysAfter })}</Text>
       )}

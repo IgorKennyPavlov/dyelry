@@ -11,6 +11,7 @@ import { formClasses } from '@/shared/styles/form-common-styles'
 interface IImpactProps {
   impact: TMovementImpact
 }
+
 const actions: TConsequence[] = ['removeReps', 'removeSide', 'convert', 'missingReps', 'missingSide']
 
 export const ImpactList = ({ impact }: IImpactProps) => {
@@ -20,12 +21,15 @@ export const ImpactList = ({ impact }: IImpactProps) => {
   const [date, setDate] = useState('')
   const filters = impact.affected.filter((r) => selected && r.effects.includes(selected))
   const groups = new Map<string, string[]>()
+
   filters.forEach((row) => {
     const set = row.original
     const displayDate = row.date?.toLocaleDateString(i18n.language) ?? ''
     if (!displayDate.includes(date.trim())) return
+
     const heading = [t('backup.' + row.collection), displayDate, row.session || row.sessionID].filter(Boolean).join(' · ')
     const name = JSON.stringify([row.collection, row.sessionID, heading])
+
     const info = [
       '#' + row.number,
       row.title,
@@ -38,17 +42,22 @@ export const ImpactList = ({ impact }: IImpactProps) => {
       .filter(Boolean)
       .join(' · ')
     if (!(heading + ' ' + info).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) return
+
     const lines = groups.get(name) ?? [heading]
     lines.push(info)
     groups.set(name, lines)
   })
+
   const negative = impact.affected.some((e) => e.weight !== undefined && e.weight < 0)
+
   return (
     <View className="gap-2">
       {actions.map((action) => {
         const count = impact.affected.filter((r) => r.effects.includes(action)).length
         if (!count) return null
+
         const expanded = selected === action
+
         return (
           <View key={action} className="rounded-xl border border-outline-field">
             <DrawerTrigger
@@ -65,6 +74,7 @@ export const ImpactList = ({ impact }: IImpactProps) => {
               </Text>
               <Text className="text-lg font-bold text-content-primary">{count}</Text>
             </DrawerTrigger>
+
             {expanded && (
               <View className="p-3 gap-2">
                 {count > 10 && (
@@ -85,6 +95,7 @@ export const ImpactList = ({ impact }: IImpactProps) => {
                     />
                   </>
                 )}
+
                 {!groups.size && <Text className="text-base text-content-primary">{t('library.none')}</Text>}
                 {Array.from(groups, ([key, [heading, ...lines]]) => (
                   <View key={key}>
@@ -97,6 +108,7 @@ export const ImpactList = ({ impact }: IImpactProps) => {
           </View>
         )
       })}
+
       {negative && <Text className="text-base text-action-danger">{t('bodyweight.conversionWarning')}</Text>}
       {impact.unavailable && <Text className="text-base text-action-danger">{t('impact.unavailable')}</Text>}
     </View>

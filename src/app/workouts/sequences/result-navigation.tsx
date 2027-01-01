@@ -17,6 +17,7 @@ export const ResultNavigation = ({ review, sessionID, guided }: IProps) => {
   const navigation = useSessionNavigation()
   const { index, row, performed, seq } = review
   if (!row) return null
+
   const position = [row.round && t('sequence.round') + ' ' + row.round, t('sequence.position') + ' ' + (row.index + 1) + '/' + seq.order.length]
     .filter(Boolean)
     .join(' · ')
@@ -30,6 +31,7 @@ export const ResultNavigation = ({ review, sessionID, guided }: IProps) => {
 
   const arrow = (step: -1 | 1) => {
     const target = performed[index + step]
+
     return (
       <Pressable
         accessibilityRole="button"
@@ -43,6 +45,7 @@ export const ResultNavigation = ({ review, sessionID, guided }: IProps) => {
       </Pressable>
     )
   }
+
   return (
     <View className="mb-2 flex-row items-center gap-2">
       {arrow(-1)}

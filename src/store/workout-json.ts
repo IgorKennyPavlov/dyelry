@@ -54,6 +54,7 @@ const sessionsSchema = z.array(
     comment: z.string().optional(),
   }),
 )
+
 const savedName = z.strictObject({ nameOnly: z.literal(true) })
 const exerciseDataSchema = z.object({
   trackingMode: z.enum(TrackingModes).optional(),
@@ -116,11 +117,13 @@ const validateWorkoutCollection = (collection: TWorkoutStore, value: unknown) =>
     })
     return
   }
+
   if (!sessionsSchema.parse(value).every(validSequences)) throw new Error('Invalid sequence order, groups or membership')
   visitWorkoutSets(value, (set) => {
     if (Object.hasOwn(set, 'bodyLoad') && (collection !== SESSIONS || set.planned || Object.hasOwn(set, 'weight'))) {
       throw new Error('Unexpected or conflicting bodyweight measurement')
     }
+
     if (collection === TEMPLATES && Object.keys(set).some((field) => field !== 'id' && field !== 'side' && field !== 'prescription')) {
       throw new Error('Templates contain only set positions and sides with optional prescriptions')
     }

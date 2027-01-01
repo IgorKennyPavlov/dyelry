@@ -11,20 +11,25 @@ import { getCompletedSetSeconds } from '@/shared/helpers'
 import { changeMembership, sequenceRows, type TSequence, type TGroup } from '@/shared/sequences'
 import type { ISessionProps } from '@/shared/types'
 import { useSessionsStore } from '@/store/sessions-store'
+
 interface IProps {
   workout: ISessionProps
   seq: TSequence
   group: TGroup
 }
+
 export const GroupHistory = ({ workout, seq, group }: IProps) => {
   const [expanded, expand] = useState(false)
   const { t } = useTranslation()
   const navigation = useSessionNavigation()
+
   const rows = sequenceRows(workout, seq)
     .filter((r) => r.set.end && r.groups.some((g) => g.id === group.id))
     .sort((a, b) => Number(a.set.end) - Number(b.set.end))
   if (!rows.length) return null
+
   const dissolve = () => useSessionsStore.getState().editSession(workout.id, { sequences: changeMembership(workout, {}, [group.id]).sequences })
+
   return (
     <View className="bg-surface-menu rounded-xl">
       <DrawerTrigger expanded={expanded} onPress={() => expand(!expanded)}>
@@ -32,17 +37,20 @@ export const GroupHistory = ({ workout, seq, group }: IProps) => {
           {group.title} · {rows.length}
         </Text>
       </DrawerTrigger>
+
       {expanded && (
         <View className="px-[12px] pb-1">
           {rows.map(({ exercise, set, number, round, index }) => {
             const load = set.bodyLoad
             const label = [round && t('sequence.round') + ' ' + round, exercise.title + ' #' + number].filter(Boolean).join(' · ')
+
             const details = [
               typeof set.weight === 'number' && t('workout.kg', { value: set.weight }),
               load && t('bodyweight.' + load.kind) + (load.kind === 'only' ? '' : ' ' + load.amount),
               typeof set.reps === 'number' && t('workout.reps', { value: set.reps }),
               t('units.seconds', { value: getCompletedSetSeconds(set) }),
             ].filter(Boolean)
+
             return (
               <Pressable
                 key={index}
@@ -56,6 +64,7 @@ export const GroupHistory = ({ workout, seq, group }: IProps) => {
               </Pressable>
             )
           })}
+
           <DeleteButton rounded icon="ungroup" title={t('sequence.dissolve') + ' · ' + group.title} onConfirm={dissolve} />
         </View>
       )}

@@ -16,6 +16,7 @@ interface IChangeReviewProps {
   cancel: () => void
   finish: () => void
 }
+
 export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => {
   const { t } = useTranslation()
   const { impact } = review
@@ -26,20 +27,25 @@ export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => 
   const tabs = useTrainingTabs()
   const focused = useIsFocused()
   const reason = review.blocked()
+
   const action = () => {
     if (merge) return destructive ? 'rename.loss' : 'rename.merge'
     if (destructive) return 'impact.apply'
     if (destination) return 'rename.rename'
     if (!remove) return 'action.save'
     if (!impact.occurrences) return 'movement.remove'
+
     return impact.removedSettings ? 'impact.remove' : 'impact.forget'
   }
+
   const confirm = () => {
     const response = attempt(review.confirm)
     if (!response.ok) return Alert.alert(t('alert.workoutSaveFailed'))
     if (!response.value) return Alert.alert(t('impact.' + (review.blocked() ?? 'changed')))
+
     finish()
   }
+
   return (
     <Modal visible={focused} onRequestClose={cancel} animationType="slide">
       <SafeAreaView className="flex-1 bg-surface-app">
@@ -55,11 +61,13 @@ export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => 
               <Text className="text-base text-content-primary">{t(merge ? 'rename.combine' : 'rename.move')}</Text>
             </>
           )}
+
           {reason ? (
             <View className="gap-3">
               <Text accessibilityRole="alert" className="text-lg text-content-primary">
                 {t('impact.' + reason)}
               </Text>
+
               {reason === 'running' && running && (
                 <>
                   <Text className="text-base text-content-primary">
@@ -107,6 +115,7 @@ export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => 
             </>
           )}
         </ScrollView>
+
         <View className="px-4 pb-2 gap-2">
           <ActionButton rounded icon="close" title={t('action.cancel')} tone="secondary" onPress={cancel} />
           {!reason && (

@@ -16,18 +16,22 @@ interface IProps {
   program: TProgram
   close: () => void
 }
+
 export const ProgramMenu = ({ program: p, close }: IProps) => {
   const { t } = useTranslation()
   const id = useUsersStore(getActiveProfileId)
   const root = useRootNavigation()
   const update = useProgramsStore((s) => s.update)
+
   const [confirm, setConfirm] = useState<'remove' | 'clear'>()
   if (!id) return null
+
   const share = async () => {
     close()
     const result = await attemptAsync(() => shareProgram(id, p))
     if (!result.ok) Alert.alert(t('program.cannotShare'), t('backup.programWarning'))
   }
+
   if (confirm)
     return (
       <DestructiveDialog
@@ -44,6 +48,7 @@ export const ProgramMenu = ({ program: p, close }: IProps) => {
         }}
       />
     )
+
   return (
     <DetailsSheet title={p.title} close={close}>
       <ActionButton

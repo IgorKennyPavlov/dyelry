@@ -16,7 +16,9 @@ export interface IMovementRecords {
   templates: ISessionProps[]
   exerciseData: TMovements
 }
+
 export type TConsequence = 'removeReps' | 'removeSide' | 'convert' | 'missingReps' | 'missingSide'
+
 export interface IAffectedSet {
   collection: 'sessions' | 'templates'
   sessionID: string
@@ -33,6 +35,7 @@ export interface IAffectedSet {
 }
 
 export const losing = (effect: TConsequence) => effect === 'removeReps' || effect === 'removeSide' || effect === 'convert'
+
 export const movementImpact = (records: IMovementRecords, change: IMovementChange) => {
   const { source, destination = source, result } = change
   const after = result && !('nameOnly' in result) ? result : undefined
@@ -43,23 +46,29 @@ export const movementImpact = (records: IMovementRecords, change: IMovementChang
   const counts = { sessions: 0, templates: 0 }
   let recorded = 0
   let unavailable = false
+
   const transform = (collection: 'sessions' | 'templates') => {
     const workouts = records[collection]
     let changed = false
+
     const next = workouts.map((session) => {
       let edited = false
       const date = getSessionInterval(session)[0]
       let matched = false
+
       const exercises = session.exercises?.map((exercise) => {
         const { title } = exercise
         if (!names.has(title)) return exercise
+
         const before = configuration(records.exerciseData, title)
         const rate = before?.bodyWeightRate
         if (title === source) {
           matched = true
           occurrences++
         }
+
         let rewrite = title !== destination
+
         const sets = exercise.sets?.map((set, index) => {
           const effects: TConsequence[] = []
           const entry: IAffectedSet = {
@@ -75,6 +84,7 @@ export const movementImpact = (records: IMovementRecords, change: IMovementChang
             effects,
             rate,
           }
+
           const real = collection === 'sessions' && !set.planned
           if (real && set.start && !set.end) running ??= entry
           if (real) recorded++
@@ -83,12 +93,14 @@ export const movementImpact = (records: IMovementRecords, change: IMovementChang
             effects.push('removeReps')
             delete updated.reps
           }
+
           if (real && after?.trackingMode !== TrackingModes.Time && before?.trackingMode === TrackingModes.Time && typeof set.reps !== 'number')
             effects.push('missingReps')
           if (before?.unilateral && !after?.unilateral && set.side !== undefined) {
             effects.push('removeSide')
             delete updated.side
           }
+
           if (after?.unilateral && !before?.unilateral && !set.side) effects.push('missingSide')
           if (set.bodyLoad && typeof rate === 'number' && typeof after?.bodyWeightRate !== 'number') {
             const weight = effectiveLoad(set.bodyLoad, rate)
@@ -100,22 +112,31 @@ export const movementImpact = (records: IMovementRecords, change: IMovementChang
               delete updated.bodyLoad
             }
           }
+
           if (effects.length) affected.push(entry)
           if (!effects.some(losing)) return set
+
           rewrite = true
+
           return updated
         })
         if (!rewrite) return exercise
+
         edited = true
+
         return { ...exercise, title: destination, ...(sets && { sets }) }
       })
       if (matched) counts[collection]++
       if (!edited) return session
+
       changed = true
+
       return { ...session, exercises }
     })
+
     return changed ? next : workouts
   }
+
   const sessions = transform('sessions')
   const templates = transform('templates')
   const exerciseData = { ...records.exerciseData }
@@ -124,9 +145,11 @@ export const movementImpact = (records: IMovementRecords, change: IMovementChang
   else delete exerciseData[destination]
   const destructive = affected.some((item) => item.effects.some(losing))
   const removedSettings = !!configuration(records.exerciseData, source) && !after
+
   const removedMuscles =
     !!Object.keys(configuration(records.exerciseData, source)?.loadingDistribution ?? {}).length &&
     !Object.keys(after?.loadingDistribution ?? {}).length
+
   return {
     removedSettings,
     removedMuscles,
@@ -143,4 +166,5 @@ export const movementImpact = (records: IMovementRecords, change: IMovementChang
     change,
   }
 }
+
 export type TMovementImpact = ReturnType<typeof movementImpact>

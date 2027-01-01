@@ -61,6 +61,7 @@ export const getReport = (sessions: ISessionProps[], exerciseData: TMovements, l
       movement.sessions.set(session.id, { id: session.id, name, sets: (previous?.sets ?? 0) + eligible.length })
       const settings = configuration(exerciseData, title)
       if (!settings) return
+
       const { bodyWeightRate, loadingDistribution, trackingMode, tensionPercentage } = settings
       const tensionRate = tensionPercentage / 100
 

@@ -17,6 +17,7 @@ interface IProps {
   onConfirm: (dissolve: string[]) => void
   fillRow?: boolean
 }
+
 export const ChangeButton = ({ workout, remove, title, onConfirm, fillRow }: IProps) => {
   const { t } = useTranslation()
   const [shown, show] = useState(false)
@@ -24,6 +25,7 @@ export const ChangeButton = ({ workout, remove, title, onConfirm, fillRow }: IPr
   const answered = useRef(false)
   const change = workout && changeMembership(workout, remove)
   if (!change?.affected.length && !remove.end) return <DeleteButton fillRow={fillRow} title={title} onConfirm={() => onConfirm([])} />
+
   return (
     <>
       <ActionButton
@@ -46,6 +48,7 @@ export const ChangeButton = ({ workout, remove, title, onConfirm, fillRow }: IPr
               {s}
             </Text>
           ))}
+
           {change?.singles.map((g) => (
             <CheckRow
               key={g.id}
@@ -54,6 +57,7 @@ export const ChangeButton = ({ workout, remove, title, onConfirm, fillRow }: IPr
               toggle={() => choose(drop.includes(g.id) ? drop.filter((id) => id !== g.id) : [...drop, g.id])}
             />
           ))}
+
           <ActionButton
             rounded
             icon={remove.end ? 'stop' : 'delete'}
@@ -61,6 +65,7 @@ export const ChangeButton = ({ workout, remove, title, onConfirm, fillRow }: IPr
             tone="destructive"
             onPress={() => {
               if (answered.current) return
+
               answered.current = true
               show(false)
               onConfirm(drop)

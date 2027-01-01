@@ -91,6 +91,7 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
         : next
           ? t('workout.start', { number: next.number })
           : t('action.addSet')
+
   const [show, menu] = useState(false)
   const workoutNav = useWorkoutNavigation()
   const content = (

@@ -10,8 +10,10 @@ interface IProps {
   add: () => void
   options: () => void
 }
+
 export const AddOptions = ({ title, add, options, expanded }: IProps) => {
   const { t } = useTranslation()
+
   return (
     <View className="flex-row gap-0.5">
       <ActionButton title={title} fillRow icon="add" onPress={add} />

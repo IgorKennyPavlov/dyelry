@@ -50,6 +50,7 @@ export const SetListItem = ({ selected, row, isTimed, open, session, exerciseID 
   const ref = { exerciseID, setID: set.id }
   const sequence = session && inSequence(session, ref)
   const position = sequence?.order.find((p) => sameSet(p, ref))
+
   const context =
     sequence &&
     position &&

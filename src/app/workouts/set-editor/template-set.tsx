@@ -26,19 +26,24 @@ export const TemplateSet = ({ sessionID, exerciseID, setID }: TSetParams) => {
   const def = ex && configuration(data, ex.title)
   const timed = def?.trackingMode === 'Time',
     body = !!def?.bodyWeightRate
+
   const { form, closeAfterWrite } = useEditorDraft(targetDraft(set?.prescription, set?.side), () => [ex?.title ?? ''])
   const draft = useStore(form.store, (s) => s.values)
   const navigation = useNavigation()
   useScreenTitle(t('plan.title'))
+
   const save = () => {
     const result = parseTarget(draft, timed, body)
     if (!result.success) return alert(t('plan.invalid'))
+
     const prescription = Object.keys(result.data).length ? result.data : undefined
     if (editSet(sessionID, exerciseID, setID, { prescription, side: prescription?.side }) === 'success') closeAfterWrite(navigation.goBack)
   }
+
   const remove = (dissolve: string[]) => {
     if (deleteSet(sessionID, exerciseID, setID, dissolve) === 'success') closeAfterWrite(navigation.goBack)
   }
+
   return (
     <>
       <EditorScrollView>

@@ -132,6 +132,7 @@ export const WorkoutEditorScreen = ({ route }: StaticScreenProps<TEditWorkoutPar
             )}
           </View>
         )}
+
         {selecting && targetSession && <SelectCopy source={targetSession} close={() => select(false)} save={copySession} />}
         <Input form={form} name="title" className="mt-5" label={t('label.title')} />
         <Input form={form} name="comment" className="mt-5" label={t(isTemplate ? 'plan.instruction' : 'label.comment')} />

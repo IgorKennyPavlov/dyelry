@@ -11,10 +11,12 @@ import { Input } from '@/shared/components/forms/input'
 import { useEditorDraft } from '@/shared/hooks/use-editor-draft'
 import { storedProgram } from '@/shared/programs/program'
 import { useProgramsStore } from '@/store/programs-store'
+
 export const EditProgram = ({ route }: StaticScreenProps<TProgramParams>) => {
   const { t } = useTranslation()
   const p = useProgram(route.params)
   const root = useRootNavigation()
+
   const { form, closeAfterWrite } = useEditorDraft({
     title: p?.title ?? '',
     author: p?.author ?? '',
@@ -25,6 +27,7 @@ export const EditProgram = ({ route }: StaticScreenProps<TProgramParams>) => {
     source: p?.source ?? '',
   })
   if (!p) return null
+
   const save = () => {
     const draft = form.state.values
     const fields = Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, v || undefined]))
@@ -33,6 +36,7 @@ export const EditProgram = ({ route }: StaticScreenProps<TProgramParams>) => {
     if (!parsed.success || store.programs.some((o) => o !== p && o.title === parsed.data.title)) return Alert.alert(t('program.invalid'))
     if (store.update(p, parsed.data) === 'success') closeAfterWrite(root.goBack)
   }
+
   return (
     <SafeAreaView className="flex-1" edges={['bottom']}>
       <ScrollView contentContainerClassName="p-4 gap-4" keyboardShouldPersistTaps="handled">

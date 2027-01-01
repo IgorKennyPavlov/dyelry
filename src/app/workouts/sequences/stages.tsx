@@ -9,17 +9,21 @@ import { ActionButton } from '@/shared/components/action-button'
 import { ActionIcon } from '@/shared/components/action-icon'
 import type { TPrescription } from '@/shared/prescription'
 import type { IExerciseDataProps } from '@/shared/types'
+
 interface IProps {
   settings?: IExerciseDataProps
   side?: boolean
   stages: TPrescription[]
   update: (stages: TPrescription[]) => void
 }
+
 export const Stages = ({ settings, stages, update, side = true }: IProps) => {
   const { t } = useTranslation()
   const [active, open] = useState<number>()
+
   const close = () => open(undefined)
   const title = (i: number) => t('sequence.position') + ' ' + (i + 1)
+
   return (
     <View className="gap-2">
       {stages.map((p, i) => (
@@ -31,6 +35,7 @@ export const Stages = ({ settings, stages, update, side = true }: IProps) => {
               {Object.keys(p).length ? <PrescriptionText value={p} /> : <Text className="text-base text-content-primary">{t('plan.title')}</Text>}
             </View>
           </Pressable>
+
           {stages.length > 2 && (
             <Pressable
               accessibilityRole="button"
@@ -43,7 +48,9 @@ export const Stages = ({ settings, stages, update, side = true }: IProps) => {
           )}
         </View>
       ))}
+
       <ActionButton title={t('drop.stage')} icon="add" rounded tone="secondary" onPress={() => update([...stages, {}])} />
+
       {active !== undefined && (
         <StageSheet
           title={title(active)}

@@ -32,6 +32,7 @@ interface IAttempt extends TTimerParams {
   before?: ReactNode
   below?: ReactNode
 }
+
 export const TimerAttempt = ({ sessionID, exerciseID, setID, onStop, before, below }: IAttempt) => {
   const { t } = useTranslation()
   const { colors } = useAppAppearance()
@@ -145,6 +146,7 @@ export const TimerAttempt = ({ sessionID, exerciseID, setID, onStop, before, bel
               >
                 {clock}
               </Text>
+
               <PrescriptionText value={prescription && { ...prescription, comment: undefined, restAfter: undefined }} />
               <Pressable
                 accessibilityRole="button"
@@ -155,6 +157,7 @@ export const TimerAttempt = ({ sessionID, exerciseID, setID, onStop, before, bel
                 <ActionIcon name={start ? 'stop' : 'start'} size={32} className="!text-action-inverse" />
                 <Text className="shrink text-center text-3xl font-bold text-action-inverse">{action}</Text>
               </Pressable>
+
               {!!prescription?.comment && <Text className="mt-2 text-base text-content-primary">{prescription.comment}</Text>}
               {!start && below}
             </View>

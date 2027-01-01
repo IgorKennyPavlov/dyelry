@@ -33,6 +33,7 @@ export const SettingsScreen = () => {
           if (!attempt(() => updateSettings({ confirmStop: !confirm })).ok) alert(t('setEntry.saveFailed'))
         }}
       />
+
       {Platform.OS === 'android' && (
         <SettingsOption
           role="switch"
@@ -43,6 +44,7 @@ export const SettingsScreen = () => {
           }}
         />
       )}
+
       {id && <ActionButton rounded tone="secondary" title={t('backup.manage')} icon="manageData" onPress={() => navigation.navigate('ManageData')} />}
     </ScrollView>
   )

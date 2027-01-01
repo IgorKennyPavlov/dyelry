@@ -36,6 +36,7 @@ test('exact titles convert together without rewriting source data', () => {
     { sessions, templates: [], exerciseData: { Dip: { tensionPercentage: 75, bodyWeightRate: 65, loadingDistribution: {} } } },
     { source: 'Dip' },
   )
+
   expect(change.affected).toHaveLength(6)
   expect(change.affected[0].weight).toBe(52)
   const exercises = change.sessions[0].exercises!

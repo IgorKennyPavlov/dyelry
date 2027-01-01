@@ -22,6 +22,7 @@ export interface IProgramPreview {
   filename: string
   program: TProgramFile
 }
+
 export const pickFile = async (id: string): Promise<IImportPreview | IProgramPreview | undefined> => {
   requireOwner(id)
   const result = await DocumentPicker.getDocumentAsync({ type: 'application/json', copyToCacheDirectory: true })
@@ -32,6 +33,7 @@ export const pickFile = async (id: string): Promise<IImportPreview | IProgramPre
   requireOwner(id)
   const input = JSON.parse(text)
   if (input?.format === 'DYELryProgram') return { program: readProgram(input), id, filename: asset.name }
+
   return { ...readBackup(input), id, filename: asset.name }
 }
 
@@ -67,10 +69,13 @@ export const shareBackup = (id: string, entries: TEntries, selection: TCollectio
 export const shareProgram = (id: string, program: TProgram) => {
   requireOwner(id)
   const data = publicProgram(program, useExerciseDataStore.getState().exerciseData)
+
   const name = Array.from(program.title.replace(/[^\p{L}\p{N} _-]/gu, '_'))
     .slice(0, 40)
     .join('')
+
   const text = JSON.stringify(data, null, 2)
+
   return shareFile(name + '.dyelry.json', (file) => {
     file.create()
     file.writeSync(text)

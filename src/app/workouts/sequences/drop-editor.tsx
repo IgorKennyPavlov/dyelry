@@ -17,7 +17,9 @@ import { configuration } from '@/shared/movements'
 import type { TPrescription } from '@/shared/prescription'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
 import { useTemplatesStore } from '@/store/templates-store'
+
 type TParams = { sessionID: string; exerciseID: string }
+
 export const DropEditor = ({ route }: StaticScreenProps<TParams>) => {
   const { sessionID, exerciseID } = route.params
   const { t } = useTranslation()
@@ -27,14 +29,18 @@ export const DropEditor = ({ route }: StaticScreenProps<TParams>) => {
   const workout = templates.find((w) => w.id === sessionID)
   const title = workout?.exercises?.find((ex) => ex.id === exerciseID)?.title ?? ''
   const settings = useExerciseDataStore((s) => configuration(s.exerciseData, title))
+
   const { form, closeAfterWrite } = useEditorDraft({ name: t('drop.title') + ' · ' + title, stages: [{}, {}, {}] as TPrescription[] }, () => [title])
   const { name, stages } = useStore(form.store, (s) => s.values)
+
   const save = () => {
     if (!workout) return
+
     const next = attempt(() => addDrop(workout, exerciseID, name, stages, uuid.v4))
     if (!next.ok) return alert(t('sequence.invalid'))
     if (editSession(sessionID, next.value) === 'success') closeAfterWrite(navigation.goBack)
   }
+
   return (
     <>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName="p-4 gap-4">

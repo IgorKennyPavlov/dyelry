@@ -60,6 +60,7 @@ export const Select = (props: ISelectProps) => {
                 <Picker.Item key={label} label={label} value={value} color={color ?? colors.content.primary} />
               ))}
             </Picker>
+
             {Platform.OS === 'android' && (
               <View pointerEvents="none" className="absolute right-[12px] inset-y-0 justify-center">
                 <SelectChevron expanded={expanded} />

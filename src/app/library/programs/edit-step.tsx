@@ -26,9 +26,11 @@ export const EditStep = ({ route }: StaticScreenProps<TStepParams>) => {
   const root = useRootNavigation()
   const p = useProgram(route.params)
   const step = p?.steps.find((s) => s.id === route.params.stepID)
+
   const names = useMovementNames()
   const settings = useExerciseDataStore((s) => s.exerciseData)
   const [editing, edit] = useState<[number, number]>()
+
   const { form, closeAfterWrite } = useEditorDraft({
     title: step?.title ?? '',
     guidance: step?.guidance ?? '',
@@ -36,24 +38,31 @@ export const EditStep = ({ route }: StaticScreenProps<TStepParams>) => {
     exercises: step?.exercises.map((e) => ({ ...e, guidance: e.guidance ?? '' })) ?? [],
   })
   const draft = useStore(form.store, (s) => s.values)
+
   if (!p || !step) return null
+
   const exercise = editing && draft.exercises[editing[0]]
+
   const submit = () => {
     const requirements = { ...p.requirements }
     const exercises = draft.exercises.map((e, i) => {
       const title = e.title.trim()
       if (title === step.exercises[i].title) return e
+
       const data = configuration(settings, title)
       if (data) {
         const { trackingMode, unilateral, bodyWeightRate } = data
+
         Object.defineProperty(requirements, title, {
           value: { trackingMode, unilateral, bodyWeightRate: bodyWeightRate ?? undefined },
           enumerable: true,
           configurable: true,
         })
       }
+
       return { ...e, title, originalRequirement: undefined }
     })
+
     const changed: TStep = {
       ...step,
       title: draft.title.trim(),
@@ -61,25 +70,31 @@ export const EditStep = ({ route }: StaticScreenProps<TStepParams>) => {
       restDaysAfter: draft.days === '' ? undefined : /^\d+$/.test(draft.days) ? Number(draft.days) : NaN,
       exercises,
     }
+
     const steps = p.steps.map((s) => (s === step ? changed : s))
     const titles = new Set(programTitles(steps))
     const next = { ...p, steps, requirements: Object.fromEntries(Object.entries(requirements).filter(([title]) => titles.has(title))) }
+
     const invalid = exercises.flatMap((e, i) =>
       e.sets.flatMap((s, j) => (compatible(s.prescription ?? {}, configuration(settings, e.title)) ? [] : [i + 1 + '. ' + e.title + ' #' + (j + 1)])),
     )
     if (invalid.length || !programsSchema.safeParse([next]).success) return Alert.alert(t('plan.invalid'), invalid[0] ?? t('program.stepHelp'))
+
     if (useProgramsStore.getState().update(p, next) === 'success') closeAfterWrite(root.goBack)
   }
+
   return (
     <SafeAreaView className="flex-1" edges={['bottom']}>
       <ScrollView contentContainerClassName="p-4 gap-4" keyboardShouldPersistTaps="handled">
         <Input name="title" label={t('label.title')} required form={form} />
         <Input name="guidance" label={t('plan.instruction')} multiline form={form} />
         <Input name="days" inputMode="numeric" label={t('program.gap')} form={form} />
+
         {draft.exercises.map((e, i) => (
           <View key={e.id} className="pt-3 gap-3 border-t border-outline-field">
             <Input name={`exercises[${i}].title`} label={t('program.movement') + ' ' + (i + 1)} required form={form} autocomplete={names} />
             <Input name={`exercises[${i}].guidance`} label={t('plan.instruction')} form={form} />
+
             {e.sets.map((s, j) => (
               <Pressable
                 key={s.id}
@@ -102,6 +117,7 @@ export const EditStep = ({ route }: StaticScreenProps<TStepParams>) => {
         ))}
       </ScrollView>
       <ActionButton title={t('action.save')} icon="confirm" onPress={submit} />
+
       {editing && exercise && (
         <StageSheet
           title={exercise.title + ' #' + (editing[1] + 1)}
@@ -114,6 +130,7 @@ export const EditStep = ({ route }: StaticScreenProps<TStepParams>) => {
               side: v.side,
               prescription: Object.keys(v).length ? v : undefined,
             })
+
             edit(undefined)
           }}
         />

@@ -47,6 +47,7 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
   const templates = useTemplatesStore((s) => s.templates)
 
   const targetExerciseData = configuration(exercises, preferred ?? exerciseTitle)
+
   const original: TComparison | undefined = destination
     ? [
         { title: exerciseTitle, settings: configuration(exercises, exerciseTitle) },
@@ -66,7 +67,9 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
   const trackingMode = targetExerciseData?.trackingMode ?? TrackingModes.Reps
 
   const savedRate = targetExerciseData?.bodyWeightRate
+
   const [preview, setPreview] = useState<TMovementReview>()
+
   const { form, closeAfterWrite, owner, hasChanges } = useEditorDraft(
     {
       trackingMode,
@@ -89,18 +92,24 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
       ),
     [exerciseTitle, destination, sessions, templates, exercises, parsed, targetExerciseData],
   )
+
   const finish = () => {
     setPreview(undefined)
     closeAfterWrite(closeToExerciseData)
   }
+
   const apply = (result?: TSavedMovement) => {
     const pending = previewMovement({ source: exerciseTitle, destination, merge: !!destination, result }, owner)
     if (destination || !result || pending.impact.destructive || pending.blocked()) return setPreview(pending)
+
     const saved = attempt(pending.confirm)
     if (!saved.ok || !saved.value) return Alert.alert(t('alert.workoutSaveFailed'))
+
     finish()
   }
+
   const saveExerciseData = () => (typeof parsed === 'string' ? Alert.alert(t(parsed)) : apply(parsed))
+
   const retained = Object.hasOwn(exercises, exerciseTitle)
   const removeLabel = !impact.occurrences ? 'movement.remove' : targetExerciseData ? 'impact.remove' : 'impact.forget'
   return (
@@ -109,6 +118,7 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
         <Text accessibilityRole="header" className="text-2xl font-bold text-content-primary">
           {destination ? exerciseTitle + ' → ' + destination : exerciseTitle}
         </Text>
+
         {library && !hasChanges && (
           <View className="mt-3">
             <ActionButton
@@ -177,6 +187,7 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
                         inputMode="numeric"
                         className="flex-1"
                       />
+
                       <Pressable
                         accessibilityRole="button"
                         accessibilityLabel={t('movement.removeMuscle', { muscle })}
@@ -186,6 +197,7 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
                         <ActionIcon name="close" size={26} className="!text-icon-indicator" />
                       </Pressable>
                     </View>
+
                     <OriginalValues
                       original={original}
                       value={(s) => {
@@ -219,6 +231,7 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
             </>
           )}
         </form.Field>
+
         <View className="mt-5 gap-3">
           {(hasChanges || destination) && typeof parsed !== 'string' && !!impact.recorded && (
             <Text className="text-base text-content-primary">

@@ -52,7 +52,9 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
   const { query, setQuery, listProps } = useWorkoutBrowse<IExerciseProps>(sessionID)
   const exercises = targetSession?.exercises ?? []
   const matching = exercises.filter((item) => item.title.toLowerCase().includes(query.trim().toLowerCase()))
+
   const [panel, setPanel] = useState<'menu' | 'insert'>()
+
   const close = () => setPanel(undefined)
   const content = (
     <>
@@ -67,6 +69,7 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
               <View className="gap-2 px-4 my-2">
                 {targetSession.sequences.map((seq) => {
                   const state = progress(targetSession, seq, settings)
+
                   return (
                     <View key={seq.id} className="gap-2">
                       {(isTemplate || state.next || state.pending.length > 0) && (
@@ -83,6 +86,7 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
                           }
                         />
                       )}
+
                       {!isTemplate && seq.groups.map((group) => <GroupHistory key={group.id} workout={targetSession} seq={seq} group={group} />)}
                     </View>
                   )
@@ -114,6 +118,7 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
               }}
             />
           )}
+
           {isTemplate && (
             <ActionButton
               rounded
@@ -125,6 +130,7 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
               }}
             />
           )}
+
           <ActionButton rounded icon="copy" title={t('plan.insert')} onPress={() => setPanel('insert')} />
         </DetailsSheet>
       )}

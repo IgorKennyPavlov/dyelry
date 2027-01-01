@@ -17,10 +17,13 @@ export const prepareProgram = (id: string, item: TProgram) => {
     t = useTemplatesStore.getState(),
     d = useExerciseDataStore.getState(),
     p = useProgramsStore.getState()
+
   const comparison = compareImport(item, { sessions: s.sessions, templates: t.templates, exerciseData: d.exerciseData }, p.programs)
+
   const review = (choices: TDecision[]) => {
     const result = resolveImport(comparison, choices)
     const { program, records, impacts, errors } = result
+
     const blocked = () => {
       if (
         s !== useSessionsStore.getState() ||
@@ -29,27 +32,34 @@ export const prepareProgram = (id: string, item: TProgram) => {
         p !== useProgramsStore.getState()
       )
         return 'changed'
+
       if (impacts.some((i) => i.running)) return 'running'
       if (impacts.some((i) => i.unavailable)) return 'unavailable'
       if (blockedDraft(impacts.map((i) => i.change.source))) return 'dirty'
     }
+
     const save = () => {
       requireOwner(id)
       if (blocked() || errors.size || incompatibleTitles(program, records.exerciseData).length) throw Error('Unresolved program')
       const programs = programsSchema.parse([...p.programs, program])
+
       const files = [
         ...(records.sessions !== s.sessions ? [useSessionsStore.prepareReplacement(s, records.sessions)] : []),
         ...(records.templates !== t.templates ? [useTemplatesStore.prepareReplacement(t, records.templates)] : []),
         ...(records.exerciseData !== d.exerciseData ? [useExerciseDataStore.prepareReplacement(d, records.exerciseData)] : []),
         useProgramsStore.prepareReplacement(p, programs),
       ]
+
       replaceStoreFiles(files)
       files.forEach((f) => f.publish())
     }
+
     return { ...result, save, blocked }
   }
+
   return { comparison, review }
 }
+
 export const takeStep = (id: string, program: TProgram, index: number, make: (s: ISessionProps) => ISessionProps) => {
   requireOwner(id)
   const programs = useProgramsStore.getState(),
@@ -58,12 +68,14 @@ export const takeStep = (id: string, program: TProgram, index: number, make: (s:
   if (!programs.programs.includes(program) || !step || incompatibleTitles(program, useExerciseDataStore.getState().exerciseData, [step]).length)
     throw Error('Step unavailable')
   const workout = make(step)
+
   const updated = {
     ...program,
     next: index + 1 < program.steps.length ? index + 1 : null,
     lastUse: Date.now(),
     steps: program.steps.map((s) => (s === step ? { ...s, taken: true } : s)),
   }
+
   const files = [
     useSessionsStore.prepareReplacement(sessions, [...sessions.sessions, workout]),
     useProgramsStore.prepareReplacement(
@@ -71,7 +83,9 @@ export const takeStep = (id: string, program: TProgram, index: number, make: (s:
       programs.programs.map((p) => (p === program ? updated : p)),
     ),
   ]
+
   replaceStoreFiles(files)
   files.forEach((f) => f.publish())
+
   return workout.id
 }

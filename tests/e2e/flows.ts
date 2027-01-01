@@ -248,6 +248,7 @@ const backup = (device: Device) => {
   Bun.sleepSync(1100)
   const copy = device.sharedCopy('DYELry-QA-')
   const data = JSON.parse(copy.toString())
+
   assert.deepEqual(Object.keys(data.collections), ['templates', 'exerciseData', 'programs', 'preferences', 'settings'])
   device.back()
   device.wait('Export selected')
@@ -344,10 +345,12 @@ const effort = (device: Device) => {
   device.tap('Bench')
   device.tap('#1')
   device.wait('Ok', { checked: true, scrollDown: true })
+
   const help = () => {
     device.tap('Effort guide', { scrollDown: true })
     device.wait('How much more')
   }
+
   help()
   device.back()
   device.wait('Save set')
@@ -361,6 +364,7 @@ const effort = (device: Device) => {
   const heading = device.wait('Effort guide', { exact: true })
   assert(close.x > heading.x && close.y >= heading.top && close.y <= heading.bottom, 'Close must be beside the sheet title')
   device.wait('Timed holds', { scrollDown: true })
+
   assert.deepEqual(device.wait('Close', { exact: true }), close, 'Close moved while scrolling the guide')
   device.tap('Close', { exact: true })
   device.wait('Hard', { checked: true, scrollDown: true })
@@ -369,6 +373,7 @@ const effort = (device: Device) => {
   device.tap('Save set')
   device.wait('Add set')
   const saved = device.read('sessions')[0].exercises?.[0].sets?.[0]
+
   assert.equal(saved?.feels, 'Hard')
   assert.equal(saved?.reps, 9)
 }
@@ -381,7 +386,9 @@ const prefill = (device: Device) => {
   assert(device.last.some((v) => v.includes('From this exercise') && v.includes('Weight (kg)')))
   device.tap('Save set')
   device.wait('Add set')
+
   const saved = () => device.read('sessions')[0].exercises?.[0].sets?.[2]
+
   assert.equal(saved()?.weight, 70)
   assert.equal(saved()?.reps, 9)
   assert.equal(saved()?.side, 'Left')
@@ -389,9 +396,11 @@ const prefill = (device: Device) => {
   device.tap('Copy from history', { scrollDown: true })
   device.tap('78 kg', { scrollDown: true })
   device.wait('Save set')
+
   assert.equal(saved()?.weight, 70)
   device.tap('Save set')
   device.wait('Add set')
+
   assert.equal(saved()?.weight, 78)
   assert.equal(saved()?.reps, 7)
   assert.equal(saved()?.side, 'Left')
@@ -412,8 +421,10 @@ const program = (device: Device) => {
   device.tap('Create session')
   device.wait('Push + pull')
   const session = device.read('sessions').at(-1)
+
   assert.equal(session?.sequences?.length, 2)
   const bench = session?.exercises?.[0].sets?.[0]
+
   assert.equal(bench?.start, undefined)
   assert.equal(bench?.weight, undefined)
   assert.equal(bench?.prescription?.weight, 80)
@@ -424,6 +435,7 @@ const program = (device: Device) => {
   device.wait('2. Lower A')
   device.tap('Create session')
   device.wait('Squat')
+
   assert.equal(device.read('sessions').length, 3)
 }
 
@@ -434,6 +446,7 @@ const steps = (device: Device) => {
     device.tap('Extended')
     device.wait('Jump to Next · 32')
   }
+
   const taken = 'Taken, 32. Series'
   const search = 'Number, title or movement'
   open()
@@ -448,6 +461,7 @@ const steps = (device: Device) => {
   device.restart()
   open()
   device.wait(taken, { checked: false })
+
   assert.equal(device.read('programs')?.[0].next, 31)
 }
 

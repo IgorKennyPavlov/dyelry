@@ -26,6 +26,7 @@ export const ProfileMenu = () => {
 
   const openFile = useImport()
   if (!username || !id) return null
+
   const startImport = () => {
     close()
     return openFile()

@@ -1,12 +1,14 @@
 import { Pressable, Text } from 'react-native'
 
 import { ActionIcon } from '@/shared/components/action-icon'
+
 interface IProps {
   label: string
   checked: boolean
   disabled?: boolean
   toggle: () => void
 }
+
 export const CheckRow = ({ label, checked, disabled, toggle }: IProps) => (
   <Pressable
     accessibilityRole="checkbox"

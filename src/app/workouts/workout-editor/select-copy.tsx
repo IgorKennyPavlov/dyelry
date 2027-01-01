@@ -18,10 +18,12 @@ interface IProps {
   close: () => void
   save: (options: ICopyOptions) => void
 }
+
 export const SelectCopy = ({ source, close, save }: IProps) => {
   const { t } = useTranslation()
   const settings = useExerciseDataStore((s) => s.exerciseData)
   const exercises = source.exercises ?? []
+
   const form = useForm({ defaultValues: { selected: exercises.map((e) => e.id), choice: undefined as TCopyTargets | undefined } })
   const { selected, choice } = useStore(form.store, (s) => s.values)
   const items = exercises.filter((e) => selected.includes(e.id))
@@ -31,6 +33,7 @@ export const SelectCopy = ({ source, close, save }: IProps) => {
   if (items.some((e) => e.sets?.some((s) => recordedTargets(s, configuration(settings, e.title)?.trackingMode === 'Time'))))
     available.push('recorded')
   const mode = choice && available.includes(choice) ? choice : original ? 'original' : 'structure'
+
   const submit = () => {
     if (
       z
@@ -40,6 +43,7 @@ export const SelectCopy = ({ source, close, save }: IProps) => {
     )
       save({ mode, selected, settings })
   }
+
   return (
     <DetailsSheet title={t('plan.select')} close={close}>
       {exercises.map((e, i) => (
@@ -51,6 +55,7 @@ export const SelectCopy = ({ source, close, save }: IProps) => {
           />
         </View>
       ))}
+
       {available.length > 1 && (
         <Choice
           label={t('plan.title')}
@@ -60,6 +65,7 @@ export const SelectCopy = ({ source, close, save }: IProps) => {
           onChange={(m) => form.setFieldValue('choice', m)}
         />
       )}
+
       <ActionButton rounded icon="add" title={t('plan.save')} onPress={submit} disabled={!!exercises.length && !selected.length} />
     </DetailsSheet>
   )

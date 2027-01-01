@@ -16,9 +16,11 @@ export const useEditorDraft = <T>(defaultValues: T, scope?: (values: T) => strin
 
   const [owner] = useState(() => Symbol('draft'))
   const values = useStore(form.store, (state) => state.values)
+
   useEffect(() => {
     if (scope && (hasChanges || reserved) && !pendingExit) return registerMovementDraft(owner, scope(values))
   }, [hasChanges, reserved, scope, owner, pendingExit, values])
+
   useEffect(() => {
     if (scope && !pendingExit && !hasChanges && !evaluate(initialValues, defaultValues)) {
       setInitialValues(defaultValues)

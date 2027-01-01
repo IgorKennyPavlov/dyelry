@@ -9,9 +9,11 @@ interface IDetailsSheetProps extends PropsWithChildren {
   title: string
   close: () => void
 }
+
 export const DetailsSheet = ({ title, close, children }: IDetailsSheetProps) => {
   const { t } = useTranslation()
   const heading = useRef<ComponentRef<typeof View>>(null)
+
   return (
     <Modal
       transparent
@@ -22,6 +24,7 @@ export const DetailsSheet = ({ title, close, children }: IDetailsSheetProps) => 
       }}
     >
       <Pressable className="absolute inset-0 bg-black/60" accessible={false} importantForAccessibility="no" onPress={close} />
+
       <SafeAreaView pointerEvents="box-none" className="flex-1 items-center justify-end">
         <View
           accessibilityViewIsModal
@@ -43,6 +46,7 @@ export const DetailsSheet = ({ title, close, children }: IDetailsSheetProps) => 
               <ActionIcon name="close" className="!text-content-primary" />
             </Pressable>
           </View>
+
           <ScrollView bounces={false} className="shrink" contentContainerClassName="gap-3 pb-2">
             {children}
           </ScrollView>

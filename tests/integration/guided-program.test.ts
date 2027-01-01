@@ -44,6 +44,7 @@ const plan = () =>
       },
     ],
   })
+
 const ids = () => {
   let n = 0
   return () => String(++n)
@@ -54,29 +55,36 @@ test('a shared pair of drops keeps three groups, one entry point and independent
   const file = plan()
   const stored = localProgram(file, id)
   const shared = readProgram(JSON.parse(JSON.stringify(publicProgram(stored))))
+
   expect(shared.steps[0].sequences).toEqual(file.steps[0].sequences)
   const session = copyTemplateToSession(localProgram(shared, id).steps[0], id)
   const rows = sequenceRows(session, session.sequences![0])
+
   expect(rows.map((r) => r.groups.map((g) => g.title))).toEqual([
     ['Together', 'Press'],
     ['Together', 'Press'],
     ['Together', 'Row'],
     ['Together', 'Row'],
   ])
+
   expect(rows.map((r) => r.entry)).toEqual([false, false, false, true])
   const full = copyToTemplate(session, id, 'copy', { mode: 'original' })
   const twice = appendTemplate(session, full, id, true)
+
   expect(validSequences(twice)).toBe(true)
   const [a, b] = twice.sequences!
+
   expect(a.id).not.toBe(b.id)
   expect(new Set([...a.groups, ...b.groups].map((g) => g.id)).size).toBe(6)
   const other = sequenceRows(twice, b)
   const weight = rows[0].set.prescription!.weight
   if (!Array.isArray(weight)) throw Error('Missing range')
   weight[0] = 41
+
   expect(other[0].set.prescription!.weight).toEqual([40, 50])
   expect(stored.steps[0].exercises[0].sets[0].prescription!.weight).toEqual([40, 50])
   const partial = copyToTemplate(session, id, 'copy', { mode: 'structure', selected: [rows[0].exerciseID] })
+
   expect(validSequences(partial)).toBe(true)
   expect(partial.sequences![0].order.map((p) => p.entry)).toEqual([false, true])
   expect(partial.sequences![0].groups.map((g) => g.title)).toEqual(['Together', 'Press'])
@@ -91,7 +99,9 @@ test('ending one copy early keeps pending actuals and releases only its unstarte
   const rows = sequenceRows(workout, first)
   Object.assign(rows[0].set, { planned: false, start: new Date(10), end: new Date(20) })
   const change = changeMembership(workout, { end: first.id })
+
   expect(change.singles.map((g) => g.title)).toEqual(['Together', 'Press'])
+
   const ended = {
     ...workout,
     sequences: changeMembership(
@@ -100,6 +110,7 @@ test('ending one copy early keeps pending actuals and releases only its unstarte
       change.singles.map((g) => g.id),
     ).sequences,
   }
+
   expect(validSequences(ended)).toBe(true)
   expect(ended.sequences![0].groups).toHaveLength(0)
   expect(ended.sequences![1]).toEqual(second)
