@@ -18,6 +18,7 @@ Compare like with like. Name the Movement, result and any change in conditions. 
 
 - The [Overview headline](plan/comparisons.md#overview) highlights a meaningful comparison within the selection. If one Movement lacks a comparison, check the others in scope. Omit the headline when none qualify. The rest of Overview remains available.
 - When enabled, use the Overview map to show how earned XP is distributed across muscles for the selected dates. Show a level and XP bar, period XP and a link to a dedicated Medals screen. Keep lifetime progress independent of the date filter. The XP map leaves the Muscles selection unchanged.
+- [Split XP across muscles](plan/implementation.md#split-xp-across-muscles) using their relative assignments. Include Unassigned when there are no positive assignments. All shares together account for exactly the XP earned. Ordinary workload reports keep their independent muscle percentages.
 - Open the [Hall of Fame](plan/comparisons.md#hall-of-fame) on its own screen alongside Medals. Give each Movement up to three set records. Show the heaviest recorded single, highest volume and highest load exposure. Tap a record to inspect the source set, date, effort and previous best. All time shows standing records. A selected period shows records established then, even if they have since been beaten.
 - Add [Exercise records](plan/comparisons.md#exercise-records) to the Hall for the hands-on trial. Show most volume, best three consecutive sets and best ten minutes for rep work. For timed holds, show the highest total load exposure across one Exercise.
 - Count [weighted volume and estimated tension](plan/implementation.md#credit-recorded-work) across recorded history. Credit whatever can be calculated from an incomplete set. Double the first 2,500 XP per local training day. Use [0.15 for the calf share of volume](plan/evidence.md#calf-balance-check). Tension XP stays at full value. A high-volume day can earn more than a record single. Keep the record visible. Rest weeks and deloads carry no penalty.
@@ -64,6 +65,8 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | A 100 kg single | A 105 kg single marked Failed | Tap the new single to see the date, effort, source set and previous 100 kg single. |
 | A slow triple | Six faster reps with the same load | The triple can retain the exposure record. The six can win volume. |
 | A past month selected | A new best today | Keep that month's map, headline and records set then unchanged. Refreshing medals still uses the refresh date. |
+| A 900 XP set assigned to pecs at 100% and triceps at 50% | Refresh and view the XP map | See 600 XP for pecs and 300 XP for triceps. |
+| No positive muscle assignments | Refresh | Keep all earned XP visible under Unassigned. |
 | Volume selected in Muscles | Turn Gamification on | The Muscles map still shows Volume. Overview shows the XP distribution after Refresh. |
 | A 100 kg single in May | 105 kg in June and 110 kg in July | June shows the 105 kg record. All time shows 110 kg. |
 | Gamification off | Open Progress | Open Muscles with Exercises alongside it. Both reports support sharing. Overview and all game features are absent. |
@@ -87,4 +90,4 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | A medal is still present | Recheck the same history twice on the same date | The collection and XP stay unchanged. The celebration stays silent. |
 | A rep set with an unusually long timer | The lifter corrects the time | Recheck affected XP and comparisons. Leave genuine long holds alone. |
 
-[Decisions to discuss](questions.md) · [Research and worked comparisons](plan/evidence.md) · [Implementation plan](plan/implementation.md) · [Original gamification idea](https://github.com/IgorKennyPavlov/dyelry/issues/6) · [Sharing](../2027-01-01-share-progress-reports/README.md)
+[Research and worked comparisons](plan/evidence.md) · [Implementation plan](plan/implementation.md) · [Original gamification idea](https://github.com/IgorKennyPavlov/dyelry/issues/6) · [Sharing](../2027-01-01-share-progress-reports/README.md)

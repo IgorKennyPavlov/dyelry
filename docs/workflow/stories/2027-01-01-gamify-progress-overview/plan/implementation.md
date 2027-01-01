@@ -58,7 +58,14 @@ Only training XP and the daily match contribute to lifetime XP. Time away, chang
 - In Muscles, the map and rows always follow the same selected metric and period. Toggling Gamification must preserve that selection. Use the live [workload](../../../../../src/app/progress/report/workload.ts) for Sets, Volume, Tension and Load exposure. Extend [muscle summaries](../../../../../src/app/progress/muscles/muscle-summary.ts) and the [selector](../../../../../src/app/progress/report/metric.ts) to surface [Load exposure](../../../../../src/app/progress/muscles/muscle-detail/load-exposure.tsx) in kg·s. Keep the existing treatment of assignments, sides and missing values. Use the same set count for both halves where the report has one value. Keep exercise maxima and rest in the Movement reports.
 - Remove the status legend and target colors. Keep the workload scale and values visible in the seven-day view.
 - Overview shows the XP distribution for the selected period. Offer Refresh before the first result. The workload map stays in Muscles.
-- For the [XP split trial](../questions.md#how-should-xp-be-split-across-muscles), normalize positive assignments by their sum. For each muscle, multiply its share of volume by its coefficient and the common capped bonus factor. Multiply tension XP by the normalized share alone. With no positive assignment, keep the full set credit under Unassigned. Distribute the day's match in proportion to each contribution to base XP. A zero base earns no match.
+
+### Split XP across muscles
+
+Use positive muscle assignments as relative weights so a set's XP counts once even when the assignments total over 100%. Leave the independent percentages in workload reports unchanged. Adding a muscle redistributes credit on the next refresh.
+
+- Divide each positive assignment by the sum of positive assignments. A single positive assignment receives the entire set credit even at 10%. With none, put the whole credit under Unassigned, including its share of the daily match.
+- Split raw volume by those proportions. Apply the muscle coefficient and the shared capped bonus factor once to each share. This produces the same total as the [Movement factor](#credit-recorded-work). Never apply the factor again. Split tension XP by the original proportions without a coefficient.
+- Allocate the daily match in proportion to each contribution to that day's base XP. A zero base earns no match. Check the [worked examples](evidence.md#trial-checks-for-the-maps-and-records).
 - Store the dated split with the refreshed credit. Sum before rounding. Give each muscle one XP total, even when both halves display it. Filtering selects existing contributions and never recomputes the daily match. Label the last check. Changes to assignments affect the live workload immediately and XP on the next successful refresh.
 
 ### Retire weekly muscle targets

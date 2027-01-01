@@ -42,7 +42,7 @@ Compare like-for-like work without requiring a goal. Use the [recorded sets](../
 
 Use [XP](implementation.md#1-calculate-experience-from-the-active-profile) for accumulated activity. A day of twenty-rep squats can earn more activity credit than a day with a new best single. Keep both achievements visible on their own terms.
 
-See the [comparison rules](comparisons.md) for the medal window, proposed thresholds and synthetic cases.
+See the [comparison rules](comparisons.md) for the medal window, thresholds and synthetic cases.
 
 ## How recent is recent?
 
@@ -79,7 +79,18 @@ The average sets the XP per kilogram per rep. Equal factors can still produce di
 
 For a synthetic 100 kg set of eight lasting 40 seconds at 75% tension, the full Movement has 800 kg of volume, 30 estimated seconds and 3,000 kg·s of exposure. A muscle assigned 25% gets one set, 200 kg, 7.5 seconds and 750 kg·s in the ordinary report. A missing muscle assignment leaves the Movement record intact.
 
-The XP split uses relative shares. If this is the only muscle assigned, it gets the full set's XP. At coefficient 1 that is 800 volume XP and 300 tension XP. If this is the only work that day, the match brings it to 2,200 XP. Test [the allocation](implementation.md#workload-and-xp-maps) with several contributing muscles too.
+The XP split uses relative shares. If this is the only muscle assigned, it gets the full set's XP. At coefficient 1 that is 800 volume XP and 300 tension XP. If this is the only work that day, the match brings it to 2,200 XP. Check [the allocation](implementation.md#split-xp-across-muscles) with several contributing muscles too.
+
+For one set of two reps at 100 kg with 24 tension seconds and no other work that day, use these checks before rounding.
+
+| Muscle assignments | Volume XP | Tension XP | Daily match | Final distribution |
+| --- | --- | --- | --- | --- |
+| Pecs 100%, triceps 50% | 210 | 240 | 450 | 600 pecs, 300 triceps |
+| Quads 50%, calves 50% | 115 | 240 | 355 | 440 quads, 270 calves |
+| Pecs 10% only | 200 | 240 | 440 | 880 pecs |
+| Missing or all zero | 200 | 240 | 440 | 880 Unassigned |
+
+The first example includes a 5% volume bonus. In the second, the calves earn 15 volume XP and 120 tension XP before the daily match.
 
 An isolated Bun trial compared a descending-load scan with checking every pair for dominance. The resulting lists included many intermediate combinations. The [Hall](comparisons.md#hall-of-fame) keeps three set records so a lifter can see the extremes at a glance. A longer timer can win exposure even when another set moved more weight for more reps.
 
