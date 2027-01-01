@@ -74,3 +74,58 @@ test('a merge converts both original rates and preserves IDs, order, notes and i
   expect(result.affected.map((a) => a.exerciseID)).toEqual(['press', 'second', 'x'])
   expect(result.counts).toEqual({ sessions: 1, templates: 1 })
 })
+
+test('a merge counts source occurrences once per workout but checks timers and history on both names', () => {
+  const started = new Date(10)
+  const original: IMovementRecords = {
+    sessions: [
+      {
+        id: 'source',
+        exercises: [
+          { id: 'a', title: 'Press', sets: [{ id: 'planned', planned: true, start: started }] },
+          { id: 'b', title: 'Press' },
+        ],
+      },
+      {
+        id: 'destination',
+        exercises: [
+          {
+            id: 'c',
+            title: 'Bench',
+            sets: [
+              { id: 'first', start: started },
+              { id: 'second', start: started },
+            ],
+          },
+        ],
+      },
+    ],
+    templates: [{ id: 't', exercises: [{ id: 'd', title: 'Bench', sets: [{ id: 'template' }] }] }],
+    exerciseData: { Press: defaults, Bench: defaults },
+  }
+
+  const preview = movementImpact(original, { source: 'Press', destination: 'Bench', merge: true, result: defaults })
+
+  expect(preview.occurrences).toBe(2)
+  expect(preview.counts).toEqual({ sessions: 1, templates: 0 })
+  expect(preview.recorded).toBe(2)
+  expect(preview.running).toMatchObject({ sessionID: 'destination', setID: 'first', effects: [] })
+  expect(preview.affected).toEqual([])
+  expect(preview.sessions[0].exercises?.[1]).toEqual({ id: 'b', title: 'Bench' })
+  expect(preview.sessions[1]).toBe(original.sessions[1])
+  expect(preview.templates).toBe(original.templates)
+})
+
+test('an unrepresentable conversion blocks confirmation without dropping the original measurement', () => {
+  const original = records(100)
+  const oversized = { ...set, bodyLoad: { kind: 'only', body: Number.MAX_VALUE } } as const
+  original.sessions = [{ id: 's', exercises: [{ id: 'x', title: 'Press', sets: [oversized] }] }]
+
+  const preview = movementImpact(original, { source: 'Press', result: { ...defaults, unilateral: true } })
+
+  expect(preview.unavailable).toBe(true)
+  expect(preview.destructive).toBe(true)
+  expect(preview.affected[0].effects).toEqual(['convert'])
+  expect(preview.affected[0].weight).toBeUndefined()
+  expect(preview.sessions[0].exercises?.[0].sets?.[0].bodyLoad).toEqual(oversized.bodyLoad)
+})

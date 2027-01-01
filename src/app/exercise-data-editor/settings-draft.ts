@@ -46,12 +46,7 @@ export const parseSettings = (formValues: ISettingsDraft, targetExerciseData?: I
   }
 
   const { trackingMode, tensionPercentage, unilateral, loadingDistribution } = result.data
-  const distribution: IExerciseDataProps['loadingDistribution'] = {}
-
-  loadingDistribution.forEach(({ key, value }) => {
-    if (value.trim()) distribution[key] = Number(value)
-    else if (targetExerciseData?.loadingDistribution[key] === null) distribution[key] = null
-  })
+  const distribution = Object.fromEntries(loadingDistribution.map(({ key, value }) => [key, value.trim() ? Number(value) : null]))
 
   return { ...targetExerciseData, trackingMode, tensionPercentage, unilateral, bodyWeightRate: rate, loadingDistribution: distribution }
 }

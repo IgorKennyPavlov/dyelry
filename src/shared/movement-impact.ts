@@ -2,7 +2,7 @@ import { effectiveLoad } from './body-load'
 import { TrackingModes } from './constants'
 import { getSessionInterval } from './helpers'
 import { configuration, type TMovements, type TSavedMovement } from './movements'
-import type { ISessionProps, ISetProps } from './types'
+import type { IExerciseDataProps, IExerciseProps, ISessionProps, ISetProps } from './types'
 
 export interface IMovementChange {
   source: string
@@ -36,135 +36,139 @@ export interface IAffectedSet {
 
 export const losing = (effect: TConsequence) => effect === 'removeReps' || effect === 'removeSide' || effect === 'convert'
 
+interface IMovementEdit {
+  source: string
+  destination: string
+  definitions: TMovements
+  after?: IExerciseDataProps
+}
+
+type TWorkoutLocation = Pick<IAffectedSet, 'collection' | 'sessionID' | 'session' | 'date'>
+
 export const movementImpact = (records: IMovementRecords, change: IMovementChange) => {
   const { source, destination = source, result } = change
+  const before = configuration(records.exerciseData, source)
   const after = result && !('nameOnly' in result) ? result : undefined
-  const names = new Set([source, destination])
-  const affected: IAffectedSet[] = []
-  let running: IAffectedSet | undefined
-  let occurrences = 0
-  const counts = { sessions: 0, templates: 0 }
-  let recorded = 0
-  let unavailable = false
+  const edit = { source, destination, definitions: records.exerciseData, after }
 
-  const transform = (collection: 'sessions' | 'templates') => {
-    const workouts = records[collection]
-    let changed = false
-
-    const next = workouts.map((session) => {
-      let edited = false
-      const date = getSessionInterval(session)[0]
-      let matched = false
-
-      const exercises = session.exercises?.map((exercise) => {
-        const { title } = exercise
-        if (!names.has(title)) return exercise
-
-        const before = configuration(records.exerciseData, title)
-        const rate = before?.bodyWeightRate
-        if (title === source) {
-          matched = true
-          occurrences++
-        }
-
-        let rewrite = title !== destination
-
-        const sets = exercise.sets?.map((set, index) => {
-          const effects: TConsequence[] = []
-          const entry: IAffectedSet = {
-            collection,
-            sessionID: session.id,
-            session: session.title,
-            exerciseID: exercise.id,
-            setID: set.id,
-            title,
-            number: index + 1,
-            date,
-            original: set,
-            effects,
-            rate,
-          }
-
-          const real = collection === 'sessions' && !set.planned
-          if (real && set.start && !set.end) running ??= entry
-          if (real) recorded++
-          const updated = { ...set }
-          if (before?.trackingMode !== TrackingModes.Time && after?.trackingMode === TrackingModes.Time && typeof set.reps === 'number') {
-            effects.push('removeReps')
-            delete updated.reps
-          }
-
-          if (real && after?.trackingMode !== TrackingModes.Time && before?.trackingMode === TrackingModes.Time && typeof set.reps !== 'number')
-            effects.push('missingReps')
-          if (before?.unilateral && !after?.unilateral && set.side !== undefined) {
-            effects.push('removeSide')
-            delete updated.side
-          }
-
-          if (after?.unilateral && !before?.unilateral && !set.side) effects.push('missingSide')
-          if (set.bodyLoad && typeof rate === 'number' && typeof after?.bodyWeightRate !== 'number') {
-            const weight = effectiveLoad(set.bodyLoad, rate)
-            effects.push('convert')
-            if (weight === undefined) unavailable = true
-            else {
-              entry.weight = weight
-              updated.weight = weight
-              delete updated.bodyLoad
-            }
-          }
-
-          if (effects.length) affected.push(entry)
-          if (!effects.some(losing)) return set
-
-          rewrite = true
-
-          return updated
-        })
-        if (!rewrite) return exercise
-
-        edited = true
-
-        return { ...exercise, title: destination, ...(sets && { sets }) }
-      })
-      if (matched) counts[collection]++
-      if (!edited) return session
-
-      changed = true
-
-      return { ...session, exercises }
-    })
-
-    return changed ? next : workouts
-  }
-
-  const sessions = transform('sessions')
-  const templates = transform('templates')
-  const exerciseData = { ...records.exerciseData }
-  delete exerciseData[source]
-  if (result) Object.defineProperty(exerciseData, destination, { value: result, writable: true, enumerable: true, configurable: true })
-  else delete exerciseData[destination]
-  const destructive = affected.some((item) => item.effects.some(losing))
-  const removedSettings = !!configuration(records.exerciseData, source) && !after
-
-  const removedMuscles =
-    !!Object.keys(configuration(records.exerciseData, source)?.loadingDistribution ?? {}).length &&
-    !Object.keys(after?.loadingDistribution ?? {}).length
+  const sessions = reviewCollection(records.sessions, 'sessions', edit)
+  const templates = reviewCollection(records.templates, 'templates', edit)
+  const recorded = sessions.sets.filter(({ original }) => !original.planned)
+  const affected = [...sessions.sets, ...templates.sets].filter(({ effects }) => effects.length)
 
   return {
-    removedSettings,
-    removedMuscles,
-    sessions,
-    templates,
-    exerciseData,
-    occurrences,
-    counts,
-    recorded,
-    affected,
-    destructive,
-    unavailable,
-    running,
     change,
+    sessions: sessions.workouts,
+    templates: templates.workouts,
+    exerciseData: updateDefinition(edit, result),
+    removedSettings: !!before && !after,
+    removedMuscles: hasMuscles(before) && !hasMuscles(after),
+
+    counts: { sessions: sessions.count, templates: templates.count },
+    occurrences: sessions.occurrences + templates.occurrences,
+    recorded: recorded.length,
+    running: recorded.find(({ original }) => original.start && !original.end),
+
+    affected,
+    destructive: affected.some(losesMeasurements),
+    unavailable: affected.some(({ effects, weight }) => effects.includes('convert') && weight === undefined),
   }
 }
 
 export type TMovementImpact = ReturnType<typeof movementImpact>
+
+const hasMuscles = (settings?: IExerciseDataProps) => Object.keys(settings?.loadingDistribution ?? {}).length > 0
+
+const updateDefinition = ({ definitions, source, destination }: IMovementEdit, result?: TSavedMovement) => {
+  const next = { ...definitions }
+  delete next[source]
+  if (result) return { ...next, [destination]: result }
+
+  delete next[destination]
+  return next
+}
+
+const reviewCollection = (workouts: ISessionProps[], collection: IAffectedSet['collection'], edit: IMovementEdit) => {
+  const reviews = workouts.map((workout) => reviewWorkout(workout, collection, edit))
+  const matched = reviews.filter(({ occurrences }) => occurrences > 0)
+  const changed = reviews.some(({ workout }, index) => workout !== workouts[index])
+
+  // The store uses collection identity to skip writes for unchanged files.
+  return {
+    workouts: changed ? reviews.map(({ workout }) => workout) : workouts,
+    count: matched.length,
+    occurrences: matched.reduce((total, review) => total + review.occurrences, 0),
+    sets: reviews.flatMap(({ sets }) => sets),
+  }
+}
+
+const reviewWorkout = (workout: ISessionProps, collection: IAffectedSet['collection'], edit: IMovementEdit) => {
+  const exercises = workout.exercises ?? []
+  const matches = ({ title }: IExerciseProps) => title === edit.source || title === edit.destination
+  if (!exercises.some(matches)) return { workout, occurrences: 0, sets: [] }
+
+  const location = { collection, sessionID: workout.id, session: workout.title, date: getSessionInterval(workout)[0] }
+  const reviews = exercises.map((exercise) => (matches(exercise) ? reviewExercise(exercise, location, edit) : { exercise, sets: [] }))
+  const changed = reviews.some(({ exercise }, index) => exercise !== exercises[index])
+
+  return {
+    workout: changed ? { ...workout, exercises: reviews.map(({ exercise }) => exercise) } : workout,
+    occurrences: exercises.filter(({ title }) => title === edit.source).length,
+    sets: reviews.flatMap(({ sets }) => sets),
+  }
+}
+
+const reviewExercise = (exercise: IExerciseProps, location: TWorkoutLocation, edit: IMovementEdit) => {
+  const before = configuration(edit.definitions, exercise.title)
+  const sets = (exercise.sets ?? []).map((set, index): IAffectedSet => ({
+    ...location,
+    exerciseID: exercise.id,
+    title: exercise.title,
+    setID: set.id,
+    number: index + 1,
+    original: set,
+    rate: before?.bodyWeightRate,
+    ...reviewMeasurements(set, before, edit.after, location.collection === 'sessions' && !set.planned),
+  }))
+
+  const changed = exercise.title !== edit.destination || sets.some(losesMeasurements)
+  const next = changed ? { ...exercise, title: edit.destination, ...(exercise.sets && { sets: sets.map(applySetChanges) }) } : exercise
+
+  return { exercise: next, sets }
+}
+
+const reviewMeasurements = (set: ISetProps, before: IExerciseDataProps | undefined, after: IExerciseDataProps | undefined, recorded: boolean) => {
+  const wasTimed = before?.trackingMode === TrackingModes.Time
+  const timed = after?.trackingMode === TrackingModes.Time
+  const effects: TConsequence[] = []
+
+  if (!wasTimed && timed && typeof set.reps === 'number') effects.push('removeReps')
+  if (wasTimed && !timed && recorded && typeof set.reps !== 'number') effects.push('missingReps')
+
+  if (before?.unilateral && !after?.unilateral && set.side !== undefined) effects.push('removeSide')
+  if (!before?.unilateral && after?.unilateral && !set.side) effects.push('missingSide')
+
+  const rate = before?.bodyWeightRate
+  if (!set.bodyLoad || typeof rate !== 'number' || typeof after?.bodyWeightRate === 'number') return { effects }
+
+  effects.push('convert')
+  const weight = effectiveLoad(set.bodyLoad, rate)
+  return weight === undefined ? { effects } : { effects, weight }
+}
+
+const losesMeasurements = ({ effects }: IAffectedSet) => effects.some(losing)
+
+const applySetChanges = (review: IAffectedSet) => {
+  if (!losesMeasurements(review)) return review.original
+
+  const { original, effects, weight } = review
+  const next = { ...original }
+  if (effects.includes('removeReps')) delete next.reps
+  if (effects.includes('removeSide')) delete next.side
+  if (weight !== undefined) {
+    next.weight = weight
+    delete next.bodyLoad
+  }
+
+  return next
+}
