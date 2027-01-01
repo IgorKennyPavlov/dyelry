@@ -19,10 +19,10 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 
 - [Explore fitness tracker integration](ideas/2026-12-29-explore-fitness-tracker-integration.md) is postponed.
 
-## Progress stories
+## Progress tasks
 
-1. [Gamified Progress overview](stories/2027-01-01-gamify-progress-overview/README.md) adds Overview, XP, medals and records when the lifter enables Gamification. With it off, Progress opens on Muscles and also offers Exercises.
-2. [Export and share Progress](stories/2027-01-01-share-progress-reports/README.md) shares any Progress report as a picture or as JSON with results and the data used to calculate them.
+1. [Gamified Progress overview](tasks/2027-01-01-gamify-progress-overview/README.md) adds Overview, XP, medals and records when the lifter enables Gamification. With it off, Progress opens on Muscles and also offers Exercises.
+2. [Export and share Progress](tasks/2027-01-01-share-progress-reports/README.md) shares any Progress report as a picture or as JSON with results and the data used to calculate them.
 
 ## Open tasks
 
