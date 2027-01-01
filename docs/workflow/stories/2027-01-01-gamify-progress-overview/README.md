@@ -6,7 +6,7 @@ I have been benching 100 kg for two months. My max weight hasn't moved. Last mon
 
 ## What belongs here
 
-Open Progress on Overview. Show the selected period, a colored muscle map, recent achievements and a short comparison when the evidence allows one. Keep Muscles, Exercises, their details and the seven-day weekly target map. Review [the color scale](questions.md#what-should-the-map-show) and [the headline](questions.md#what-should-the-headline-say) together.
+Open Progress on Overview. Use one selected period for the muscle map, headline, achievements and best results. Include only the results in that period and the active filters. Show the dates of any comparison. Keep Muscles, Exercises, their details and the seven-day weekly target map. Review [the color scale](questions.md#what-should-the-map-show) and [the headline](questions.md#what-should-the-headline-say) together.
 
 Use the recorded history without asking the lifter to define a goal. A filter can focus the report on one muscle or Movement. Keep saved goals, cycles, maintenance tests, reminders and physique tracking out of this release. Existing weekly workload targets stay available.
 
@@ -18,7 +18,7 @@ Compare like with like. Name the Movement, result and any change in conditions. 
 - When enabled, show a level and XP bar, XP earned during the selected period and a link to a dedicated Medals screen. Keep lifetime progress independent of the date filter.
 - Count [weighted volume and estimated tension](plan/implementation.md#credit-recorded-work) across recorded history. Credit whatever can be calculated from an incomplete set. Double the first 2,500 XP per local training day. A high-volume day can earn more than a record single. Keep the record visible. Rest weeks and deloads carry no penalty.
 - Start at level 1. [Level 2 costs 50,000 XP](plan/implementation.md#derive-the-level-from-lifetime-xp). Each subsequent level costs 2,500 XP more than the previous one. Carry over any extra XP.
-- Recognize [six medal categories](plan/implementation.md#4-refresh-xp-and-medals). One Refresh action and one interval cover XP and medals together. Show the last successful check date. A newly saved workout appears in reports immediately. Its XP, level and medals wait for the same manual or scheduled refresh. Keep Refresh available at any time.
+- Recognize [six medal categories](plan/implementation.md#4-refresh-xp-and-medals). One Refresh action and one interval cover XP and medals together. Default to Manual. Daily, Weekly and Monthly are optional. Show the last successful check date. A newly saved workout appears in reports immediately. Its XP, level and medals wait for the same manual or scheduled refresh. Keep Refresh available at any time.
 - [Medals](plan/comparisons.md#rolling-medals) recognize recent achievements and carry zero XP. Judge each performance against the previous 30 days at the time of the lift. A medal stays active for 30 days including the day it was earned. Expiry leaves lifetime XP, level and dated records intact.
 - A single set can earn multiple medals. Show both Strength and Repetitions when the set [breaks both records](plan/comparisons.md#single-set-records). Include each kind once in the recap.
 - Compare each successful refresh with the previous one. Renew active medals quietly. Celebrate new medals and those earned again after an absence. Explain changes in one recap.
@@ -35,7 +35,7 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | No goal entered | Same reps, load and reported effort with a minute less total rest | See the comparison without planning a cycle. |
 | Three sets of eight | Two sets of eight at the same weight and rest per break | The ratios rose because one set disappeared. Show the reduction in work. |
 | Barbell curls, hammer curls and pull-ups | Heavier barbell curls, steady hammer curls, fewer pull-ups | Show the changes by Movement. Avoid a verdict on biceps or a score based on muscle shares. |
-| Biceps are the focus | More curl reps at the same load, rest and effort. A squat personal best too. | Show the curl result and leave room for the squat surprise. Neither result measures arm size. |
+| Biceps are the focus | More curl reps at the same load, rest and effort. A squat personal best too. | Keep the curl result in focus. The squat belongs in the unfiltered results. Neither result measures arm size. |
 | Curls, 3 x 8 at 30 kg | 4 x 8 at 32.5 kg under the same conditions in each of the last three Sessions | Show the heavier load and extra set together. Say how often the lifter repeated them. |
 | Same starting curls | Same recent work, but rests grew from two minutes to three | Mention the longer rests alongside the extra work. |
 | Bench rest goals of 2:00 and 2:15 | Identical bench work with 2:10 rests | The goals have different outcomes. The measured change and XP are identical. |
@@ -51,6 +51,8 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | 1,500 base XP in the morning | 1,500 more that evening | Earn 5,500 XP that day, including one 2,500 XP match. |
 | A recorded set at 80 kg x 10 with a volume factor of 1 | Duration unavailable | Credit 800 base XP for volume. Leave tension unavailable. |
 | Level 1 before importing history | Refresh with 103,000 lifetime XP | Reach level 3 with 500 XP toward level 4. |
+| Bench best of 110 kg before the selected month | Best this month is 100 kg x 8 | Show the 100 kg result for this month. All time can show the older 110 kg set. |
+| A past month selected | A new best today | Keep the past map, headline and bests unchanged. Refreshing medals still uses the refresh date. |
 | Gamification off | Open Progress | See the map, achievements and evidence without levels, XP, medals or a celebration. |
 | Gamification on | Change dates | Update period XP. Leave the lifetime bar intact. Open the medal collection on its own screen. |
 | Earlier bests of 100 kg x 8 and 105 kg x 7 | 105 kg x 8 | See Strength and Repetitions together. |

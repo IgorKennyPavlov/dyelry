@@ -1,21 +1,21 @@
 # Overview decisions
 
-These proposals are open. See the [research](plan/evidence.md) and [implementation plan](plan/implementation.md).
-
 ## What should the map show?
 
-Try shading the selected period by recorded tension per muscle with a labeled scale and a distinct state for missing data. A darker region means more recorded work. Keep the existing target colors on the seven-day Muscles report. Would training frequency be clearer?
+Try earned XP when Gamification is on and a refresh is available. Keep tension available as a live measure and use it when Gamification is off or before the first refresh. Label the metric, period and last XP check. Keep the seven-day target colors in Muscles.
+
+For the [XP trial](plan/implementation.md#credit-recorded-work), split each set across muscles in proportion to their positive assignments. Apply each muscle's coefficient to its volume share and the existing bonus once. Divide tension XP by the same normalized shares without a coefficient. Distribute the daily match in proportion to each contribution to that day's base XP. Sum before rounding. A set with no positive assignment keeps its XP under Unassigned. Never credit a bilateral set twice.
+
+Check that all muscles plus Unassigned reproduce the period total. Keep the allocation with the dated XP result so edits cannot change muscle colors before Refresh. When filtering, select the saved contributions without earning the daily match again. Is this split understandable? Should XP replace tension when available or should both remain selectable?
 
 ## What should the headline say?
 
-Use the [trial comparisons](plan/comparisons.md#overview) to test "What have I started doing regularly?" Compare similar efforts on the same Movement. Call out a first achievement immediately. When the lifter repeats it, say how often. If it took longer rests or more effort, say so in the same breath. If the evidence is sparse, show the latest result and what is missing.
+Use the selected period for the headline just as for the map. Try [comparing visits inside it](plan/comparisons.md#overview). For example, use "Bench press, same 3 x 8 at 100 kg, one minute less rest" when the work and effort match. Include tradeoffs in the same line. Count repetitions of a result only within the chosen dates. Keep the most recent supported comparison short and open the details on tap.
 
-Try ordering comparable results by recency. The biggest improvement may be an outlier. When Movements disagree, name each one. How many recent Sessions make the answer useful without hiding an earlier decline? The examples use three to explore repeatability.
+If the period contains only one visit, show the result on its own or label a comparison with the previous period explicitly? The first option keeps the default report and its export inside the selection.
 
-## Which unexpected wins deserve a line?
+## Which bests should appear?
 
-Try one extra line for a new heaviest completed lift outside the focus. Compare with the profile's earlier records, even those outside the selected period. A first observation supplies a baseline. A later record can prompt a look back at earlier training without assigning credit to a particular cycle.
+Try replacing a separate surprise record with "Best sets" for the selected period. Use the existing All time option to see lifetime bests. Show each Movement's heaviest completed load with reps, or longest timed hold with load, and the date. Exclude zero-rep attempts from Max weight. Keep every result available in detail.
 
-## Which refresh interval should be the default?
-
-Try Manual initially. Daily, Weekly and Monthly would check on the first suitable visit in each new local calendar period after the first successful refresh.
+Should the Overview show the three most recently achieved bests with a link to the full list? This gives each Movement a chance to appear regardless of its absolute weight.
