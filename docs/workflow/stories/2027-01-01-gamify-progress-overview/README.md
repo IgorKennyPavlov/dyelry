@@ -1,5 +1,7 @@
 # Gamified Progress overview
 
+I went into one cycle wanting to bring up my biceps. I also squatted for fun and hit a personal best. In another cycle I went from three sets of twenty squats to singles. I want to see what changed in the work I cared about and still hear about a surprise win elsewhere.
+
 I have been benching 100 kg for two months. My max weight hasn't moved. Last month I needed two and a half minutes between sets. Today I did the same reps at the same effort with two minutes of rest. I want to see that win as soon as I open Progress.
 
 During that cycle I was happy to let my squat drop from 140 kg for five, provided I could still do five at 120 kg. I did five at 125 kg. The number went down and I kept exactly what I wanted to keep. I want Overview to reflect both parts of that cycle.
@@ -8,6 +10,7 @@ During that cycle I was happy to let my squat drop from 140 kg for five, provide
 
 - Open Progress on Overview. Keep Muscles, Exercises, their detail screens and the seven-day weekly target map available.
 - Keep the first screen simple. Give one short answer about the work the lifter cares about and let the existing reports explain the details. Counting wins and losses across unrelated lifts can bury a year of successful focused training under "Mixed".
+- A focus can be as broad as biceps or pecs. A lifter can also be experimenting with a Movement across rep ranges. In both cases the lifter may have no number in mind at the start. Keep the [choice of evidence](questions.md#what-would-show-that-a-muscle-focus-worked) open.
 - Use recorded results under comparable conditions. Load, reps, hold duration, rest and effort can change the interpretation. A gap in training tells us how long it has been since the last observation. It cannot tell us how much performance changed.
 - Award 10 XP once per training day, including days recorded before this feature shipped. Compute levels from cumulative XP. Each successive level costs more XP. Rest weeks and deloads carry no penalty. Trust the log.
 
@@ -17,6 +20,10 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 
 | Earlier sessions | Recent sessions | What I expect to learn |
 | --- | --- | --- |
+| Biceps are the focus | More curl reps at the same load, rest and effort. A squat personal best too. | Show the curl result and leave room for the squat surprise. Neither result measures arm size. |
+| Focus switches from biceps to pecs | Fewer weeks with recorded pec work | Describe the training frequency. Leave the verdict on appearance or dedication to the lifter. |
+| Three sets of twenty squats | Heavier singles and lower total volume | Show the change in rep range. Compare singles with earlier comparable lifts where available. |
+| The squat experiment ended | A squat record in a later cycle | Date the record to the lift. Leave the lifter free to connect the two cycles. |
 | 100 kg, 3 x 6, Hard, 150 s rest | 100 kg, 3 x 6, Hard, 120 s rest | Same work with less rest |
 | Bench is the focus, no squat goal | Bench improves, squats decline | Celebrate bench progress. Keep the measured squat change available in Exercises. |
 | Keep five squat reps at 120 kg or more | Five comparable reps at 125 kg, down from 140 kg | The squat met the minimum. The exact change is still in Exercises. |

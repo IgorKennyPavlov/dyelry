@@ -4,11 +4,23 @@ These proposals are open. See the [plan](plan/implementation.md) for the agreed 
 
 ## How should a lifter describe a cycle?
 
-Try one main goal and an optional minimum to keep. "By the end of eight weeks, I want both rests between three sets of six at 100 kg on bench to be at most 2:00, at Hard or easier. I also want to keep my squat at five clean reps with at least 120 kg."
+Try letting the lifter choose a muscle or Movement and a start date. "Bring up my biceps" or "Try squats from sets of twenty down to singles" should be enough to begin. Allow a change of focus without rewriting the previous cycle. With no focus selected, try showing one recent highlight.
 
-Use the same ingredients for both goals. Choose a Movement, a measure, a limit such as "at least" or "at most", and the conditions that make a result comparable. An earlier workout can supply those conditions. A [weekly muscle range](../../specs/2026-12-27-edit-weekly-muscle-targets.md) describes workload and cannot tell us whether I can still lift 120 kg.
+Try the same idea retrospectively. Pick a past date range and a focus to review the work already logged. For example, open the squat history from a later record to see the earlier block of twenty-rep sets. Leave the original Sessions and earned XP untouched.
 
-For the main goal, show distance from the starting result and the target. If the longer rest fell from 2:30 to 2:10, show "Bench - 20 seconds less rest. 10 seconds to go." For maintenance, show one line such as "Squat - minimum met 6 days ago." No averaging. With no focus selected, consider a recent achievement or an invitation to choose a focus.
+Keep numerical goals optional. When the lifter knows the target or has a minimum to keep, choose a measure, a limit such as "at least" or "at most", and comparable conditions. An earlier workout can supply those conditions.
+
+For example, aim for both rests between three sets of six at 100 kg on bench to be at most 2:00, at Hard or easier. If the longer rest fell from 2:30 to 2:10, show "Bench - 20 seconds less rest. 10 seconds to go." For maintenance, show "Squat - minimum met 6 days ago." Keep the two results separate.
+
+## What would show that a muscle focus worked?
+
+How did the lifter recognize a better result for biceps than for pecs? A change in appearance, a measurement and improved performance on curls answer different questions. The log can show comparable lifts and how often the muscle was trained. [Weekly workload ranges](../../specs/2026-12-27-edit-weekly-muscle-targets.md) alone cannot establish muscle growth.
+
+Try one concrete change on a relevant Movement. If comparable results are scarce, show training frequency and say what was recorded. Would a brief assessment by the lifter at the end of the cycle add anything?
+
+## Which unexpected wins deserve a line?
+
+Try one extra line for a new heaviest completed lift outside the focus. Compare with the profile's earlier records, even those outside the selected period. A first observation supplies a baseline. A later record can prompt a look back at earlier training without assigning credit to a particular cycle.
 
 ## When does maintenance need a check?
 
@@ -24,6 +36,4 @@ Try starting at level 1 with 0 XP. Charge 50 XP for level 2, then add 10 XP to t
 
 Celebrate reaching a target on Overview. Giving XP for creating goals rewards filling in forms. A finish bonus means the same bench session with 2:10 rests earns more XP if I aimed for 2:15 than if I aimed for 2:00.
 
-For discussion, add 5 XP once per week with recorded work on the chosen focus during a cycle. A light bench day earns the same bonus as a personal best. A second bench day still earns its usual attendance XP. Extra sets, extra goals and easier targets earn no extra bonus. No streak to lose.
-
-Is working on the chosen Movement enough evidence of a useful step? If this needs a full training schedule to feel meaningful, keep the first release at 10 XP per training day. Only attendance can be calculated for dates before a focus was recorded.
+The proposed 5 XP per week of focused work is easy to explain for a chosen Movement. For a muscle, would a pull-up with some biceps involvement count as deliberate biceps work? The log records muscle contributions without recording that intent. Start with 10 XP per training day alone unless a simple rule works for both. Keep unexpected personal bests worth celebrating regardless of focus.
