@@ -10,7 +10,7 @@ export const stageSet = (p: TPrescription, id: string): ISetProps => ({
   ...(Object.keys(p).length && { prescription: prescriptionSchema.parse(p) }),
 })
 
-export function addDrop(workout: ISessionProps, exerciseID: string, title: string, targets: TPrescription[], createID: () => string) {
+export const addDrop = (workout: ISessionProps, exerciseID: string, title: string, targets: TPrescription[], createID: () => string) => {
   const stages = stagesSchema.parse(targets).map((p) => stageSet(p, createID()))
   const group = createID()
   const sequence = sequenceSchema.parse({

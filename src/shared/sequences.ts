@@ -60,7 +60,7 @@ interface IPositionSet {
 const unique = (ids: string[]) => new Set(ids).size === ids.length
 
 // Groups nest by containment. They never point at one another, so a cycle cannot be encoded.
-export function validSequences(workout: IPositions) {
+export const validSequences = (workout: IPositions) => {
   const sequences = workout.sequences
   if (!sequences?.length) return true
   const addresses = workout.exercises?.flatMap((ex) => ex.sets?.map((s) => keyOf({ exerciseID: ex.id, setID: s.id })) ?? []) ?? []
@@ -82,7 +82,7 @@ export function validSequences(workout: IPositions) {
     })
   )
 }
-export function compact(seq: TSequence, order: TPosition[], dissolve: string[] = []): TSequence {
+export const compact = (seq: TSequence, order: TPosition[], dissolve: string[] = []): TSequence => {
   const positions = order.map((p, i) => ({ ...p, entry: p.entry || i === order.length - 1, groups: p.groups.filter((id) => !dissolve.includes(id)) }))
   const active = new Set(positions.flatMap((p) => p.groups))
   return { ...seq, order: positions, groups: seq.groups.filter((g) => active.has(g.id)) }
@@ -107,7 +107,7 @@ export interface IRemoval {
   end?: string
 }
 
-export function changeMembership(workout: ISessionProps, removal: IRemoval, dissolve: string[] = []) {
+export const changeMembership = (workout: ISessionProps, removal: IRemoval, dissolve: string[] = []) => {
   const affected: string[] = []
   const singles: TGroup[] = []
   const sequences = workout.sequences?.flatMap((seq) => {

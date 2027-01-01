@@ -11,7 +11,7 @@ import { programsSchema, type TProgram } from '@/shared/programs/program'
 import { incompatibleTitles } from '@/shared/programs/requirements'
 import type { ISessionProps } from '@/shared/types'
 
-export function prepareProgram(id: string, item: TProgram) {
+export const prepareProgram = (id: string, item: TProgram) => {
   requireOwner(id)
   const s = useSessionsStore.getState(),
     t = useTemplatesStore.getState(),
@@ -50,7 +50,7 @@ export function prepareProgram(id: string, item: TProgram) {
   }
   return { comparison, review }
 }
-export function takeStep(id: string, program: TProgram, index: number, make: (s: ISessionProps) => ISessionProps) {
+export const takeStep = (id: string, program: TProgram, index: number, make: (s: ISessionProps) => ISessionProps) => {
   requireOwner(id)
   const programs = useProgramsStore.getState(),
     sessions = useSessionsStore.getState()

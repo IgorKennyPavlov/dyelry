@@ -2,7 +2,7 @@ import { configuration, type TMovements } from '@/shared/movements'
 import { inSequence, sequenceRows, sameSet, type TSequence, type TRef, listedSets } from '@/shared/sequences'
 import type { ISessionProps } from '@/shared/types'
 
-export function progress(workout: ISessionProps, seq: TSequence, settings: TMovements) {
+export const progress = (workout: ISessionProps, seq: TSequence, settings: TMovements) => {
   const rows = sequenceRows(workout, seq)
   const performed = rows.filter((r) => r.set.end).sort((a, b) => Number(a.set.end) - Number(b.set.end))
   const next = rows.find((r) => r.set.start && !r.set.end) ?? rows.find((r) => !r.set.start)
@@ -20,7 +20,7 @@ export const currentRest = (workouts: ISessionProps[]) => {
   return latest?.set.end ? latest.set : undefined
 }
 
-export function reviewPosition(workout: ISessionProps | undefined, ref: TRef, settings: TMovements) {
+export const reviewPosition = (workout: ISessionProps | undefined, ref: TRef, settings: TMovements) => {
   const seq = workout && inSequence(workout, ref)
   if (!workout || !seq) return
   const state = progress(workout, seq, settings)

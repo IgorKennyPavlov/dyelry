@@ -13,7 +13,7 @@ export interface ICopyOptions {
   template?: boolean
 }
 
-export function recordedTargets(set: ISetProps, timed: boolean): TPrescription | undefined {
+export const recordedTargets = (set: ISetProps, timed: boolean): TPrescription | undefined => {
   if (set.planned || !set.start || !set.end) return
   const p: TPrescription = {}
   const load = set.bodyLoad

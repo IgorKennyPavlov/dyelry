@@ -80,7 +80,7 @@ interface ILink {
   id: string
   sets: ISetID[]
 }
-export function importSequences(step: TFileStep, exercises: ILink[], createID: () => string): TSequence[] | undefined {
+export const importSequences = (step: TFileStep, exercises: ILink[], createID: () => string): TSequence[] | undefined => {
   return step.sequences?.map((seq) => {
     const groups = seq.groups?.map(({ title, kind }) => ({ id: createID(), title, kind: kind ?? ('custom' as const) })) ?? []
     const order = seq.order.map((item) => {

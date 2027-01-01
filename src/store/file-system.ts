@@ -64,7 +64,7 @@ export const shareBackup = (id: string, entries: TEntries, selection: TCollectio
   })
 }
 
-export function shareProgram(id: string, program: TProgram) {
+export const shareProgram = (id: string, program: TProgram) => {
   requireOwner(id)
   const data = publicProgram(program, useExerciseDataStore.getState().exerciseData)
   const name = Array.from(program.title.replace(/[^\p{L}\p{N} _-]/gu, '_'))

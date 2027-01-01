@@ -6,7 +6,7 @@ import { fixtures, SOURCE, type TFixture } from './fixtures'
 
 const COPY = 'Alpha(copy)'
 
-function copy(device: Device) {
+const copy = (device: Device) => {
   device.tap('Edit Alpha,')
   device.type(SOURCE, 'Draft')
   device.wait('AlphaDraft', { field: true })
@@ -36,7 +36,7 @@ function copy(device: Device) {
   assert.deepEqual(Object.keys(set).sort(), ['id', 'planned'], 'Planned set retained a measurement')
 }
 
-function copyAfterLibraryVisit(device: Device) {
+const copyAfterLibraryVisit = (device: Device) => {
   device.tap('Library')
   device.tap('Movements')
   device.wait('Movement or muscle')
@@ -44,7 +44,7 @@ function copyAfterLibraryVisit(device: Device) {
   copy(device)
 }
 
-function cancel(device: Device) {
+const cancel = (device: Device) => {
   device.tap('Edit Alpha,')
   device.tap('Delete session')
   device.tap('Cancel')
@@ -53,7 +53,7 @@ function cancel(device: Device) {
   assert.deepEqual(device.read('sessions'), fixtures('base').sessions, 'Cancel changed the original')
 }
 
-function search(device: Device) {
+const search = (device: Device) => {
   device.tap('Library')
   device.type('Template or movement', 'Plan11')
   device.tap('Plan11, Exercises')
@@ -62,7 +62,7 @@ function search(device: Device) {
   device.wait('Edit, Plan11')
 }
 
-function bodyweight(device: Device) {
+const bodyweight = (device: Device) => {
   device.tap('Review negative load')
   device.wait('Check these sets')
   device.tap('80 × 65% - 55 = -3 kg')
@@ -109,7 +109,7 @@ function bodyweight(device: Device) {
   assert(!('bodyWeightRate' in device.read('exerciseData').Bench), 'Stale percentage')
 }
 
-function draft(device: Device) {
+const draft = (device: Device) => {
   device.tap('Edit Alpha,')
   device.type(SOURCE, 'Draft')
   device.wait('AlphaDraft', { field: true })
@@ -127,7 +127,7 @@ function draft(device: Device) {
   assert.deepEqual(device.read('sessions'), fixtures('base').sessions, 'Discard changed the saved Session')
 }
 
-function progress(device: Device) {
+const progress = (device: Device) => {
   device.tap('Progress')
   device.wait('Muscles')
   device.tap('Volume')
@@ -145,7 +145,7 @@ function progress(device: Device) {
   device.wait('Edit Alpha,')
 }
 
-function details(device: Device) {
+const details = (device: Device) => {
   device.tap('Progress')
   device.tap('Reporting period')
   device.tap('Last 30 days', { exact: true })
@@ -179,7 +179,7 @@ function details(device: Device) {
   device.wait('Bench', { selected: true })
 }
 
-function assignment(device: Device) {
+const assignment = (device: Device) => {
   device.tap('Progress')
   device.tap('Exercises', { exact: true })
   device.tap('Review unassigned')
@@ -197,7 +197,7 @@ function assignment(device: Device) {
   assert(!device.last.includes('Review unassigned'), 'Last assignment left the missing list open')
 }
 
-function profiles(device: Device) {
+const profiles = (device: Device) => {
   device.tap('Settings')
   device.tap('Prefill from previous set', { scrollDown: true, checked: true })
   device.wait('Prefill from previous set', { checked: false })
@@ -238,7 +238,7 @@ function profiles(device: Device) {
   assert.equal(device.contents('cache/sessions-Legacy/sessions-Legacy.json'), JSON.stringify({ version: 2, state: { sessions: [] } }))
 }
 
-function backup(device: Device) {
+const backup = (device: Device) => {
   const original = device.read('templates')
   device.tap('QA')
   device.tap('Export', { exact: true })
@@ -284,7 +284,7 @@ function backup(device: Device) {
   assert.deepEqual(device.read('sessions'), fixtures('base').sessions)
 }
 
-function recovery(device: Device) {
+const recovery = (device: Device) => {
   const { path, payload } = device.damageProfile()
   const title = 'Could not load data for QA'
   device.restart(title)
@@ -339,7 +339,7 @@ interface IFlow {
   run: (device: Device) => void
 }
 
-function effort(device: Device) {
+const effort = (device: Device) => {
   device.tap('Alpha')
   device.tap('Bench')
   device.tap('#1')
@@ -373,7 +373,7 @@ function effort(device: Device) {
   assert.equal(saved?.reps, 9)
 }
 
-function prefill(device: Device) {
+const prefill = (device: Device) => {
   device.tap('Alpha')
   device.tap('Bench')
   device.tap('#3', { scrollDown: true })
@@ -398,7 +398,7 @@ function prefill(device: Device) {
   assert.deepEqual(saved()?.prescription, { weight: [60, 80], reps: 9 })
 }
 
-function program(device: Device) {
+const program = (device: Device) => {
   const path = device.pickJSON(readFileSync('docs/programs/v1/upper-lower.dyelry.json'))
   device.wait('Upper + Lower')
   device.tap('Import program', { scrollDown: true })
@@ -427,7 +427,7 @@ function program(device: Device) {
   assert.equal(device.read('sessions').length, 3)
 }
 
-function steps(device: Device) {
+const steps = (device: Device) => {
   const open = () => {
     device.tap('Library')
     device.tap('Programs')

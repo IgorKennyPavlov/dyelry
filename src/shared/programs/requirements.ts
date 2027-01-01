@@ -2,7 +2,7 @@ import type { TProgram, TStep } from './program'
 import { configuration, type TMovements } from '../movements'
 import { compatible } from '../prescription'
 
-export function incompatibleTitles(p: TProgram, settings: TMovements, steps = p.steps) {
+export const incompatibleTitles = (p: TProgram, settings: TMovements, steps = p.steps) => {
   return Array.from(
     new Set(
       steps.flatMap((s) =>
@@ -20,7 +20,7 @@ export function incompatibleTitles(p: TProgram, settings: TMovements, steps = p.
     ),
   )
 }
-export function renamePrograms(programs: TProgram[], source: string, destination?: string) {
+export const renamePrograms = (programs: TProgram[], source: string, destination?: string) => {
   let occurrences = 0,
     steps = 0
   const result = programs.map((p) => {

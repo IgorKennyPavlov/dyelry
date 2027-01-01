@@ -4,7 +4,7 @@ interface IStepLayout {
 }
 
 // Keep up to two complete preceding workouts only if the suggested row still fits.
-export function stepOffset(rows: ReadonlyMap<number, IStepLayout>, next: number, viewport: number) {
+export const stepOffset = (rows: ReadonlyMap<number, IStepLayout>, next: number, viewport: number) => {
   const target = rows.get(next)
   if (!target || !viewport) return
   const bottom = target.y + target.height

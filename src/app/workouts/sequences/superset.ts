@@ -12,7 +12,7 @@ export const supersetSchema = z.strictObject({ title: z.string().trim().min(1), 
 export type TRoundDraft = z.infer<typeof row>
 type TPlan = z.infer<typeof supersetSchema>
 
-export function addSuperset(workout: ISessionProps, plan: TPlan, settings: TMovements, createID: () => string, dropLabel: string) {
+export const addSuperset = (workout: ISessionProps, plan: TPlan, settings: TMovements, createID: () => string, dropLabel: string) => {
   const { title, rounds, rows } = supersetSchema.parse(plan)
   const exercises = new Map<string, IExerciseProps>()
   const outer: TGroup = { id: createID(), title, kind: 'superset' }

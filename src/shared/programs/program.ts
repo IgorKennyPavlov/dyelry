@@ -34,7 +34,7 @@ export const storedProgram = z.strictObject({
 export type TProgram = z.infer<typeof storedProgram>
 export const programTitles = (steps: ISessionProps[]) => Array.from(new Set(steps.flatMap((s) => s.exercises?.map((e) => e.title) ?? [])))
 
-export function localProgram(file: TProgramFile, createID: () => string): TProgram {
+export const localProgram = (file: TProgramFile, createID: () => string): TProgram => {
   const { steps, exerciseData, title, author, description, source, revision, license, comment } = file
   const info = { title, author, description, source, revision, license, comment }
   const workouts = steps.map((step) => {
@@ -70,7 +70,7 @@ export const missingSettings = (steps: TStep[], settings: TMovements) =>
     ),
   )
 
-export function publicProgram(program: TProgram, settings?: TMovements) {
+export const publicProgram = (program: TProgram, settings?: TMovements) => {
   const { title, author, description, source, revision, license, comment } = program
   const data = programTitles(program.steps).flatMap((name) => {
     const local = settings && configuration(settings, name)

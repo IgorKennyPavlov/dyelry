@@ -7,14 +7,14 @@ import { movementImpact, type IMovementRecords, type TMovementImpact } from '../
 import { compareSettings, configuration, movementNames } from '../movements'
 import type { IExerciseDataProps } from '../types'
 
-export function unused(title: string, reserved: Set<string>) {
+export const unused = (title: string, reserved: Set<string>) => {
   let i = 2
   while (reserved.has(title + ' (' + i + ')')) i++
   return title + ' (' + i + ')'
 }
 export const decisionSchema = z.object({ choice: z.enum(['mine', 'author', 'both', '']), name: z.string() })
 export type TDecision = z.infer<typeof decisionSchema>
-export function compareImport(program: TProgram, records: IMovementRecords, others: TProgram[]) {
+export const compareImport = (program: TProgram, records: IMovementRecords, others: TProgram[]) => {
   const reserved = new Set([
     ...movementNames([...records.sessions, ...records.templates, ...others.flatMap((p) => p.steps)], records.exerciseData),
     ...programTitles(program.steps),
@@ -46,7 +46,7 @@ export function compareImport(program: TProgram, records: IMovementRecords, othe
   return { program, records, reserved, title, rows }
 }
 export type TComparison = ReturnType<typeof compareImport>
-export function resolveImport(comparison: TComparison, choices: TDecision[]) {
+export const resolveImport = (comparison: TComparison, choices: TDecision[]) => {
   const { rows, program, reserved, title } = comparison
   const occupied = new Set(reserved)
   const renames = new Map<string, string>()
