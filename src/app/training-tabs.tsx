@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
+import { PlatformPressable } from '@react-navigation/elements'
 import { getFocusedRouteNameFromRoute } from '@react-navigation/native'
 import { useTranslation } from 'react-i18next'
 import { Text, useWindowDimensions } from 'react-native'
@@ -29,7 +30,8 @@ export const TrainingTabs = createBottomTabNavigator({
       screenOptions={({ route }) => ({
         headerShown: false,
         title: t(titles[route.name]),
-        tabBarIcon: ({ color }) => <Ionicons name={icons[route.name]} color={color} size={24} />,
+        tabBarButton: ({ style, ...props }) => <PlatformPressable {...props} style={[style, { justifyContent: 'center' }]} />,
+        tabBarIcon: ({ color }) => <Ionicons name={icons[route.name]} color={color} size={route.name === 'Progress' ? 22 : 24} />,
         tabBarLabelPosition: 'below-icon',
         tabBarLabel: ({ children, color, focused }) => (
           <Text numberOfLines={1} adjustsFontSizeToFit style={{ color }} className={focused ? 'text-xs font-bold' : 'text-xs font-medium'}>
