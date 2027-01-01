@@ -70,6 +70,14 @@ test('exclude only negative effective loads and locate the affected side', () =>
   expect(loadIssues(sessions, { Dip: { ...exercise, bodyWeightRate: 70 } })).toEqual([])
   expect(getExerciseTrends([session([sets[0], set('b', -50)])], 'Dip', 'Reps', undefined, 65)[0].totalVolume[0].value).toBe(352)
 })
+test('a missed assisted rep cannot make Max weight partial or trigger its warning', () => {
+  const sessions = [session([set('lift', -10), { ...set('miss', -55), reps: 0 }])]
+  const [point] = getExerciseTrends(sessions, 'Dip', 'Reps', undefined, 65)
+  expect(point.maxWeight[0]).toMatchObject({ value: 42, partial: false })
+  expect(loadIssues(sessions, data, { metric: 'weight' })).toEqual([])
+  expect(loadIssues(sessions, data)).toMatchObject([{ setID: 'miss', kg: -3 }])
+})
+
 test('missing rate, zero and excluded values remain distinct', () => {
   const records = [session([set('a', -55)])]
   expect(getReport(records, data).muscles[0].volume).toEqual([null, null])

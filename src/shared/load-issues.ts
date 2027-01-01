@@ -1,4 +1,4 @@
-import { effectiveLoad, type TBodyLoad } from './body-load'
+import { countsForMaxWeight, effectiveLoad, type TBodyLoad } from './body-load'
 import { TrackingModes, type TSide, type TMuscle } from './constants'
 import { getCompletedSetSeconds, getSessionInterval } from './helpers'
 import { configuration, type TMovements } from './movements'
@@ -45,6 +45,7 @@ export const loadIssues = (sessions: ISessionProps[], data: TMovements, filter: 
               (filter.side && set.side && set.side !== filter.side)
             )
               return []
+            if (filter.metric === 'weight' && !countsForMaxWeight(set.reps, settings.trackingMode)) return []
             if (filter.metric === 'volume' && (settings.trackingMode === TrackingModes.Time || typeof set.reps !== 'number')) return []
             if (filter.metric === 'exposure' && getCompletedSetSeconds(set) === undefined) return []
             const kg = effectiveLoad(set.bodyLoad, rate)

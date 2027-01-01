@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { TrackingModes, type TTrackingMode } from './constants'
 import type { ISetProps } from './types'
 
 export const bodyLoadSchema = z.discriminatedUnion('kind', [
@@ -15,6 +16,8 @@ export const effectiveLoad = (load: TBodyLoad, rate?: number | null) => {
   const result = (load.body * rate) / 100 + adjustment
   return Number.isFinite(result) ? result : undefined
 }
+
+export const countsForMaxWeight = (reps: ISetProps['reps'], mode?: TTrackingMode) => mode === TrackingModes.Time || reps !== 0
 
 export const reportWeight = (set: ISetProps, rate?: number | null) => {
   if (set.planned) return

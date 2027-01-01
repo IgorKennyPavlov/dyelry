@@ -1,6 +1,6 @@
 import { selectSessions } from '@/app/progress/period/period'
 import type { IRange } from '@/app/progress/period/period'
-import { reportWeight, type TBodyLoad } from '@/shared/body-load'
+import { countsForMaxWeight, reportWeight, type TBodyLoad } from '@/shared/body-load'
 import { Sides, TrackingModes } from '@/shared/constants'
 import type { TSide, TTrackingMode } from '@/shared/constants'
 import { getCompletedSetSeconds, getSessionInterval } from '@/shared/helpers'
@@ -93,15 +93,17 @@ export const getExerciseTrends = (
       )
       if (!start || !sets?.length) return []
       const sides = sets.some((set) => set.side) ? [Sides.Left, Sides.Right] : [undefined]
-      const readings = (key: TQuantity, total = false) =>
-        sides.map((side) =>
+      const readings = (key: TQuantity, total = false) => {
+        const candidates = key === 'weight' ? sets.filter((set) => countsForMaxWeight(set.reps, mode)) : sets
+        return sides.map((side) =>
           summarize(
-            sets.filter((set) => !set.side || set.side === side),
+            candidates.filter((set) => !set.side || set.side === side),
             side,
             key,
             total,
           ),
         )
+      }
       return [
         {
           id: session.id,
