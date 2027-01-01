@@ -17,7 +17,7 @@ Estimate what you could do immediately with clean technique. Use extra reps at t
 
 A clean last rep with nothing left is Hard. A missed rep or a breakdown in technique is Failed. For a single, enter 1 if the rep was completed with poor form and 0 if it was missed. Missing a planned target alone does not determine effort. After a 60-second hold, an estimated 30 seconds left is 50% (Ok).
 
-The clock still counts on a missed attempt. At 0 reps volume is zero. Time under tension uses the measured duration, the current Movement tension percentage and the muscle share. A 5-second attempt at 75% tension and 80% pecs contributes 3 seconds to pecs. The recorded weight remains available for Max weight.
+The clock still counts on a missed attempt. At 0 reps volume is zero. Time under tension uses the measured duration, the current Movement tension percentage and the muscle share. A 5-second attempt at 75% tension and 80% pecs contributes 3 seconds to pecs. [Max weight](2026-12-27-calculate-exercise-trends.md) skips a missed rep. A completed single marked Failed counts toward Max weight and volume.
 
 The guide and selector share the five existing rating values, order and colors. The selector keeps its checkmark. An effort target stays separate from the actual rating, which still defaults to Ok.
 

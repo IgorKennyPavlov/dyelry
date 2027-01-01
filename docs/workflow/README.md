@@ -79,6 +79,8 @@ The January 1 follow-up uses local QA build `ecac9b7`. The [phone UI](specs/2026
 
 Type checks, lint, formatting and 325 Bun tests passed. Targeted Fold7 runs across the review commits covered both widths, including English dark and Russian light with enlarged text. Checks included recording both Failed cases, copying from history, moving between stages, selecting targets, expanding groups, reviewing Movement changes and resolving a Program import conflict. The full suite results above belong to the December build.
 
+The [Max weight correction](specs/2026-12-27-calculate-exercise-trends.md) is in local QA build `481aba5`. All 328 Bun tests and local checks passed. On both Fold7 layouts a completed 90 kg single marked Failed kept the period high over misses at 100 and 110 kg. The session with only the 110 kg miss showed a gap and retained the recorded set.
+
 ## Profile storage and ImpEx
 
 The first launch with UUID storage starts with an empty profile list and default settings. Closed testers start fresh. Old internal files stay untouched. Import distinguishes [shared Programs](specs/2026-12-28-share-training-programs.md) from portable backups with current collection formats.
