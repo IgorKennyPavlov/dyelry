@@ -77,12 +77,7 @@ export const SupersetEditor = ({ route }: StaticScreenProps<TParams>) => {
                       onPress={() => select(i)}
                       className="w-[54px] min-h-[54px] items-center justify-center rounded-[14px] bg-action-secondary active:opacity-70"
                     >
-                      <ActionIcon
-                        name="targets"
-                        size={26}
-
-                        className={title ? '!text-content-primary' : '!text-action-unavailable'}
-                      />
+                      <ActionIcon name="targets" size={26} className={title ? '!text-content-primary' : '!text-action-unavailable'} />
                     </Pressable>
                   )}
                   {rows.length > 2 && (
@@ -140,7 +135,7 @@ export const SupersetEditor = ({ route }: StaticScreenProps<TParams>) => {
           />
           <ActionButton
             rounded
-            icon="add"
+            icon="dropSet"
             title={t('drop.add')}
             tone="secondary"
             onPress={() => form.setFieldValue('rows', [...rows, blank(true)])}
