@@ -6,4 +6,4 @@ See the [full behavior](2026-12-28-share-training-programs.md#timed-sets-and-aud
 
 ## Verification
 
-[Cue tests](../../../tests/unit/app/workouts/cues.test.ts) check deadlines and cancellation. The emulator verifies that a hold continues past the upper bound until Stop. Android media metrics logged three tone starts per layout, two for the 3 to 6 second hold and one during rest. The first two were 2.999 seconds apart on both layouts. Sound quality needs an audible device.
+[Cue tests](../../../tests/unit/app/workouts/cues.test.ts) cover deadlines, one-sided ranges and rest eligibility. On a disposable Fold7 API 36 emulator, the hold continued past both the 3 and 6 second targets until manual Stop. A single hit marked the end of the 4 second rest. Android reported 11,040, 16,560 and 11,040 frames at 24 kHz in both layouts. The first two clips started 3.002 seconds apart at 411 dp and 3.000 seconds apart at 320 dp. These checks verify playback timing. The emulator's audio output was disabled.

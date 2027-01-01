@@ -14,6 +14,8 @@ Expo SystemUI enables automatic appearance at launch. The [native launch screen]
 
 ## Verification
 
+The Expo NavigationBar replacement was checked on Fold7 API 36 at 411 dp in English and 320 dp in Russian at 130% text. The system buttons followed the selected appearance through app switching, restart and live system theme changes. Settings, Manage data and the profile picker reserve the navigation inset outside the scrolling content. The original build notes below describe the previous native implementation.
+
 - `bun run check`, all 112 Bun tests, and `git diff --check` passed. A controlled storage probe verified immediate selection, one pending write across Settings visits, rollback of visible and native appearance on failure, and successful retry.
 - The signed SDK 58 Android APK `DYELry-appearance-preference.apk` used the isolated package `com.ipdev.dyelry.workflowreview`. Its SHA-256 is `2058e9c8bba640e6207f4de1487fb8ae5a6a5ec1b7371523dcf455ac1a14328e`. Repeated prebuilds produced identical launch styles and activity code, with one generated navigation block and one entry for each launch style. Introspection confirmed automatic appearance for Android and iOS. iOS coverage was configuration only.
 - A disposable API 36 Fold7 verified both Settings entry points, missing and invalid saved values, all three choices across cold restarts and profile switches, live System changes in both directions, and both explicit choices against the opposite device setting. Recordings showed navy before the themed app on cold start and dark surfaces through the recorded Settings transitions in Dark.

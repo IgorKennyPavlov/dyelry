@@ -5,6 +5,9 @@ Android preview and production builds use the release variant. The [Expo config]
 | Removed permission | Reason |
 | --- | --- |
 | `INTERNET` | The app bundles its assets and works offline. |
+| `ACCESS_NETWORK_STATE` | Timer sounds play from bundled files and need no network information. |
+| `MODIFY_AUDIO_SETTINGS` | Cues use the existing media volume and output route. |
+| `WAKE_LOCK` | Cues play in the foreground and do not need to keep the device awake. |
 | `SYSTEM_ALERT_WINDOW` | The app has no overlays over other apps. |
 | `VIBRATE` | The app never requests vibration. |
 | `READ_EXTERNAL_STORAGE` | [Import](../../../src/store/file-system.ts) uses the system document picker and reads a cache copy of the selected file. |

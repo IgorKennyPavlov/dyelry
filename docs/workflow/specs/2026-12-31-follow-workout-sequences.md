@@ -9,3 +9,5 @@ See the [full behavior](2026-12-31-compose-workouts-from-templates.md#follow-or-
 ## Verification
 
 [Sequence tests](../../../tests/unit/app/workouts/sequences.test.ts) and Fold7 scenarios exercise resuming, pending entry and termination.
+
+The [workout header](../../../src/app/workouts/workout-detail/workout-list-header.tsx) and [exercise header](../../../src/app/workouts/exercise-detail/exercise-list-header.tsx) were checked with synthetic data at 411 dp in English and 320 dp in Russian with enlarged text. The Session showed guidance, expanded a recorded group and opened the next planned set. The Exercise opened recent results. The Template opened the existing sequence editor and the editors for new supersets and drop sets.
