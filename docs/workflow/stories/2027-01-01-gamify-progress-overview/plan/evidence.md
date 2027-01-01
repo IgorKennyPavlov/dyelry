@@ -44,6 +44,10 @@ Use [XP](../questions.md#how-should-work-earn-xp) for accumulated activity. A da
 
 See the [comparison trial](comparisons.md) for the proposed rules and synthetic cases.
 
+## How recent is recent?
+
+A [systematic review of detraining](https://www.mdpi.com/2813-0413/1/1/1) found too little high-quality evidence to set a general duration for retaining strength gains after training stops. The proposed 30 days describes the age of a recorded achievement. An expired medal cannot establish a loss of ability.
+
 ## Monthly medal trial
 
 [Pareto dominance](https://pure.manchester.ac.uk/ws/portalfiles/portal/197034459/FULL_TEXT.PDF#page=59) can recognize an improvement when at least one relevant measure improves and the others hold or improve. Apply it to individual achievements. A lift can earn ordinary XP even if there is no comparison. Equipment geometry can vary the resistance through a lift, as illustrated by [variable-cam machines](https://www.tandfonline.com/doi/abs/10.1080/02640410701370663). Any coefficient used to tune XP is a game design choice.
@@ -73,7 +77,7 @@ The average sets the XP per kilogram per rep. Equal factors can still produce di
 
 ## Medal corrections
 
-An isolated Bun prototype hashed the ordered inputs for each month, reused the unchanged prefix and replayed later months. A synthetic January curl set of eight followed by nine in February earned one candidate worth 1,000 trial XP. Changing January to nine removed both. Restoring January to eight reinstated one award. A full refresh kept the total at 1,000. Changing a comment caused no replay. Removing the baseline withdrew the award. The incremental and full scans agreed after each change.
+An earlier experiment used bonus XP to test corrections. The current standalone medal trial gives no bonus. The isolated Bun prototype hashed the ordered inputs for each month, reused the unchanged prefix and replayed later months. A synthetic January curl set of eight followed by nine in February earned one candidate worth 1,000 trial XP. Changing January to nine removed both. Restoring January to eight reinstated one award. A full refresh kept the total at 1,000. Changing a comment caused no replay. Removing the baseline withdrew the award. The incremental and full scans agreed after each change.
 
 A separate Mac test in Bun used synthetic ten-set days with a month boundary every eleven days. It alternated a fresh medal calculation over prepared days with encoding the ordered inputs and computing SHA-256 per month over prepared groups. After twenty warm-ups, sixty timed runs per case gave these medians.
 
@@ -82,4 +86,4 @@ A separate Mac test in Bun used synthetic ten-set days with a month boundary eve
 | 3,000 | 0.157 ms | 0.320 ms |
 | 30,000 | 1.795 ms | 3.706 ms |
 
-These timings exclude storage and rendering. They compare one simple scoring rule with one encoding on a Mac. Recomputing every fingerprint visits every set. Use a full recalculation of XP and medals for both manual and scheduled checks. This avoids maintaining fingerprints, edit tracking and historical checkpoints. Measure the complete refresh on Android with both synthetic history sizes.
+These timings exclude storage and rendering. They compare one simple scoring rule with one encoding on a Mac. Recomputing every fingerprint visits every set. Use the full history for XP. For recent medals, [recalculate the bounded evidence](comparisons.md#rolling-medals) on manual and scheduled checks. This avoids maintaining fingerprints, edit tracking and historical checkpoints. Measure the complete refresh on Android with both synthetic history sizes.

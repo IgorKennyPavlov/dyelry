@@ -18,7 +18,7 @@ Compare like with like. Name the Movement, result and any change in conditions. 
 - When enabled, show a level and XP bar, XP earned during the selected period and a link to a dedicated Medals screen. Keep lifetime progress independent of the date filter.
 - Credit work including earlier history. Start with [weighted volume and a capped bonus](plan/implementation.md#1-calculate-experience-from-the-active-profile). Apply the bonus only to volume. Try [doubling the first part of each day's XP](questions.md#how-should-work-earn-xp). A high-volume day can earn more than a record single. Keep the record visible. Rest weeks and deloads carry no penalty.
 - Recognize [six medal categories](plan/implementation.md#4-refresh-xp-and-medals). One Refresh action and one interval cover XP and medals together. Show the last successful check date. A newly saved workout appears in reports immediately. Its XP, level and medals wait for the same manual or scheduled refresh. Keep Refresh available at any time.
-- Compare each successful result with the immediately preceding one. Celebrate new medals, including a medal earned again after withdrawal. Withdraw unsupported awards and their XP. Explain changes in one recap.
+- Compare each successful result with the immediately preceding one. Celebrate new medals, including a medal earned again after withdrawal. Trial [standalone medals for the last 30 days](plan/comparisons.md#rolling-medals). Explain changes in one recap. In this trial a medal can expire without changing training XP, level or the original record.
 - Use one sound switch. Off keeps the app silent. On keeps the training cues and gives a new medal the full guitar and cowbell celebration.
 
 Plan Overview and [report sharing](../2027-01-01-share-progress-reports/README.md) for the next hands-on release review. The [voice timer](../2026-12-07-control-set-timer-by-voice/README.md) stays on its own track.
@@ -47,16 +47,16 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | No history for this movement | First recorded sets | New baseline, no percentage change |
 | Two Sessions on the same day | More sets later that day | Combine both Sessions for the daily bonus. Count each eligible set once. |
 | Gamification off | Open Progress | See the map, achievements and evidence without levels, XP, medals or a celebration. |
-| Gamification on | Change dates | Update period XP. Leave the lifetime bar intact. Open the full medal collection on its own screen. |
+| Gamification on | Change dates | Update period XP. Leave the lifetime bar intact. Open the medal collection on its own screen. |
 | 8 reps at 100 kg, Failed | 9 reps at 100 kg, Failed | Compare all completed reps. A missed tenth does not invalidate the ninth. |
 | A completed rep marked Failed | A heavier attempt with zero reps | Credit recorded tension for the miss. Keep the completed load as the record. |
 | A fresh XP result | Save a workout | Update the training reports. The bar and collection keep the previous date and totals until Refresh succeeds. |
 | A profile with imported workouts | First visit with Gamification enabled | Offer Refresh. An unchecked history is different from a history with zero awards. |
-| Several months since the last check | The lifter taps Refresh | Include earlier results and recent work in one pass. Show one recap. |
+| Several months since the last check | The lifter taps Refresh | Credit all training days. In the rolling trial show only recent medals, dated as of this refresh. |
 | Sound off, then on | A new award at each refresh | The first stays silent. The next plays guitars and cowbell together. |
-| January result supports a February medal | A January correction removes the improvement | Withdraw the medal and its bonus once. Keep the ordinary training credit for the corrected work. |
-| A medal was withdrawn in the previous refresh | Correct the log and earn it back | Celebrate the addition once. The restored collection includes its XP once. |
-| A medal is still present | Recheck the same history twice | The collection and XP stay unchanged. The celebration stays silent. |
+| January result supports a February medal | A January correction removes the improvement | Remove the unsupported medal. Derive XP from the corrected work. |
+| A medal was withdrawn in the previous refresh | Correct the log and earn it back | Celebrate the addition once. The medal itself carries no XP in the trial. |
+| A medal is still present | Recheck the same history twice on the same date | The collection and XP stay unchanged. The celebration stays silent. |
 | A rep set with an unusually long timer | The lifter corrects the time | Recheck affected XP and comparisons. Leave genuine long holds alone. |
 
 [Decisions to discuss](questions.md) · [Research and worked comparisons](plan/evidence.md) · [Implementation plan](plan/implementation.md) · [Original gamification idea](https://github.com/IgorKennyPavlov/dyelry/issues/6) · [Sharing](../2027-01-01-share-progress-reports/README.md)

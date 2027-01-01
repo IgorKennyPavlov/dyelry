@@ -32,6 +32,8 @@ Start at level 1 and try 50,000 XP for level 2. Compare adding 2,500 to each sub
 
 ## How should medals work?
 
-Review the [comparison trial](plan/comparisons.md). Should a bodyweight Strength medal require an improvement in assistance or added load as well as effective load? Should a rep or weight record require an exact previous match on the other measure?
+Try [standalone rolling medals](plan/comparisons.md#rolling-medals) worth zero XP. Should each qualifying performance stay visible for 30 days, judged against the preceding 30 days at the time of the lift? This uses up to 60 dates of evidence. Cutting all evidence to the same 30 days can award a medal on a rest day when a better result falls outside the window.
 
-Try 1,000 XP per distinct medal outside the daily bonus, once per Movement and kind per calendar month. Should one comparison earn several kinds? The trial uses 10 seconds saved for Density and three distinct days at an unbeaten result for Consistency. Are these thresholds right?
+Try renewing an active medal for a new qualifying result without a second ceremony. Should matching an existing best renew Strength too, or count toward Consistency only?
+
+The [comparison trial](plan/comparisons.md) uses effective load, including changes in body weight alone. Should a record require an exact previous match on the other measure? Should one comparison earn several kinds? The trial uses 10 seconds saved for Density and three distinct days at an unbeaten result for Consistency. Are these thresholds right?
