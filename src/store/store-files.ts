@@ -13,7 +13,7 @@ const paths = (key: string) => {
   const [id, name, ...rest] = key.split('/')
   if (key === SETTINGS) return { directory: root(), name: key }
   if (key === USERS) return { directory: profiles(), name: key }
-  if (rest.length || !PROFILE_STORES.some((store) => filename(store) === name)) throw Error('Invalid collection')
+  if (rest.length || (name !== 'progress' && !PROFILE_STORES.some((store) => filename(store) === name))) throw Error('Invalid collection')
   return { directory: new Directory(profiles(), profileId.parse(id)), name }
 }
 const files = (key: string) => {
@@ -24,7 +24,7 @@ const marker = () => getCurrent(root(), 'transaction')
 const journal = z
   .array(z.strictObject({ key: z.string(), existed: z.boolean() }))
   .min(1)
-  .max(PROFILE_STORES.length + 1)
+  .max(PROFILE_STORES.length + 2)
 
 // Removing the journal commits the batch. Until then, a restart rolls every
 // participant back. Consuming each previous file makes rollback retryable.
@@ -113,7 +113,11 @@ export const saveUserIndex = (index: TProfileIndex, deleted?: string) => {
   const text = JSON.stringify(profileIndex.parse(index))
   if (!deleted) return replaceStoreFile(USERS, text)
   const directory = new Directory(profiles(), profileId.parse(deleted))
-  replaceStoreFiles([...PROFILE_STORES.map((store) => ({ key: getWorkoutStoreKey(store, deleted), text: null })), { key: USERS, text }])
+  replaceStoreFiles([
+    ...PROFILE_STORES.map((store) => ({ key: getWorkoutStoreKey(store, deleted), text: null })),
+    { key: deleted + '/progress', text: null },
+    { key: USERS, text },
+  ])
   if (directory.exists) attempt(() => directory.delete())
 }
 

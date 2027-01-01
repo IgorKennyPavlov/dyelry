@@ -22,7 +22,7 @@ export const customRange = (start: Date, end: Date, today: Date) => {
   if (from < until && until <= midnight(today, 1)) return { from, until }
 }
 
-const calendarDay = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000
+export const calendarDay = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000
 
 export const isComparisonPeriod = (range?: IRange) => !!range && countDates(range) === 7
 

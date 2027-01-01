@@ -14,6 +14,8 @@ export const settingsSchema = z.strictObject({
   appearance: z.enum(appearancePreferences),
   prefillNewSets: z.boolean(),
   confirmStop: z.boolean().optional(),
+  gamification: z.boolean().optional(),
+  refresh: z.enum(['manual', 'daily', 'weekly', 'monthly']).optional(),
   audibleCues: z.boolean().optional(),
 })
 export type TSettings = z.infer<typeof settingsSchema>

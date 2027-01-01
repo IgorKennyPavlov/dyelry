@@ -103,7 +103,8 @@ export const createWorkoutStore = <T>(collection: TWorkoutStore & keyof T, initi
     throw new Error(`${key}: ${error instanceof Error ? error.message : String(error)}`)
   }
 
-  return Object.assign(useStore, { prepareImport, prepareReplacement, load })
+  const readyFor = (id: string) => loaded?.profileId === id && !!loaded.envelope
+  return Object.assign(useStore, { readyFor, prepareImport, prepareReplacement, load })
 }
 
 const rejectWrite = (context: string): TWorkoutMutationOutcome => {
