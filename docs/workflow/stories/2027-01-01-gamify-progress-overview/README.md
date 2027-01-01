@@ -15,8 +15,9 @@ During that cycle I was happy to let my squat drop from 140 kg for five, provide
 - If maintenance goals are included, the end of the cycle is when the lifter wants to demonstrate the minimum. Earlier checks help the lifter adjust while there is time. A missing final check leaves the outcome unknown.
 - Use recorded results under comparable conditions. Load, reps, hold duration, rest and effort can change the interpretation. A gap in training tells us how long it has been since the last observation. It cannot tell us how much performance changed.
 - Reward regular training and the work recorded each day, including earlier history. Try [doubling the first part of each day's XP](questions.md#how-should-work-earn-xp). A high-volume day can earn more than a record single. Keep the record visible. Compute progressively more expensive levels from cumulative XP. Celebrate achievements without paying XP for choosing or meeting a target. Rest weeks and deloads carry no penalty. Trust the log. Keep editable XP multipliers out of Movement settings. Changing a training description should never silently change the value of past work.
-- Recognize heavier loads, extra reps, shorter rests at the same workload, stronger later sets, longer holds and repeating a previous best. Explore a [monthly medal collection](questions.md#how-should-medals-work). Training still earns XP when results trade off or comparisons are unavailable.
-- A medal and its bonus depend on the recorded evidence. Remove both when the result no longer qualifies. Explain a change in the recap. Let the lifter turn celebration sounds on or off independently of training cues.
+- Recognize heavier loads, extra reps, shorter rests at the same workload, stronger later sets, longer holds and repeating a previous best. Keep a [medal collection](questions.md#how-should-medals-work) with a visible Refresh button and the last successful refresh date. Training still earns XP when results trade off or comparisons are unavailable.
+- Leave medal history alone on first launch. Refresh checks the whole profile history. A monthly refresh uses the same calculation. Keep [automatic scheduling](questions.md#how-should-medals-work) open for discussion. A successful refresh withdraws medals and their bonuses when the evidence no longer qualifies. Explain changes in one recap.
+- Use one sound switch. Off keeps the app silent. On keeps the training cues and gives a new medal the full guitar and cowbell celebration.
 
 Plan Overview and [report sharing](../2027-01-01-share-progress-reports/README.md) for the next hands-on release review. The [voice timer](../2026-12-07-control-set-timer-by-voice/README.md) stays on its own track.
 
@@ -47,7 +48,9 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | Target is 3 x 6 at 100 kg with shorter rests | 3 x 5 at 100 kg with shorter rests | Fewer reps make this a different test. Keep the last comparable result. |
 | No history for this movement | First recorded sets | New baseline, no percentage change |
 | Two Sessions on the same day | More sets later that day | Combine both Sessions for the daily bonus. Count each eligible set once. |
-| Several closed months without opening Progress | The lifter opens the app again | Show one recap of new medals. Opening it twice leaves XP unchanged. |
+| A profile with imported workouts | First visit to Medals | Offer Refresh. No historical scan or surprise celebration. Ordinary workout XP is available. |
+| Several months since the last check | The lifter taps Refresh | Include earlier results and recent work in one pass. Show one recap. |
+| Sound off, then on | A new award at each refresh | The first stays silent. The next plays guitars and cowbell together. |
 | January result supports a February medal | A January correction removes the improvement | Withdraw the medal and its bonus once. Keep the ordinary training credit for the corrected work. |
 | A previous medal has been seen | Recheck the same history twice | The collection and XP stay unchanged. The celebration stays silent. |
 | A rep set with an unusually long timer | The lifter corrects the time | Recheck affected XP and comparisons. Leave genuine long holds alone. |

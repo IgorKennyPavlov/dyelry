@@ -28,7 +28,9 @@ Try showing the last confirmation date throughout the cycle. At the end, suggest
 
 Try the [daily bonus](plan/implementation.md#1-calculate-experience-from-the-active-profile) first. Does doubling the first 2,500 points feel right on light days and long workouts? If Movement settings change, should historical XP follow the corrected log? Prefer recalculation so restoring the same data gives the same answer.
 
-Would [a weighted average of fixed muscle coefficients](plan/implementation.md#1-calculate-experience-from-the-active-profile) feel fair? It uses the percentages the lifter already enters. Both calf raise variations could receive the same discount, and changing the muscle mix could change XP even with identical lifts. Compare this with keeping muscle metadata independent of XP and reducing credit for exceptionally high volume per Movement per day. Try the same test with a Movement that has no muscle assignments.
+Would [a weighted average of fixed muscle coefficients](plan/implementation.md#1-calculate-experience-from-the-active-profile) feel fair? It uses the percentages the lifter already enters. Both calf raise variations could receive the same discount, and changing the muscle mix could change XP even with identical lifts.
+
+Should substantial work across several muscles earn a small extra bonus? Compare the [capped bonus and volume taper](plan/evidence.md#muscle-weighting-trial). An extra muscle tag can change XP. The taper also reduces credit for high-volume free weight work. Try the same test with a Movement that has no muscle assignments.
 
 ## How quickly should levels get more expensive?
 
@@ -36,6 +38,8 @@ Start at level 1 and try 50,000 XP for level 2. Compare adding 2,500 to each sub
 
 ## How should medals work?
 
-Try a monthly recap and 1,000 XP per distinct medal, outside the daily bonus. How should overlapping improvements count? Try one medal per Movement and kind per month. Decide whether multiple improvements in a single comparison count together. How often must a past best be repeated to become a new normal? What should a completed rep marked Failed qualify for?
+Try 1,000 XP per distinct medal, outside the daily bonus. How should overlapping improvements count? Try one medal per Movement and kind per month. Decide whether multiple improvements in a single comparison count together. How often must a past best be repeated to become a new normal? What should a completed rep marked Failed qualify for?
 
-Should the collection offer a manual Refresh to rebuild all closed months? Try it as a repair action alongside automatic checks. If a corrected result earns back a previously seen medal, should it play again? Prefer quiet recalculation for corrections and a single summary for imported history.
+Should monthly refresh be optional? Try manual Refresh by default, with monthly checks available after the first successful refresh. Either path checks the entire log, including the current month to date.
+
+If a corrected result earns back a previously seen medal, should it play again? Prefer quiet reinstatement and a single summary for imported history.

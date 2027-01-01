@@ -55,13 +55,17 @@ The disposable Fold7 API 36 emulator ran optimized Hermes bytecode with syntheti
 | Scan 29,800 sets | 15.73 and 15.15 ms | 39 and 31 |
 | Scan 11 new days with previous results available | 0.40 and 0.39 ms | 0 and 0 |
 
-The trial ran directly in a frame callback. It cannot establish frame rates in a React Native screen or on a physical phone. The [React Native performance guide](https://reactnative.dev/docs/performance) discusses the available frame budget. [Expo background tasks](https://docs.expo.dev/versions/latest/sdk/background-task/) can be deferred by the OS. Checking completed months at app open avoids depending on exact scheduling.
+The trial ran directly in a frame callback. It cannot establish frame rates in a React Native screen or on a physical phone. The [React Native performance guide](https://reactnative.dev/docs/performance) discusses the available frame budget. [Expo background tasks](https://docs.expo.dev/versions/latest/sdk/background-task/) can be deferred by the OS. A monthly check can run on a suitable visit without depending on exact scheduling.
 
 ## Muscle weighting trial
 
 Muscle percentages in [Progress](../../../../../src/app/progress/report/workload.ts) are independent. Adding them directly would reward assigning more muscles. In a synthetic example with two muscles at 80% and 40%, factors of 1 and 0.5 give a volume multiplier of (80 + 20) / 120, about 0.83. Changing the percentages to 40% and 20% produces the same answer. Two muscles at 1 preserve the original volume XP regardless of their percentages.
 
-A weighted average keeps the factor between the smallest and largest assigned coefficients. It still responds to changing the mix. With a fallback of 1, removing the only assignment at 0.5 doubles volume XP. As a comparison, try half credit only for volume beyond 5,000 kg per Movement on a training date. That leaves muscle tags out of the calculation but also affects high-volume days on other lifts. Both are game design experiments.
+A weighted average keeps the factor between the smallest and largest assigned coefficients. It still responds to changing the mix. With a fallback of 1, removing the only assignment at 0.5 doubles volume XP. As a comparison, try half credit only for volume beyond 5,000 kg per Movement on a training date. That leaves muscle tags out of the calculation but also affects high-volume days on other lifts.
+
+Try a small bonus for several contributing muscles. Each 10 percentage points above 100% adds 1% to the weighted volume credit, up to a 20% bonus. Leave tension XP alone. Totals of 80%, 150% and 320% give bonus factors of 1, 1.05 and 1.20. Scaling every percentage preserves the average but can change this bonus. Compare with the same lifts before and after adding a minor muscle assignment.
+
+The average sets the XP per kilogram per rep. Equal factors can still produce different XP for different loads, reps and times. Compare matched rep counts as well as all sets. The total assignment is a description of the lift. None of these experiments measures exhaustion.
 
 ## Medal corrections
 
@@ -74,4 +78,4 @@ A separate Mac test in Bun used synthetic ten-set days with a month boundary eve
 | 3,000 | 0.157 ms | 0.320 ms |
 | 30,000 | 1.795 ms | 3.706 ms |
 
-These timings exclude storage and rendering. They compare one simple scoring rule with one encoding on a Mac. Recomputing every fingerprint visits every set. Prefer marking the earliest edited month on writes and doing a full check when the baseline is uncertain. Revisit hashes if medal evaluation becomes more expensive. Repeat on Android before drawing conclusions about phone performance.
+These timings exclude storage and rendering. They compare one simple scoring rule with one encoding on a Mac. Recomputing every fingerprint visits every set. Use a full recalculation on Refresh and for monthly checks. This avoids maintaining fingerprints, edit tracking and historical checkpoints. Measure the complete refresh on Android with both synthetic history sizes.
