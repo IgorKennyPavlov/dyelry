@@ -7,8 +7,8 @@ I want to show someone what changed in my training. I might post a picture of my
 - Start from the open Progress view. Keep the selected dates, subject, metric, interval and filters. Cover the [new Overview](../2027-01-01-gamify-progress-overview/README.md), Muscles, Exercises and both detail reports.
 - Picture gives a legible result I can share without cropping a screenshot. JSON carries results, calculation rules and the source records used. A comparison includes evidence from both periods.
 - Preview the exact scope and sensitive fields before the system share sheet opens. Let me go back, change the selection or cancel. Sharing is local until I choose a destination.
-- Keep unrelated workouts, profiles and private text out of a report. Make the choice of personal fields explicit.
+- Leave out profile identity, notes, raw body weight and original prescriptions. Skip extra switches for those fields. Warn when the effective load itself can reveal body weight. Keep reports usable with Gamification off.
 
-This replaces the separate coach export idea. The same report works for a coach, a friend or the lifter. Targets can give context where they exist, without a separate adherence report. A shared report is distinct from a [restorable backup](../../specs/2026-12-28-back-up-profile-preferences.md) and a [Program someone can follow](../../specs/2026-12-28-share-training-programs.md#sharing-and-backup).
+This replaces the separate coach export idea. The same report works for a coach, a friend or the lifter. Include weekly workload targets only where they contribute to a selected comparison. A shared report is distinct from a [restorable backup](../../specs/2026-12-28-back-up-profile-preferences.md) and a [Program someone can follow](../../specs/2026-12-28-share-training-programs.md#sharing-and-backup).
 
 [Decisions to discuss](questions.md) · [Implementation plan](plan/implementation.md)

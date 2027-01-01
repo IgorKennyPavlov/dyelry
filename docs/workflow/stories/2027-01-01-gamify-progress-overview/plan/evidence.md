@@ -20,6 +20,8 @@ Apply the two session measures to one uninterrupted exercise as a design experim
 
 The middle row saves a minute. Rest falls 20%, density rises 25% and throughput rises 18.2%. All three describe the same change. The last row wins both ratios despite a third less lifting. The useful headline is "Same 3 x 8 at 100 kg, one minute less rest." A shorter rest prescription alone establishes nothing about actual strength gains. [Review of randomized trials on rest intervals](https://www.frontiersin.org/journals/physiology/articles/10.3389/fphys.2026.2032957/full)
 
+A synthetic check with the existing [workload report](../../../../../src/app/progress/report/workload.ts), effective load and completed set duration helpers reproduced the 60-second saving in the first two rows. A short comparison in Bun withheld the rest claim for a dropped set, fewer reps, different effort or overlapping times. The check used one uninterrupted Movement. Interleaved work still needs separate coverage.
+
 ## What else fits our data?
 
 - **Repeated sets.** [Ribeiro et al.](https://johk.pl/wp-content/uploads/2023/03/10.2478_hukin-2014-0071.pdf) tested bench press and arm curls before and after 16 weeks. They used four sets to voluntary exhaustion at 80% of current 1RM with two-minute rests. They tracked total reps and the percentage drop in load times reps from set one to set four. With constant load, 8/7/6/4 gives a 50% drop. At 8/8/7/6 it is 25%. Deliberately stopping at four sets of five also gives a zero drop. For ordinary logs, show the actual rep sequence and total. Reserve fatigue claims for a standardized test.
@@ -55,7 +57,7 @@ The disposable Fold7 API 36 emulator ran optimized Hermes bytecode with syntheti
 | Scan 29,800 sets | 15.73 and 15.15 ms | 39 and 31 |
 | Scan 11 new days with previous results available | 0.40 and 0.39 ms | 0 and 0 |
 
-The trial ran directly in a frame callback. It cannot establish frame rates in a React Native screen or on a physical phone. The [React Native performance guide](https://reactnative.dev/docs/performance) discusses the available frame budget. [Expo background tasks](https://docs.expo.dev/versions/latest/sdk/background-task/) can be deferred by the OS. A monthly check can run on a suitable visit without depending on exact scheduling.
+The trial ran directly in a frame callback. It cannot establish frame rates in a React Native screen or on a physical phone. The [React Native performance guide](https://reactnative.dev/docs/performance) discusses the available frame budget. [Expo background tasks](https://docs.expo.dev/versions/latest/sdk/background-task/) can be deferred by the OS. A scheduled refresh can run on a suitable visit without depending on exact scheduling.
 
 ## Muscle weighting trial
 
@@ -78,4 +80,4 @@ A separate Mac test in Bun used synthetic ten-set days with a month boundary eve
 | 3,000 | 0.157 ms | 0.320 ms |
 | 30,000 | 1.795 ms | 3.706 ms |
 
-These timings exclude storage and rendering. They compare one simple scoring rule with one encoding on a Mac. Recomputing every fingerprint visits every set. Use a full recalculation on Refresh and for monthly checks. This avoids maintaining fingerprints, edit tracking and historical checkpoints. Measure the complete refresh on Android with both synthetic history sizes.
+These timings exclude storage and rendering. They compare one simple scoring rule with one encoding on a Mac. Recomputing every fingerprint visits every set. Use a full recalculation of XP and medals for both manual and scheduled checks. This avoids maintaining fingerprints, edit tracking and historical checkpoints. Measure the complete refresh on Android with both synthetic history sizes.

@@ -4,19 +4,21 @@ I went into one cycle wanting to bring up my biceps. I also squatted for fun and
 
 I have been benching 100 kg for two months. My max weight hasn't moved. Last month I needed two and a half minutes between sets. Today I did the same reps at the same effort with two minutes of rest. I want to see that win as soon as I open Progress.
 
-During that cycle I was happy to let my squat drop from 140 kg for five, provided I could still do five at 120 kg. I did five at 125 kg. The number went down and I kept exactly what I wanted to keep. I want Overview to reflect both parts of that cycle.
-
 ## What belongs here
 
-- Open Progress on Overview. Keep Muscles, Exercises, their detail screens and the seven-day weekly target map available.
-- Keep the first screen simple. Give one short answer about the work the lifter cares about and let the existing reports explain the details. Counting wins and losses across unrelated lifts can bury a year of successful focused training under "Mixed".
-- How much a Movement matters depends on the lifter's intention. A pull-up can matter greatly in one cycle and little in the next. Explore [an overview that works without goals](questions.md#can-overview-work-without-saved-goals). The same recorded work deserves the same credit however ambitious the target.
-- Show what the log can support about performance under load and repeated work. Leave appearance and recovery to the lifter. Photos, measurements and physique tracking are outside this story. [How to summarize the evidence](questions.md#what-should-the-headline-say) is open.
-- If maintenance goals are included, the end of the cycle is when the lifter wants to demonstrate the minimum. Earlier checks help the lifter adjust while there is time. A missing final check leaves the outcome unknown.
-- Use recorded results under comparable conditions. Load, reps, hold duration, rest and effort can change the interpretation. A gap in training tells us how long it has been since the last observation. It cannot tell us how much performance changed.
-- Reward regular training and the work recorded each day, including earlier history. Start with [weighted volume and a capped bonus](plan/implementation.md#1-calculate-experience-from-the-active-profile). Apply the bonus only to volume. Try [doubling the first part of each day's XP](questions.md#how-should-work-earn-xp). A high-volume day can earn more than a record single. Keep the record visible. Compute progressively more expensive levels from cumulative XP. Celebrate achievements without paying XP for choosing or meeting a target. Rest weeks and deloads carry no penalty. Trust the log. Keep editable XP multipliers out of Movement settings. Changing a training description should never silently change the value of past work.
-- Recognize heavier loads, extra reps, shorter rests at the same workload, stronger later sets, longer holds and repeating a previous best. Keep a [medal collection](questions.md#how-should-medals-work) with a visible Refresh button and the last successful refresh date. Training still earns XP when results trade off or comparisons are unavailable.
-- Leave medal history alone on first launch. Refresh checks the whole profile history. A monthly refresh uses the same calculation. Keep [automatic scheduling](questions.md#how-should-medals-work) open for discussion. A successful refresh withdraws medals and their bonuses when the evidence no longer qualifies. Explain changes in one recap.
+Open Progress on Overview. Show the selected period, a colored muscle map, recent achievements and a short comparison when the evidence allows one. Keep Muscles, Exercises, their details and the seven-day weekly target map. Review [the color scale](questions.md#what-should-the-map-show) and [the headline](questions.md#what-should-the-headline-say) together.
+
+Use the recorded history without asking the lifter to define a goal. A filter can focus the report on one muscle or Movement. Keep saved goals, cycles, maintenance tests, reminders and physique tracking out of this release. Existing weekly workload targets stay available.
+
+Compare like with like. Name the Movement, result and any change in conditions. Several unrelated wins and losses cannot tell us whether a focused cycle worked. A gap in the log tells us when we last observed a result. It cannot establish a decline.
+
+### Optional gamification
+
+- Gamification starts off. The map, recent training results, comparisons and report sharing work either way.
+- When enabled, show a level and XP bar, XP earned during the selected period and a link to a dedicated Medals screen. Keep lifetime progress independent of the date filter.
+- Credit work including earlier history. Start with [weighted volume and a capped bonus](plan/implementation.md#1-calculate-experience-from-the-active-profile). Apply the bonus only to volume. Try [doubling the first part of each day's XP](questions.md#how-should-work-earn-xp). A high-volume day can earn more than a record single. Keep the record visible. Rest weeks and deloads carry no penalty.
+- Recognize [six medal categories](plan/implementation.md#4-refresh-xp-and-medals). One Refresh action and one interval cover XP and medals together. Show when the profile was last checked. Keep manual Refresh available with any schedule.
+- Compare each successful result with the immediately preceding one. Celebrate new medals, including a medal earned again after withdrawal. Withdraw unsupported awards and their XP. Explain changes in one recap.
 - Use one sound switch. Off keeps the app silent. On keeps the training cues and gives a new medal the full guitar and cowbell celebration.
 
 Plan Overview and [report sharing](../2027-01-01-share-progress-reports/README.md) for the next hands-on release review. The [voice timer](../2026-12-07-control-set-timer-by-voice/README.md) stays on its own track.
@@ -39,20 +41,19 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | The squat experiment ended | A squat record in a later cycle | Date the record to the lift. Leave the lifter free to connect the two cycles. |
 | 100 kg, 3 x 6, Hard, 150 s rest | 100 kg, 3 x 6, Hard, 120 s rest | Same work with less rest |
 | Bench is the focus, no squat goal | Bench improves, squats decline | Celebrate bench progress. Keep the measured squat change available in Exercises. |
-| Keep five squat reps at 120 kg or more | Five comparable reps at 125 kg, down from 140 kg | The squat met the minimum. The exact change is still in Exercises. |
-| Same squat minimum | Planned light day at 100 kg | Keep the last confirmation and its date. A lighter day tells us little about what I could lift. |
-| Same squat minimum | I tested 120 kg and managed four reps halfway through the cycle | Show that this test fell short. The final outcome is still open. |
-| Squat minimum met halfway through | No comparable squat at the end | Show when I last met it. The final result is unconfirmed. |
-| Missed a check halfway through | Five clean reps at 120 kg in the final check | I kept what I wanted to keep. |
+| 140 kg for five squats | 125 kg for five under comparable conditions | Show the 15 kg change. Leave the meaning of that result to the lifter. |
 | Squats last recorded 42 days ago | No new squat result | Last recorded 42 days ago. Current ability is unknown. |
 | Target is 3 x 6 at 100 kg with shorter rests | 3 x 5 at 100 kg with shorter rests | Fewer reps make this a different test. Keep the last comparable result. |
 | No history for this movement | First recorded sets | New baseline, no percentage change |
 | Two Sessions on the same day | More sets later that day | Combine both Sessions for the daily bonus. Count each eligible set once. |
-| A profile with imported workouts | First visit to Medals | Offer Refresh. No historical scan or surprise celebration. Ordinary workout XP is available. |
+| Gamification off | Open Progress | See the map, achievements and evidence without levels, XP, medals or a celebration. |
+| Gamification on | Change dates | Update period XP. Leave the lifetime bar intact. Open the full medal collection on its own screen. |
+| A profile with imported workouts | First visit with Gamification enabled | Offer Refresh. An unchecked history is different from a history with zero awards. |
 | Several months since the last check | The lifter taps Refresh | Include earlier results and recent work in one pass. Show one recap. |
 | Sound off, then on | A new award at each refresh | The first stays silent. The next plays guitars and cowbell together. |
 | January result supports a February medal | A January correction removes the improvement | Withdraw the medal and its bonus once. Keep the ordinary training credit for the corrected work. |
-| A previous medal has been seen | Recheck the same history twice | The collection and XP stay unchanged. The celebration stays silent. |
+| A medal was withdrawn in the previous refresh | Correct the log and earn it back | Celebrate the addition once. The restored collection includes its XP once. |
+| A medal is still present | Recheck the same history twice | The collection and XP stay unchanged. The celebration stays silent. |
 | A rep set with an unusually long timer | The lifter corrects the time | Recheck affected XP and comparisons. Leave genuine long holds alone. |
 
 [Decisions to discuss](questions.md) · [Research and worked comparisons](plan/evidence.md) · [Implementation plan](plan/implementation.md) · [Original gamification idea](https://github.com/IgorKennyPavlov/dyelry/issues/6) · [Sharing](../2027-01-01-share-progress-reports/README.md)

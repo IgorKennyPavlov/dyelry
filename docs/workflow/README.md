@@ -21,7 +21,7 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 
 ## Progress stories
 
-1. [Gamified Progress overview](stories/2027-01-01-gamify-progress-overview/README.md) rewards training with XP and gives one short answer about the work that matters to the lifter.
+1. [Gamified Progress overview](stories/2027-01-01-gamify-progress-overview/README.md) shows recent training changes and offers XP and medals when the lifter enables Gamification.
 2. [Export and share Progress](stories/2027-01-01-share-progress-reports/README.md) shares any Progress report as a picture or as JSON with results and the data used to calculate them.
 
 ## Open tasks
