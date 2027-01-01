@@ -22,6 +22,10 @@ Verification notes keep the original commit IDs used for builds and tests. Each 
 - [Compare program targets and results](ideas/2026-12-30-compare-program-targets-and-results.md) asks whether a report across Sessions would help lifters review a program.
 - [Share selected training history](ideas/2026-12-31-share-selected-training-history.md) explores sending a coach selected Sessions or exercises with optional notes and prescribed targets.
 
+## Open tasks
+
+- [Investigate React Compiler](tasks/2027-01-01-investigate-react-compiler.md) before deciding whether to enable it or remove manual memoization.
+
 ## Navigation prototype
 
 [React Navigation comparison](specs/2026-12-29-prototype-react-navigation.md) records this branch's screen ownership, measured code and bundle size, Android checks and incoming link limitations. Earlier verification sections describe their original builds, including the Expo Router paths on main.
