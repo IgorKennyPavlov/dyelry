@@ -1,53 +1,57 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { useTranslation } from 'react-i18next'
-import { View, Text } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 
 import type { reviewPosition } from './follow'
 import { useSessionNavigation } from '../use-workout-navigation'
 
-import { ActionButton } from '@/shared/components/action-button'
 interface IProps {
   review: NonNullable<ReturnType<typeof reviewPosition>>
   sessionID: string
   guided?: boolean
 }
+
 export const ResultNavigation = ({ review, sessionID, guided }: IProps) => {
   const { t } = useTranslation()
   const navigation = useSessionNavigation()
   const { index, row, performed, seq } = review
   if (!row) return null
-  const move = (i: number) => {
-    const { exerciseID, setID } = performed[i]
-    navigation.replace('EditSet', { sessionID, exerciseID, setID, guided })
+  const position = [row.round && t('sequence.round') + ' ' + row.round, t('sequence.position') + ' ' + (row.index + 1) + '/' + seq.order.length]
+    .filter(Boolean)
+    .join(' · ')
+
+  if (performed.length === 1)
+    return (
+      <Text className="mb-2 text-base font-semibold text-content-primary">
+        {seq.title} · {position}
+      </Text>
+    )
+
+  const arrow = (step: -1 | 1) => {
+    const target = performed[index + step]
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t(step < 0 ? 'sequence.previous' : 'sequence.next')}
+        accessibilityState={{ disabled: !target }}
+        disabled={!target}
+        onPress={() => navigation.replace('EditSet', { sessionID, exerciseID: target.exerciseID, setID: target.setID, guided })}
+        className={`w-14 h-14 items-center justify-center rounded-xl bg-surface-menu active:opacity-60 ${target ? '' : 'opacity-40'}`}
+      >
+        <Ionicons name={step < 0 ? 'chevron-back' : 'chevron-forward'} size={24} className="!text-icon-affordance" />
+      </Pressable>
+    )
   }
   return (
-    <View className="gap-1 mb-2">
-      <Text className="text-base font-semibold text-content-primary">
-        {[seq.title, row.round && t('sequence.round') + ' ' + row.round, t('sequence.position') + ' ' + (row.index + 1) + '/' + seq.order.length]
-          .filter(Boolean)
-          .join(' · ')}
-      </Text>
-      {performed.length > 1 && (
-        <View className="flex-row gap-2">
-          <ActionButton
-            rounded
-            fillRow
-            title="←"
-            accessibilityLabel={t('sequence.previous')}
-            tone="secondary"
-            disabled={index < 1}
-            onPress={() => move(index - 1)}
-          />
-          <ActionButton
-            rounded
-            fillRow
-            title="→"
-            accessibilityLabel={t('sequence.next')}
-            tone="secondary"
-            disabled={index === performed.length - 1}
-            onPress={() => move(index + 1)}
-          />
-        </View>
-      )}
+    <View className="mb-2 flex-row items-center gap-2">
+      {arrow(-1)}
+      <View accessible className="flex-1">
+        <Text numberOfLines={1} className="text-center text-base font-semibold text-content-primary">
+          {seq.title}
+        </Text>
+        <Text className="text-center text-sm tabular-nums text-content-primary">{position}</Text>
+      </View>
+      {arrow(1)}
     </View>
   )
 }
