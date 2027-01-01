@@ -1,6 +1,7 @@
 import { MusclesReadable, TrackingModes, type TMuscle, type TTrackingMode } from '@/shared/constants'
+import { groupBy } from '@/shared/group-by'
 import { movementNames, configuration, type TMovements } from '@/shared/movements'
-import type { ISessionProps } from '@/shared/types'
+import type { IExerciseProps, ISessionProps } from '@/shared/types'
 
 export interface ILibraryOptions {
   query: string
@@ -51,16 +52,7 @@ export const findExercises = (
   label: TMuscleLabel,
   options: ILibraryOptions,
 ) => {
-  const recent = new Map<string, number>()
-  sessions.forEach((session) =>
-    session.exercises?.forEach(({ title, sets }) =>
-      sets?.forEach((set) => {
-        if (!set.planned && set.start && Number.isFinite(set.start.valueOf()))
-          recent.set(title, Math.max(recent.get(title) ?? -Infinity, set.start.valueOf()))
-      }),
-    ),
-  )
-
+  const recent = options.sort === 'recent' ? latestStarts(sessions) : undefined
   const titles = movementNames([...sessions, ...templates], data)
   const rows = Array.from(titles, (title) => describe(title, data)).filter(
     (item) =>
@@ -70,8 +62,9 @@ export const findExercises = (
       (!options.mode || options.mode === item.mode) &&
       (!options.side || item.unilateral === (options.side === 'unilateral')),
   )
+
   return rows.sort((a, b) => {
-    if (options.sort === 'recent') {
+    if (recent) {
       const difference = (recent.get(b.title) ?? -Infinity) - (recent.get(a.title) ?? -Infinity)
       if (difference) return difference
     }
@@ -83,3 +76,20 @@ export const findExercises = (
     return a.title.localeCompare(b.title)
   })
 }
+
+const latestStarts = (sessions: ISessionProps[]) => {
+  const exercises = sessions.flatMap((session) => session.exercises ?? [])
+  const byTitle = groupBy(exercises, (exercise) => exercise.title)
+
+  return new Map(Array.from(byTitle, ([title, matches]) => [title, lastRecordedStart(matches)]))
+}
+
+const lastRecordedStart = (exercises: IExerciseProps[]) =>
+  exercises
+    .flatMap((exercise) => exercise.sets ?? [])
+    .reduce((latest, set) => {
+      if (set.planned || !set.start) return latest
+
+      const start = set.start.valueOf()
+      return Number.isFinite(start) ? Math.max(latest, start) : latest
+    }, -Infinity)

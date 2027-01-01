@@ -3,6 +3,7 @@ import { countDates, midnight, selectSessions } from '@/app/progress/period/peri
 import type { IRange } from '@/app/progress/period/period'
 import { getReport } from '@/app/progress/report/workload'
 import type { TMuscle } from '@/shared/constants'
+import { groupBy } from '@/shared/group-by'
 import { getSessionInterval } from '@/shared/helpers'
 import type { TMovements } from '@/shared/movements'
 import type { ISessionProps } from '@/shared/types'
@@ -22,7 +23,6 @@ export interface IMuscleBucket extends IRange {
   sessions: ISessionWork[]
 }
 
-const metrics = ['volume', 'tension'] as const
 const monthIndex = (date: Date) => date.getFullYear() * 12 + date.getMonth()
 
 // Undefined range means All time. Index gaps lazily, even across centuries.
@@ -41,44 +41,52 @@ export const getMuscleTrends = (sessions: ISessionProps[], exerciseData: TMoveme
     unit === 'month' ? new Date(first.getFullYear(), first.getMonth() + index, 1) : midnight(first, stride * index)
   const indexOf = (date: Date) =>
     unit === 'month' ? monthIndex(date) - monthIndex(first) : Math.floor(countDates({ from: first, until: date }) / stride)
-  const groups = new Map<number, ISessionWork[]>()
-  selected.forEach(({ session, start }) => {
-    const row = getReport([session], exerciseData).muscles.find((item) => item.muscle === muscle)
-    if (!row) return
-    const index = indexOf(start)
-    const group = groups.get(index) ?? []
-    const { sets, volume, tension } = row
-    group.push({ id: session.id, title: session.title, start, sets, volume, tension })
-    groups.set(index, group)
-  })
-  groups.forEach((group) => group.sort((a, b) => +a.start - +b.start))
+
+  const work = selected.flatMap(({ session, start }) => sessionWork(session, start, exerciseData, muscle))
+  const groups = groupBy(
+    work.sort((a, b) => +a.start - +b.start),
+    (row) => indexOf(row.start),
+  )
   const length = indexOf(midnight(until, -1)) + 1
+
   const at = (index: number): IMuscleBucket | undefined => {
     if (!Number.isInteger(index) || index < 0 || index >= length) return
+
     const start = boundary(index)
     const end = boundary(index + 1)
     const contributors = groups.get(index) ?? []
-    const total: TWork = { sets: 0, volume: [0, 0], tension: [0, 0] }
-    if (contributors.length) {
-      total.volume = [null, null]
-      total.tension = [null, null]
-      contributors.forEach((work) => {
-        total.sets += work.sets
-        metrics.forEach((metric) => {
-          work[metric].forEach((value, side) => {
-            if (value !== null) total[metric][side] = (total[metric][side] ?? 0) + value
-          })
-        })
-      })
-    }
+
     return {
       id: unit + ':' + start.getTime(),
       from: start < from ? from : start,
       until: end > until ? until : end,
       partial: start < from || end > until,
-      total,
+      total: totalWork(contributors),
       sessions: contributors,
     }
   }
   return { unit, length, at, hasHistory: groups.size > 0 }
+}
+
+const sessionWork = (session: ISessionProps, start: Date, data: TMovements, muscle: TMuscle): ISessionWork[] => {
+  const row = getReport([session], data).muscles.find((item) => item.muscle === muscle)
+  if (!row) return []
+
+  const { sets, volume, tension } = row
+  return [{ id: session.id, title: session.title, start, sets, volume, tension }]
+}
+
+const totalWork = (contributors: ISessionWork[]): TWork => {
+  if (!contributors.length) return { sets: 0, volume: [0, 0], tension: [0, 0] }
+
+  return {
+    sets: contributors.reduce((count, work) => count + work.sets, 0),
+    volume: [sumSide(contributors, 'volume', 0), sumSide(contributors, 'volume', 1)],
+    tension: [sumSide(contributors, 'tension', 0), sumSide(contributors, 'tension', 1)],
+  }
+}
+
+const sumSide = (contributors: ISessionWork[], metric: 'volume' | 'tension', side: 0 | 1) => {
+  const values = contributors.map((row) => row[metric][side]).filter((value) => value !== null)
+  return values.length ? values.reduce((total, value) => total + value, 0) : null
 }
