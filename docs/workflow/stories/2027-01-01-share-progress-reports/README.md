@@ -5,10 +5,10 @@ I want to show someone what changed in my training. I might post a picture of my
 ## What belongs here
 
 - Start from the open Progress view. Keep the selected dates, subject, metric, interval and filters. Use the existing filters to narrow the report before sharing. Keep one selection through preview and export. Cover the [new Overview](../2027-01-01-gamify-progress-overview/README.md), Muscles, Exercises and both detail reports.
-- Picture gives a legible result I can share without cropping a screenshot. JSON carries results, calculation rules and the source records used. A comparison includes evidence from both periods.
+- Share one legible picture. Keep short reports complete and label a shortened list, for example "3 of 8 Movements". JSON includes all permitted results, calculation rules and contributing data. A comparison includes evidence from both periods.
 - Preview the exact scope and sensitive fields before the system share sheet opens. Let me go back, change the selection or cancel. Sharing is local until I choose a destination.
-- Leave out profile identity, notes and original prescriptions. Show "Include body weight" in the [preview](plan/implementation.md#2-preview-and-share) only when relevant. Start every new share with it off. Keep reports usable with Gamification off.
+- Leave out profile identity, notes and original prescriptions. Show "Include body weight" in the [preview](plan/implementation.md#2-preview-and-share) only when relevant. Start every new share with it off. Omit dependent calculations from both formats and explain the omissions in the preview. Keep reports usable with Gamification off.
 
 This replaces the separate coach export idea. The same report works for a coach, a friend or the lifter. A shared report is distinct from a [restorable backup](../../specs/2026-12-28-back-up-profile-preferences.md) and a [Program someone can follow](../../specs/2026-12-28-share-training-programs.md#sharing-and-backup).
 
-[Decisions to discuss](questions.md) · [Implementation plan](plan/implementation.md)
+[Implementation plan](plan/implementation.md)

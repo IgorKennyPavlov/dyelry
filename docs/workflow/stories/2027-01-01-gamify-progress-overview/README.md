@@ -8,7 +8,7 @@ I have been benching 100 kg for two months. My max weight hasn't moved. Last mon
 
 Open Progress on Overview. Use one selected period for the map, headline and recent results. Show the dates of any comparison. Keep Muscles, Exercises and their details. Review [the map](questions.md#what-should-the-map-show) and [the headline](questions.md#what-should-the-headline-say) together.
 
-I want to see where the work went. Try the same body map for Sets, Volume, Tension and Load exposure in Muscles in any period. Color by recorded work. [Retire weekly muscle targets](plan/implementation.md#retire-weekly-muscle-targets). Keep the seven-day report, weekly averages and all workout prescriptions.
+I want to see where the work went. In Muscles, color the body map by the selected metric for any period. Sets, Volume, Tension and Load exposure remain available with Gamification on or off. [Retire weekly muscle targets](plan/implementation.md#retire-weekly-muscle-targets). Keep the seven-day report, weekly averages and all workout prescriptions.
 
 Use the recorded history without asking the lifter to define a goal. A filter can focus the report on one muscle or Movement. Keep saved goals, cycles, maintenance tests, reminders and physique tracking out of this release.
 
@@ -17,8 +17,8 @@ Compare like with like. Name the Movement, result and any change in conditions. 
 ### Optional gamification
 
 - Gamification starts off. The map, recent training results, comparisons and report sharing work either way.
-- When enabled, use the Overview map to show how earned XP is distributed across muscles for the selected dates. Show a level and XP bar, period XP and a link to a dedicated Medals screen. Keep lifetime progress independent of the date filter.
-- Open the [Hall of Fame](plan/comparisons.md#hall-of-fame) on its own screen alongside Medals. Give each Movement up to three set records. Show the heaviest recorded single, highest volume and highest load exposure. Tap a record to inspect the source set, date, effort and previous best. Leave intermediate weight and rep combinations in the training history.
+- When enabled, use the Overview map to show how earned XP is distributed across muscles for the selected dates. Show a level and XP bar, period XP and a link to a dedicated Medals screen. Keep lifetime progress independent of the date filter. The XP map leaves the Muscles selection unchanged.
+- Open the [Hall of Fame](plan/comparisons.md#hall-of-fame) on its own screen alongside Medals. Give each Movement up to three set records. Show the heaviest recorded single, highest volume and highest load exposure. Tap a record to inspect the source set, date, effort and previous best. All time shows standing records. A selected period shows records established then, even if they have since been beaten.
 - Add [Exercise records](plan/comparisons.md#exercise-records) to the Hall for the hands-on trial. Show most volume, best three consecutive sets and best ten minutes for rep work. For timed holds, show the highest total load exposure across one Exercise.
 - Count [weighted volume and estimated tension](plan/implementation.md#credit-recorded-work) across recorded history. Credit whatever can be calculated from an incomplete set. Double the first 2,500 XP per local training day. Use [0.15 for the calf share of volume](plan/evidence.md#calf-balance-check). Tension XP stays at full value. A high-volume day can earn more than a record single. Keep the record visible. Rest weeks and deloads carry no penalty.
 - Start at level 1. [Level 2 costs 50,000 XP](plan/implementation.md#derive-the-level-from-lifetime-xp). Each subsequent level costs 2,500 XP more than the previous one. Carry over any extra XP.
@@ -64,6 +64,8 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | A 100 kg single | A 105 kg single marked Failed | Tap the new single to see the date, effort, source set and previous 100 kg single. |
 | A slow triple | Six faster reps with the same load | The triple can retain the exposure record. The six can win volume. |
 | A past month selected | A new best today | Keep that month's map, headline and records set then unchanged. Refreshing medals still uses the refresh date. |
+| Volume selected in Muscles | Turn Gamification on | The Muscles map still shows Volume. Overview shows the XP distribution after Refresh. |
+| A 100 kg single in May | 105 kg in June and 110 kg in July | June shows the 105 kg record. All time shows 110 kg. |
 | Gamification off | Open Progress | See recorded work and comparisons. Hide the Hall, XP, levels, medals and celebrations. |
 | Gamification on | Change dates | Update period XP. Leave the lifetime bar intact. Open the medal collection on its own screen. |
 | Earlier bests of 100 kg x 8 and 105 kg x 7 | 105 kg x 8 | See Strength and Repetitions together. |
