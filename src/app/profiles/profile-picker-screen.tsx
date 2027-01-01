@@ -71,8 +71,8 @@ export const ProfilePickerScreen = () => {
     <FlatList
       keyboardShouldPersistTaps="handled"
       automaticallyAdjustKeyboardInsets
-      contentContainerClassName="px-4"
-      contentContainerStyle={{ paddingBottom: bottom + 16 }}
+      style={{ marginBottom: bottom }}
+      contentContainerClassName="px-4 pb-4"
       ListHeaderComponent={
         <View className="gap-3 pb-4">
           <Input form={form} name="newUser" className="mt-5" label={t('label.newUser')} inputMode="text" required />

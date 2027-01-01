@@ -30,7 +30,7 @@ export const ManageDataScreen = () => {
     if (!result.ok) Alert.alert(t('backup.clearFailed'), String(result.error))
   }
   return (
-    <ScrollView contentContainerClassName="gap-3 px-4 pt-4" contentContainerStyle={{ paddingBottom: bottom + 16 }}>
+    <ScrollView style={{ marginBottom: bottom }} contentContainerClassName="gap-3 p-4">
       <Text className="text-xl font-bold text-content-primary">{name}</Text>
       {PROFILE_STORES.map((key) => {
         const entry = entries[key]

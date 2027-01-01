@@ -20,8 +20,9 @@ export const SettingsScreen = () => {
   const id = useUsersStore(getActiveProfileId)
   const navigation = useRootNavigation()
   const { bottom } = useSafeAreaInsets()
+
   return (
-    <ScrollView contentContainerClassName="gap-6 px-4 pt-4" contentContainerStyle={{ paddingBottom: bottom + 16 }}>
+    <ScrollView style={{ marginBottom: bottom }} contentContainerClassName="gap-6 p-4">
       <AppearanceSettings />
       <LanguageSettings />
       <PrefillSettings />
