@@ -9,7 +9,7 @@
 - Apply current Movement settings and balance rules to all history at the next [shared refresh](#4-refresh-xp-and-medals). Explain the effect of a Movement edit before saving. Identify the calculation version in [shared reports](../../2027-01-01-share-progress-reports/plan/implementation.md).
 - Keep daily credit separate from level progression. Give the level calculation total XP as its input. Each successive level requires more XP. Carry any excess into the next level and show the remaining distance. Compare the proposed [level costs](../questions.md#how-quickly-should-levels-get-more-expensive).
 - For the workload trial, count each recorded set once before [muscle and side allocation](../../../../../src/app/progress/report/workload.ts). Use effective kg times completed reps for rep work, and completed seconds times the configured tension fraction for both modes. Exclude rest. Never invent a load, rep count or tension rate. Keep unavailable contributions distinguishable from zero. Sum before rounding. Resolve [partial credit](../questions.md#how-should-work-earn-xp) before implementation.
-- Keep daily credits by local training date. Sum the selected days for period XP. In the standalone medal trial, only training XP and its daily match count toward the total. Derive the level from lifetime XP. Time away from the gym alone never reduces XP.
+- Keep daily credits by local training date. Sum the selected days for period XP. Only training XP and its daily match count toward the total. Derive the level from lifetime XP. Time away from the gym alone never reduces XP.
 - Keep declared ambition out of XP and performance calculations. The same recorded work earns the same credit regardless of prescription.
 
 ## 2. Establish the evidence
@@ -35,7 +35,7 @@
 
 ## 4. Refresh XP and medals
 
-Use these six categories. Review the [worked comparison rules](comparisons.md) and resolve [qualification and expiry choices](../questions.md#how-should-medals-work) before implementation.
+Use these six categories. Review the [worked comparison rules](comparisons.md) and resolve [remaining qualification choices](../questions.md#how-should-medals-work) before implementation.
 
 | Medal | Evidence |
 | --- | --- |
@@ -46,14 +46,14 @@ Use these six categories. Review the [worked comparison rules](comparisons.md) a
 | Persistence | More work in later sets while preserving earlier performance under comparable conditions |
 | Consistency | Repeat a previous best across separate training days |
 
-Use [dominance](evidence.md#monthly-medal-trial) for comparable changes. Separate a recorded best from a claim about matched effort. Test the Failed rule with zero reps, a completed single with poor form, a miss after several completed reps and a timed hold. Trial [rolling medals without bonus XP](comparisons.md#rolling-medals).
+Use [dominance](evidence.md#monthly-medal-trial) for comparable changes. Separate a recorded best from a claim about matched effort. Test the Failed rule with zero reps, a completed single with poor form, a miss after several completed reps and a timed hold. Apply the [rolling medal rules](comparisons.md#rolling-medals). Changes in body weight count through the configured effective load, even when added load and assistance stay the same.
 
 ### One calculation per profile
 
 - Offer one interval for both XP and medals in Settings. Manual, Daily, Weekly and Monthly all allow Refresh at any time. Settle the [initial interval](../questions.md#which-refresh-interval-should-be-the-default). The proposed calendar check runs on the first suitable visit after a boundary. A manual check covers its current interval. Catch up missed intervals with one scan.
 - Saving, editing or deleting work updates the live reports. Only a successful manual or scheduled refresh replaces XP, level and medals. Read both the lifetime bar and period credits from that same dated result. A change of date filter can select a different slice of the saved result.
 - First launch, import and first visit do not initiate historical scans. Offer Refresh before the first result. Show an unchecked state separately from a verified empty history.
-- Recalculate daily XP from the full active profile history through the date of the check. For the rolling medal trial, evaluate the most recent 30 local dates using up to 30 earlier dates for comparison. Skip [hashes and incremental replay](evidence.md#medal-corrections). Use the same calculation for all schedules. Award frequency is independent of refresh frequency.
+- Recalculate daily XP from the full active profile history through the date of the check. For medals, evaluate lifts on the most recent 30 local dates. Compare each lift with the 30 local dates immediately before that lift. This requires at most 60 dates of evidence. Skip [hashes and incremental replay](evidence.md#medal-corrections). Use the same calculation for all schedules. A late refresh can miss a medal that has already expired. Always show the date it was earned when displaying an active medal.
 - Run outside rendering in small batches. Pause during a running set. Combine concurrent requests. Discard work on a profile switch, disabling Gamification or changing inputs mid-scan. A failed read, cancellation or failed write preserves the previous successful result and date.
 - Save daily credits, distinct active medals with qualifying dates, rules version and check date together per profile. Derive level and total from daily credits. A restore must be able to rebuild from the log and settings. Remove derived data with its profile.
 
@@ -74,6 +74,7 @@ Show changes in one skippable recap after saving. Respect reduced motion and kee
 - Cover the daily match below, at and above the threshold, medal duplicates, corrections, interrupted writes, profile switches, multiple missed months, year boundaries, late imports and returning on the first of a month. Compare time edits against both adjacent rest intervals. An outlier alone must never rewrite history.
 - Verify no scan on first launch, first visit or import. Compare manual, daily, weekly and monthly refreshes after editing a baseline, changing a coefficient, deleting an entire month, moving a workout and changing only notes. Check interval changes and local date boundaries. A manual refresh covers the current interval. For the proposed schedule, the next automatic check waits for a new interval.
 - Run the [comparison cases](comparisons.md#regression-cases) against production calculations before release. Verify a new workout, a corrected timestamp and a changed Movement setting leave XP and medals untouched until the next successful refresh. Check that ordinary reports reflect the edit immediately.
+- Verify a new best from body weight alone, an equal effective load after a change in assistance and an increase at a partial bodyweight rate. Check that a rest day cannot turn a previous tie into a new win when an earlier record ages out.
 - Exercise all six medals. Test renewal, loss of one of two qualifying results and loss of the last result. A change to the work itself may change the level. Medal expiry alone must leave lifetime XP and level untouched. Check a medal through earned, unchanged, withdrawn, earned again and unchanged. Expect exactly two celebrations and no medal credit. Failed reads and retries must never duplicate XP. Check the shared switch off and on, missing and restored preferences, and the complete guitar and cowbell cue.
 - Measure a full refresh and repeated taps in the release app with scrolling and transitions on both synthetic history sizes in the [timing trial](evidence.md#monthly-medal-trial). Check the celebration separately, including dismissal, audio off and reduced motion.
 - Preserve searches, scroll position and selection across detail navigation. Update [Android checks](../../../../../tests/e2e/flows.ts) that currently assume Muscles opens first. Check all three destinations and the original weekly map.
