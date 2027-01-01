@@ -12,28 +12,24 @@ Keep numerical goals optional. When the lifter knows the target or has a minimum
 
 For example, aim for both rests between three sets of six at 100 kg on bench to be at most 2:00, at Hard or easier. If the longer rest fell from 2:30 to 2:10, show "Bench - 20 seconds less rest. 10 seconds to go." For maintenance, show "Squat - minimum met 6 days ago." Keep the two results separate.
 
-## What would show that a muscle focus worked?
+## What should the headline say?
 
-How did the lifter recognize a better result for biceps than for pecs? A change in appearance, a measurement and improved performance on curls answer different questions. The log can show comparable lifts and how often the muscle was trained. [Weekly workload ranges](../../specs/2026-12-27-edit-weekly-muscle-targets.md) alone cannot establish muscle growth.
+Try answering "What have I started doing regularly?" Compare one relevant Movement early in the cycle with recent work. Call out a first achievement immediately. When the lifter repeats it, say how often. If it took longer rests or more effort, say so in the same breath. If the evidence is sparse, show the latest result and what is missing.
 
-Try one concrete change on a relevant Movement. If comparable results are scarce, show training frequency and say what was recorded. Would a brief assessment by the lifter at the end of the cycle add anything?
+Should the lifter pick a representative Movement for a muscle, or should Overview suggest the one with the most comparable history? Try a suggestion the lifter can change. The biggest improvement may be an outlier. The examples use three Sessions to explore repeatability. The comparison window is still open.
 
 ## Which unexpected wins deserve a line?
 
 Try one extra line for a new heaviest completed lift outside the focus. Compare with the profile's earlier records, even those outside the selected period. A first observation supplies a baseline. A later record can prompt a look back at earlier training without assigning credit to a particular cycle.
 
-## When does maintenance need a check?
+## Which result counts as the final check?
 
-Is the commitment to keep the ability throughout the cycle or to demonstrate it at the end? Start with a final check unless the lifter wants checks along the way. An earlier result can show when the ability was last confirmed. It cannot prove what the lifter can do on a later date.
-
-Try recognizing a qualifying performance automatically. Only describe a result below the minimum as a missed check when the lifter identified it as a test. Ordinary lighter work leaves the previous check alone. If a check is due with no result, show "Time to check" with the last confirmation date. Keep a missed test visible even if an older success exists.
+Try showing the last confirmation date throughout the cycle. At the end, suggest a qualifying result from the final week and let the lifter confirm it or choose the actual test. Only count a result below the minimum as a missed check when the lifter identifies it as a test. Leave light days alone. Would a dated result suffice between checks, or is a periodic reminder useful?
 
 ## How quickly should levels get more expensive?
 
 Try starting at level 1 with 0 XP. Charge 50 XP for level 2, then add 10 XP to the price of each subsequent level. The cumulative thresholds would be 50, 110, 180 and 260 XP. At 150 XP the lifter is level 3 with 40 of the next 70 XP earned.
 
-## Which actions deserve extra XP?
+## Is attendance enough for the first release?
 
-Celebrate reaching a target on Overview. Giving XP for creating goals rewards filling in forms. A finish bonus means the same bench session with 2:10 rests earns more XP if I aimed for 2:15 than if I aimed for 2:00.
-
-The proposed 5 XP per week of focused work is easy to explain for a chosen Movement. For a muscle, would a pull-up with some biceps involvement count as deliberate biceps work? The log records muscle contributions without recording that intent. Start with 10 XP per training day alone unless a simple rule works for both. Keep unexpected personal bests worth celebrating regardless of focus.
+Try the agreed 10 XP per training day alone. The same pull-ups could count differently under a weekly focus bonus just because the lifter selected biceps. Keep milestones visible in the result itself. Any future bonus should be explainable from the recorded work without knowing the target.
