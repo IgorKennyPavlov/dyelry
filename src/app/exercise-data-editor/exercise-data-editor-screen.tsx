@@ -3,11 +3,11 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import { useStore as useFormState } from '@tanstack/react-form'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, View, Pressable, Text } from 'react-native'
+import { Alert, View, Text } from 'react-native'
 
 import { ChangeReview } from './change-review'
 import { ImpactList } from './impact-list'
-import { MusclePicker } from './muscle-picker'
+import { MuscleShares } from './muscle-shares'
 import { OriginalValues } from './original-values'
 import { parseSettings, type ILoadingDistributionItem } from './settings-draft'
 import { useMovementTitle } from './use-movement-title'
@@ -16,7 +16,6 @@ import type { ExercisesStack } from '@/app/library/exercises/exercises-stack'
 import { useScreenTitle } from '@/app/use-screen-title'
 import { attempt } from '@/shared/attempt'
 import { ActionButton } from '@/shared/components/action-button'
-import { ActionIcon } from '@/shared/components/action-icon'
 import { Checkbox } from '@/shared/components/forms/checkbox'
 import { EditorScrollView } from '@/shared/components/forms/editor-scroll-view'
 import { Input } from '@/shared/components/forms/input'
@@ -170,65 +169,13 @@ export const ExerciseDataEditorScreen = ({ route }: StaticScreenProps<TExerciseD
         />
         <form.Field name="loadingDistribution">
           {(field) => (
-            <>
-              <Text accessibilityRole="header" className="mt-6 text-xl font-bold text-content-primary">
-                {t('label.muscleGroup')}
-              </Text>
-              <Text className="mt-1 mb-3 text-base text-content-primary">{t('movement.shares')}</Text>
-              {field.state.value.map(({ key }, index) => {
-                const muscle = t(MusclesReadable.get(key)!)
-                return (
-                  <View key={key} className="mb-3">
-                    <View className="flex-row items-end gap-2">
-                      <Input
-                        form={form}
-                        name={`loadingDistribution[${index}].value`}
-                        label={`${muscle} (%)`}
-                        inputMode="numeric"
-                        className="flex-1"
-                      />
-
-                      <Pressable
-                        accessibilityRole="button"
-                        accessibilityLabel={t('movement.removeMuscle', { muscle })}
-                        className="w-[48px] min-h-[54px] items-center justify-center active:opacity-70"
-                        onPress={() => field.removeValue(index)}
-                      >
-                        <ActionIcon name="close" size={26} className="!text-icon-indicator" />
-                      </Pressable>
-                    </View>
-
-                    <OriginalValues
-                      original={original}
-                      value={(s) => {
-                        const v = s.loadingDistribution[key]
-                        return v === undefined ? '-' : v === null ? '' : v + '%'
-                      }}
-                    />
-                  </View>
-                )
-              })}
-              {original &&
-                Array.from(MusclesReadable)
-                  .filter(
-                    ([key]) =>
-                      !field.state.value.some((item) => item.key === key) &&
-                      original.some((item) => item.settings?.loadingDistribution[key] !== undefined),
-                  )
-                  .map(([key, label]) => (
-                    <View key={key}>
-                      <Text className="text-base text-content-primary font-semibold">{t(label)}</Text>
-                      <OriginalValues
-                        original={original}
-                        value={(s) => {
-                          const v = s.loadingDistribution[key]
-                          return v === undefined ? '-' : v === null ? '' : v + '%'
-                        }}
-                      />
-                    </View>
-                  ))}
-              <MusclePicker assigned={field.state.value.map((item) => item.key)} onSelect={(key) => field.pushValue({ key, value: '0' })} />
-            </>
+            <MuscleShares
+              form={form}
+              original={original}
+              assigned={field.state.value.map((item) => item.key)}
+              onRemove={(index) => field.removeValue(index)}
+              onSelect={(key) => field.pushValue({ key, value: '0' })}
+            />
           )}
         </form.Field>
 
