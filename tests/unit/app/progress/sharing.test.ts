@@ -136,3 +136,75 @@ test('a headline links to both comparison dates and the Movement report shares o
   expect(sensitive(selection)).toBe(false)
   expect(exportReport(selection, false).inputs.map((s) => s.movement)).toEqual(['Pull', 'Pull'])
 })
+
+test('the chart keeps both sides of a partial result and distinguishes repeated identifiers', () => {
+  const start = new Date(2026, 5, 8)
+  const sessions = [
+    {
+      id: 'session',
+      exercises: [
+        { id: 'left', title: 'Press', sets: [{ id: 'a', weight: 30, reps: 3, side: 'Left' as const, start }] },
+        {
+          id: 'right',
+          title: 'Press',
+          sets: [
+            { id: 'a', weight: 40, reps: 2, side: 'Right' as const, start },
+            { id: 'b', weight: 30, side: 'Right' as const, start },
+          ],
+        },
+      ],
+    },
+  ]
+  const points = getExerciseTrends(sessions, 'Press')
+  const selection = exerciseChart({ periodSessions: sessions, exerciseData }, 'Press', 'totalVolume', points, 0, t)
+  const doc = exportReport(selection, false)
+  expect(doc.rows[0]).toMatchObject({ value: [90, 80], partial: true, inputs: [1, 2, 3] })
+  expect(doc.inputs.map((s) => s.side)).toEqual(['Left', 'Right', 'Right'])
+  expect(doc.inputs[2].reps).toBeNull()
+  expect(doc.inputs[0].exercise).not.toEqual(doc.inputs[1].exercise)
+})
+
+test('assisted and weighted holds only expose effective kg by choice, while time stays shareable', () => {
+  const start = new Date(2026, 5, 8)
+  const end = new Date(+start + 35000)
+  const sets = ['assisted', 'weighted'].map((kind, i) => ({
+    id: String(i),
+    start,
+    end,
+    bodyLoad: { body: 80, kind: kind as 'assisted' | 'weighted', amount: 10 },
+  }))
+  const sessions = [{ id: 'session', exercises: [{ id: 'exercise', title: 'Hang', sets }] }]
+  const data = { Hang: { ...exerciseData.Hang, bodyWeightRate: 75 } }
+  const rows = hall(evidence(sessions[0], data))
+  const selection = hallReport(rows, t)
+  const hidden = exportReport(selection, false)
+  expect(hidden.rows).toEqual([])
+  expect(hidden.inputs.every((s) => s.effectiveKg === undefined && s.seconds === 35)).toBe(true)
+  const full = exportReport(selection, true)
+  expect(full.rows.find((s) => s.kind === 'holds')!.value).toBe((50 + 70) * 35 * 0.5)
+  expect(JSON.stringify(full)).not.toContain('"body":80')
+
+  const chart = exerciseChart(
+    { periodSessions: sessions, exerciseData: data },
+    'Hang',
+    'totalTime',
+    getExerciseTrends(sessions, 'Hang', 'Time', undefined, 75),
+    0,
+    t,
+  )
+  expect(sensitive(chart)).toBe(false)
+  expect(exportReport(chart, false).rows[0].value).toBe(70)
+})
+
+test('switching result mode cannot surface a stale bodyweight baseline in medals or exposure', async () => {
+  const check = await calculateXP()
+  const bench = check.lifts.filter((s) => s.movement === 'Press')
+  const before = { ...bench[0], body: true, kg: 80 }
+  const after = { ...bench[1], body: true, kg: 85 }
+  const medal = medalsReport([{ kind: 'strength', before: [before], after: [after] }], checked, t)
+  const privateReport = exportReport(medal, false)
+  expect(privateReport.omittedRows).toBe(1)
+  expect(privateReport.inputs.every((input) => input.effectiveKg === undefined)).toBe(true)
+  expect(exportReport(medal, true).rows[0].baseline).toHaveLength(1)
+  expect(exportReport(hallReport(hall([before, after]), t), false).rows).toEqual([])
+})

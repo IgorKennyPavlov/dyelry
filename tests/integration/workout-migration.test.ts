@@ -887,6 +887,10 @@ describe('isolated profiles', () => {
   test('rolls interrupted deletion back before loading the index', () => {
     const uri = seedFile(SESSIONS, 'damaged')
     const second = seedFile(SESSIONS, 'other', other)
+    const progress = '/documents/dyelry/profiles/' + owner + '/progress.json'
+    const separate = '/documents/dyelry/profiles/' + other + '/progress.json'
+    files.set(progress, 'snapshot')
+    files.set(separate, 'other snapshot')
     interceptMove = (_from, to) => {
       if (to === path(USERS)) throw Error('interruption')
     }
@@ -896,8 +900,12 @@ describe('isolated profiles', () => {
     state().load()
     expect(state().activeId).toBe(owner)
     expect(readFile(uri)).toBe('damaged')
+    expect(readFile(progress)).toBe('snapshot')
+
     state().deleteUser(owner)
     expect(files.has(uri)).toBe(false)
+    expect(files.has(progress)).toBe(false)
+    expect(readFile(separate)).toBe('other snapshot')
     expect(readFile(second)).toBe('other')
     expect(warn).toHaveBeenCalled()
   })
