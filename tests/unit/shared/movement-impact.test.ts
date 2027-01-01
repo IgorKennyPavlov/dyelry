@@ -129,3 +129,20 @@ test('an unrepresentable conversion blocks confirmation without dropping the ori
   expect(preview.affected[0].weight).toBeUndefined()
   expect(preview.sessions[0].exercises?.[0].sets?.[0].bodyLoad).toEqual(oversized.bodyLoad)
 })
+
+test('a preview keeps original sets for review and shares untouched sets and exercises', () => {
+  const weight = { id: 'weight', weight: 50 }
+  const other = { id: 'other', title: 'Row' }
+  const exercises = [{ id: 'press', title: 'Press', sets: [set, weight] }, other]
+  const records = { sessions: [{ id: 'session', exercises }], templates: [], exerciseData: { Press: defaults } }
+
+  const preview = movementImpact(records, { source: 'Press', destination: '__proto__', result: { ...defaults, trackingMode: 'Time' } })
+  const edited = preview.sessions[0].exercises!
+
+  expect(preview.affected[0].original).toBe(set)
+  expect(set.reps).toBe(0)
+  expect(edited[0].sets![0].reps).toBeUndefined()
+  expect(edited[0].sets![1]).toBe(weight)
+  expect(edited[1]).toBe(other)
+  expect(Object.hasOwn(preview.exerciseData, '__proto__')).toBe(true)
+})

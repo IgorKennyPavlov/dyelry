@@ -19,6 +19,15 @@ const themes = {
 
 const makeTheme = (appearance: TAppearance) => {
   const { palette, navigation } = themes[appearance]
+  const colors = {
+    ...navigation.colors,
+    background: palette.surface.app,
+    card: palette.surface.autocomplete,
+    text: palette.content.primary,
+    border: palette.outline.separator,
+    primary: palette.tab.active,
+  }
+
   return {
     palette,
     variables: vars(
@@ -26,17 +35,7 @@ const makeTheme = (appearance: TAppearance) => {
         Object.entries(palette).flatMap(([group, roles]) => Object.entries(roles).map(([role, color]) => [paletteVariableName(group, role), color])),
       ),
     ),
-    navigation: {
-      ...navigation,
-      colors: {
-        ...navigation.colors,
-        background: palette.surface.app,
-        card: palette.surface.autocomplete,
-        text: palette.content.primary,
-        border: palette.outline.separator,
-        primary: palette.tab.active,
-      },
-    },
+    navigation: { ...navigation, colors },
   }
 }
 

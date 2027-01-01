@@ -1,3 +1,4 @@
+import { produce } from 'immer'
 import { z } from 'zod'
 
 import { prescriptionSchema, type TPrescription } from '@/shared/prescription'
@@ -23,7 +24,14 @@ export const addDrop = (workout: ISessionProps, exerciseID: string, title: strin
     order: stages.map(({ id }, i) => ({ exerciseID, setID: id, entry: i === stages.length - 1, groups: [group] })),
   })
 
-  const exercises = workout.exercises?.map((ex) => (ex.id === exerciseID ? { ...ex, sets: [...(ex.sets ?? []), ...stages] } : ex))
+  const exercises = produce(workout.exercises ?? [], (draft) => {
+    const exercise = draft.find((item) => item.id === exerciseID)
+    if (!exercise) throw new Error('Invalid drop set')
+
+    exercise.sets ??= []
+    exercise.sets.push(...stages)
+  })
+
   const next = { ...workout, exercises, sequences: [...(workout.sequences ?? []), sequence] }
   if (!validSequences(next)) throw new Error('Invalid drop set')
 

@@ -2,7 +2,8 @@ import { test, expect } from 'bun:test'
 
 import { appendTemplate, copyToTemplate } from '@/app/workouts/copy-to-template'
 import { progress, currentRest, reviewPosition } from '@/app/workouts/sequences/follow'
-import { changeMembership, compact, sequenceRows, validSequences, type TSequence } from '@/shared/sequences'
+import { addSequenceGroup } from '@/app/workouts/sequences/sequence-group'
+import { changeMembership, compact, keyOf, sequenceRows, validSequences, type TSequence } from '@/shared/sequences'
 import { TEMPLATES } from '@/store/keys'
 import { decodeWorkout } from '@/store/workout-json'
 
@@ -102,4 +103,15 @@ test('resumes the first untimed position and keeps pending details in execution 
 
   expect(currentRest([active])).toBeUndefined()
   expect(progress(active, seq, {}).next?.set.start).toEqual(new Date(4000))
+})
+
+test('grouping changes only the selected positions and keeps the original sequence intact', () => {
+  const grouped = addSequenceGroup(seq, [keyOf(seq.order[2])], 'Finish', 'c')
+
+  expect(grouped.groups.at(-1)).toEqual({ id: 'c', title: 'Finish', kind: 'custom' })
+  expect(grouped.order[2].groups).toEqual(['a', 'c'])
+  expect(seq.order[2].groups).toEqual(['a'])
+  expect(grouped.order[0]).toBe(seq.order[0])
+  expect(grouped.order[1]).toBe(seq.order[1])
+  expect(compact(grouped, grouped.order, ['c'])).toEqual(seq)
 })

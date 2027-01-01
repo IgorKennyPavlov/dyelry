@@ -29,7 +29,7 @@ export const recordedTargets = (set: ISetProps, timed: boolean): TPrescription |
 }
 
 export const duplicateWorkout = (source: ISessionProps, createID: () => string, options: ICopyOptions): ISessionProps => {
-  const { mode, settings = {}, selected, planned, template } = options
+  const { mode, settings = {}, selected, template } = options
 
   const guidance = (item: Pick<ISessionProps, 'guidance' | 'comment'>) => {
     const value = mode === 'original' && (item.guidance || (template && item.comment))
@@ -48,25 +48,24 @@ export const duplicateWorkout = (source: ISessionProps, createID: () => string, 
           id: createID(),
           title: ex.title,
           ...guidance(ex),
-          ...(ex.sets && {
-            sets: ex.sets.map((set) => {
-              const p = mode === 'original' ? set.prescription : mode === 'recorded' ? recordedTargets(set, timed) : undefined
-              const side = p?.side ?? set.side
-
-              return {
-                id: createID(),
-                ...(planned && { planned: true }),
-                ...(side && { side }),
-                ...(p && { prescription: JSON.parse(JSON.stringify(p)) as TPrescription }),
-              }
-            }),
-          }),
+          ...(ex.sets && { sets: ex.sets.map((set) => copySet(set, createID(), timed, options)) }),
         }
       })
 
   if (source.sequences) result.sequences = remapSequences(source, result, createID, selected)
 
   return result
+}
+
+const copySet = (set: ISetProps, id: string, timed: boolean, { mode, planned }: ICopyOptions): ISetProps => {
+  const target = mode === 'original' ? set.prescription : mode === 'recorded' ? recordedTargets(set, timed) : undefined
+  const side = target?.side ?? set.side
+
+  const copy: ISetProps = { id }
+  if (planned) copy.planned = true
+  if (side) copy.side = side
+  if (target) copy.prescription = JSON.parse(JSON.stringify(target)) as TPrescription
+  return copy
 }
 
 export const copyToTemplate = (source: ISessionProps, createID: () => string, copyLabel: string, options: ICopyOptions = {}): ISessionProps => {
@@ -79,10 +78,10 @@ export const copyToTemplate = (source: ISessionProps, createID: () => string, co
 export const appendTemplate = (workout: ISessionProps, source: ISessionProps, createID: () => string, planned: boolean) => {
   const copy = duplicateWorkout(source, createID, { planned, template: true, mode: 'original' })
 
-  return {
-    ...workout,
-    ...(copy.sequences && { sequences: [...(workout.sequences ?? []), ...copy.sequences] }),
-    exercises: [...(workout.exercises ?? []), ...(copy.exercises ?? [])],
-    ...(copy.guidance && { guidance: [workout.guidance, copy.guidance].filter(Boolean).join('\n') }),
-  }
+  const exercises = [...(workout.exercises ?? []), ...(copy.exercises ?? [])]
+  const next = { ...workout, exercises }
+  if (copy.sequences) next.sequences = [...(workout.sequences ?? []), ...copy.sequences]
+  if (copy.guidance) next.guidance = [workout.guidance, copy.guidance].filter(Boolean).join('\n')
+
+  return next
 }

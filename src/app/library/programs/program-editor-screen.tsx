@@ -9,7 +9,7 @@ import { useRootNavigation } from '@/app/use-root-navigation'
 import { ActionButton } from '@/shared/components/action-button'
 import { Input } from '@/shared/components/forms/input'
 import { useEditorDraft } from '@/shared/hooks/use-editor-draft'
-import { storedProgram } from '@/shared/programs/program'
+import { programDetails } from '@/shared/programs/program'
 import { useProgramsStore } from '@/store/programs-store'
 
 export const ProgramEditorScreen = ({ route }: StaticScreenProps<TProgramParams>) => {
@@ -31,10 +31,10 @@ export const ProgramEditorScreen = ({ route }: StaticScreenProps<TProgramParams>
   const save = () => {
     const draft = form.state.values
     const fields = Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, v || undefined]))
-    const parsed = storedProgram.safeParse({ ...p, ...fields, title: draft.title.trim() })
+    const parsed = programDetails.safeParse({ ...fields, title: draft.title.trim() })
     const store = useProgramsStore.getState()
     if (!parsed.success || store.programs.some((o) => o !== p && o.title === parsed.data.title)) return Alert.alert(t('program.invalid'))
-    if (store.update(p, parsed.data) === 'success') closeAfterWrite(root.goBack)
+    if (store.editDetails(p, parsed.data) === 'success') closeAfterWrite(root.goBack)
   }
 
   return (

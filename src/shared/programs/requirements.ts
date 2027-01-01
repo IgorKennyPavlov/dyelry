@@ -1,4 +1,5 @@
-import type { TDefinition } from './format'
+import { produce } from 'immer'
+
 import type { TProgram, TStep } from './program'
 import { configuration, type TMovements } from '../movements'
 import { compatible } from '../prescription'
@@ -40,27 +41,20 @@ const renameInProgram = (program: TProgram, source: string, destination: string)
 
   const previous = requirementFor(program, source)
   const merging = exercises.some(({ title }) => title === destination)
-  const requirements = { ...program.requirements }
-  delete requirements[source]
 
-  // Merged occurrences keep their own requirements even when the destination differs.
-  const preserve = merging ? (previous ?? {}) : undefined
-  const steps = program.steps.map((step) => renameInStep(step, source, destination, preserve))
+  return produce(program, (draft) => {
+    if (previous) {
+      const requirements = new Map(Object.entries(program.requirements))
+      requirements.delete(source)
+      if (!merging) requirements.set(destination, previous)
+      draft.requirements = Object.fromEntries(requirements)
+    }
 
-  return { ...program, steps, requirements: previous && !merging ? { ...requirements, [destination]: previous } : requirements }
-}
-
-const renameInStep = (step: TStep, source: string, destination: string, preserve?: TDefinition): TStep => {
-  if (!step.exercises.some(({ title }) => title === source)) return step
-
-  const exercises = step.exercises.map((exercise) => {
-    if (exercise.title !== source) return exercise
-
-    const renamed = { ...exercise, title: destination }
-    if (!preserve) return renamed
-
-    return { ...renamed, originalRequirement: exercise.originalRequirement ?? preserve }
+    // A merged exercise still needs the recording rules it was written for.
+    const matches = draft.steps.flatMap((step) => step.exercises).filter(({ title }) => title === source)
+    matches.forEach((exercise) => {
+      exercise.title = destination
+      if (merging) exercise.originalRequirement ??= previous ?? {}
+    })
   })
-
-  return { ...step, exercises }
 }

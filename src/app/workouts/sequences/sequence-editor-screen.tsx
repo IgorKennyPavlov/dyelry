@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 
+import { addSequenceGroup } from './sequence-group'
 import { CheckRow } from '../check-row'
 import { Choice } from '../choice'
 import { PrescriptionText } from '../prescription-text'
@@ -17,7 +18,7 @@ import { DeleteButton } from '@/shared/components/delete-button'
 import { Input } from '@/shared/components/forms/input'
 import { SidesReadable } from '@/shared/constants'
 import { useEditorDraft } from '@/shared/hooks/use-editor-draft'
-import { compact, keyOf, listedSets, sequenceSchema, validSequences, type TPosition, type TSequence } from '@/shared/sequences'
+import { compact, keyOf, listedSets, sequenceSchema, validSequences, type TSequence } from '@/shared/sequences'
 import { useTemplatesStore } from '@/store/templates-store'
 
 type TParams = { sessionID: string; sequenceID?: string }
@@ -56,22 +57,13 @@ export const SequenceEditorScreen = ({ route }: StaticScreenProps<TParams>) => {
   const { order, groups } = seq
 
   const replace = (sequence: TSequence) => form.setFieldValue('sequence', sequence)
-  const update = (list: TPosition[]) => replace({ ...seq, order: list })
-
-  const move = (index: number, delta: number) => {
-    const list = order.slice()
-    list.splice(index + delta, 0, ...list.splice(index, 1))
-    update(list)
-  }
+  const move = (index: number, delta: number) => form.moveFieldValues('sequence.order', index, index + delta)
 
   const addGroup = () => {
-    const key = uuid.v4()
-    const draft: TSequence = {
-      ...seq,
-      groups: [...groups, { id: key, title: name.trim(), kind: 'custom' }],
-      order: order.map((p) => (checked.includes(keyOf(p)) ? { ...p, groups: [...p.groups, key] } : p)),
-    }
-    if (!name.trim() || !checked.length || !validSequences({ ...workout, sequences: [compact(draft, draft.order)] })) return alert(label('invalid'))
+    if (!name.trim() || !checked.length) return alert(label('invalid'))
+
+    const draft = addSequenceGroup(seq, checked, name.trim(), uuid.v4())
+    if (!validSequences({ ...workout, sequences: [compact(draft, draft.order)] })) return alert(label('invalid'))
 
     replace(draft)
     form.setFieldValue('name', '')
@@ -134,15 +126,21 @@ export const SequenceEditorScreen = ({ route }: StaticScreenProps<TParams>) => {
             (row.set.side ? ' · ' + t(SidesReadable.get(row.set.side)!) : '')
 
           const toggle = () => {
-            if (mode === 'groups') form.setFieldValue('checked', checked.includes(k) ? checked.filter((v) => v !== k) : [...checked, k])
-            else if (mode === 'results') update(order.map((item, index) => (index === i ? { ...item, entry: !item.entry } : item)))
-            else {
-              update(included ? order.filter((item) => keyOf(item) !== k) : [...order, p])
-              form.setFieldValue(
-                'checked',
-                checked.filter((v) => v !== k),
-              )
+            if (mode === 'groups') {
+              form.setFieldValue('checked', checked.includes(k) ? checked.filter((v) => v !== k) : [...checked, k])
+              return
             }
+
+            if (mode === 'results') {
+              form.setFieldValue(`sequence.order[${i}].entry`, !p.entry)
+              return
+            }
+
+            form.setFieldValue('sequence.order', included ? order.filter((item) => keyOf(item) !== k) : [...order, p])
+            form.setFieldValue(
+              'checked',
+              checked.filter((v) => v !== k),
+            )
           }
 
           const arrow = (delta: number, disabled: boolean) => (

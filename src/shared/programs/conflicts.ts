@@ -1,3 +1,4 @@
+import { produce } from 'immer'
 import { z } from 'zod'
 
 import { titleSchema } from './format'
@@ -116,11 +117,16 @@ const reviewInOrder = (records: IMovementRecords, changes: IMovementChange[]) =>
 
 const renameImportedMovements = (program: TProgram, title: string, renames: Map<string, string>) => {
   const renamed = (name: string) => renames.get(name) ?? name
-  const steps = program.steps.map((step) => ({
-    ...step,
-    exercises: step.exercises.map((exercise) => ({ ...exercise, title: renamed(exercise.title) })),
-  }))
-  const requirements = Object.fromEntries(Object.entries(program.requirements).map(([key, value]) => [renamed(key), value]))
 
-  return { ...program, title, steps, requirements }
+  return produce(program, (draft) => {
+    draft.title = title
+    if (!renames.size) return
+
+    const exercises = draft.steps.flatMap((step) => step.exercises)
+    exercises.forEach((exercise) => {
+      exercise.title = renamed(exercise.title)
+    })
+
+    draft.requirements = Object.fromEntries(Object.entries(program.requirements).map(([key, value]) => [renamed(key), value]))
+  })
 }

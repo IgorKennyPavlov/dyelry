@@ -107,10 +107,18 @@ const nestedOrSeparate = (first: Set<TPosition>, second: Set<TPosition>) => {
 }
 
 export const compact = (seq: TSequence, order: TPosition[], dissolve: string[] = []): TSequence => {
-  const positions = order.map((p, i) => ({ ...p, entry: p.entry || i === order.length - 1, groups: p.groups.filter((id) => !dissolve.includes(id)) }))
-  const active = new Set(positions.flatMap((p) => p.groups))
+  const positions = order.map((position, index) => {
+    const entry = position.entry || index === order.length - 1
+    const removed = position.groups.some((id) => dissolve.includes(id))
+    if (!removed && entry === position.entry) return position
 
-  return { ...seq, order: positions, groups: seq.groups.filter((g) => active.has(g.id)) }
+    const groups = removed ? position.groups.filter((id) => !dissolve.includes(id)) : position.groups
+    return { ...position, entry, groups }
+  })
+  const active = new Set(positions.flatMap((position) => position.groups))
+  const groups = seq.groups.filter((group) => active.has(group.id))
+
+  return { ...seq, order: positions, groups }
 }
 
 export const remapSequences = (source: ISessionProps, result: ISessionProps, createID: () => string, selected?: string[]) => {
@@ -124,7 +132,11 @@ export const remapSequences = (source: ISessionProps, result: ISessionProps, cre
       return row ? [{ ...p, exerciseID: row.exerciseID, setID: row.setID, groups: p.groups.map((id) => ids.get(id)!) }] : []
     })
 
-    return order.length ? [compact({ ...seq, id: createID(), groups: seq.groups.map((g) => ({ ...g, id: ids.get(g.id)! })) }, order)] : []
+    if (!order.length) return []
+
+    const groups = seq.groups.map((group) => ({ ...group, id: ids.get(group.id)! }))
+    const copy = { id: createID(), title: seq.title, groups, order }
+    return [compact(copy, order)]
   })
 }
 

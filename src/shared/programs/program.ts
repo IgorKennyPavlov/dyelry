@@ -37,6 +37,9 @@ export const stepSchema = z
 
 export type TStep = z.infer<typeof stepSchema>
 
+export const programDetails = z.strictObject(metadata)
+export type TProgramDetails = z.infer<typeof programDetails>
+
 export const storedProgram = z.strictObject({
   id,
   ...metadata,

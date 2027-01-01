@@ -21,7 +21,6 @@ export const ProgramMenu = ({ program: p, close }: IProps) => {
   const { t } = useTranslation()
   const id = useUsersStore(getActiveProfileId)
   const root = useRootNavigation()
-  const update = useProgramsStore((s) => s.update)
 
   const [confirm, setConfirm] = useState<'remove' | 'clear'>()
   if (!id) return null
@@ -43,8 +42,8 @@ export const ProgramMenu = ({ program: p, close }: IProps) => {
         onConfirm={() => {
           close()
           if (confirm === 'remove') {
-            if (update(p) === 'success') root.goBack()
-          } else update(p, { ...p, steps: p.steps.map((s) => ({ ...s, taken: false })) })
+            if (useProgramsStore.getState().deleteProgram(p) === 'success') root.goBack()
+          } else useProgramsStore.getState().clearTaken(p)
         }}
       />
     )
@@ -69,7 +68,7 @@ export const ProgramMenu = ({ program: p, close }: IProps) => {
         title={t('program.reset')}
         onPress={() => {
           close()
-          update(p, { ...p, next: 0 })
+          useProgramsStore.getState().setNextStep(p, 0)
         }}
       />
       <ActionButton tone="secondary" rounded icon="unchecked" title={t('program.clear')} onPress={() => setConfirm('clear')} />

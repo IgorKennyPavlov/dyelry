@@ -1,3 +1,4 @@
+import { produce } from 'immer'
 import { z } from 'zod'
 
 import { Muscles, type TMuscle } from '@/shared/constants'
@@ -17,12 +18,17 @@ export type TTargets = z.infer<typeof targets>
 
 export const preferencesSchema = z.strictObject({ version: z.literal(1), weeklyTargets: targets })
 
-export const editTarget = (original: TTargets, muscle: TMuscle, metric: keyof NonNullable<TTargets[TMuscle]>, value?: TRange) => {
-  const next = { ...original }
-  const measures = { ...original[muscle] }
-  if (value) measures[metric] = value
-  else delete measures[metric]
-  if (Object.keys(measures).length) next[muscle] = measures
-  else delete next[muscle]
-  return next
-}
+export const editTarget = (original: TTargets, muscle: TMuscle, metric: keyof NonNullable<TTargets[TMuscle]>, value?: TRange) =>
+  produce(original, (draft) => {
+    if (value) {
+      draft[muscle] ??= {}
+      draft[muscle][metric] = value
+      return
+    }
+
+    const measures = draft[muscle]
+    if (!measures) return
+
+    delete measures[metric]
+    if (!Object.keys(measures).length) delete draft[muscle]
+  })

@@ -37,11 +37,13 @@ test('re-enabling bodyweight applies the new rate only to structured sets', () =
   )
   const sets = converted[0].exercises![0].sets!
   expect(sets[0].weight).toBe(62)
-  sets.push(set('second', 10))
-  const [point] = getExerciseTrends(converted, 'Dip', 'Reps', undefined, 70)
+
+  const updated = [session([...sets, set('second', 10)])]
+  expect(sets).toHaveLength(1)
+  const [point] = getExerciseTrends(updated, 'Dip', 'Reps', undefined, 70)
   expect(point.sets.map((entry) => entry.weight)).toEqual([62, 66])
   expect(point.totalVolume[0].value).toBe(1024)
-  const report = getReport(converted, { Dip: { ...exercise, bodyWeightRate: 70 } })
+  const report = getReport(updated, { Dip: { ...exercise, bodyWeightRate: 70 } })
   expect(report.muscles[0]).toMatchObject({ volume: [512, 512], exposure: [1920, 1920] })
 })
 

@@ -82,7 +82,7 @@ export const ProgramPreviewScreen = ({ route }: StaticScreenProps<TStepParams>) 
           disabled={p.next === index}
           icon="nextStep"
           title={t('program.suggest')}
-          onPress={() => useProgramsStore.getState().update(p, { ...p, next: index })}
+          onPress={() => useProgramsStore.getState().setNextStep(p, index)}
         />
         <ActionButton rounded tone="secondary" icon="edit" title={t('program.editStep')} onPress={() => root.navigate('EditStep', route.params)} />
       </ScrollView>

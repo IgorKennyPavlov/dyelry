@@ -162,9 +162,7 @@ export const ProgramStepsScreen = ({ route }: StaticScreenProps<TProgramParams>)
                 accessibilityLabel={t('program.taken') + ', ' + (i + 1) + '. ' + s.title}
                 accessibilityState={{ checked: s.taken }}
                 className="flex-row gap-2 items-center px-2 min-h-[48px]"
-                onPress={() =>
-                  useProgramsStore.getState().update(p, { ...p, steps: p.steps.map((step) => (step === s ? { ...s, taken: !s.taken } : step)) })
-                }
+                onPress={() => useProgramsStore.getState().toggleStepTaken(p, s.id)}
               >
                 <ActionIcon name={s.taken ? 'checked' : 'unchecked'} size={23} />
                 <Text className="text-base text-content-primary">{t('program.taken')}</Text>

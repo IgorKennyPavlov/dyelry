@@ -1,3 +1,5 @@
+import { produce } from 'immer'
+
 import { useExerciseDataStore } from './exercise-data-store'
 import { blockedDraft } from './movement-drafts'
 import { useProgramsStore } from './programs-store'
@@ -64,24 +66,22 @@ export const takeStep = (id: string, program: TProgram, index: number, make: (s:
   requireOwner(id)
   const programs = useProgramsStore.getState(),
     sessions = useSessionsStore.getState()
+  const programIndex = programs.programs.indexOf(program)
   const step = program.steps[index]
-  if (!programs.programs.includes(program) || !step || incompatibleTitles(program, useExerciseDataStore.getState().exerciseData, [step]).length)
+  if (programIndex < 0 || !step || incompatibleTitles(program, useExerciseDataStore.getState().exerciseData, [step]).length)
     throw Error('Step unavailable')
   const workout = make(step)
 
-  const updated = {
-    ...program,
-    next: index + 1 < program.steps.length ? index + 1 : null,
-    lastUse: Date.now(),
-    steps: program.steps.map((s) => (s === step ? { ...s, taken: true } : s)),
-  }
+  const updated = produce(programs.programs, (draft) => {
+    const current = draft[programIndex]
+    current.steps[index].taken = true
+    current.next = index + 1 < current.steps.length ? index + 1 : null
+    current.lastUse = Date.now()
+  })
 
   const files = [
     useSessionsStore.prepareReplacement(sessions, [...sessions.sessions, workout]),
-    useProgramsStore.prepareReplacement(
-      programs,
-      programs.programs.map((p) => (p === program ? updated : p)),
-    ),
+    useProgramsStore.prepareReplacement(programs, updated),
   ]
 
   replaceStoreFiles(files)

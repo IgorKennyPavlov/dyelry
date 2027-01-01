@@ -47,11 +47,7 @@ export const SupersetEditorScreen = ({ route }: StaticScreenProps<TParams>) => {
   const { title, rounds, rows } = useStore(form.store, (s) => s.values)
   const active = editing === undefined ? undefined : rows[editing]
 
-  const update = (i: number, targets: TPrescription[]) =>
-    form.setFieldValue(
-      'rows',
-      rows.map((row, n) => (n === i ? { ...row, targets } : row)),
-    )
+  const update = (index: number, targets: TPrescription[]) => form.setFieldValue(`rows[${index}].targets`, targets)
 
   const save = () => {
     if (!workout) return

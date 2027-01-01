@@ -1,3 +1,4 @@
+import { produce } from 'immer'
 import { z } from 'zod'
 
 import { PROGRAMS, EXERCISE_DATA, SESSIONS, TEMPLATES } from './keys'
@@ -175,8 +176,9 @@ export const encodeWorkoutCollection = (collection: TWorkoutStore, envelope: IWo
     return item
   }
 
-  const state = { ...envelope.state, [collection]: JSON.parse(JSON.stringify(value, replacer)) }
-  const updated = { ...envelope, state }
-  validateWorkoutCollection(collection, state[collection])
-  return updated
+  const stored = JSON.parse(JSON.stringify(value, replacer))
+  validateWorkoutCollection(collection, stored)
+  return produce(envelope, (draft) => {
+    draft.state[collection] = stored
+  })
 }

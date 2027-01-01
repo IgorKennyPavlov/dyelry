@@ -16,6 +16,8 @@ Keep project contexts separate. Describe DYELry’s decisions and conventions on
 - Name project interfaces with `I` followed by PascalCase, such as `ISessionProps`, and type aliases with `T` followed by PascalCase, such as `TInterval`. If a specific declaration name is required, name the library and explain its requirement at that declaration. Scope any necessary ESLint suppression to the declaration.
 - In authored TypeScript under `src/`, declare object shapes in named interfaces or directly on the right-hand side of named type aliases. Give nested object shapes their own names.
 - Import values and types from their defining modules. Use `@/` across owners and for paths that would start with `../../`. Keep short relative imports within an owner. Keep initialization imports explicit and export only locally defined values and types.
+- Prefer Immer for nested updates. Give each edit a named store action or helper. Use the existing draft inside store recipes and `produce` for standalone edits and previews. Check saved object identity before entering a draft and preserve unchanged references.
+- Use TanStack Form field paths for single-field edits. Keep spread syntax for shallow copies, combining arrays and constructing new values.
 - Use functional iteration in authored JavaScript and TypeScript under `src/`. ESLint rejects `for`, `for...in`, `for...of`, and `for await...of`.
 
 Follow the [development workflow](docs/workflow/README.md). Run `bun run check` for types, lint, and formatting. See the [local check commands](README.md#development-workflow).

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { ScrollView, Text, View, Alert, Pressable } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
+import { editStep, invalidSetLabel } from './edit-step'
 import { useProgram, type TStepParams } from './use-program'
 
 import { useMovementNames } from '@/app/use-movement-names'
@@ -16,8 +17,7 @@ import { ActionIcon } from '@/shared/components/action-icon'
 import { Input } from '@/shared/components/forms/input'
 import { useEditorDraft } from '@/shared/hooks/use-editor-draft'
 import { configuration } from '@/shared/movements'
-import { compatible } from '@/shared/prescription'
-import { programsSchema, programTitles, type TStep } from '@/shared/programs/program'
+import { programsSchema } from '@/shared/programs/program'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
 import { useProgramsStore } from '@/store/programs-store'
 
@@ -44,43 +44,13 @@ export const ProgramStepEditorScreen = ({ route }: StaticScreenProps<TStepParams
   const exercise = editing && draft.exercises[editing[0]]
 
   const submit = () => {
-    const requirements = { ...p.requirements }
-    const exercises = draft.exercises.map((e, i) => {
-      const title = e.title.trim()
-      if (title === step.exercises[i].title) return e
+    const invalid = invalidSetLabel(draft.exercises, settings)
+    if (invalid) return Alert.alert(t('plan.invalid'), invalid)
 
-      const data = configuration(settings, title)
-      if (data) {
-        const { trackingMode, unilateral, bodyWeightRate } = data
+    const next = editStep(p, step, draft, settings)
+    if (!programsSchema.safeParse([next]).success) return Alert.alert(t('plan.invalid'), t('program.stepHelp'))
 
-        Object.defineProperty(requirements, title, {
-          value: { trackingMode, unilateral, bodyWeightRate: bodyWeightRate ?? undefined },
-          enumerable: true,
-          configurable: true,
-        })
-      }
-
-      return { ...e, title, originalRequirement: undefined }
-    })
-
-    const changed: TStep = {
-      ...step,
-      title: draft.title.trim(),
-      guidance: draft.guidance,
-      restDaysAfter: draft.days === '' ? undefined : /^\d+$/.test(draft.days) ? Number(draft.days) : NaN,
-      exercises,
-    }
-
-    const steps = p.steps.map((s) => (s === step ? changed : s))
-    const titles = new Set(programTitles(steps))
-    const next = { ...p, steps, requirements: Object.fromEntries(Object.entries(requirements).filter(([title]) => titles.has(title))) }
-
-    const invalid = exercises.flatMap((e, i) =>
-      e.sets.flatMap((s, j) => (compatible(s.prescription ?? {}, configuration(settings, e.title)) ? [] : [i + 1 + '. ' + e.title + ' #' + (j + 1)])),
-    )
-    if (invalid.length || !programsSchema.safeParse([next]).success) return Alert.alert(t('plan.invalid'), invalid[0] ?? t('program.stepHelp'))
-
-    if (useProgramsStore.getState().update(p, next) === 'success') closeAfterWrite(root.goBack)
+    if (useProgramsStore.getState().saveStep(p, next) === 'success') closeAfterWrite(root.goBack)
   }
 
   return (

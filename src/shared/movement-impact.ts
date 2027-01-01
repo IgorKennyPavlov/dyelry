@@ -1,3 +1,5 @@
+import { produce } from 'immer'
+
 import { effectiveLoad } from './body-load'
 import { TrackingModes } from './constants'
 import { getSessionInterval } from './helpers'
@@ -80,22 +82,21 @@ export type TMovementImpact = ReturnType<typeof movementImpact>
 const hasMuscles = (settings?: IExerciseDataProps) => Object.keys(settings?.loadingDistribution ?? {}).length > 0
 
 const updateDefinition = ({ definitions, source, destination }: IMovementEdit, result?: TSavedMovement) => {
-  const next = { ...definitions }
-  delete next[source]
-  if (result) return { ...next, [destination]: result }
-
-  delete next[destination]
-  return next
+  // Titles can be arbitrary keys, including "__proto__".
+  const next = new Map(Object.entries(definitions))
+  next.delete(source)
+  if (result) next.set(destination, result)
+  else next.delete(destination)
+  return Object.fromEntries(next)
 }
 
 const reviewCollection = (workouts: ISessionProps[], collection: IAffectedSet['collection'], edit: IMovementEdit) => {
   const reviews = workouts.map((workout) => reviewWorkout(workout, collection, edit))
   const matched = reviews.filter(({ occurrences }) => occurrences > 0)
-  const changed = reviews.some(({ workout }, index) => workout !== workouts[index])
+  const changes = reviews.flatMap((review, index) => (review.changes.length ? [{ index, exercises: review.changes }] : []))
 
-  // The store uses collection identity to skip writes for unchanged files.
   return {
-    workouts: changed ? reviews.map(({ workout }) => workout) : workouts,
+    workouts: applyCollectionChanges(workouts, changes, edit.destination),
     count: matched.length,
     occurrences: matched.reduce((total, review) => total + review.occurrences, 0),
     sets: reviews.flatMap(({ sets }) => sets),
@@ -105,22 +106,24 @@ const reviewCollection = (workouts: ISessionProps[], collection: IAffectedSet['c
 const reviewWorkout = (workout: ISessionProps, collection: IAffectedSet['collection'], edit: IMovementEdit) => {
   const exercises = workout.exercises ?? []
   const matches = ({ title }: IExerciseProps) => title === edit.source || title === edit.destination
-  if (!exercises.some(matches)) return { workout, occurrences: 0, sets: [] }
+  if (!exercises.some(matches)) return { changes: [], occurrences: 0, sets: [] }
 
   const location = { collection, sessionID: workout.id, session: workout.title, date: getSessionInterval(workout)[0] }
-  const reviews = exercises.map((exercise) => (matches(exercise) ? reviewExercise(exercise, location, edit) : { exercise, sets: [] }))
-  const changed = reviews.some(({ exercise }, index) => exercise !== exercises[index])
+  const reviews = exercises.flatMap((exercise, index) => {
+    if (!matches(exercise)) return []
+    return [{ index, title: exercise.title, sets: reviewSets(exercise, location, edit) }]
+  })
 
   return {
-    workout: changed ? { ...workout, exercises: reviews.map(({ exercise }) => exercise) } : workout,
-    occurrences: exercises.filter(({ title }) => title === edit.source).length,
+    changes: reviews.filter(({ title, sets }) => title !== edit.destination || sets.some(losesMeasurements)),
+    occurrences: reviews.filter(({ title }) => title === edit.source).length,
     sets: reviews.flatMap(({ sets }) => sets),
   }
 }
 
-const reviewExercise = (exercise: IExerciseProps, location: TWorkoutLocation, edit: IMovementEdit) => {
+const reviewSets = (exercise: IExerciseProps, location: TWorkoutLocation, edit: IMovementEdit) => {
   const before = configuration(edit.definitions, exercise.title)
-  const sets = (exercise.sets ?? []).map((set, index): IAffectedSet => ({
+  return (exercise.sets ?? []).map((set, index): IAffectedSet => ({
     ...location,
     exerciseID: exercise.id,
     title: exercise.title,
@@ -130,11 +133,6 @@ const reviewExercise = (exercise: IExerciseProps, location: TWorkoutLocation, ed
     rate: before?.bodyWeightRate,
     ...reviewMeasurements(set, before, edit.after, location.collection === 'sessions' && !set.planned),
   }))
-
-  const changed = exercise.title !== edit.destination || sets.some(losesMeasurements)
-  const next = changed ? { ...exercise, title: edit.destination, ...(exercise.sets && { sets: sets.map(applySetChanges) }) } : exercise
-
-  return { exercise: next, sets }
 }
 
 const reviewMeasurements = (set: ISetProps, before: IExerciseDataProps | undefined, after: IExerciseDataProps | undefined, recorded: boolean) => {
@@ -158,17 +156,33 @@ const reviewMeasurements = (set: ISetProps, before: IExerciseDataProps | undefin
 
 const losesMeasurements = ({ effects }: IAffectedSet) => effects.some(losing)
 
-const applySetChanges = (review: IAffectedSet) => {
-  if (!losesMeasurements(review)) return review.original
+interface IWorkoutChange {
+  index: number
+  exercises: ReturnType<typeof reviewWorkout>['changes']
+}
 
-  const { original, effects, weight } = review
-  const next = { ...original }
-  if (effects.includes('removeReps')) delete next.reps
-  if (effects.includes('removeSide')) delete next.side
+const applyCollectionChanges = (workouts: ISessionProps[], changes: IWorkoutChange[], destination: string) => {
+  if (!changes.length) return workouts
+
+  return produce(workouts, (draft) => {
+    changes.forEach(({ index, exercises }) => applyWorkoutChanges(draft[index], exercises, destination))
+  })
+}
+
+const applyWorkoutChanges = (workout: ISessionProps, changes: IWorkoutChange['exercises'], destination: string) => {
+  changes.forEach(({ index, sets }) => {
+    const exercise = workout.exercises![index]
+    exercise.title = destination
+    sets.filter(losesMeasurements).forEach((review) => applySetChanges(exercise, review))
+  })
+}
+
+const applySetChanges = (exercise: IExerciseProps, { number, effects, weight }: IAffectedSet) => {
+  const set = exercise.sets![number - 1]
+  if (effects.includes('removeReps')) delete set.reps
+  if (effects.includes('removeSide')) delete set.side
   if (weight !== undefined) {
-    next.weight = weight
-    delete next.bodyLoad
+    set.weight = weight
+    delete set.bodyLoad
   }
-
-  return next
 }

@@ -1436,3 +1436,56 @@ test('imports definitions and programs atomically, takes once, repeats and resto
   expect(useSessionsStore.getState().sessions).toBe(logged)
   expect(() => take(0)).not.toThrow()
 })
+
+test('Program actions share untouched steps, reject stale edits and skip unchanged writes', () => {
+  const steps = ['A', 'B'].map((id) => ({
+    id,
+    title: id,
+    taken: false,
+    exercises: [{ id: id + 'e', title: 'Lift', sets: [{ id: id + 's' }] }],
+  }))
+  const file = seedFile('programs', raw('programs', [{ id: 'p', title: 'Plan', steps, requirements: {}, next: 0 }]))
+  useProgramsStore.load()
+  const actions = useProgramsStore.getState()
+  const current = () => useProgramsStore.getState().programs[0]
+  const initial = current()
+
+  expect(actions.clearTaken(initial)).toBe('success')
+  expect(actions.setNextStep(initial, 0)).toBe('success')
+  expect(actions.toggleStepTaken(initial, 'missing')).toBe('failure')
+  expect(actions.setNextStep(initial, 5)).toBe('failure')
+  expect(useProgramsStore.getState()).toBe(actions)
+  expect(moves).toHaveLength(0)
+
+  expect(actions.toggleStepTaken(initial, 'A')).toBe('success')
+  const marked = current()
+  expect(marked.steps[0].taken).toBe(true)
+  expect(initial.steps[0].taken).toBe(false)
+  expect(marked.steps[0].exercises).toBe(initial.steps[0].exercises)
+  expect(marked.steps[1]).toBe(initial.steps[1])
+
+  const saved = readFile(file)
+  expect(actions.toggleStepTaken(initial, 'A')).toBe('failure')
+  expect(actions.deleteProgram(initial)).toBe('failure')
+  expect(actions.clearTaken(initial)).toBe('failure')
+  expect(actions.setNextStep(initial, 1)).toBe('failure')
+  expect(actions.editDetails(initial, { title: 'Old' })).toBe('failure')
+  expect(actions.saveStep(initial, initial)).toBe('failure')
+  expect(readFile(file)).toBe(saved)
+
+  failAfterWriting = true
+  expect(actions.clearTaken(marked)).toBe('failure')
+  expect(current()).toBe(marked)
+  expect(readFile(file)).toBe(saved)
+  failAfterWriting = false
+
+  expect(actions.clearTaken(marked)).toBe('success')
+  expect(current().steps[1]).toBe(initial.steps[1])
+  expect(actions.editDetails(current(), { title: 'New' })).toBe('success')
+  expect(current().steps[1]).toBe(initial.steps[1])
+  expect(actions.setNextStep(current(), 1)).toBe('success')
+  useProgramsStore.load()
+  expect(current()).toMatchObject({ title: 'New', next: 1, steps })
+  expect(actions.deleteProgram(current())).toBe('success')
+  expect(useProgramsStore.getState().programs).toHaveLength(0)
+})
