@@ -45,7 +45,9 @@ export const MuscleTrendChart = ({ muscle, sessions, exerciseData, range, metric
   const format = (value: number | null) => {
     if (value === null) return t('progress.unavailable')
     const number = trendNumber(value, language)
-    return metric === 'sets' ? number : t(metric === 'volume' ? 'units.repVolume' : 'units.seconds', { value: number })
+    return metric === 'sets'
+      ? number
+      : t(metric === 'exposure' ? 'units.loadExposure' : metric === 'volume' ? 'units.repVolume' : 'units.seconds', { value: number })
   }
   const result = (work: IMuscleBucket['total']) => {
     const values = readings(work, metric)

@@ -3,10 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { FlatList, Keyboard, Pressable, Text, View } from 'react-native'
 
 import { MetricResult } from './metric-result'
-import { MuscleMap } from './muscle-map/muscle-map'
 import { MuscleMetricSelector } from './muscle-metric-selector'
-import { StatusLabel } from './status-label'
-import { compare, legend } from './target-comparison'
+import { MuscleMap } from '../muscle-map/muscle-map'
 import { useProgress } from '../progress-provider'
 import { muscleRows } from '../report/metric'
 import type { TSort } from '../report/rank-results'
@@ -18,7 +16,6 @@ import { LoadWarning } from '@/app/components/load-warning'
 import { SearchField } from '@/shared/components/search-field'
 import { MusclesReadable, type TMuscle } from '@/shared/constants'
 import { loadIssues } from '@/shared/load-issues'
-import { useUsersStore } from '@/store/users-store'
 
 interface IMuscleOverviewProps {
   header: ReactNode
@@ -27,14 +24,11 @@ interface IMuscleOverviewProps {
 export const MuscleOverview = ({ header }: IMuscleOverviewProps) => {
   const { t, i18n } = useTranslation()
   const navigation = useProgressNavigation()
-  const { weekly, summaries, metric, report, periodSessions, exerciseData } = useProgress()
+  const { summaries, metric, report, periodSessions, exerciseData } = useProgress()
   const [query, setQuery] = useState('')
   const [selection, setSelection] = useState<TMuscle>()
   const { viewport, list, overlap, updateInset, revealField, offset } = useReportKeyboard<ReturnType<typeof muscleRows>[number]>(!!header)
   const name = (id: TMuscle) => t(MusclesReadable.get(id) ?? '')
-  const targets = useUsersStore((state) => state.targets)
-  const results =
-    weekly && targets ? new Map(Array.from(summaries, ([id, summary]) => [id, compare(summary.total, metric, targets[id]?.[metric])])) : undefined
   const [sort, setSort] = useState<TSort>('most')
   const rows = muscleRows(summaries, name, query, i18n.language, sort)
   const open = (muscle: TMuscle) => {
@@ -61,15 +55,13 @@ export const MuscleOverview = ({ header }: IMuscleOverviewProps) => {
           <View className="gap-2 mb-2">
             {header}
             <MuscleMetricSelector />
-            {metric === 'volume' && <LoadWarning progress issues={loadIssues(periodSessions, exerciseData, { metric: 'volume' })} />}
-            {weekly && <MuscleMap results={results ?? new Map()} selection={selection} open={open} />}
-            {results && (
-              <View className="flex-row flex-wrap justify-center gap-x-3 gap-y-1">
-                {legend.map((status) => (
-                  <StatusLabel key={status} status={status} />
-                ))}
-              </View>
-            )}
+            {(metric === 'volume' || metric === 'exposure') && <LoadWarning progress issues={loadIssues(periodSessions, exerciseData, { metric })} />}
+            <MuscleMap
+              results={new Map(rows.map(({ id, summary }) => [id, summary.total[metric]]))}
+              metric={metric}
+              selection={selection}
+              open={open}
+            />
             {!report.count && <Text className="text-content-primary">{t('progress.empty')}</Text>}
             <SearchField
               placeholder={t('progress.search')}
@@ -91,7 +83,7 @@ export const MuscleOverview = ({ header }: IMuscleOverviewProps) => {
             onPress={() => open(item.id)}
           >
             <Text className="shrink text-base font-semibold text-content-primary">{item.name}</Text>
-            <MetricResult work={item.summary.total} metric={metric} range={results && targets?.[item.id]?.[metric]} result={results?.get(item.id)} />
+            <MetricResult work={item.summary.total} metric={metric} />
           </Pressable>
         )}
       />

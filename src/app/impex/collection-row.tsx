@@ -33,7 +33,7 @@ export const CollectionRow = ({ collection, current, incoming, checked, importin
     }
     return String(entry.count)
   }
-  const note = collection === 'settings' ? t('backup.shared') : collection === 'preferences' ? t('backup.targets') : ''
+  const note = collection === 'settings' ? t('backup.shared') : ''
   const values = importing
     ? [
         [t('backup.current'), summary(current)],

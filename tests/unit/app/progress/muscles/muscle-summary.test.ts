@@ -15,7 +15,7 @@ test('fills all muscles without expanding the sparse report', () => {
   const report = getReport([], {})
   const summaries = summarizeMuscles(report, span(30))
   expect(summaries.size).toBe(19)
-  const zero: IMuscleSummary['total'] = { sets: 0, volume: [0, 0], tension: [0, 0] }
+  const zero: IMuscleSummary['total'] = { sets: 0, exposure: [0, 0], volume: [0, 0], tension: [0, 0] }
   summaries.forEach((summary) => expect(summary).toEqual({ total: zero, weekly: zero }))
   expect(report.muscles).toEqual([])
 })
@@ -25,12 +25,19 @@ test('averages across rest days and shifted local dates including US spring DST'
   const report = getReport([{ id: 'one', exercises: [{ id: 'a', title: 'Hang', sets }] }], { Hang: hang })
   const before = structuredClone(report)
   for (const range of [undefined, span(1), span(7)]) {
-    expect(summarizeMuscles(report, range).get('Forearms')).toEqual({ total: { sets: 39, volume: [null, null], tension: [null, 1755] } })
+    expect(summarizeMuscles(report, range).get('Forearms')).toEqual({
+      total: { sets: 39, volume: [null, null], exposure: [null, null], tension: [null, 1755] },
+    })
   }
   for (const days of [8, 30, 90]) {
     const range = shiftRange(span(days), -1)
     const summary = summarizeMuscles(report, range).get('Forearms')
-    expect(summary?.weekly).toEqual({ sets: days === 30 ? 9.1 : (39 * 7) / days, volume: [null, null], tension: [null, (1755 * 7) / days] })
+    expect(summary?.weekly).toEqual({
+      sets: days === 30 ? 9.1 : (39 * 7) / days,
+      volume: [null, null],
+      exposure: [null, null],
+      tension: [null, (1755 * 7) / days],
+    })
   }
   expect(report).toEqual(before)
 })
@@ -41,7 +48,12 @@ test('credits bilateral holds once and leaves timed volume unavailable', () => {
     { id: 'b', ...hold },
   ]
   const report = getReport([{ id: 'one', exercises: [{ id: 'a', title: 'Hang', sets }] }], { Hang: hang })
-  expect(summarizeMuscles(report, span(7)).get('Forearms')?.total).toEqual({ sets: 2, volume: [null, null], tension: [90, 90] })
+  expect(summarizeMuscles(report, span(7)).get('Forearms')?.total).toEqual({
+    sets: 2,
+    volume: [null, null],
+    exposure: [null, null],
+    tension: [90, 90],
+  })
 })
 
 test('keeps measured zeros, incomplete timers and mixed tracking distinct', () => {
@@ -70,11 +82,11 @@ test('keeps measured zeros, incomplete timers and mixed tracking distinct', () =
   )
   const summaries = summarizeMuscles(report, span(8))
   expect(summaries.get('Pecs')).toEqual({
-    total: { sets: 4, volume: [15, 0], tension: [56.25, 45] },
-    weekly: { sets: 3.5, volume: [13.125, 0], tension: [49.21875, 39.375] },
+    total: { sets: 4, exposure: [112.5, null], volume: [15, 0], tension: [56.25, 45] },
+    weekly: { sets: 3.5, exposure: [98.4375, null], volume: [13.125, 0], tension: [49.21875, 39.375] },
   })
   for (const muscle of ['Calves', 'Forearms'] as const) {
-    expect(summaries.get(muscle)?.total).toEqual({ sets: 3, volume: [0, 0], tension: [0, null] })
+    expect(summaries.get(muscle)?.total).toEqual({ sets: 3, exposure: [0, null], volume: [0, 0], tension: [0, null] })
   }
-  expect(summaries.get('Tris')?.total).toEqual({ sets: 1, volume: [null, null], tension: [null, null] })
+  expect(summaries.get('Tris')?.total).toEqual({ sets: 1, volume: [null, null], exposure: [null, null], tension: [null, null] })
 })

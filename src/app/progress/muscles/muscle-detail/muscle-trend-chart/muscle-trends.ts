@@ -72,21 +72,22 @@ const sessionWork = (session: ISessionProps, start: Date, data: TMovements, musc
   const row = getReport([session], data).muscles.find((item) => item.muscle === muscle)
   if (!row) return []
 
-  const { sets, volume, tension } = row
-  return [{ id: session.id, title: session.title, start, sets, volume, tension }]
+  const { sets, volume, tension, exposure } = row
+  return [{ id: session.id, title: session.title, start, sets, volume, tension, exposure }]
 }
 
 const totalWork = (contributors: ISessionWork[]): TWork => {
-  if (!contributors.length) return { sets: 0, volume: [0, 0], tension: [0, 0] }
+  if (!contributors.length) return { sets: 0, volume: [0, 0], tension: [0, 0], exposure: [0, 0] }
 
   return {
     sets: contributors.reduce((count, work) => count + work.sets, 0),
     volume: [sumSide(contributors, 'volume', 0), sumSide(contributors, 'volume', 1)],
+    exposure: [sumSide(contributors, 'exposure', 0), sumSide(contributors, 'exposure', 1)],
     tension: [sumSide(contributors, 'tension', 0), sumSide(contributors, 'tension', 1)],
   }
 }
 
-const sumSide = (contributors: ISessionWork[], metric: 'volume' | 'tension', side: 0 | 1) => {
+const sumSide = (contributors: ISessionWork[], metric: 'volume' | 'tension' | 'exposure', side: 0 | 1) => {
   const values = contributors.map((row) => row[metric][side]).filter((value) => value !== null)
   return values.length ? values.reduce((total, value) => total + value, 0) : null
 }

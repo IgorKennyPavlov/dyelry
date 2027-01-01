@@ -10,7 +10,6 @@ import { setFormSchema } from '@/shared/schemas'
 import type { ISetProps } from '@/shared/types'
 import { EXERCISE_DATA, SESSIONS, TEMPLATES, USERS, WORKOUT_STORES, getWorkoutStoreKey } from '@/store/keys'
 import type { TWorkoutStore } from '@/store/keys'
-import type { TTargets } from '@/store/weekly-targets'
 import { decodeWorkout, WORKOUT_VERSION } from '@/store/workout-json'
 
 type TCollection = TWorkoutStore | typeof USERS
@@ -878,34 +877,11 @@ describe('isolated profiles', () => {
       expect(readFile(path(USERS))).toBe(text)
     }
   })
-  test('persists targets separately and guards stale edits across sign out and name reuse', () => {
-    const original = state().targets!
-    const before = readFile(path(USERS))
-    expect(state().saveTargets(owner, original, { Pecs: { sets: [1, 3] } })).toBe(true)
-    expect(state().saveTargets(owner, original, {})).toBe(false)
-    expect(readFile(path(USERS))).toBe(before)
-    state().selectUser(other)
-    expect(state().targets).toEqual({})
-    expect(state().saveTargets(owner, state().targets!, {})).toBe(false)
-    state().signOut()
-    state().load()
-    expect(state().activeId).toBeNull()
-    state().selectUser(owner)
-    expect(state().targets).toEqual({ Pecs: { sets: [1, 3] } })
-    state().deleteUser(owner)
-    state().addUser('Alex B')
-    const replacement = state().profiles.find((p) => p.name === 'Alex B')!
-    expect(replacement.id).not.toBe(owner)
-    state().selectUser(replacement.id)
-    expect(state().targets).toEqual({})
-  })
-  test('preserves damaged preferences while another profile works', () => {
+  test('leaves unknown files untouched on profile load and switch', () => {
     const file = '/documents/dyelry/profiles/' + owner + '/preferences.json'
     files.set(file, 'bad')
     state().load()
-    expect(state().targets).toBeNull()
     state().selectUser(other)
-    expect(state().targets).toEqual({})
     expect(readFile(file)).toBe('bad')
   })
   test('rolls interrupted deletion back before loading the index', () => {
@@ -1094,10 +1070,6 @@ describe('shared settings', () => {
 })
 
 describe('portable backups', () => {
-  const preferences: { version: number; weeklyTargets: TTargets } = {
-    version: 1,
-    weeklyTargets: { Pecs: { sets: [4, 9], volume: [0, 450], tension: [3, 4] }, Hams: { sets: [1, 7] } },
-  }
   const settings = { version: 1, appearance: 'dark', language: 'ru-RU', prefillNewSets: false }
   const backup = {
     format: 'DYELry',
@@ -1108,12 +1080,11 @@ describe('portable backups', () => {
       templates: envelope(TEMPLATES, [], 3),
       exerciseData: envelope(EXERCISE_DATA, {}, 3),
       programs: envelope('programs', [], 3),
-      preferences,
       settings,
     },
   }
   const decode = (data: unknown) => decodeBackup(JSON.stringify(data))
-  test('rejects standalone files, including current workouts, settings and preferences', async () => {
+  test('rejects standalone files, including current workouts, settings', async () => {
     const confirm = mock(confirmImport)
     for (const entry of Object.values(backup.collections)) {
       expect(() => decode(entry)).toThrow()
@@ -1124,31 +1095,30 @@ describe('portable backups', () => {
     expect(moves).toHaveLength(0)
   })
 
-  test('disables outdated workouts independently from current collections and preferences', () => {
+  test('disables outdated workouts independently from current collections', () => {
     const { entries } = decode({ ...backup, collections: { ...backup.collections, sessions: envelope(SESSIONS, [], 2) } })
     expect(entries.sessions?.status).toBe('invalid')
-    expect(defaultSelection(entries)).toEqual(['templates', 'exerciseData', 'programs', 'preferences', 'settings'])
+    expect(defaultSelection(entries)).toEqual(['templates', 'exerciseData', 'programs', 'settings'])
   })
 
   test('exports one portable document for all or any subset, without device identity', async () => {
     const { entries } = decode(backup)
     restore(owner, entries, collections)
     const saved = currentEntries(owner)
-    for (const keys of [collections, ...collections.map((k) => [k]), ['preferences', 'settings'] as const]) {
+    for (const keys of [collections, ...collections.map((k) => [k]), ['templates', 'settings'] as const]) {
       const text = encodeBackup(saved, keys, new Date())
       expect(text).not.toContain(owner)
       expect(text).not.toContain('Alex B')
       expect(Object.keys(JSON.parse(text).collections)).toEqual([...keys])
       expect(defaultSelection(decodeBackup(text).entries)).toEqual([...keys])
     }
-    await shareBackup(owner, saved, ['preferences'])
+    await shareBackup(owner, saved, ['templates'])
     expect(shared[0].uri).toMatch(/DYELry-Alex B-.*\.json$/)
     const source = sharedText(0)
     useUsersStore.getState().selectUser(other)
-    restore(other, decodeBackup(source).entries, ['preferences'])
-    expect(useUsersStore.getState().targets).toEqual(preferences.weeklyTargets)
+    restore(other, decodeBackup(source).entries, ['templates'])
     useUsersStore.getState().load()
-    expect(useUsersStore.getState().targets).toEqual(preferences.weeklyTargets)
+    expect(files.has(path(TEMPLATES, other))).toBe(true)
     expect(files.has(path(SESSIONS, other))).toBe(false)
   })
   test('rejects malformed and unsupported files, keeps valid siblings and distinguishes missing from empty', () => {
@@ -1160,34 +1130,30 @@ describe('portable backups', () => {
       collections: {
         sessions: { version: 3, state: { sessions: [null] } },
         exerciseData: backup.collections.exerciseData,
-        preferences,
       },
     })
     expect(entries.sessions?.status).toBe('invalid')
     expect(entries.templates).toBeUndefined()
-    expect(defaultSelection(entries, local)).toEqual(['exerciseData', 'preferences'])
-    const empty = decode({ ...backup, collections: { preferences: { version: 1, weeklyTargets: {} } } }).entries
+    expect(defaultSelection(entries, local)).toEqual(['exerciseData'])
+    const empty = decode({ ...backup, collections: { sessions: envelope(SESSIONS, [], 3) } }).entries
     expect(defaultSelection(empty, local)).toEqual([])
-    expect(erasesData(empty.preferences, local.preferences)).toBe(true)
-    expect(defaultSelection(empty, empty)).toEqual(['preferences'])
+    expect(erasesData(empty.sessions, local.sessions)).toBe(true)
+    expect(defaultSelection(empty, empty)).toEqual(['sessions'])
     expect(() => restore(owner, entries, [])).toThrow()
-    expect(() => restore(owner, entries, ['sessions', 'preferences'])).toThrow()
+    expect(() => restore(owner, entries, ['sessions', 'exerciseData'])).toThrow()
     const broken = seedFile(SESSIONS, 'damaged')
     restore(owner, entries, defaultSelection(entries, local))
     expect(readFile(broken)).toBe('damaged')
-    expect(useUsersStore.getState().targets).toEqual(preferences.weeklyTargets)
   })
-  test('validates preference ranges and settings independently', () => {
-    for (const weeklyTargets of [
-      undefined,
-      { Invalid: {} },
-      { Pecs: { sets: [5, 2] } },
-      { Pecs: { volume: [1.2, 7] } },
-      { Pecs: { tension: [2, -1] } },
-    ]) {
-      const { entries } = decode({ ...backup, collections: { preferences: { version: 1, weeklyTargets }, settings } })
-      expect(defaultSelection(entries)).toEqual(['settings'])
+  test('rejects the retired collection alone or with valid entries before writing', () => {
+    const preferences = { version: 1, weeklyTargets: {} }
+    for (const input of [{ preferences }, { ...backup.collections, preferences }]) {
+      expect(() => decode({ ...backup, collections: input })).toThrow()
     }
+    expect(moves).toHaveLength(0)
+  })
+
+  test('validates settings independently', () => {
     for (const invalid of [{ appearance: 'green' }, { language: 'fr' }, { prefillNewSets: 1 }]) {
       const { entries } = decode({ ...backup, collections: { settings: { ...settings, ...invalid } } })
       expect(defaultSelection(entries)).toEqual([])
@@ -1198,7 +1164,7 @@ describe('portable backups', () => {
     restore(owner, entries, collections)
     seedFile(SESSIONS, 'other', other)
 
-    for (const key of [SESSIONS, EXERCISE_DATA, TEMPLATES, 'programs', 'preferences'] as const) {
+    for (const key of [SESSIONS, EXERCISE_DATA, TEMPLATES, 'programs'] as const) {
       const before = currentEntries(owner)
       clearCollection(owner, key)
       const after = currentEntries(owner)
@@ -1206,28 +1172,27 @@ describe('portable backups', () => {
       for (const k of collections) if (k !== key) expect(after[k]).toEqual(before[k])
     }
     expect(readFile(path(SESSIONS, other))).toBe('other')
-    expect(() => clearCollection(other, 'preferences')).toThrow()
+    expect(() => clearCollection(other, 'sessions')).toThrow()
   })
 
-  for (const step of ['sessions', 'templates', 'exercise-data', 'programs', 'preferences', 'settings']) {
+  for (const step of ['sessions', 'templates', 'exercise-data', 'programs', 'settings']) {
     test('rolls back and retries a failed ' + step + ' install, including previously absent files', () => {
       const { entries } = decode(backup)
       const source = seedFile(SESSIONS, raw(SESSIONS, [], 3))
       const initial = readFile(source)
-      const before = useUsersStore.getState().targets
+      const before = useSessionsStore.getState().sessions
       interceptMove = (from, to) => {
         if (from.endsWith('.previous') || (from.endsWith('.pending') && to.endsWith('/' + step + '.json'))) throw Error('interrupt')
       }
       using warn = spyOn(console, 'warn').mockImplementation(() => {})
       expect(() => restore(owner, entries, collections)).toThrow()
-      expect(useUsersStore.getState().targets).toBe(before)
+      expect(useSessionsStore.getState().sessions).toBe(before)
       expect(warn).toHaveBeenCalled()
       interceptMove = undefined
       useUsersStore.getState().load()
       expect(readFile(source)).toBe(initial)
       expect([...files.keys()].filter((path) => path.endsWith('.json')).sort()).toEqual([source, path(USERS)].sort())
       restore(owner, entries, collections)
-      expect(useUsersStore.getState().targets).toEqual(preferences.weeklyTargets)
       expect(currentEntries(owner).settings).toMatchObject({ settings })
       expect(useSessionsStore.getState().sessions[0].title).toBe('Push')
     })
@@ -1237,7 +1202,7 @@ describe('portable backups', () => {
 describe('original file recovery', () => {
   const source = (key: string, ext = 'json') => '/documents/dyelry/profiles/' + owner + '/' + key + '.' + ext
   const invalid = raw(SESSIONS, workout([{ id: 'bad', side: '' }]), 3)
-  const capture = async (key: 'sessions' | 'templates' | 'preferences' | 'exerciseData' = SESSIONS) => {
+  const capture = async (key: 'sessions' | 'templates' | 'exerciseData' = SESSIONS) => {
     const { captureFailure } = await import('@/store/recovery')
     const issue = captureFailure(owner, key)
     assert(issue?.status === 'available')
@@ -1250,7 +1215,6 @@ describe('original file recovery', () => {
       [SESSIONS, 'sessions', raw(SESSIONS, workout(currentSets), 2)],
       [TEMPLATES, 'templates', '{\n  '],
       [EXERCISE_DATA, 'exercise-data', '{"version":44}'],
-      ['preferences', 'preferences', '{"version":1,"weeklyTargets":{"Pecs":{"sets":[6,2]}}}'],
     ] as const
     for (const [key, name, text] of failures) {
       files.set(source(name), text)

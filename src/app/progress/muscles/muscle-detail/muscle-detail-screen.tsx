@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, View } from 'react-native'
 
-import { LoadExposure } from './load-exposure'
 import { MuscleDetail } from './muscle-detail'
 import { MuscleMetricSelector } from '../muscle-metric-selector'
 import { MuscleTrendChart } from './muscle-trend-chart/muscle-trend-chart'
@@ -34,15 +33,12 @@ export const MuscleDetailScreen = ({ route }: StaticScreenProps<TMuscleDetailPar
         </>
       )}
       <MuscleDetail
-        muscle={muscle}
-        name={name}
         summary={summary}
         weekly={weekly}
         volumeWarning={<LoadWarning progress issues={loadIssues(periodSessions, exerciseData, { muscle, metric: 'volume' })} />}
       >
         {recorded && (
           <View>
-            <LoadExposure item={recorded} />
             <LoadWarning progress issues={loadIssues(periodSessions, exerciseData, { muscle, metric: 'exposure' })} />
           </View>
         )}

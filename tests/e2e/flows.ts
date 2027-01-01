@@ -216,7 +216,6 @@ const profiles = (device: Device) => {
   assert.notEqual(first.id, second.id)
   for (const [i, user] of [first, second].entries()) {
     device.seed(base + user.id + '/sessions.json', { version: 3, state: { sessions: [{ id: 'test', title: 'Trial' + i }] } })
-    device.seed(base + user.id + '/preferences.json', { version: 1, weeklyTargets: { Pecs: { sets: [i, 5] } } })
   }
   device.tap(first.name)
   device.wait('Edit Trial0,')
@@ -233,7 +232,6 @@ const profiles = (device: Device) => {
   device.tap('Settings')
   device.wait('Prefill from previous set', { checked: false, scrollDown: true })
   assert.equal(index().activeId, second.id)
-  assert.deepEqual(JSON.parse(device.contents(base + second.id + '/preferences.json')).weeklyTargets.Pecs.sets, [1, 5])
   assert.equal(device.contents('files/dyelry/users/users.json'), JSON.stringify({ version: 0, state: { users: { Legacy: true } } }))
   assert.equal(device.contents('cache/sessions-Legacy/sessions-Legacy.json'), JSON.stringify({ version: 2, state: { sessions: [] } }))
 }
@@ -249,7 +247,7 @@ const backup = (device: Device) => {
   const copy = device.sharedCopy('DYELry-QA-')
   const data = JSON.parse(copy.toString())
 
-  assert.deepEqual(Object.keys(data.collections), ['templates', 'exerciseData', 'programs', 'preferences', 'settings'])
+  assert.deepEqual(Object.keys(data.collections), ['templates', 'exerciseData', 'programs', 'settings'])
   device.back()
   device.wait('Export selected')
   device.back()
@@ -289,7 +287,7 @@ const recovery = (device: Device) => {
   const { path, payload } = device.damageProfile()
   const title = 'Could not load data for QA'
   device.restart(title)
-  device.wait('Save original file, Profile preferences', { scrollDown: true })
+  device.wait('Save original file, Templates', { scrollDown: true })
   device.tap('Retry', { scrollDown: true })
   device.wait(title)
   device.tap('Save original file, Sessions', { scrollDown: true })
@@ -301,10 +299,10 @@ const recovery = (device: Device) => {
   device.tap('QA')
   device.tap('Export', { exact: true })
   device.wait(title)
-  device.tap('Save original file, Profile preferences', { scrollDown: true })
+  device.tap('Save original file, Templates', { scrollDown: true })
   Bun.sleepSync(1100)
-  const preferences = JSON.parse(device.sharedCopy('DYELry-preferences-original').toString())
-  assert.deepEqual(preferences.weeklyTargets.Pecs.sets, [9, 2])
+  const templates = JSON.parse(device.sharedCopy('DYELry-templates-original').toString())
+  assert.deepEqual(templates.state.templates, [null])
   device.back()
   device.tap('Cancel', { scrollDown: true })
   device.wait('Export selected')
@@ -322,8 +320,8 @@ const recovery = (device: Device) => {
   const session = sessions.state.sessions[0]
   session.title = 'Repaired'
   session.exercises[0].sets[0].side = 'Left'
-  preferences.weeklyTargets.Pecs.sets = [2, 9]
-  const backup = { format: 'DYELry', version: 1, exportedAt: new Date().toISOString(), collections: { sessions, preferences } }
+  templates.state.templates = [{ id: 'repair', title: 'Repair' }]
+  const backup = { format: 'DYELry', version: 1, exportedAt: new Date().toISOString(), collections: { sessions, templates } }
   const repaired = device.pickJSON(Buffer.from(JSON.stringify(backup)))
   device.wait('Sessions', { checked: true })
   device.tap('Import selected')
@@ -332,7 +330,7 @@ const recovery = (device: Device) => {
   device.removeFixture(repaired)
   device.restart('Edit Repaired,')
   assert.deepEqual(device.read('sessions'), sessions.state.sessions)
-  assert.deepEqual(JSON.parse(device.contents(path.replace('sessions.json', 'preferences.json'))), preferences)
+  assert.deepEqual(JSON.parse(device.contents(path.replace('sessions.json', 'templates.json'))), templates)
 }
 
 interface IFlow {
