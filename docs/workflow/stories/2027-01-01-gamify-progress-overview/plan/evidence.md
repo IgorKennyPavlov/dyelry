@@ -56,3 +56,22 @@ The disposable Fold7 API 36 emulator ran optimized Hermes bytecode with syntheti
 | Scan 11 new days with previous results available | 0.40 and 0.39 ms | 0 and 0 |
 
 The trial ran directly in a frame callback. It cannot establish frame rates in a React Native screen or on a physical phone. The [React Native performance guide](https://reactnative.dev/docs/performance) discusses the available frame budget. [Expo background tasks](https://docs.expo.dev/versions/latest/sdk/background-task/) can be deferred by the OS. Checking completed months at app open avoids depending on exact scheduling.
+
+## Muscle weighting trial
+
+Muscle percentages in [Progress](../../../../../src/app/progress/report/workload.ts) are independent. Adding them directly would reward assigning more muscles. In a synthetic example with two muscles at 80% and 40%, factors of 1 and 0.5 give a volume multiplier of (80 + 20) / 120, about 0.83. Changing the percentages to 40% and 20% produces the same answer. Two muscles at 1 preserve the original volume XP regardless of their percentages.
+
+A weighted average keeps the factor between the smallest and largest assigned coefficients. It still responds to changing the mix. With a fallback of 1, removing the only assignment at 0.5 doubles volume XP. As a comparison, try half credit only for volume beyond 5,000 kg per Movement on a training date. That leaves muscle tags out of the calculation but also affects high-volume days on other lifts. Both are game design experiments.
+
+## Medal corrections
+
+An isolated Bun prototype hashed the ordered inputs for each month, reused the unchanged prefix and replayed later months. A synthetic January curl set of eight followed by nine in February earned one candidate worth 1,000 trial XP. Changing January to nine removed both. Restoring January to eight reinstated one award. A full refresh kept the total at 1,000. Changing a comment caused no replay. Removing the baseline withdrew the award. The incremental and full scans agreed after each change.
+
+A separate Mac test in Bun used synthetic ten-set days with a month boundary every eleven days. It alternated a fresh medal calculation over prepared days with encoding the ordered inputs and computing SHA-256 per month over prepared groups. After twenty warm-ups, sixty timed runs per case gave these medians.
+
+| Synthetic sets | Replay medals | Encode and hash all months |
+| --- | --- | --- |
+| 3,000 | 0.157 ms | 0.320 ms |
+| 30,000 | 1.795 ms | 3.706 ms |
+
+These timings exclude storage and rendering. They compare one simple scoring rule with one encoding on a Mac. Recomputing every fingerprint visits every set. Prefer marking the earliest edited month on writes and doing a full check when the baseline is uncertain. Revisit hashes if medal evaluation becomes more expensive. Repeat on Android before drawing conclusions about phone performance.
