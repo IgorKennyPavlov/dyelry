@@ -2,10 +2,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, Pressable, View, FlatList } from 'react-native'
 
-import { ProgramSummary } from './program-summary'
+import { ProgramListItem } from './program-list-item'
 
 import { useImport } from '@/app/impex/use-import'
-import { useRootNavigation } from '@/app/use-root-navigation'
 import { ActionButton } from '@/shared/components/action-button'
 import { ActionIcon } from '@/shared/components/action-icon'
 import { SearchField } from '@/shared/components/search-field'
@@ -21,7 +20,6 @@ export const ProgramList = ({ picker }: IProps) => {
   const [recent, setRecent] = useState(true)
   const [query, search] = useState('')
   const { t } = useTranslation()
-  const root = useRootNavigation()
   const open = useImport()
 
   const data = programs
@@ -57,41 +55,7 @@ export const ProgramList = ({ picker }: IProps) => {
         keyExtractor={(p) => p.id}
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={<Text className="text-base text-content-primary">{t(programs.length ? 'program.none' : 'program.empty')}</Text>}
-        renderItem={({ item: p }) => {
-          const params = { programID: p.id }
-
-          const list = () => root.navigate('ProgramSteps', params)
-
-          return (
-            <View className="flex-row items-center border border-outline-field rounded-2xl">
-              <Pressable
-                className="p-3 flex-1 gap-3"
-                accessibilityRole="button"
-                onPress={() => {
-                  if (!picker || p.next === null) return list()
-
-                  root.navigate('ProgramPreview', { ...params, stepID: p.steps[p.next].id })
-                }}
-              >
-                <ProgramSummary program={p} compact />
-                <Text className="text-base font-bold text-content-primary">
-                  {p.next === null ? t('program.end') : '→ ' + t('program.next') + ' · ' + (p.next + 1) + '. ' + p.steps[p.next].title}
-                </Text>
-              </Pressable>
-
-              {picker && (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={t('program.all') + ', ' + p.title}
-                  onPress={list}
-                  className="min-h-[52px] w-14 justify-center items-center"
-                >
-                  <ActionIcon name="list" size={26} />
-                </Pressable>
-              )}
-            </View>
-          )
-        }}
+        renderItem={({ item }) => <ProgramListItem program={item} picker={picker} />}
       />
       <ActionButton title={t('backup.import')} icon="import" onPress={open} />
     </View>

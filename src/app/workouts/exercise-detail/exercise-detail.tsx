@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { Text, FlatList } from 'react-native'
 
 import { AddOptions } from '../add-options'
-import { RecentResults } from '../recent-results'
 import { useWorkoutNavigation, useSessionNavigation } from '../use-workout-navigation'
 import { useWorkoutBrowse } from '../workout-browse-provider'
+import { ExerciseListHeader } from './exercise-list-header'
 import { setHistory, nextSet, type IHistoryRow } from './set-history'
 import { SetListItem } from './set-list-item'
 import { WorkoutDetail } from '../workout-detail/workout-detail'
@@ -71,6 +71,7 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
   const next = isTemplate ? undefined : nextSet(rows)
   const search = query.trim().toLowerCase().replace(/^#/, '')
   const matches = rows.filter((row) => String(row.number).includes(search) || t(`workout.${row.status}`).toLowerCase().includes(search))
+
   const open = (row: IHistoryRow) => {
     if (selectedID === row.set.id) return
     const params = { sessionID, exerciseID, setID: row.set.id }
@@ -83,6 +84,7 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
     if (selectedID) navigation.replace(screen, params)
     else navigation.push(screen, params)
   }
+
   const action =
     next?.status === 'running'
       ? t('workout.resume')
@@ -94,6 +96,7 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
 
   const [show, menu] = useState(false)
   const workoutNav = useWorkoutNavigation()
+
   const content = (
     <>
       {(rows.length > 10 || !!query) && <WorkoutSearch query={query} onChange={setQuery} label={t('workout.filter')} />}
@@ -102,10 +105,7 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
         keyboardShouldPersistTaps="handled"
         data={matches}
         ListHeaderComponent={
-          <>
-            {!!targetExercise?.guidance && <Text className="px-4 py-3 text-base text-content-primary">{targetExercise.guidance}</Text>}
-            {!isTemplate && !selectedID && targetExercise && next?.status !== 'running' && <RecentResults title={targetExercise.title} />}
-          </>
+          targetExercise && <ExerciseListHeader exercise={targetExercise} showHistory={!isTemplate && !selectedID && next?.status !== 'running'} />
         }
         keyExtractor={(row) => row.set.id}
         ListEmptyComponent={
@@ -145,7 +145,9 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
       )}
     </>
   )
+
   if (selectedID) return content
+
   return (
     <>
       <WorkoutPanes parent={<WorkoutDetail sessionID={sessionID} isTemplate={isTemplate} selectedID={exerciseID} />}>{content}</WorkoutPanes>
