@@ -2,11 +2,11 @@
 
 I went into one cycle wanting to bring up my biceps. I also squatted for fun and hit a personal best. In another cycle I went from three sets of twenty squats to singles. I want to see what changed in the work I cared about and still hear about a surprise win elsewhere.
 
-I have been benching 100 kg for two months. My max weight hasn't moved. Last month I needed two and a half minutes between sets. Today I did the same reps at the same effort with two minutes of rest. I want to see that win as soon as I open Progress.
+I have been benching 100 kg for two months. My max weight hasn't moved. Last month I needed two and a half minutes between sets. Today I did the same reps at the same effort with two minutes of rest. With Gamification on, I want to see that win as soon as I open Progress.
 
 ## What belongs here
 
-Open Progress on Overview. Use one selected period for the map, headline and recent results. Show the dates of any comparison. Keep Muscles, Exercises and their details. Review [the map](questions.md#what-should-the-map-show) and [the headline](questions.md#what-should-the-headline-say) together.
+Gamification starts off. Progress opens on Muscles and offers Exercises. When enabled, Overview becomes the first view alongside Muscles and Exercises. Keep one selected period across the available views and preserve access to the ordinary details and sharing in both modes.
 
 I want to see where the work went. In Muscles, color the body map by the selected metric for any period. Sets, Volume, Tension and Load exposure remain available with Gamification on or off. [Retire weekly muscle targets](plan/implementation.md#retire-weekly-muscle-targets). Keep the seven-day report, weekly averages and all workout prescriptions.
 
@@ -16,7 +16,7 @@ Compare like with like. Name the Movement, result and any change in conditions. 
 
 ### Optional gamification
 
-- Gamification starts off. The map, recent training results, comparisons and report sharing work either way.
+- The [Overview headline](plan/comparisons.md#overview) highlights a meaningful comparison within the selection. If one Movement lacks a comparison, check the others in scope. Omit the headline when none qualify. The rest of Overview remains available.
 - When enabled, use the Overview map to show how earned XP is distributed across muscles for the selected dates. Show a level and XP bar, period XP and a link to a dedicated Medals screen. Keep lifetime progress independent of the date filter. The XP map leaves the Muscles selection unchanged.
 - Open the [Hall of Fame](plan/comparisons.md#hall-of-fame) on its own screen alongside Medals. Give each Movement up to three set records. Show the heaviest recorded single, highest volume and highest load exposure. Tap a record to inspect the source set, date, effort and previous best. All time shows standing records. A selected period shows records established then, even if they have since been beaten.
 - Add [Exercise records](plan/comparisons.md#exercise-records) to the Hall for the hands-on trial. Show most volume, best three consecutive sets and best ten minutes for rep work. For timed holds, show the highest total load exposure across one Exercise.
@@ -66,7 +66,11 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | A past month selected | A new best today | Keep that month's map, headline and records set then unchanged. Refreshing medals still uses the refresh date. |
 | Volume selected in Muscles | Turn Gamification on | The Muscles map still shows Volume. Overview shows the XP distribution after Refresh. |
 | A 100 kg single in May | 105 kg in June and 110 kg in July | June shows the 105 kg record. All time shows 110 kg. |
-| Gamification off | Open Progress | See recorded work and comparisons. Hide the Hall, XP, levels, medals and celebrations. |
+| Gamification off | Open Progress | Open Muscles with Exercises alongside it. Both reports support sharing. Overview and all game features are absent. |
+| Gamification on | Open Progress | Open Overview with Muscles and Exercises alongside it. |
+| Overview selected | Disable Gamification | Return to Muscles with the same dates and workload metric. Back cannot reopen Overview. |
+| A single bench visit and two comparable squat visits | Same squat work and effort with one minute less rest | Feature the squat change. Filtering to bench alone removes the headline. |
+| One visit per Movement | Open Overview | Keep the XP map and other available results. Omit the headline and its space. |
 | Gamification on | Change dates | Update period XP. Leave the lifetime bar intact. Open the medal collection on its own screen. |
 | Earlier bests of 100 kg x 8 and 105 kg x 7 | 105 kg x 8 | See Strength and Repetitions together. |
 | Only 100 kg x 8 in the previous 30 days | 105 kg x 9 | Both bests fell in one set. Show both medals even without an exact match. |

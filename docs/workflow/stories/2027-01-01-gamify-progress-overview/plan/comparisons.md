@@ -1,6 +1,6 @@
 # Progress comparisons
 
-Use the recorded results to describe what changed. Follow the medal rules below. The [Overview headline](../questions.md#what-should-the-headline-say) can highlight changes even when no medal qualifies.
+Use the recorded results to describe what changed. Follow the medal rules below. The [Overview headline](#overview) can highlight changes even when no medal qualifies.
 
 ## Evidence
 
@@ -70,11 +70,15 @@ Apply the same-day checks to both paths. Keep the evidence for each medal, inclu
 
 ## Overview
 
-Choose headline results from the selected dates and filters. For the [headline trial](../questions.md#what-should-the-headline-say), compare the latest visit for each Movement with its preceding training date inside the same selection. Prefer a supported comparison when available. If no comparison qualifies, try a dated result from the selection, such as "June 12 - Bench press, 3 x 8 at 100 kg." Leave out arrows, percentages and claims of improvement or decline. If the selection is empty, show the empty state. Leave the [medal lookback](#rolling-medals) independent of the Overview dates. Skip a direct comparison if either day has multiple occurrences, changing sides, grouped work, interleaving, missing effort, invalid timing, missed reps or an incomplete load. Require matching modes, sides, loading methods and set counts. Use the ordered sets. Sum the positive gaps between one stop and the next start. Do not remove a set just to make two visits match.
+The headline appears only on the gamified Overview. For each Movement in scope, compare its latest visit with its preceding training date inside the same selected period. Choose the most recent meaningful comparison across eligible Movements. Show both dates and link to the evidence.
+
+A single visit, unchanged work under the same conditions or an unsuitable comparison leaves room for another Movement. Respect the current filters. For example, with a single bench visit and two squat visits showing the same work with less rest, highlight the squat change. With a bench-only filter, omit the headline. Never reach outside the period, substitute an isolated set or reserve blank space. Keep the rest of Overview visible. Use the empty state only for an empty selection.
+
+Leave the [medal lookback](#rolling-medals) independent of the Overview dates. Skip a direct comparison if either day has multiple occurrences, changing sides, grouped work, interleaving, missing effort, invalid timing, missed reps or an incomplete load. Require matching modes, sides, loading methods and set counts. Use the ordered sets. Sum the positive gaps between one stop and the next start. Do not remove a set just to make two visits match.
 
 - Report more work when no corresponding load or rep count or hold duration falls, at least one rises, no effort rating rises and total rest does not grow. Reverse those checks for less work. Use the same effective load comparison when body weight changes. Keep any claim specific to the load moved for those reps.
 - For identical work, report less rest if the total falls by at least ten seconds without higher effort. Report more rest using the reverse rule. Give the actual difference. Longer rest alone cannot establish a loss of ability.
-- When the comparison has tradeoffs, state both facts if useful. Otherwise show a dated result or a supported record. For example, "105 kg for two, previously 100 kg for two. Effort moved from Ok to Hard." Never equate missing comparisons with a decline.
+- When a tradeoff matters, state both facts together. Skip the comparison if the headline would omit the tradeoff. For example, "105 kg for two, previously 100 kg for two. Effort moved from Ok to Hard." Never equate missing comparisons with a decline.
 - Keep Density for identical work with less rest under the rule above. For Persistence, require the same ordered loads, identical first set, at least one later set with more reps, no rep losses, no higher effort and no extra total rest. Keep individual records available when a full comparison fails.
 
 ## Regression cases
