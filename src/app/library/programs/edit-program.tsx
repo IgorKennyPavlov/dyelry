@@ -47,7 +47,7 @@ export const EditProgram = ({ route }: StaticScreenProps<TProgramParams>) => {
           />
         ))}
       </ScrollView>
-      <ActionButton icon="checkmark" title={t('action.save')} onPress={save} />
+      <ActionButton icon="confirm" title={t('action.save')} onPress={save} />
     </SafeAreaView>
   )
 }

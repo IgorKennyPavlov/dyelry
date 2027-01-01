@@ -116,8 +116,8 @@ export const WorkoutEditorScreen = ({ route }: StaticScreenProps<TEditWorkoutPar
       <ScrollView className="flex-1" keyboardShouldPersistTaps="handled" contentContainerClassName="px-4 pb-4">
         {!sessionID && !isTemplate && (
           <View className="mt-4 gap-2">
-            <ActionButton rounded tone="secondary" icon="copy-outline" title={t('plan.template')} onPress={() => pick(true)} />
-            <ActionButton rounded tone="secondary" icon="albums-outline" title={t('program.from')} onPress={() => root.navigate('ProgramPicker')} />
+            <ActionButton rounded tone="secondary" icon="copy" title={t('plan.template')} onPress={() => pick(true)} />
+            <ActionButton rounded tone="secondary" icon="programs" title={t('program.from')} onPress={() => root.navigate('ProgramPicker')} />
             {picker && (
               <TemplatePicker
                 close={() => pick(false)}
@@ -144,12 +144,12 @@ export const WorkoutEditorScreen = ({ route }: StaticScreenProps<TEditWorkoutPar
                 ? t(isTemplate ? 'action.updateTemplate' : 'action.updateSession')
                 : t(isTemplate ? 'action.addTemplate' : 'action.addSession')
             }
-            icon={targetSession ? 'checkmark' : 'add'}
+            icon={targetSession ? 'confirm' : 'add'}
             onPress={saveSession}
           />
           <ActionButton
             rounded
-            icon="copy-outline"
+            icon="copy"
             title={t(isTemplate ? 'action.duplicateTemplate' : 'action.toTemplates')}
             tone="secondary"
             disabled={!targetSession}

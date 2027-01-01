@@ -1,10 +1,10 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View, Keyboard } from 'react-native'
 
 import { recentSets, copyMetrics, type IHistoryTarget, type ICopiedMetrics } from './recent-sets'
 
+import { ActionIcon } from '@/shared/components/action-icon'
 import { DetailsSheet } from '@/shared/components/details-sheet'
 import { DrawerTrigger } from '@/shared/components/drawer-trigger'
 import { SidesReadable, FeelsReadable } from '@/shared/constants'
@@ -33,7 +33,7 @@ export const RecentResults = ({ title, target, timed = false, body = false, copy
           setOpen(true)
         }}
       >
-        <Ionicons name={copy ? 'copy-outline' : 'time-outline'} size={21} className="!text-icon-indicator" accessible={false} />
+        <ActionIcon name={copy ? 'copy' : 'history'} size={21} className="!text-icon-indicator" />
         <Text className="flex-1 text-base font-semibold text-content-primary">{label}</Text>
       </DrawerTrigger>
       {open && (

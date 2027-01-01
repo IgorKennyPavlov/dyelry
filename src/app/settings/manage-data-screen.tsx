@@ -50,14 +50,14 @@ export const ManageDataScreen = () => {
               onPress={() => setRequest({ id, key })}
               className="w-[52px] min-h-[52px] items-center justify-center active:opacity-70"
             >
-              <ActionIcon name="trash-outline" size={24} className={empty ? '!text-action-unavailable' : '!text-action-danger'} />
+              <ActionIcon name="delete" size={24} className={empty ? '!text-action-unavailable' : '!text-action-danger'} />
             </Pressable>
           </View>
         )
       })}
       {request?.id === id && (
         <DestructiveDialog
-          icon="trash-outline"
+          icon="delete"
           title={t('backup.clear', { label: t('backup.' + request.key) })}
           message={t('backup.clearConfirm', { name, label: t('backup.' + request.key) })}
           action={t('action.delete')}

@@ -37,7 +37,7 @@ export const StageSheet = ({ title, settings, value, save, close, side = true }:
         timed={timed}
         unilateral={side && !!settings?.unilateral}
       />
-      <ActionButton title={t('action.save')} icon="checkmark" rounded onPress={submit} />
+      <ActionButton title={t('action.save')} icon="confirm" rounded onPress={submit} />
     </DetailsSheet>
   )
 }

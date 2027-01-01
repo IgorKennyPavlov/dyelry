@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FlatList, View, Text, Pressable, Modal, ScrollView, type FlatListProps } from 'react-native'
@@ -7,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { countLibraryFilters, type ILibraryOptions } from './catalog'
 
 import { ActionButton } from '@/shared/components/action-button'
+import { ActionIcon } from '@/shared/components/action-icon'
 import { SearchField } from '@/shared/components/search-field'
 import { MusclesReadable, TrackingModes } from '@/shared/constants'
 
@@ -72,7 +72,7 @@ export const LibraryList = <T,>({ section, select, renderItem, keyExtractor }: I
               className="min-h-[48px] w-[48px] items-center justify-center rounded-xl bg-action-secondary active:opacity-70"
               onPress={() => setOpen(true)}
             >
-              <Ionicons name="options-outline" size={24} className={options.sort ? '!text-tab-active' : '!text-content-primary'} />
+              <ActionIcon name="filter" size={24} className={options.sort ? '!text-tab-active' : '!text-content-primary'} />
               {filterCount > 0 && (
                 <View className="absolute -right-1 -top-1 h-[20px] w-[20px] items-center justify-center rounded-full bg-action-primary">
                   <Text maxFontSizeMultiplier={1.2} className="text-xs font-bold text-action-ink">
@@ -138,8 +138,8 @@ export const LibraryList = <T,>({ section, select, renderItem, keyExtractor }: I
             </View>
           </ScrollView>
           <View className="flex-row flex-wrap">
-            <ActionButton fillRow tone="secondary" icon="refresh-outline" title={t('library.clear')} onPress={clear} />
-            <ActionButton fillRow icon="checkmark" title={t('library.done')} onPress={close} />
+            <ActionButton fillRow tone="secondary" icon="retry" title={t('library.clear')} onPress={clear} />
+            <ActionButton fillRow icon="confirm" title={t('library.done')} onPress={close} />
           </View>
         </SafeAreaView>
       </Modal>

@@ -131,7 +131,7 @@ export const ProgramImport = ({ preview }: IProps) => {
           <ActionButton
             rounded
             tone="secondary"
-            icon="archive-outline"
+            icon="backup"
             title={t('impact.backup')}
             onPress={() => root.navigate('Export', { initial: ['programs', 'exerciseData', 'sessions', 'templates'] })}
           />
@@ -145,7 +145,7 @@ export const ProgramImport = ({ preview }: IProps) => {
         <ActionButton
           rounded
           disabled={!!errors.size || !!reason}
-          icon="download-outline"
+          icon="import"
           title={action}
           onPress={() => (destructive ? setConfirm(true) : apply())}
         />
@@ -153,7 +153,7 @@ export const ProgramImport = ({ preview }: IProps) => {
       </ScrollView>
       {confirm && (
         <DestructiveDialog
-          icon="warning-outline"
+          icon="warning"
           title={t('impact.review')}
           message={t('impact.loss')}
           action={t('impact.apply')}

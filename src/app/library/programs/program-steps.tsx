@@ -60,7 +60,7 @@ export const ProgramSteps = ({ route }: StaticScreenProps<TProgramParams>) => {
           className="w-12 h-12 items-center justify-center"
           onPress={() => show(true)}
         >
-          <ActionIcon name="ellipsis-horizontal" size={25} />
+          <ActionIcon name="options" size={25} />
         </Pressable>
       </View>
       <ScrollView
@@ -90,7 +90,7 @@ export const ProgramSteps = ({ route }: StaticScreenProps<TProgramParams>) => {
               className="items-center justify-center min-w-[48px] rounded-xl bg-action-secondary px-2"
               onPress={() => filtering(!filters)}
             >
-              <ActionIcon name="options-outline" size={24} />
+              <ActionIcon name="filter" size={24} />
               {filter !== 'allFilter' && <Text className="text-content-primary">{t('program.' + filter)}</Text>}
             </Pressable>
           }
@@ -147,7 +147,7 @@ export const ProgramSteps = ({ route }: StaticScreenProps<TProgramParams>) => {
                   useProgramsStore.getState().update(p, { ...p, steps: p.steps.map((step) => (step === s ? { ...s, taken: !s.taken } : step)) })
                 }
               >
-                <ActionIcon name={s.taken ? 'checkbox' : 'square-outline'} size={23} />
+                <ActionIcon name={s.taken ? 'checked' : 'unchecked'} size={23} />
                 <Text className="text-base text-content-primary">{t('program.taken')}</Text>
               </Pressable>
             </View>
@@ -159,7 +159,7 @@ export const ProgramSteps = ({ route }: StaticScreenProps<TProgramParams>) => {
       </ScrollView>
       <Pressable
         accessibilityRole="button"
-        className="px-3 bg-action-secondary justify-center min-h-[52px]"
+        className="flex-row gap-2 items-center px-3 bg-action-secondary justify-center min-h-[52px]"
         onPress={() => {
           jump.current = true
           if (filtered) {
@@ -172,7 +172,8 @@ export const ProgramSteps = ({ route }: StaticScreenProps<TProgramParams>) => {
           } else scroll()
         }}
       >
-        <Text className="text-base font-bold text-center text-content-primary">
+        <ActionIcon name={p.next === null ? 'finish' : 'nextStep'} size={21} className="!text-content-primary" />
+        <Text className="shrink text-base font-bold text-center text-content-primary">
           {p.next === null ? t('program.end') : t('program.jump') + ' · ' + (p.next + 1)}
         </Text>
       </Pressable>

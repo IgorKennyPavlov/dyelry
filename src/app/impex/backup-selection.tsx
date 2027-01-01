@@ -97,9 +97,7 @@ export const BackupSelection = ({ id, preview, initial }: IBackupSelectionProps)
             onPress={() => toggle(key)}
           />
         ))}
-        {issues.length > 0 && (
-          <ActionButton rounded tone="secondary" icon="document-outline" title={t('recovery.open')} onPress={() => setRecovering(true)} />
-        )}
+        {issues.length > 0 && <ActionButton rounded tone="secondary" icon="recover" title={t('recovery.open')} onPress={() => setRecovering(true)} />}
       </ScrollView>
       {recovering && issues.length > 0 && (
         <RecoveryDialog
@@ -115,12 +113,12 @@ export const BackupSelection = ({ id, preview, initial }: IBackupSelectionProps)
       <ActionButton
         disabled={sharing || selected.length === 0}
         title={t(preview ? 'backup.importSelected' : 'backup.exportSelected')}
-        icon={preview ? 'download-outline' : 'share-outline'}
+        icon={preview ? 'import' : 'share'}
         onPress={preview ? () => setConfirming(true) : send}
       />
       {confirming && (
         <DestructiveDialog
-          icon="download-outline"
+          icon="import"
           title={t('backup.confirm')}
           message={confirmation()}
           action={t('backup.replaceAction')}

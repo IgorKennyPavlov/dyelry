@@ -6,22 +6,23 @@ import { DestructiveDialog } from './destructive-dialog'
 
 interface IDeleteButtonProps {
   title: string
+  icon?: 'delete' | 'ungroup'
   message?: string
   onConfirm: () => void
   rounded?: boolean
   fillRow?: boolean
 }
 
-export const DeleteButton = ({ title, message, onConfirm, rounded, fillRow }: IDeleteButtonProps) => {
+export const DeleteButton = ({ title, icon = 'delete', message, onConfirm, rounded, fillRow }: IDeleteButtonProps) => {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
   return (
     <>
-      <ActionButton title={title} tone="danger" icon="trash-outline" rounded={rounded} fillRow={fillRow} onPress={() => setOpen(true)} />
+      <ActionButton title={title} tone="danger" icon={icon} rounded={rounded} fillRow={fillRow} onPress={() => setOpen(true)} />
       {open && (
         <DestructiveDialog
-          icon="trash-outline"
+          icon={icon}
           title={title}
           message={message ?? t('areYouSure')}
           action={title}

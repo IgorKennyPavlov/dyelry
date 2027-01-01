@@ -1,8 +1,9 @@
 import { useStore, useForm } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
-import { Pressable, Text } from 'react-native'
+import { View } from 'react-native'
 import { z } from 'zod'
 
+import { CheckRow } from '../check-row'
 import { Choice } from '../choice'
 import { recordedTargets, type ICopyOptions, type TCopyTargets } from '../copy-to-template'
 
@@ -42,18 +43,13 @@ export const SelectCopy = ({ source, close, save }: IProps) => {
   return (
     <DetailsSheet title={t('plan.select')} close={close}>
       {exercises.map((e, i) => (
-        <Pressable
-          key={e.id}
-          accessibilityRole="checkbox"
-          accessibilityState={{ checked: selected.includes(e.id) }}
-          className="min-h-[48px] justify-center border-b border-outline-row"
-          onPress={() => form.setFieldValue('selected', selected.includes(e.id) ? selected.filter((id) => id !== e.id) : [...selected, e.id])}
-        >
-          <Text className="text-base font-semibold text-content-primary">
-            {selected.includes(e.id) ? '☑ ' : '☐ '}
-            {i + 1}. {e.title}
-          </Text>
-        </Pressable>
+        <View key={e.id} className="border-b border-outline-row">
+          <CheckRow
+            checked={selected.includes(e.id)}
+            label={`${i + 1}. ${e.title}`}
+            toggle={() => form.setFieldValue('selected', selected.includes(e.id) ? selected.filter((id) => id !== e.id) : [...selected, e.id])}
+          />
+        </View>
       ))}
       {available.length > 1 && (
         <Choice

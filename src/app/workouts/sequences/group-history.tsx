@@ -56,7 +56,7 @@ export const GroupHistory = ({ workout, seq, group }: IProps) => {
               </Pressable>
             )
           })}
-          <DeleteButton rounded title={t('sequence.dissolve') + ' · ' + group.title} onConfirm={dissolve} />
+          <DeleteButton rounded icon="ungroup" title={t('sequence.dissolve') + ' · ' + group.title} onConfirm={dissolve} />
         </View>
       )}
     </View>

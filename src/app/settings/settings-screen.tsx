@@ -43,15 +43,7 @@ export const SettingsScreen = () => {
           }}
         />
       )}
-      {id && (
-        <ActionButton
-          rounded
-          tone="secondary"
-          title={t('backup.manage')}
-          icon="folder-open-outline"
-          onPress={() => navigation.navigate('ManageData')}
-        />
-      )}
+      {id && <ActionButton rounded tone="secondary" title={t('backup.manage')} icon="manageData" onPress={() => navigation.navigate('ManageData')} />}
     </ScrollView>
   )
 }

@@ -68,7 +68,7 @@ export const RenameMovementScreen = ({ route }: StaticScreenProps<TRenameParams>
                 <View className="gap-2" key={title}>
                   <DefinitionSummary title={title} settings={configuration(data, title)} />
                   {conflict && (
-                    <ActionButton rounded tone="secondary" icon="checkmark" title={t('rename.use', { title })} onPress={() => review(title)} />
+                    <ActionButton rounded tone="secondary" icon="confirm" title={t('rename.use', { title })} onPress={() => review(title)} />
                   )}
                 </View>
               ))}
@@ -78,7 +78,7 @@ export const RenameMovementScreen = ({ route }: StaticScreenProps<TRenameParams>
             <ActionButton
               disabled={!entered || entered === source}
               rounded
-              icon={merge ? 'git-merge-outline' : 'eye-outline'}
+              icon={merge ? 'merge' : 'preview'}
               title={t(merge ? 'rename.review' : 'rename.preview')}
               onPress={() => review()}
             />

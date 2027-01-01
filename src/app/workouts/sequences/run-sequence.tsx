@@ -24,7 +24,7 @@ export const RunSequence = ({ route }: StaticScreenProps<TParams>) => {
   if (!workout || !seq)
     return (
       <SafeAreaView>
-        <ActionButton icon="arrow-back" title={t('action.back')} onPress={navigation.goBack} />
+        <ActionButton icon="back" title={t('action.back')} onPress={navigation.goBack} />
       </SafeAreaView>
     )
   const { rows, next, pending } = progress(workout, seq, data)
@@ -50,7 +50,7 @@ export const RunSequence = ({ route }: StaticScreenProps<TParams>) => {
           {seq.title} · {t('sequence.finish')}
         </Text>
         {controls}
-        <ActionButton icon="arrow-back" title={t('action.back')} rounded onPress={navigation.goBack} />
+        <ActionButton icon="back" title={t('action.back')} rounded onPress={navigation.goBack} />
       </SafeAreaView>
     )
   const stop = () => {

@@ -60,7 +60,7 @@ export const CollectionRow = ({ collection, current, incoming, checked, importin
       className="min-h-[64px] rounded-[14px] bg-surface-menu p-4 gap-2 active:opacity-70"
     >
       <View className="flex-row items-center gap-3">
-        <ActionIcon name={checked ? 'checkbox' : 'square-outline'} size={25} className={checked ? '!text-field-checked' : '!text-icon-affordance'} />
+        <ActionIcon name={checked ? 'checked' : 'unchecked'} size={25} className={checked ? '!text-field-checked' : '!text-icon-affordance'} />
         <Text className="flex-1 text-lg font-bold text-content-primary">{title}</Text>
         {!importing && current?.status === 'valid' && !current.settings && <Text className="text-lg text-content-primary">{summary(current)}</Text>}
       </View>

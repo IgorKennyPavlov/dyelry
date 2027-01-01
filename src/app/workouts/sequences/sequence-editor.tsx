@@ -12,6 +12,7 @@ import { useWorkoutNavigation } from '../use-workout-navigation'
 
 import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/shared/components/action-button'
+import { ActionIcon } from '@/shared/components/action-icon'
 import { DeleteButton } from '@/shared/components/delete-button'
 import { Input } from '@/shared/components/forms/input'
 import { SidesReadable } from '@/shared/constants'
@@ -92,13 +93,7 @@ export const SequenceEditor = ({ route }: StaticScreenProps<TParams>) => {
               <Text className="font-semibold text-base text-content-primary">
                 {g.title} · {order.flatMap((p, i) => (p.groups.includes(g.id) ? [i + 1] : [])).join(', ')}
               </Text>
-              <ActionButton
-                icon="unlink-outline"
-                title={label('dissolve')}
-                rounded
-                tone="secondary"
-                onPress={() => replace(compact(seq, order, [g.id]))}
-              />
+              <ActionButton icon="ungroup" title={label('dissolve')} rounded tone="secondary" onPress={() => replace(compact(seq, order, [g.id]))} />
             </View>
           ))}
         {!choices.length && <Text className="text-base text-content-primary">{label('empty')}</Text>}
@@ -127,14 +122,18 @@ export const SequenceEditor = ({ route }: StaticScreenProps<TParams>) => {
           }
           const arrow = (delta: number, disabled: boolean) => (
             <Pressable
-              className="min-w-[48px] min-h-[48px] justify-center rounded-xl bg-action-secondary"
+              className="min-w-[48px] min-h-[48px] items-center justify-center rounded-xl bg-action-secondary"
               accessibilityRole="button"
               accessibilityLabel={label(delta === 1 ? 'down' : 'up') + ', ' + title}
               accessibilityState={{ disabled }}
               disabled={disabled}
               onPress={() => move(i, delta)}
             >
-              <Text className={'text-center text-xl text-content-primary ' + (disabled ? 'opacity-30' : '')}>{delta === 1 ? '↓' : '↑'}</Text>
+              <ActionIcon
+                name={delta === 1 ? 'moveDown' : 'moveUp'}
+                size={22}
+                className={disabled ? '!text-action-unavailable' : '!text-content-primary'}
+              />
             </Pressable>
           )
           return (
@@ -172,7 +171,7 @@ export const SequenceEditor = ({ route }: StaticScreenProps<TParams>) => {
         )}
         {current && <DeleteButton rounded title={label('delete')} onConfirm={() => write(other)} />}
       </ScrollView>
-      <ActionButton title={t('action.save')} icon="checkmark" disabled={!order.length} onPress={save} />
+      <ActionButton title={t('action.save')} icon="confirm" disabled={!order.length} onPress={save} />
     </>
   )
 }

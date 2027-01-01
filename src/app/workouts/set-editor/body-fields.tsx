@@ -1,10 +1,10 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useTranslation } from 'react-i18next'
 import { Alert, Pressable, Text, View } from 'react-native'
 
 import { MetricInput } from './metric-input'
 
 import { effectiveLoad, type TAdjustment, type TBodyLoad } from '@/shared/body-load'
+import { ActionIcon } from '@/shared/components/action-icon'
 import type { TFormWithField } from '@/shared/components/forms/form-types'
 
 interface IBodyFieldsProps {
@@ -63,7 +63,7 @@ export const BodyFields = ({ form, kind, change, body, amount, load, rate }: IBo
             className="min-h-[48px] min-w-[48px] items-center justify-center"
             onPress={() => Alert.alert(t('bodyweight.warning'), t('bodyweight.negative'))}
           >
-            <Ionicons name="information-circle-outline" size={28} className="!text-action-danger" />
+            <ActionIcon name="info" size={28} className="!text-action-danger" />
           </Pressable>
         )}
       </View>

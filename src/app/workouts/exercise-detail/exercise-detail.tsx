@@ -124,7 +124,7 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
       {show && (
         <DetailsSheet title={t('plan.more')} close={() => menu(false)}>
           <ActionButton
-            icon="trending-down-outline"
+            icon="dropSet"
             title={t('drop.add')}
             rounded
             onPress={() => {
@@ -138,7 +138,7 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
       {!selectedID && !isTemplate && (
         <ActionButton
           title={action}
-          icon={!next ? 'add' : next.status === 'details' ? 'edit' : 'play'}
+          icon={!next ? 'add' : next.status === 'details' ? 'edit' : 'start'}
           onPress={() => (next ? open(next) : createSet())}
         />
       )}

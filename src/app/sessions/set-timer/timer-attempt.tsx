@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { HeaderBackButton } from '@react-navigation/elements'
 import { useFocusEffect } from '@react-navigation/native'
 import { uuid } from 'expo-modules-core'
@@ -13,6 +12,7 @@ import { timerState, formatElapsed } from './timer-state'
 import { PrescriptionText } from '@/app/workouts/prescription-text'
 import { useSessionNavigation } from '@/app/workouts/use-workout-navigation'
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
+import { ActionIcon } from '@/shared/components/action-icon'
 import { getIntervalSeconds } from '@/shared/helpers'
 import type { ISessionProps } from '@/shared/types'
 import { useAppSettings } from '@/store/app-settings'
@@ -152,7 +152,7 @@ export const TimerAttempt = ({ sessionID, exerciseID, setID, onStop, before, bel
                 onPress={start ? stop : begin}
                 className={`mt-3 min-h-[80px] w-full flex-row gap-3 items-center justify-center rounded-2xl p-4 active:opacity-75 ${start ? 'bg-action-destructive' : 'bg-action-positive'}`}
               >
-                <Ionicons name={start ? 'stop' : 'play'} size={32} accessible={false} className="!text-action-inverse" />
+                <ActionIcon name={start ? 'stop' : 'start'} size={32} className="!text-action-inverse" />
                 <Text className="shrink text-center text-3xl font-bold text-action-inverse">{action}</Text>
               </Pressable>
               {!!prescription?.comment && <Text className="mt-2 text-base text-content-primary">{prescription.comment}</Text>}

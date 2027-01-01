@@ -107,7 +107,7 @@ export const ExerciseEditorScreen = ({ route }: StaticScreenProps<TEditExerciseP
         <View className="flex-row">
           <ActionButton
             fillRow
-            icon={targetExercise ? 'checkmark' : 'add'}
+            icon={targetExercise ? 'confirm' : 'add'}
             title={targetExercise ? t('action.updateExercise') : t('action.addExercise')}
             onPress={saveExercise}
           />

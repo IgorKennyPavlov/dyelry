@@ -89,7 +89,7 @@ export const PeriodSelector = () => {
                   {t('list.stats.period.invalid')}
                 </Text>
               )}
-              <ActionButton rounded icon="checkmark" title={t('list.stats.period.apply')} disabled={!draft} onPress={() => draft && apply(draft)} />
+              <ActionButton rounded icon="confirm" title={t('list.stats.period.apply')} disabled={!draft} onPress={() => draft && apply(draft)} />
               <ActionButton rounded tone="secondary" icon="close" title={t('action.cancel')} onPress={close} />
             </ScrollView>
           </View>

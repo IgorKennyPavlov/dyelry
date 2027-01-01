@@ -6,5 +6,5 @@ interface ISelectChevronProps {
 }
 
 export const SelectChevron = ({ expanded, className }: ISelectChevronProps) => (
-  <ActionIcon name={expanded ? 'chevron-up' : 'chevron-down'} size={22} className={className} />
+  <ActionIcon name={expanded ? 'selectClose' : 'selectOpen'} size={22} className={className} />
 )

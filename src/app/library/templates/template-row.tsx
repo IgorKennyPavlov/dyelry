@@ -33,7 +33,7 @@ export const TemplateRow = ({ template, sets }: ITemplateRowProps) => {
     const result = addSession(copyTemplateToSession(template, uuid.v4))
     copyNavigation(result, 'session').forEach(({ name }) => tabs.dispatch(TabActions.jumpTo(name)))
   }
-  const action = (icon: 'edit' | 'copy-outline' | 'add', label: string, onPress: () => void) => (
+  const action = (icon: 'edit' | 'copy' | 'add', label: string, onPress: () => void) => (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${label}, ${title}`}
@@ -58,7 +58,7 @@ export const TemplateRow = ({ template, sets }: ITemplateRowProps) => {
       </Pressable>
       <View className="flex-row flex-wrap border-t border-outline-separator">
         {action('edit', t('action.edit'), () => navigation.push('EditWorkout', { sessionID: template.id }))}
-        {action('copy-outline', t('library.duplicate'), duplicate)}
+        {action('copy', t('library.duplicate'), duplicate)}
         {action('add', t('library.create'), create)}
       </View>
     </View>

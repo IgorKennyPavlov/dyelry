@@ -101,7 +101,7 @@ export const EditStep = ({ route }: StaticScreenProps<TStepParams>) => {
           </View>
         ))}
       </ScrollView>
-      <ActionButton title={t('action.save')} icon="checkmark" onPress={submit} />
+      <ActionButton title={t('action.save')} icon="confirm" onPress={submit} />
       {editing && exercise && (
         <StageSheet
           title={exercise.title + ' #' + (editing[1] + 1)}

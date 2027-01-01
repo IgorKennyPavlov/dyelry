@@ -61,7 +61,7 @@ export const ProgramPreview = ({ route }: StaticScreenProps<TStepParams>) => {
         <ActionButton
           rounded
           tone="secondary"
-          icon="list-outline"
+          icon="list"
           title={t('program.all')}
           onPress={() => {
             const state = root.getState()
@@ -73,7 +73,7 @@ export const ProgramPreview = ({ route }: StaticScreenProps<TStepParams>) => {
           rounded
           tone="secondary"
           disabled={p.next === index}
-          icon="play-skip-forward-outline"
+          icon="nextStep"
           title={t('program.suggest')}
           onPress={() => useProgramsStore.getState().update(p, { ...p, next: index })}
         />

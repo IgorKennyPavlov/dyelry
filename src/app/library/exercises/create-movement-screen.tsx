@@ -35,11 +35,11 @@ export const CreateMovementScreen = () => {
       <Input form={form} name="title" label={t('movement.name')} required />
       <Text className="text-base text-content-primary mt-3">{t(existing ? 'movement.existing' : 'movement.optional')}</Text>
       <View className="gap-3 mt-6">
-        {!existing && <ActionButton rounded icon="checkmark" title={t('movement.nameOnly')} onPress={() => save(false)} />}
+        {!existing && <ActionButton rounded icon="confirm" title={t('movement.nameOnly')} onPress={() => save(false)} />}
         <ActionButton
           rounded
           tone={existing ? 'primary' : 'secondary'}
-          icon={existing ? 'open-outline' : 'settings-outline'}
+          icon={existing ? 'open' : 'settings'}
           title={t(existing ? 'movement.open' : 'movement.configure')}
           onPress={() => save(true)}
         />

@@ -1,8 +1,8 @@
-import AntDesign from '@expo/vector-icons/AntDesign'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Text, type ListRenderItemInfo, Pressable, View } from 'react-native'
 
+import { ActionIcon } from '@/shared/components/action-icon'
 import { DestructiveDialog } from '@/shared/components/destructive-dialog'
 import type { TProfile } from '@/store/users-json'
 import { useUsersStore } from '@/store/users-store'
@@ -31,11 +31,11 @@ export const UserListItem = (props: ListRenderItemInfo<TProfile>) => {
         className="w-[56px] min-h-[48px] self-stretch items-center justify-center active:bg-action-disabled"
         onPress={() => setConfirming(true)}
       >
-        <AntDesign name="delete" size={22} className="!text-action-danger" />
+        <ActionIcon name="delete" size={22} className="!text-action-danger" />
       </Pressable>
       {confirming && (
         <DestructiveDialog
-          icon="trash-outline"
+          icon="delete"
           title={title}
           message={t('alert.confirmDeleteUser.text')}
           action={t('action.delete')}

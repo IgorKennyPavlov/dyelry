@@ -1,4 +1,3 @@
-import AntDesign from '@expo/vector-icons/AntDesign'
 import { type StaticParamList, useNavigation, type StaticScreenProps } from '@react-navigation/native'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import { useStore as useFormState } from '@tanstack/react-form'
@@ -17,6 +16,7 @@ import type { ExercisesStack } from '@/app/library/exercises/exercises-stack'
 import { useScreenTitle } from '@/app/use-screen-title'
 import { attempt } from '@/shared/attempt'
 import { ActionButton } from '@/shared/components/action-button'
+import { ActionIcon } from '@/shared/components/action-icon'
 import { Checkbox } from '@/shared/components/forms/checkbox'
 import { EditorScrollView } from '@/shared/components/forms/editor-scroll-view'
 import { Input } from '@/shared/components/forms/input'
@@ -114,7 +114,7 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
             <ActionButton
               rounded
               tone="secondary"
-              icon="git-merge-outline"
+              icon="merge"
               title={t('rename.title')}
               onPress={() => navigation.replace('RenameMovement', { source: exerciseTitle })}
             />
@@ -183,7 +183,7 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
                         className="w-[48px] min-h-[54px] items-center justify-center active:opacity-70"
                         onPress={() => field.removeValue(index)}
                       >
-                        <AntDesign name="close-circle" size={26} className="!text-icon-indicator" />
+                        <ActionIcon name="close" size={26} className="!text-icon-indicator" />
                       </Pressable>
                     </View>
                     <OriginalValues
@@ -227,20 +227,20 @@ export const ExerciseDataEditor = ({ route }: StaticScreenProps<TExerciseDataPar
           )}
           {(hasChanges || destination) && typeof parsed !== 'string' && <ImpactList impact={impact} />}
           {!destination && !hasChanges && retained && (
-            <ActionButton rounded tone="danger" icon="trash-outline" title={t(removeLabel)} onPress={() => apply()} />
+            <ActionButton rounded tone="danger" icon="delete" title={t(removeLabel)} onPress={() => apply()} />
           )}
           {!destination &&
             !hasChanges &&
             !retained &&
             (!!impact.occurrences || programs.some((p) => p.steps.some((s) => s.exercises.some((e) => e.title === exerciseTitle)))) && (
-              <ActionButton rounded tone="secondary" icon="bookmark-outline" title={t('impact.retained')} onPress={() => apply({ nameOnly: true })} />
+              <ActionButton rounded tone="secondary" icon="keep" title={t('impact.retained')} onPress={() => apply({ nameOnly: true })} />
             )}
         </View>
       </EditorScrollView>
       {preview && <ChangeReview review={preview} cancel={() => setPreview(undefined)} finish={finish} />}
       {!isKeyboardVisible && (
         <View>
-          <ActionButton icon="checkmark" title={t(destination ? 'rename.review' : 'action.save')} onPress={saveExerciseData} />
+          <ActionButton icon="confirm" title={t(destination ? 'rename.review' : 'action.save')} onPress={saveExerciseData} />
         </View>
       )}
     </>

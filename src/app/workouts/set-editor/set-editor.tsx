@@ -281,7 +281,7 @@ export const SetEditor = ({ sessionID, exerciseID, setID, guided, fromProgress }
 
         {!isKeyboardVisible && (
           <View className="flex-row">
-            <ActionButton fillRow title={t(following ? 'sequence.saveNext' : 'action.saveSet')} icon="checkmark" onPress={editSetParams} />
+            <ActionButton fillRow title={t(following ? 'sequence.saveNext' : 'action.saveSet')} icon="confirm" onPress={editSetParams} />
             <ChangeButton workout={targetSession} remove={{ exerciseID, setID }} fillRow title={t('action.deleteSet')} onConfirm={remove} />
           </View>
         )}

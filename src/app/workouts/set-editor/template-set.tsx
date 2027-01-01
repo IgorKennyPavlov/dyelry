@@ -53,7 +53,7 @@ export const TemplateSet = ({ sessionID, exerciseID, setID }: TSetParams) => {
         />
       </EditorScrollView>
       <View className="flex-row">
-        <ActionButton fillRow title={t('action.saveSet')} onPress={save} icon="checkmark" />
+        <ActionButton fillRow title={t('action.saveSet')} onPress={save} icon="confirm" />
         <ChangeButton workout={workout} remove={{ exerciseID, setID }} fillRow title={t('action.deleteSet')} onConfirm={remove} />
       </View>
     </>

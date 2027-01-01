@@ -1,4 +1,3 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 import type { StaticScreenProps } from '@react-navigation/native'
 import { useStore } from '@tanstack/react-form'
 import { uuid } from 'expo-modules-core'
@@ -78,10 +77,10 @@ export const SupersetEditor = ({ route }: StaticScreenProps<TParams>) => {
                       onPress={() => select(i)}
                       className="w-[54px] min-h-[54px] items-center justify-center rounded-[14px] bg-action-secondary active:opacity-70"
                     >
-                      <MaterialCommunityIcons
-                        name="weight"
+                      <ActionIcon
+                        name="targets"
                         size={26}
-                        accessible={false}
+
                         className={title ? '!text-content-primary' : '!text-action-unavailable'}
                       />
                     </Pressable>
@@ -99,7 +98,7 @@ export const SupersetEditor = ({ route }: StaticScreenProps<TParams>) => {
                         )
                       }}
                     >
-                      <ActionIcon name="trash-outline" size={24} className="!text-action-danger" />
+                      <ActionIcon name="delete" size={24} className="!text-action-danger" />
                     </Pressable>
                   )}
                 </View>
@@ -148,7 +147,7 @@ export const SupersetEditor = ({ route }: StaticScreenProps<TParams>) => {
           />
         </View>
       </EditorScrollView>
-      <ActionButton icon="checkmark" title={t('action.save')} onPress={save} />
+      <ActionButton icon="confirm" title={t('action.save')} onPress={save} />
     </>
   )
 }

@@ -38,9 +38,10 @@ export const ProgramList = ({ picker }: IProps) => {
               <Pressable
                 accessibilityRole="button"
                 onPress={() => setRecent(!recent)}
-                className="min-h-[48px] justify-center rounded-xl bg-action-secondary px-3"
+                className="min-h-[48px] flex-row items-center gap-1 justify-center rounded-xl bg-action-secondary px-2"
               >
-                <Text className="text-base font-semibold text-content-primary">{t(recent ? 'program.recent' : 'program.byName')} ↕</Text>
+                <ActionIcon name={recent ? 'recentFirst' : 'alphabetical'} size={21} className="!text-content-primary" />
+                <Text className="text-base font-semibold text-content-primary">{t(recent ? 'program.recent' : 'program.byName')}</Text>
               </Pressable>
             }
           />
@@ -77,14 +78,14 @@ export const ProgramList = ({ picker }: IProps) => {
                   onPress={list}
                   className="min-h-[52px] w-14 justify-center items-center"
                 >
-                  <ActionIcon name="list-outline" size={26} />
+                  <ActionIcon name="list" size={26} />
                 </Pressable>
               )}
             </View>
           )
         }}
       />
-      <ActionButton title={t('backup.import')} icon="download-outline" onPress={open} />
+      <ActionButton title={t('backup.import')} icon="import" onPress={open} />
     </View>
   )
 }

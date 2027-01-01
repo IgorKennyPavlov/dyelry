@@ -6,6 +6,7 @@ import { StageSheet } from './stage-sheet'
 import { PrescriptionText } from '../prescription-text'
 
 import { ActionButton } from '@/shared/components/action-button'
+import { ActionIcon } from '@/shared/components/action-icon'
 import type { TPrescription } from '@/shared/prescription'
 import type { IExerciseDataProps } from '@/shared/types'
 interface IProps {
@@ -23,18 +24,21 @@ export const Stages = ({ settings, stages, update, side = true }: IProps) => {
     <View className="gap-2">
       {stages.map((p, i) => (
         <View key={i} className="flex-row gap-2 items-center border-b border-outline-row">
-          <Pressable accessibilityRole="button" onPress={() => open(i)} className="flex-1 py-3 min-h-[48px]">
-            <Text className="text-lg font-bold text-content-primary">{title(i)}</Text>
-            {Object.keys(p).length ? <PrescriptionText value={p} /> : <Text className="text-base text-content-primary">{t('plan.title')}</Text>}
+          <Pressable accessibilityRole="button" onPress={() => open(i)} className="flex-1 py-3 min-h-[48px] flex-row items-center gap-2">
+            <ActionIcon name="targets" size={24} />
+            <View className="flex-1">
+              <Text className="text-lg font-bold text-content-primary">{title(i)}</Text>
+              {Object.keys(p).length ? <PrescriptionText value={p} /> : <Text className="text-base text-content-primary">{t('plan.title')}</Text>}
+            </View>
           </Pressable>
           {stages.length > 2 && (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={t('drop.remove') + ' ' + (i + 1)}
-              className="min-h-[48px] w-[48px] justify-center"
+              className="min-h-[48px] w-[48px] items-center justify-center"
               onPress={() => update(stages.filter((_, j) => i !== j))}
             >
-              <Text className="text-center text-xl text-action-danger">×</Text>
+              <ActionIcon name="delete" size={24} className="!text-action-danger" />
             </Pressable>
           )}
         </View>

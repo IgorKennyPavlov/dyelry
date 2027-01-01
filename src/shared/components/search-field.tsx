@@ -1,7 +1,8 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Pressable, TextInput, View } from 'react-native'
+
+import { ActionIcon } from './action-icon'
 
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 
@@ -32,7 +33,7 @@ export const SearchField = ({ label, hint, placeholder = label, value, onChange,
           returnKeyType="search"
         />
         <View pointerEvents="none" className="absolute left-3">
-          <Ionicons name="search-outline" size={20} className="!text-icon-affordance" accessible={false} />
+          <ActionIcon name="search" size={20} className="!text-icon-affordance" />
         </View>
         {!!value && (
           <Pressable
@@ -41,7 +42,7 @@ export const SearchField = ({ label, hint, placeholder = label, value, onChange,
             className="min-h-[48px] w-[48px] items-center justify-center active:opacity-70"
             onPress={() => onChange('')}
           >
-            <Ionicons name="close" size={22} className="!text-icon-affordance" accessible={false} />
+            <ActionIcon name="close" size={22} className="!text-icon-affordance" />
           </Pressable>
         )}
       </View>

@@ -1,9 +1,10 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useTranslation } from 'react-i18next'
 import { Pressable, Text, View } from 'react-native'
 
 import type { reviewPosition } from './follow'
 import { useSessionNavigation } from '../use-workout-navigation'
+
+import { ActionIcon } from '@/shared/components/action-icon'
 
 interface IProps {
   review: NonNullable<ReturnType<typeof reviewPosition>>
@@ -38,7 +39,7 @@ export const ResultNavigation = ({ review, sessionID, guided }: IProps) => {
         onPress={() => navigation.replace('EditSet', { sessionID, exerciseID: target.exerciseID, setID: target.setID, guided })}
         className={`w-14 min-h-[56px] items-center justify-center rounded-xl bg-surface-menu active:opacity-60 ${target ? '' : 'opacity-40'}`}
       >
-        <Ionicons name={step < 0 ? 'chevron-back' : 'chevron-forward'} size={24} className="!text-icon-affordance" />
+        <ActionIcon name={step < 0 ? 'previous' : 'next'} size={24} className="!text-icon-affordance" />
       </Pressable>
     )
   }

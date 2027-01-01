@@ -67,7 +67,7 @@ export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => 
                   </Text>
                   <ActionButton
                     rounded
-                    icon="arrow-forward"
+                    icon="goTo"
                     title={t('impact.go')}
                     onPress={() => {
                       cancel()
@@ -99,7 +99,7 @@ export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => 
               {(merge || destructive || remove) && <Text className="text-base text-content-primary">{t('impact.loss')}</Text>}
               <ActionButton
                 rounded
-                icon="archive-outline"
+                icon="backup"
                 title={t('impact.backup')}
                 tone="secondary"
                 onPress={() => root.navigate('Export', { initial: ['programs', 'exerciseData', 'sessions', 'templates'] })}
@@ -112,7 +112,7 @@ export const ChangeReview = ({ review, cancel, finish }: IChangeReviewProps) => 
           {!reason && (
             <ActionButton
               rounded
-              icon={merge ? 'git-merge-outline' : remove ? 'trash-outline' : 'checkmark'}
+              icon={merge ? 'merge' : remove ? 'delete' : 'confirm'}
               title={t(action())}
               tone={destructive || remove || merge ? 'destructive' : 'primary'}
               onPress={confirm}

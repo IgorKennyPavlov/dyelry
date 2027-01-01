@@ -1,6 +1,6 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { Pressable, Text, View } from 'react-native'
 
+import { ActionIcon } from './action-icon'
 import { SelectChevron } from './select-chevron'
 
 interface IPeriodNavigatorProps {
@@ -33,7 +33,7 @@ export const PeriodNavigator = ({
       onPress={onPress}
       className={`w-[48px] items-center justify-center rounded-[14px] bg-surface-menu active:opacity-70 ${onPress ? '' : 'opacity-40'}`}
     >
-      <Ionicons name={direction === 'back' ? 'chevron-back' : 'chevron-forward'} size={24} className="!text-icon-affordance" />
+      <ActionIcon name={direction === 'back' ? 'previous' : 'next'} size={24} className="!text-icon-affordance" />
     </Pressable>
   )
   return (

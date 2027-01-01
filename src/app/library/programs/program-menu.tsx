@@ -31,7 +31,7 @@ export const ProgramMenu = ({ program: p, close }: IProps) => {
   if (confirm)
     return (
       <DestructiveDialog
-        icon={confirm === 'remove' ? 'trash-outline' : 'square-outline'}
+        icon={confirm === 'remove' ? 'delete' : 'unchecked'}
         title={p.title}
         message={t(confirm === 'remove' ? 'program.survive' : 'program.clearHelp')}
         action={t('program.' + confirm)}
@@ -56,19 +56,19 @@ export const ProgramMenu = ({ program: p, close }: IProps) => {
           root.navigate('EditProgram', { programID: p.id })
         }}
       />
-      <ActionButton tone="secondary" rounded title={t('program.share')} icon="share-outline" onPress={share} />
+      <ActionButton tone="secondary" rounded title={t('program.share')} icon="share" onPress={share} />
       <ActionButton
         tone="secondary"
         rounded
-        icon="play-skip-back-outline"
+        icon="firstStep"
         title={t('program.reset')}
         onPress={() => {
           close()
           update(p, { ...p, next: 0 })
         }}
       />
-      <ActionButton tone="secondary" rounded icon="square-outline" title={t('program.clear')} onPress={() => setConfirm('clear')} />
-      <ActionButton tone="danger" rounded title={t('program.remove')} icon="trash-outline" onPress={() => setConfirm('remove')} />
+      <ActionButton tone="secondary" rounded icon="unchecked" title={t('program.clear')} onPress={() => setConfirm('clear')} />
+      <ActionButton tone="danger" rounded title={t('program.remove')} icon="delete" onPress={() => setConfirm('remove')} />
     </DetailsSheet>
   )
 }

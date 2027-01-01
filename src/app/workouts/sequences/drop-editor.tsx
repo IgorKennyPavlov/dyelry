@@ -42,7 +42,7 @@ export const DropEditor = ({ route }: StaticScreenProps<TParams>) => {
         <Text className="text-base text-content-primary">{t('drop.help')}</Text>
         <Stages stages={stages} settings={settings} update={(list) => form.setFieldValue('stages', list)} />
       </ScrollView>
-      <ActionButton icon="checkmark" title={t('action.save')} onPress={save} />
+      <ActionButton icon="confirm" title={t('action.save')} onPress={save} />
     </>
   )
 }

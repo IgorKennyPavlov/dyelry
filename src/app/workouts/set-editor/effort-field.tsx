@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { type ComponentRef, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AccessibilityInfo, Keyboard, Pressable, Text, View } from 'react-native'
@@ -6,6 +5,7 @@ import { AccessibilityInfo, Keyboard, Pressable, Text, View } from 'react-native
 import { EffortGuide } from './effort-guide'
 import { effortTextClasses } from '../effort-styles'
 
+import { ActionIcon } from '@/shared/components/action-icon'
 import type { TFormWithField } from '@/shared/components/forms/form-types'
 import { FeelsReadable, FeelColorRoles } from '@/shared/constants'
 
@@ -59,7 +59,7 @@ export const EffortField = ({ form, checkWidth }: IEffortFieldProps) => {
                 setOpen(true)
               }}
             >
-              <Ionicons name="information-circle-outline" size={23} className="!text-icon-indicator" accessible={false} />
+              <ActionIcon name="info" size={23} className="!text-icon-indicator" />
             </Pressable>
           </View>
           {open && <EffortGuide close={close} />}

@@ -23,6 +23,6 @@ export const DrawerTrigger = ({ expanded, disabled = false, onPress, accessibili
     className={`flex-row items-center min-h-[48px] gap-2 px-[12px] py-2 active:opacity-70 ${disabled ? 'opacity-40' : ''}`}
   >
     {children}
-    <ActionIcon name={expanded ? 'arrow-up' : 'arrow-down'} size={22} />
+    <ActionIcon name={expanded ? 'collapse' : 'expand'} size={22} />
   </Pressable>
 )
