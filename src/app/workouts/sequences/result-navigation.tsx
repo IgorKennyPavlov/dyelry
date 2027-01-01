@@ -36,7 +36,7 @@ export const ResultNavigation = ({ review, sessionID, guided }: IProps) => {
         accessibilityState={{ disabled: !target }}
         disabled={!target}
         onPress={() => navigation.replace('EditSet', { sessionID, exerciseID: target.exerciseID, setID: target.setID, guided })}
-        className={`w-14 h-14 items-center justify-center rounded-xl bg-surface-menu active:opacity-60 ${target ? '' : 'opacity-40'}`}
+        className={`w-14 min-h-[56px] items-center justify-center rounded-xl bg-surface-menu active:opacity-60 ${target ? '' : 'opacity-40'}`}
       >
         <Ionicons name={step < 0 ? 'chevron-back' : 'chevron-forward'} size={24} className="!text-icon-affordance" />
       </Pressable>
