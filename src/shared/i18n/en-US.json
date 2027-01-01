@@ -482,16 +482,16 @@
   "effort": {
     "title": "Effort guide",
     "question": "How much more could I have done without resting?",
-    "intro": "Count only clean reps. These are rough examples after a set of 8.",
-    "LikeNothing": "I could repeat the whole set or more. At least 8 more reps.",
-    "Easy": "I could do about three quarters again. Roughly 6 more reps.",
-    "Ok": "About half the set again. Roughly 4 more reps.",
-    "Hard": "My last rep was clean. I think I had 1 or 2 more.",
-    "Failed": "I missed a rep or lost form, even if I counted it. Finishing short of the plan alone does not mean I failed.",
+    "intro": "I did 8 reps. How many more could I do with good form at the same weight?",
+    "LikeNothing": "At least 8 more reps (100% or more).",
+    "Easy": "About 6 more reps (75%).",
+    "Ok": "About 4 more reps (50%).",
+    "Hard": "0-2 more reps (0-25%). My last rep was clean.",
+    "Failed": "I missed a rep or lost form. For a single, I log 1 rep if I finished with poor form and 0 if I missed. Falling short of my target alone isn't failure.",
     "singleTitle": "Heavy singles and doubles",
-    "single": "What could I lift once more right now with clean form? After a 100 kg single, 90-97.5 kg might feel like nothing, 75 kg easy or 50 kg OK. The weight alone does not decide.",
+    "single": "Use the same percentages for weight. After a 100 kg single, what could I lift right away for one more clean rep?\n100 kg or more - Like nothing\n75 kg - Easy\n50 kg - Ok\n0-25 kg - Hard",
     "holdTitle": "Timed holds",
-    "hold": "How much longer could I keep good form? Another 30 seconds after a 60-second hold is half again, an example of OK."
+    "hold": "How much longer could I hold with good form? After 60 seconds, another 30 seconds (50%) is Ok."
   },
   "recent": {
     "view": "Recent sets",
