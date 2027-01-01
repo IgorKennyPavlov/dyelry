@@ -26,11 +26,9 @@ Try showing the last confirmation date throughout the cycle. At the end, suggest
 
 ## How should work earn XP?
 
-Try the [daily bonus](plan/implementation.md#1-calculate-experience-from-the-active-profile) first. Does doubling the first 2,500 points feel right on light days and long workouts? If Movement settings change, should historical XP follow the corrected log? Prefer recalculation so restoring the same data gives the same answer.
+The [capped volume bonus](plan/implementation.md#1-calculate-experience-from-the-active-profile) is the starting rule. Should doubling the first 2,500 points per day cover attendance on its own? Try it without a separate flat award.
 
-Would [a weighted average of fixed muscle coefficients](plan/implementation.md#1-calculate-experience-from-the-active-profile) feel fair? It uses the percentages the lifter already enters. Both calf raise variations could receive the same discount, and changing the muscle mix could change XP even with identical lifts.
-
-Should substantial work across several muscles earn a small extra bonus? Compare the [capped bonus and volume taper](plan/evidence.md#muscle-weighting-trial). An extra muscle tag can change XP. The taper also reduces credit for high-volume free weight work. Try the same test with a Movement that has no muscle assignments.
+When Movement settings or the app's balance rules change, should previous XP follow them? Prefer recalculating from the current log with a preview of the impact. The same history and settings would then earn the same XP after a restore. For missing data, count only the contributions we can calculate. A set with known load and reps but no duration can still earn volume XP.
 
 ## How quickly should levels get more expensive?
 
