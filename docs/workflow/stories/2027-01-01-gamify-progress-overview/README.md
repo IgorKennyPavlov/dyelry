@@ -19,6 +19,7 @@ Compare like with like. Name the Movement, result and any change in conditions. 
 - Credit work including earlier history. Start with [weighted volume and a capped bonus](plan/implementation.md#1-calculate-experience-from-the-active-profile). Apply the bonus only to volume. Try [doubling the first part of each day's XP](questions.md#how-should-work-earn-xp). A high-volume day can earn more than a record single. Keep the record visible. Rest weeks and deloads carry no penalty.
 - Recognize [six medal categories](plan/implementation.md#4-refresh-xp-and-medals). One Refresh action and one interval cover XP and medals together. Show the last successful check date. A newly saved workout appears in reports immediately. Its XP, level and medals wait for the same manual or scheduled refresh. Keep Refresh available at any time.
 - [Medals](plan/comparisons.md#rolling-medals) recognize recent achievements and carry zero XP. Judge each performance against the previous 30 days at the time of the lift. A medal stays active for 30 days including the day it was earned. Expiry leaves lifetime XP, level and dated records intact.
+- A single set can earn multiple medals. Show both Strength and Repetitions when the set [breaks both records](plan/comparisons.md#single-set-records). Include each kind once in the recap.
 - Compare each successful refresh with the previous one. Renew active medals quietly. Celebrate new medals and those earned again after an absence. Explain changes in one recap.
 - Use one sound switch. Off keeps the app silent. On keeps the training cues and gives a new medal the full guitar and cowbell celebration.
 
@@ -49,6 +50,8 @@ This covers spontaneous Sessions and work taken from Templates and Programs. A [
 | Two Sessions on the same day | More sets later that day | Combine both Sessions for the daily bonus. Count each eligible set once. |
 | Gamification off | Open Progress | See the map, achievements and evidence without levels, XP, medals or a celebration. |
 | Gamification on | Change dates | Update period XP. Leave the lifetime bar intact. Open the medal collection on its own screen. |
+| Earlier bests of 100 kg x 8 and 105 kg x 7 | 105 kg x 8 | See Strength and Repetitions together. |
+| Only 100 kg x 8 in the previous 30 days | 105 kg x 9 | Both bests fell in one set. Show both medals even without an exact match. |
 | 8 reps at 100 kg, Failed | 9 reps at 100 kg, Failed | Compare all completed reps. A missed tenth does not invalidate the ninth. |
 | Eight pull-ups at 80 kg body weight | Eight at 85 kg with the same assistance and a 100% bodyweight rate | Count the extra 5 kg of effective load just like another 5 kg on the belt. |
 | A medal earned on January 15 | Refresh on February 13, then February 14, with no new work | The medal is still active at the first check and gone at the second. The dated record and lifetime XP stay the same. |

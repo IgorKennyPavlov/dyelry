@@ -35,16 +35,18 @@
 
 ## 4. Refresh XP and medals
 
-Use these six categories. Review the [worked comparison rules](comparisons.md) and resolve [remaining qualification choices](../questions.md#how-should-medals-work) before implementation.
+Evaluate all six categories independently. Use the [single-set rules](comparisons.md#single-set-records) for individual records and the [workout comparisons](comparisons.md#overview) for Density and Persistence.
 
 | Medal | Evidence |
 | --- | --- |
 | Strength | Heavier effective load for the same reps |
 | Repetitions | More completed reps at the same load |
 | Endurance | Longer hold with the same load |
-| Density | Less measured rest for the same work and set structure |
+| Density | At least ten seconds less total rest for identical work and set structure, with no higher effort |
 | Persistence | More work in later sets while preserving earlier performance under comparable conditions |
-| Consistency | Repeat a previous best across separate training days |
+| Consistency | Match the same unbeaten result on a third distinct training day, with both earlier days in the lookback |
+
+Award both Strength and Repetitions when a set clears both exact comparisons or beats both prior maxima for the Movement and side. Retain the supporting records for each award. Group both wins in one recap. An active medal can renew quietly while a new one in the pair gets a celebration.
 
 Use [dominance](evidence.md#monthly-medal-trial) for comparable changes. Separate a recorded best from a claim about matched effort. Test the Failed rule with zero reps, a completed single with poor form, a miss after several completed reps and a timed hold. Apply the [rolling medal rules](comparisons.md#rolling-medals). Changes in body weight count through the configured effective load, even when added load and assistance stay the same.
 
@@ -75,6 +77,7 @@ Show changes in one skippable recap after saving. Respect reduced motion and kee
 - Verify no scan on first launch, first visit or import. Compare manual, daily, weekly and monthly refreshes after editing a baseline, changing a coefficient, deleting an entire month, moving a workout and changing only notes. Check interval changes and local date boundaries. A manual refresh covers the current interval. For the proposed schedule, the next automatic check waits for a new interval.
 - Run the [comparison cases](comparisons.md#regression-cases) against production calculations before release. Verify a new workout, a corrected timestamp and a changed Movement setting leave XP and medals untouched until the next successful refresh. Check that ordinary reports reflect the edit immediately.
 - Verify a new best from body weight alone, an equal effective load after a change in assistance and an increase at a partial bodyweight rate. Check that a rest day cannot turn a previous tie into a new win when an earlier record ages out.
+- Check both ways of earning two medals with one set. Verify the two baselines, a single recap and zero medal XP. Test an earlier higher load that rules out a double win, a same-day tie and a refresh where only one kind is new. Check Density at nine and ten seconds saved and Consistency on days two, three and four of matching an unbeaten result.
 - Exercise all six medals. Test renewal, loss of one of two qualifying results and loss of the last result. A change to the work itself may change the level. Medal expiry alone must leave lifetime XP and level untouched. Check a medal through earned, unchanged, withdrawn, earned again and unchanged. Expect exactly two celebrations and no medal credit. Failed reads and retries must never duplicate XP. Check the shared switch off and on, missing and restored preferences, and the complete guitar and cowbell cue.
 - Measure a full refresh and repeated taps in the release app with scrolling and transitions on both synthetic history sizes in the [timing trial](evidence.md#monthly-medal-trial). Check the celebration separately, including dismissal, audio off and reduced motion.
 - Preserve searches, scroll position and selection across detail navigation. Update [Android checks](../../../../../tests/e2e/flows.ts) that currently assume Muscles opens first. Check all three destinations and the original weekly map.

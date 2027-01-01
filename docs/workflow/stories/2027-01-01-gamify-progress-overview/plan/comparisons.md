@@ -1,12 +1,12 @@
 # Progress comparisons
 
-Use the recorded results to describe what changed. The medal window and load calculation are settled. The [remaining questions](../questions.md#how-should-medals-work) concern which results qualify.
+Use the recorded results to describe what changed. Follow the medal rules below. The [Overview headline](../questions.md#what-should-the-headline-say) can highlight changes even when no medal qualifies.
 
 ## Evidence
 
 - Match Movement, side, tracking mode and loading method (external or bodyweight). Compare different local training dates. Use the actual result. Keep elapsed rest separate from a prescribed rest.
 - [Failed](../../../specs/2026-12-31-explain-set-effort.md) does not disqualify completed work. Eight completed reps followed by a miss count as eight. A missed single earns eligible tension XP and supplies no completed rep. For Time mode use measured seconds, even when the stored set also has a rep count.
-- Use positive known [effective load](../../../../../src/shared/body-load.ts) and positive completed reps or whole seconds for the record trial. Round kg to six decimals for equality. This deliberately leaves unloaded or unmeasured work out of load comparisons. It does not change the workout, existing reports or XP rules.
+- Use positive known [effective load](../../../../../src/shared/body-load.ts) and positive completed reps or whole seconds for record comparisons. Round kg to six decimals for equality. This deliberately leaves unloaded or unmeasured work out of load comparisons. It does not change the workout, existing reports or XP rules.
 - For bodyweight Movements, use the configured fraction of body weight plus added load or minus assistance. A rise in body weight alone can raise the effective load moved for the same reps. No separate change in added load or assistance is required.
 - Use the full log for lifetime records and training XP. Keep a dated all-time best even when the corresponding medal expires. Overview reads current training results independently of earned XP.
 
@@ -26,16 +26,19 @@ A single moving filter on all evidence has a surprising result. Imagine five rep
 
 For a medal, compare a set with earlier days in its own lookback. For an all-time record, compare with all earlier days. Reject an award if another set that day or earlier was at least as heavy for at least as many reps or seconds, with one measure strictly greater. For example, 105 kg for five after 110 kg for six cannot earn a new record just because an old five-rep set used 100 kg. Equal results on the same date count once.
 
-| Category | Candidate rule |
+| Category | Qualification |
 | --- | --- |
 | Strength | Beat the heaviest earlier effective load for exactly this rep count. Matching the best counts toward Consistency. |
 | Repetitions | Beat the most reps previously completed at exactly this effective load. |
 | Endurance | Beat the longest hold in whole seconds at exactly this effective load. |
 | Consistency | Match the same unbeaten combination of weight and reps or duration on a third distinct training day. A further match renews Consistency while the two earlier qualifying dates are still in range. |
 
-The first result is a baseline. A new best can involve greater effort. Include that context. The exact-match trial allows both Strength and Repetitions when the same set independently clears both previous records.
+The first result supplies a baseline. A new best can involve greater effort. Include that context. Evaluate each medal independently. One set can earn both Strength and Repetitions in either of two ways.
 
-One [open choice](../questions.md#how-should-medals-work) concerns sets that improve both numbers at once. The exact-match trial misses a jump from 100 kg x 8 to 105 kg x 9 when those are the only results. Try awarding both medals when a single set exceeds the heaviest load and the highest reps across all comparable sets in the preceding 30 days. Require at least one earlier training date. A gain over a warm-up alone is insufficient. Keep the same-day checks and show both wins in one recap.
+1. The set clears both exact comparisons in the table. For example, 105 kg x 8 beats 100 kg x 8 for load and 105 kg x 7 for reps.
+2. The set strictly exceeds both the heaviest effective load and the highest rep count across all comparable sets on the preceding 30 dates. The two earlier maxima can come from different sets. No exact match is needed. Require at least one comparable set on an earlier date.
+
+Apply the same-day checks to both paths. Keep the evidence for each medal, including both baselines when they differ. Show the two results together in one recap. The second path applies only to rep work. Timed holds still use the Endurance rule.
 
 ## Overview
 
@@ -48,12 +51,17 @@ For each Movement compare the latest visit in the selection with its immediately
 
 ## Regression cases
 
-An isolated Bun trial exercised 30 comparison fixtures, 17 additional date and load checks, three effective load examples and five refresh transitions. These examples define review expectations for the candidate rules. Port accepted cases into the app tests during implementation.
+An isolated Bun trial exercised 30 comparison fixtures, 17 additional date and load checks, three effective load examples and five refresh transitions. A follow-up trial passed 19 checks for individual and paired awards, ties, same-day results and Density. Port these cases into the app tests during implementation.
 
 | Earlier | Later | Expectation |
 | --- | --- | --- |
 | 100 kg x 8, Failed | 100 kg x 9, Failed | Repetitions, assuming no better result |
 | 100 kg x 1, Failed | 105 kg x 1, Failed | Strength |
+| 100 kg x 8 and 105 kg x 7 | 105 kg x 8 | Strength and Repetitions from separate exact comparisons |
+| 100 kg x 8 only | 105 kg x 9 | Both medals from beating both maxima |
+| 110 kg x 5 and 90 kg x 10 | 115 kg x 11 | Both medals even though different sets supplied the maxima |
+| 100 kg x 8 and 110 kg x 5 | 105 kg x 9 | Neither medal. No exact match and the earlier 110 kg still stands. |
+| No earlier date | 100 kg x 8, then 105 kg x 9 on the same day | Baseline only |
 | 100 kg x 8 | 170 kg x 0 | No completed lift record |
 | 80 kg body weight x 8 | 85 kg body weight x 8 | Strength when the effective load increases and the earlier result is the best for eight reps. |
 | 80 kg body weight at 70% x 8 | 85 kg at 70% x 8 | Compare 56 kg with 59.5 kg. The increase is 3.5 kg. |
@@ -64,6 +72,7 @@ An isolated Bun trial exercised 30 comparison fixtures, 17 additional date and l
 | 3 x 8 | 2 x 8 with shorter rests | No Density |
 | 3 x 8 | 8, 8, 9 at the same load, rest and effort | Persistence and potentially Repetitions. Extra rest removes Persistence. |
 | Same best on two dates | A third matching day | Consistency. Three sets on one day cannot do this. |
+| Same best on three recent dates | A fourth matching day | Renew Consistency quietly. No Strength or Repetitions for a tie. |
 | A medal earned on day 1 | Qualify again on day 20 | Renew quietly. Keep it through day 49. Remove it on a day 50 refresh if there is no further renewal. |
 | An award earned, then retained | Withdrawn, then restored and retained | Two celebrations across five successful refreshes. No medal XP. |
 

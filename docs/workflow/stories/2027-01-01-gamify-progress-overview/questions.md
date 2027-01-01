@@ -29,11 +29,3 @@ For missing data, try counting only the contributions we can calculate. A set wi
 ## How quickly should levels get more expensive?
 
 Start at level 1 and try 50,000 XP for level 2. Compare adding 2,500 to each subsequent price with adding 10,000. Check the time between levels for a returning lifter as well as a new one.
-
-## How should medals work?
-
-The [rolling window and effective load rules](plan/comparisons.md#rolling-medals) are settled. The following examples test the remaining choices.
-
-- Should Strength require a previous result at exactly the same reps, and Repetitions or Endurance at exactly the same load? Try keeping exact comparisons and [adding a double win](plan/comparisons.md#single-set-records) when one set beats both the heaviest load and the highest rep count in the preceding 30 days. Going from 100 kg x 8 to 105 kg x 9 would qualify even with no earlier set of nine or set at 105 kg.
-- Can a single set earn two kinds? With earlier bests of 100 kg x 8 and 105 kg x 7, a new 105 kg x 8 beats both. Try awarding Strength and Repetitions together in one recap.
-- Keep the trial thresholds of at least ten seconds less total rest for Density and three distinct days at the same unbeaten result for Consistency?
