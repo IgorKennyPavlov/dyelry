@@ -67,9 +67,9 @@ The trial ran directly in a frame callback. It cannot establish frame rates in a
 
 ## Muscle weighting trial
 
-Muscle percentages in [Progress](../../../../../src/app/progress/report/workload.ts) are independent. Adding them directly would reward assigning more muscles. In a synthetic example with two muscles at 80% and 40%, factors of 1 and 0.5 give a volume multiplier of (80 + 20) / 120, about 0.83. Changing the percentages to 40% and 20% produces the same answer. Two muscles at 1 preserve the original volume XP regardless of their percentages.
+Muscle percentages in [Progress](../../../../../src/app/progress/report/workload.ts) are independent. Adding them directly would reward assigning more muscles. In a synthetic example with two muscles at 80% and 40%, factors of 1 and 0.15 give a weighted mean of (80 + 6) / 120, about 0.717 before the assignment bonus. Changing the percentages to 40% and 20% produces the same answer. Two muscles at 1 preserve the original volume XP regardless of their percentages.
 
-A weighted average keeps the factor between the smallest and largest assigned coefficients. It still responds to changing the mix. With a fallback of 1, removing the only assignment at 0.5 doubles volume XP. Another option we considered gave half credit for volume beyond 5,000 kg per Movement on a training date. That leaves muscle tags out of the calculation but also affects high-volume days on other lifts.
+A weighted average keeps the factor between the smallest and largest assigned coefficients. It still responds to changing the mix. With a fallback of 1, removing a sole 100% calf assignment raises the volume multiplier from 0.15 to 1. Another option we considered gave half credit for volume beyond 5,000 kg per Movement on a training date. That leaves muscle tags out of the calculation but also affects high-volume days on other lifts.
 
 The initial XP rules use a small bonus for several contributing muscles. It gives extra credit for a larger total assignment while limiting the effect of adding tags. Each 10 percentage points above 100% adds 1% to the weighted volume credit, up to a 20% bonus. Leave tension XP alone. Totals of 80%, 150% and 320% give bonus factors of 1, 1.05 and 1.20. Scaling every percentage preserves the average but can change this bonus. Compare with the same lifts before and after adding a minor muscle assignment.
 
@@ -87,13 +87,15 @@ An isolated Bun trial compared a descending-load scan with checking every pair f
 
 How often a muscle leads the monthly XP map depends on the other exercises and training frequency. Check a different question for balance. Group all sets of one Movement by training date, compare median base XP per active date, then compare contributions on dates when both Movements were trained. Count both legs as logged. Compare standing and machine raises separately. Report sample sizes. Recompute the full daily match once for each candidate and check that allocated XP reconciles. A small sample from one lifter can inform game balance without establishing a universal conversion.
 
-A synthetic calf-only Movement at 100 kg x 20 with 30 tension seconds earns 1,300 base XP at 0.5, 700 at 0.2 or 600 at 0.15. All three include the same 300 tension XP. Changing the coefficient also affects compound lifts in proportion to their calf assignment.
+Use 0.15 for calf volume in the trial. Machine raises could earn substantially more XP per training day than squats or deadlifts at 0.5. The lower weight keeps the same time credit. A synthetic calf-only Movement assigned at 100% with 100 kg x 20 and 30 tension seconds earns 300 volume XP and 300 tension XP. The earlier 0.5 and 0.2 trials gave 1,300 and 700 base XP respectively. Compound lifts still use the weighted mean.
 
 ### Exercise record checks
 
-Compare [the Exercise candidates](comparisons.md#exercise-record-trial) on synthetic work. At 50 kg, sets of 10, 5, 10 and 8 reps total 1,650 kg. The best three consecutive sets give 1,250 kg. Picking the three largest would incorrectly skip the second set and give 1,400 kg.
+Compare [the Exercise records](comparisons.md#exercise-records) on synthetic work. At 50 kg, sets of 10, 5, 10 and 8 reps total 1,650 kg. The best three consecutive sets give 1,250 kg. Picking the three largest would incorrectly skip the second set and give 1,400 kg.
 
-A 600 kg block in two minutes beats a 2,400 kg block in ten minutes on kg per minute. A ten-minute volume record rewards the latter. Count only whole sets that fit. An isolated Bun trial checked the moving window against an independent scan of possible start positions. Test an exact boundary, a one-millisecond overrun, a later winning start, a single set and a set longer than the window. Keep the ten-minute interval a game design proposal.
+A 600 kg block in two minutes beats a 2,400 kg block in ten minutes on kg per minute. A ten-minute volume record rewards the latter. Count only whole sets that fit. An isolated Bun trial checked the moving window against an independent scan of possible start positions. Test an exact boundary, a one-millisecond overrun, a later winning start, a single set and a set longer than the window. Use ten minutes for the hands-on trial.
+
+For holds at 40 kg for 30 seconds and 60 kg for 20 seconds with 100% tension, expect 1,200 kg·s each and 2,400 kg·s in total. Moving the rest gap leaves exposure unchanged. With 75% tension, expect 900 kg·s each and 1,800 kg·s total.
 
 ## Medal corrections
 

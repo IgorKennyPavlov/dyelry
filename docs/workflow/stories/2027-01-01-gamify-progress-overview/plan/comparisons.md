@@ -26,9 +26,9 @@ Use full Movement load before muscle shares or XP multipliers. Compare exposure 
 
 Try [All time and selected dates](../questions.md#which-dates-should-the-hall-show). For All time, show the highest result for each category. For selected dates, show records established then. Compare each training day's best with all prior dates for that Movement, including earlier history outside the selection. Distinguish a first observation from a strict improvement. A tie keeps the original date. A later record can replace a standing one without rewriting a past achievement. Rebuild the chain after an edit or deletion.
 
-## Exercise record trial
+## Exercise records
 
-These [candidates](../questions.md#which-exercise-records-should-we-add) apply to one logged Exercise occurrence. Keep its set order, including warm-ups. Never combine separate entries just because the Movement matches. Keep the winning sets together with their actual rests and elapsed time. Try these three for rep work.
+For the first hands-on trial, calculate each record within one logged Exercise occurrence. Keep its set order, including warm-ups. Never combine separate entries just because the Movement matches. Show the winning sets with their actual rests and elapsed time when available. Use these three categories for rep work.
 
 - **Most volume** sums effective kg times completed reps for the whole Exercise. A missed attempt contributes zero. Require at least two completed sets and sufficient load and rep data for the total.
 - **Best three** takes the largest sum of volume across exactly three consecutive completed sets. Show the three actual results and elapsed time. Never select the best three from scattered positions.
@@ -36,7 +36,7 @@ These [candidates](../questions.md#which-exercise-records-should-we-add) apply t
 
 Test ordinary uninterrupted Exercises first. Keep sides and modes separate. Never bridge a missing set, a missed attempt or a change of side for a consecutive record. Require valid, ordered times for the ten-minute test. Reject overlaps, interleaving and grouped sequences for this first timing trial. Missing times leave a known volume intact. Show whole-Exercise kg per minute as context when all timing is valid. Divide total volume by elapsed minutes including rests. A short entry can win on rate alone. See [trial checks](evidence.md#exercise-record-checks).
 
-For timed holds, try summing exposure across the Exercise. For rep work, try it as supporting detail. Sum each set's effective load times its own tension seconds. Multiplying total time by the heaviest load would credit the entire block at that weight.
+For timed holds, award one Exercise record for the highest total load exposure. Sum each hold's effective kg times its own measured seconds times its own tension fraction. Exclude rest. Keep the contributing holds visible. A missing load or duration leaves the total incomplete and ineligible for a record. Keep the single-hold exposure record separate. Rep work has only the three Exercise records above.
 
 ## Rolling medals
 
