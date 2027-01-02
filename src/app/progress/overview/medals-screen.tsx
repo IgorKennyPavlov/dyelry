@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FlatList, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 
 import { byDay } from './comparison'
 import { useGame } from './game-provider'
@@ -10,6 +10,7 @@ import { identity } from './medals'
 import { RefreshControl } from './refresh-control'
 import { SetEvidence } from './set-evidence'
 import { matches } from '../report/rank-results'
+import { ReportList } from '../report/report-list'
 
 import { medalsReport } from '@/app/progress/sharing/game-reports'
 import { ShareButton } from '@/app/progress/sharing/share-button'
@@ -29,12 +30,11 @@ export const MedalsScreen = () => {
 
   return (
     <>
-      <FlatList
+      <ReportList
         data={rows}
         numColumns={2}
         columnWrapperStyle={{ justifyContent: 'space-between' }}
         keyExtractor={identity}
-        keyboardShouldPersistTaps="handled"
         contentContainerClassName="p-3 gap-3"
         className="bg-surface-app"
         ListHeaderComponent={

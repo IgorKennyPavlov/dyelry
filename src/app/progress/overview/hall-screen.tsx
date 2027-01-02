@@ -1,7 +1,7 @@
 import type { StaticScreenProps } from '@react-navigation/native'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, FlatList, Pressable, View } from 'react-native'
+import { Text, Pressable, View } from 'react-native'
 
 import { dateText, evidence, sourceKey } from './evidence'
 import { hall, rate, type IAttempt } from './records'
@@ -9,6 +9,7 @@ import { SetEvidence } from './set-evidence'
 import { PeriodSelector } from '../period/period-selector'
 import { useProgress } from '../progress-provider'
 import { matches } from '../report/rank-results'
+import { ReportList } from '../report/report-list'
 
 import { hallReport } from '@/app/progress/sharing/game-reports'
 import { ShareButton } from '@/app/progress/sharing/share-button'
@@ -45,10 +46,9 @@ export const HallScreen = ({ route }: StaticScreenProps<THallParams>) => {
 
   return (
     <>
-      <FlatList
+      <ReportList
         data={rows}
         keyExtractor={keyOf}
-        keyboardShouldPersistTaps="handled"
         contentContainerClassName="p-3 gap-2"
         className="bg-surface-app"
         ListHeaderComponent={

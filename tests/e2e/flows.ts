@@ -497,6 +497,15 @@ const overview = (device: Device) => {
   device.back()
   device.wait('Strength')
   device.back()
+
+  const filter = 'Filter by Movement'
+  device.wait(filter, { field: true, scrollDown: true })
+  device.type(filter, 'Bench', true)
+  device.tap('Clear search', { exact: true })
+  device.dismissKeyboard()
+  device.wait(filter, { field: true, scrollDown: true })
+  assert(!device.last.includes('Clear search'))
+
   device.tap('Share report', { scrollDown: true })
   device.tap('JSON', { exact: true })
   device.wait('Inspect JSON', { scrollDown: true })

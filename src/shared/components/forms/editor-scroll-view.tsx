@@ -1,9 +1,14 @@
 import { useRef, type ComponentRef, type PropsWithChildren } from 'react'
-import { Keyboard, ScrollView, TextInput, View } from 'react-native'
+import { Keyboard, ScrollView, TextInput, View, type ScrollViewProps } from 'react-native'
 
 import { useKeyboardOverlap } from '@/shared/hooks/use-keyboard-overlap'
 
-export const EditorScrollView = ({ children }: PropsWithChildren) => {
+interface IEditorScrollProps extends PropsWithChildren {
+  contentClassName?: string
+  keyboardDismissMode?: ScrollViewProps['keyboardDismissMode']
+}
+
+export const EditorScrollView = ({ children, contentClassName = 'p-4', keyboardDismissMode }: IEditorScrollProps) => {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null)
   const { viewport, overlap, updateInset } = useKeyboardOverlap()
 
@@ -23,7 +28,8 @@ export const EditorScrollView = ({ children }: PropsWithChildren) => {
         ref={scroll}
         style={{ marginBottom: overlap }}
         keyboardShouldPersistTaps="handled"
-        contentContainerClassName="p-4"
+        keyboardDismissMode={keyboardDismissMode}
+        contentContainerClassName={contentClassName}
         onLayout={revealField}
         onFocus={revealField}
       >

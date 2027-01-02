@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ScrollView, View, Text, Pressable, useWindowDimensions } from 'react-native'
+import { View, Text, Pressable, useWindowDimensions } from 'react-native'
 
 import { headline } from './comparison'
 import { sum, evidence, inPeriod } from './evidence'
@@ -17,6 +17,7 @@ import { useProgressNavigation } from '../use-progress-navigation'
 import { xpReport } from '@/app/progress/sharing/game-reports'
 import { ShareButton } from '@/app/progress/sharing/share-button'
 import { ActionButton } from '@/shared/components/action-button'
+import { EditorScrollView } from '@/shared/components/forms/editor-scroll-view'
 import { SearchField } from '@/shared/components/search-field'
 import { MusclesReadable, type TMuscle } from '@/shared/constants'
 
@@ -52,7 +53,7 @@ export const Overview = ({ header }: IOverviewProps) => {
   const summary = <ExperienceSummary periodXP={checked ? sum(parts.map((p) => p.value)) : undefined} />
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerClassName="p-3 gap-3">
+    <EditorScrollView keyboardDismissMode="on-drag" contentClassName="p-3 gap-3">
       {header}
       {!mapFirst && summary}
       {checked && <MuscleMap results={map} metric="xp" selection={focus} open={choose} maxHeight={mapFirst ? height / 3 : undefined} />}
@@ -88,6 +89,6 @@ export const Overview = ({ header }: IOverviewProps) => {
       })}
       {!periodSessions.length && <Text className="text-content-primary">{t('progress.empty')}</Text>}
       <Text className="text-content-primary">{t('game.rules')}</Text>
-    </ScrollView>
+    </EditorScrollView>
   )
 }

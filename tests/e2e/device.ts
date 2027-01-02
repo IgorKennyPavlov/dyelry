@@ -206,10 +206,14 @@ export class Device {
     this.shell('input', 'keyevent', 'BACK')
   }
 
-  type(label: string, text: string) {
+  type(label: string, text: string, keepKeyboard = false) {
     this.tap(label, { field: true })
     this.shell('input', 'keyevent', 'KEYCODE_MOVE_END')
     this.shell('input', 'text', text)
+    if (!keepKeyboard) this.dismissKeyboard()
+  }
+
+  dismissKeyboard() {
     if (this.shell('dumpsys', 'input_method').includes('mInputShown=true')) this.back()
   }
 
