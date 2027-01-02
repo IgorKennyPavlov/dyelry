@@ -37,14 +37,17 @@ export const pickFile = async (id: string): Promise<IImportPreview | IProgramPre
   return { ...readBackup(input), id, filename: asset.name }
 }
 
-export const shareFile = async (name: string, write: (file: File) => void) => {
+export const shareFile = async (name: string, write: (file: File) => void, type: 'json' | 'png' = 'json') => {
   // A unique cache directory keeps the suggested name stable and avoids replacing a file still being shared.
   const directory = new Directory(Paths.cache, 'dyelry-shares', uuid.v4())
   ensureDirectory(directory)
   const file = new File(directory, name)
   const result = await attemptAsync(async () => {
     write(file)
-    await Sharing.shareAsync(file.uri, { mimeType: 'application/json', UTI: 'public.json' })
+    await Sharing.shareAsync(
+      file.uri,
+      type === 'png' ? { mimeType: 'image/png', UTI: 'public.png' } : { mimeType: 'application/json', UTI: 'public.json' },
+    )
   })
   const cleanup = attempt(() => directory.delete())
   if (!cleanup.ok) console.warn('Could not remove temporary share', cleanup.error)

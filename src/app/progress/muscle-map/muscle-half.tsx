@@ -1,15 +1,16 @@
 import { G, Path } from 'react-native-svg'
 
-import { mirroredHalf, type TResult } from '../target-comparison'
 import { figures } from './muscle-geometry'
+import type { TSideTotals } from '../report/workload'
 
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 import type { TMuscle } from '@/shared/constants'
 
 export interface IMuscleState {
-  results: Map<TMuscle, TResult>
+  results: Map<TMuscle, number | TSideTotals>
+  maximum: number
   selection?: TMuscle
-  open: (id: TMuscle) => void
+  open?: (id: TMuscle) => void
 }
 
 interface IMuscleHalfProps extends IMuscleState {
@@ -17,11 +18,11 @@ interface IMuscleHalfProps extends IMuscleState {
   side: 'left' | 'right'
 }
 
-export const MuscleHalf = ({ view, side, results, selection, open }: IMuscleHalfProps) => {
+export const MuscleHalf = ({ view, side, maximum, results, selection, open }: IMuscleHalfProps) => {
   const { colors } = useAppAppearance()
   const { surface, outline, content } = colors
   const { half } = figures[view]
-  const mirrored = mirroredHalf(view, side)
+  const mirrored = view === 'front' ? side === 'right' : side === 'left'
 
   return (
     <G scaleX={mirrored ? -1 : 1}>
@@ -30,14 +31,16 @@ export const MuscleHalf = ({ view, side, results, selection, open }: IMuscleHalf
         .map(({ d, muscle }) => {
           if (!muscle) return <Path key={d} d={d} pointerEvents="none" />
           const result = results.get(muscle)
-          const status = result?.[side === 'left' ? 0 : 1] ?? result?.[0]
+          const amount = typeof result === 'number' ? result : result?.[side === 'left' ? 0 : 1]
           return (
             <Path
               key={d}
               d={d}
               strokeWidth={1.65}
-              fill={status && status !== 'unavailable' ? colors.comparison[status] : outline.separator}
-              onPress={() => open(muscle)}
+              fill={amount === null || amount === undefined ? outline.field : amount === 0 ? outline.separator : '#f67433'}
+              fillOpacity={amount ? 0.2 + (0.8 * amount) / maximum : 1}
+              strokeDasharray={amount === null || amount === undefined ? '3 3' : undefined}
+              onPress={() => open?.(muscle)}
             />
           )
         })}

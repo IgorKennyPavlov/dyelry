@@ -26,6 +26,7 @@ import { useKeyboard } from '@/shared/hooks/use-keyboard'
 import { movementImpact } from '@/shared/movement-impact'
 import type { TComparison, TSavedMovement } from '@/shared/movements'
 import { configuration } from '@/shared/movements'
+import { useAppSettings } from '@/store/app-settings'
 import { previewMovement, type TMovementReview } from '@/store/convert-loads'
 import { useExerciseDataStore } from '@/store/exercise-data-store'
 import { EXERCISE_DATA } from '@/store/keys'
@@ -62,6 +63,7 @@ export const ExerciseDataEditorScreen = ({ route }: StaticScreenProps<TExerciseD
   }, [targetExerciseData])
   const [isEditing] = useState(() => !!targetExerciseData)
   const closeToExerciseData = navigation.goBack
+  const gamification = useAppSettings((s) => s.settings.gamification)
   useScreenTitle(t(destination ? 'rename.review' : 'header.exerciseData'))
   const trackingMode = targetExerciseData?.trackingMode ?? TrackingModes.Reps
 
@@ -130,6 +132,7 @@ export const ExerciseDataEditorScreen = ({ route }: StaticScreenProps<TExerciseD
           </View>
         )}
         <Text className="mt-2 text-base text-content-primary">{t('movement.history')}</Text>
+        {gamification && <Text className="mt-2 text-content-primary">{t('game.impact')}</Text>}
         <Select
           form={form}
           name="trackingMode"

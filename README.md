@@ -22,9 +22,11 @@ The EAS build profiles select Node.js 26.14.0 and use Bun 1.5.0 to install from 
 
 ## Source layout
 
-Start at the [root stack](src/app/root-stack.tsx) and [training tabs](src/app/training-tabs.tsx). Each tab owns its screens. For example, [Progress](src/app/progress/progress-screen.tsx) opens the [muscle overview](src/app/progress/muscles/muscle-overview.tsx), with the [body map and geometry](src/app/progress/muscles/muscle-map/) next to each other. See the [prototype comparison](docs/workflow/specs/2026-12-29-prototype-react-navigation.md) for the measured tradeoffs.
+Start at the [root stack](src/app/root-stack.tsx) and [training tabs](src/app/training-tabs.tsx). Each tab owns its screens. For example, [Progress](src/app/progress/progress-screen.tsx) normally opens the [muscle overview](src/app/progress/muscles/muscle-overview.tsx), with the [body map and geometry](src/app/progress/muscle-map/) next to each other. See the [prototype comparison](docs/workflow/specs/2026-12-29-prototype-react-navigation.md) for the measured tradeoffs.
 
 ## Workout plans
+
+In Settings, enable Gamification to open [Overview](docs/workflow/specs/2027-01-01-gamify-progress-overview/README.md) first. Tap Refresh to calculate XP and medals. Muscles and Exercises work with either setting. [Share reports](docs/workflow/specs/2027-01-01-share-progress-reports/README.md) as pictures or JSON. Only portable backups can restore a profile's training data.
 
 See [Program version 1](docs/programs/v1/README.md) for the public JSON schema and examples. The [workout specs](docs/workflow/README.md#workout-implementation-order) describe Movements, Templates, guided recording and personal Program progress. Optional [Android timer cues](src/app/workouts/workout-cues.tsx) play bundled cowbell sounds through Expo Audio.
 
@@ -59,6 +61,6 @@ After starting that AVD, check its serial with `adb devices` and confirm the nam
 bun run test:android --serial "$SERIAL" --apk "$APK" --revision "$REV"
 ```
 
-Use `--flow steps`, `prefill`, `program`, `effort`, `recovery`, `backup`, `copy`, `fresh`, `cancel`, `search`, `bodyweight`, `draft`, `progress`, `details`, `profiles` or `assignment` and optionally `--width cover` or `narrow` for one case. The runner verifies the installed APK hash, serial, AVD and package before clearing only the QA app. It sets the disposable display to 411 dp dark or 320 dp light with larger text. The profiles case starts with only legacy files. Other cases seed a synthetic profile by UUID. Inspect the printed temporary failure directory for the screenshot, hierarchy, step, app log and build details. Run `bun run test:android --help` for options. `bun run check` covers the TypeScript runner and builder without a device. Review appearance, touch comfort and spoken feedback separately.
+Use `--flow overview`, `steps`, `prefill`, `program`, `effort`, `recovery`, `backup`, `copy`, `fresh`, `cancel`, `search`, `bodyweight`, `draft`, `progress`, `details`, `profiles` or `assignment` and optionally `--width cover` or `narrow` for one case. The runner verifies the installed APK hash, serial, AVD and package before clearing only the QA app. It sets the disposable display to 411 dp dark or 320 dp light with larger text. The profiles case starts with only legacy files. Other cases seed a synthetic profile by UUID. Inspect the printed temporary failure directory for the screenshot, hierarchy, step, app log and build details. Run `bun run test:android --help` for options. `bun run check` covers the TypeScript runner and builder without a device. Review appearance, touch comfort and spoken feedback separately.
 
 On completion or interruption, close the named AVD, delete that disposable AVD in Device Manager and remove the printed temporary build and evidence directories when no longer needed.

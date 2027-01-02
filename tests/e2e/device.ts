@@ -128,7 +128,7 @@ export class Device {
     })
     const path = source + '/sessions.json'
     this.adb(['shell', '-T', 'run-as', QA_PACKAGE, 'sh', '-c', `'cat > ${path}'`], Buffer.from(payload))
-    this.seed(source + '/preferences.json', { version: 1, weeklyTargets: { Pecs: { sets: [9, 2] } } })
+    this.seed(source + '/templates.json', { version: 3, state: { templates: [null] } })
     return { path, payload }
   }
 
@@ -206,10 +206,14 @@ export class Device {
     this.shell('input', 'keyevent', 'BACK')
   }
 
-  type(label: string, text: string) {
+  type(label: string, text: string, keepKeyboard = false) {
     this.tap(label, { field: true })
     this.shell('input', 'keyevent', 'KEYCODE_MOVE_END')
     this.shell('input', 'text', text)
+    if (!keepKeyboard) this.dismissKeyboard()
+  }
+
+  dismissKeyboard() {
     if (this.shell('dumpsys', 'input_method').includes('mInputShown=true')) this.back()
   }
 

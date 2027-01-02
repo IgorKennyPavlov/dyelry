@@ -9,6 +9,7 @@ interface IWork {
   sets: number
   volume: TSideTotals
   tension: TSideTotals
+  exposure: TSideTotals
 }
 
 export interface IMuscleSummary {
@@ -24,10 +25,17 @@ export const summarizeMuscles = (report: ReturnType<typeof getReport>, range: IR
 
   const summaryFor = (muscle: TMuscle): IMuscleSummary => {
     const row = recorded.get(muscle)
-    const total: IWork = row ? { sets: row.sets, volume: [...row.volume], tension: [...row.tension] } : { sets: 0, volume: [0, 0], tension: [0, 0] }
+    const total: IWork = row
+      ? { sets: row.sets, volume: [...row.volume], tension: [...row.tension], exposure: [...row.exposure] }
+      : { sets: 0, volume: [0, 0], tension: [0, 0], exposure: [0, 0] }
     if (days <= 7) return { total }
 
-    const weekly = { sets: (total.sets * 7) / days, volume: weeklySides(total.volume), tension: weeklySides(total.tension) }
+    const weekly = {
+      sets: (total.sets * 7) / days,
+      volume: weeklySides(total.volume),
+      tension: weeklySides(total.tension),
+      exposure: weeklySides(total.exposure),
+    }
     return { total, weekly }
   }
 

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { useProgressNavigation } from '@/app/progress/use-progress-navigation'
@@ -8,6 +8,7 @@ import { setHistoryRoutes } from '@/app/workouts/set-history-routes'
 import { useSessionNavigation } from '@/app/workouts/use-workout-navigation'
 import { loadFormula } from '@/shared/body-load'
 import { ActionIcon } from '@/shared/components/action-icon'
+import { SearchField } from '@/shared/components/search-field'
 import { SidesReadable } from '@/shared/constants'
 import type { ILoadIssue } from '@/shared/load-issues'
 
@@ -60,15 +61,7 @@ export const LoadWarning = ({ issues, progress }: IWarningProps) => {
                 </Pressable>
               </View>
               <Text className="text-base text-content-primary mb-3">{t('bodyweight.negative')}</Text>
-              {issues.length > 10 && (
-                <TextInput
-                  accessibilityLabel={t('bodyweight.search')}
-                  placeholder={t('bodyweight.search')}
-                  className="min-h-[48px] rounded-xl border border-outline-field px-3 text-content-primary"
-                  value={search}
-                  onChangeText={setSearch}
-                />
-              )}
+              {issues.length > 10 && <SearchField label={t('bodyweight.search')} value={search} onChange={setSearch} />}
               <ScrollView keyboardShouldPersistTaps="handled">
                 {issues.map(({ sessionID, exerciseID, setID, title, number, session, date, side, kg, load, rate }) => {
                   const description = [

@@ -1,8 +1,8 @@
 # Explore the muscle map
 
-[Progress](../../../src/app/progress/progress-screen.tsx) shows the map above search only when the [period](../../../src/app/progress/period/period.ts) covers exactly seven local calendar dates, including shifted and custom ranges. The full map belongs to the overview. All time, other period lengths and individual muscle details omit it.
+[Muscles](../../../src/app/progress/muscles/muscle-overview.tsx) displays a front and back map of the selected metric over the reporting period. The [Overview](2027-01-01-gamify-progress-overview/README.md) uses the same figure for XP. Each map uses the highest displayed value across both sides as the top of its color scale. The legend gives the metric and maximum. Unavailable values have a dashed outline. Zero has its own fill.
 
-The [geometry](../../../src/app/progress/muscles/muscle-map/muscle-geometry.ts) follows the [approved SVG](../assets/progress-muscles.svg). The [map](../../../src/app/progress/muscles/muscle-map/muscle-map.tsx) mirrors each half, placing anatomical left on the viewer's right in front and left in back. Theme tokens provide weekly target fills. Guides, striations and selection outlines pass touches through.
+The [geometry](../../../src/app/progress/muscle-map/muscle-geometry.ts) follows the [approved SVG](../assets/progress-muscles.svg). The [map](../../../src/app/progress/muscle-map/muscle-map.tsx) mirrors each half, placing anatomical left on the viewer's right in front and left in back. Guides, striations and selection outlines pass touches through.
 
 Every region opens the same [detail](../../../src/app/progress/muscles/muscle-detail/muscle-detail-screen.tsx) as its labeled list row, even when search hides that row. The list provides accessible selection for all 19 groups. Back restores the filtered list and scroll position, with the selected muscle outlined on the overview map.
 

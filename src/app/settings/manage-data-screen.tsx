@@ -40,7 +40,6 @@ export const ManageDataScreen = () => {
           <View key={key} className="min-h-[64px] flex-row items-center gap-2 rounded-[14px] bg-surface-menu pl-4 pr-1 py-2">
             <View className="flex-1 gap-1">
               <Text className="text-lg font-semibold text-content-primary">{label}</Text>
-              {key === 'preferences' && <Text className="text-base text-content-primary">{t('backup.targets')}</Text>}
             </View>
             <Text className="max-w-[38%] text-base text-content-primary">{entry?.status === 'valid' ? entry.count : t('backup.unreadable')}</Text>
             <Pressable

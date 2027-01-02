@@ -1,10 +1,10 @@
 import { useState, useCallback } from 'react'
-import { View, Text, TextInput, type TextInputContentSizeChangeEvent, type InputModeOptions } from 'react-native'
+import { View, Text, type TextInputContentSizeChangeEvent, type InputModeOptions } from 'react-native'
 
 import { AutocompleteList } from './autocomplete-list'
 import type { TFormWithField } from './form-types'
+import { TextField, type IClearAction } from '../text-field'
 
-import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 import { formClasses } from '@/shared/styles/form-common-styles'
 
 interface IFormInputProps {
@@ -16,12 +16,12 @@ interface IFormInputProps {
   multiline?: boolean
   autocomplete?: string[]
   required?: boolean
+  clear?: IClearAction
 }
 
 export const Input = (props: IFormInputProps) => {
-  const { form, name, label, className, inputMode, multiline, required, autocomplete } = props
+  const { form, name, label, className, inputMode, multiline, required, autocomplete, clear } = props
 
-  const { appearance } = useAppAppearance()
   const [commentHeight, setCommentHeight] = useState(0)
   const [valueChanged, setValueChanged] = useState(false)
 
@@ -49,12 +49,11 @@ export const Input = (props: IFormInputProps) => {
               {label || name}
             </Text>
 
-            <TextInput
-              keyboardAppearance={appearance}
+            <TextField
+              clear={clear}
               inputMode={inputMode}
               multiline={multiline}
               accessibilityLabel={label || name}
-              className={`${formClasses.field} text-xl text-content-primary focus:border-field-checked`}
               style={multiline ? { height: commentHeight } : undefined}
               value={field.state.value}
               onChangeText={(val: string) => {

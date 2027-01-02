@@ -65,7 +65,6 @@ export const BackupSelection = ({ id, preview, initial }: IBackupSelectionProps)
       t('backup.replace', { name, filename: preview.filename }),
       warnings.length > 0 && t('backup.programWarning') + ' ' + warnings.join(', '),
       labels.join('\n'),
-      selected.includes('preferences') && t('backup.replaceTargets'),
       selected.includes('settings') && t('backup.shared'),
     ]
       .filter(Boolean)

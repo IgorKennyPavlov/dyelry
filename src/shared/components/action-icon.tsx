@@ -2,6 +2,10 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons'
 
 const icons = {
+  hall: 'trophy-outline',
+  medal: 'medal-outline',
+  picture: 'image-outline',
+  json: 'code-slash-outline',
   add: 'add',
   confirm: 'checkmark',
   close: 'close',

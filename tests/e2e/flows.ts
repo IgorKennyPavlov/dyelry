@@ -54,6 +54,11 @@ const cancel = (device: Device) => {
 }
 
 const search = (device: Device) => {
+  device.type('Search sessions or exercises', 'Missing')
+  device.wait('No matching sessions')
+  device.tap('Clear search')
+  device.wait('Edit Alpha,')
+
   device.tap('Library')
   device.type('Template or movement', 'Plan11')
   device.tap('Plan11, Exercises')
@@ -131,13 +136,13 @@ const progress = (device: Device) => {
   device.tap('Progress')
   device.wait('Muscles')
   device.tap('Volume')
-  device.tap('Incomplete weight results.')
+  device.tap('Incomplete weight results.', { scrollDown: true })
   device.tap('80 × 65% - 55 = -3 kg')
   device.wait('Body weight (kg)')
   device.back()
   device.wait('Volume', { selected: true })
-  device.tap('Exercises')
-  device.tap('Bench')
+  device.tap('Exercises', { scrollUp: true })
+  device.tap('Bench', { scrollDown: true })
   device.wait('Max weight')
   device.back()
   device.wait('Exercises', { selected: true })
@@ -149,7 +154,7 @@ const details = (device: Device) => {
   device.tap('Progress')
   device.tap('Reporting period')
   device.tap('Last 30 days', { exact: true })
-  device.tap('Pecs')
+  device.tap('Pecs', { scrollDown: true })
   device.wait('Back', { exact: true })
   device.wait('Sets', { selected: true })
   assert(!device.last.includes('Muscles'), 'Overview controls are accessible behind muscle detail')
@@ -158,14 +163,14 @@ const details = (device: Device) => {
   device.tap('Last 90 days', { exact: true })
   device.wait('Volume', { selected: true })
   device.tap('Back', { exact: true })
-  device.wait('Muscles', { selected: true })
+  device.wait('Muscles', { selected: true, scrollUp: true })
   device.wait('Reporting period, Last 90 days')
   device.wait('Volume', { selected: true })
-  device.wait('Pecs', { selected: true })
+  device.wait('Pecs', { selected: true, scrollDown: true })
 
-  device.tap('Exercises', { exact: true })
+  device.tap('Exercises', { exact: true, scrollUp: true })
   device.type('Search', 'Ben')
-  device.tap('Bench')
+  device.tap('Bench', { scrollDown: true })
   device.wait('Max weight', { selected: true })
   assert(!device.last.includes('Muscles'), 'Overview controls are accessible behind exercise detail')
   device.tap('Previous period')
@@ -181,14 +186,17 @@ const details = (device: Device) => {
 
 const assignment = (device: Device) => {
   device.tap('Progress')
-  device.tap('Exercises', { exact: true })
+  device.tap('Exercises', { exact: true, scrollUp: true })
   device.tap('Review unassigned')
-  device.tap('Bench')
+  device.tap('Bench', { scrollDown: true })
   device.wait('Max weight', { selected: true })
   device.tap('Bench, Unassigned', { scrollDown: true })
   device.wait('Movement settings', { exact: true })
   device.back()
   device.tap('Bench, Unassigned', { scrollDown: true })
+  device.tap('Add muscle group', { scrollDown: true })
+  device.tap('+ Pecs', { scrollDown: true })
+  device.tap('Remove Pecs', { scrollDown: true })
   device.tap('Add muscle group', { scrollDown: true })
   device.tap('+ Pecs', { scrollDown: true })
   device.tap('Save', { exact: true })
@@ -216,7 +224,6 @@ const profiles = (device: Device) => {
   assert.notEqual(first.id, second.id)
   for (const [i, user] of [first, second].entries()) {
     device.seed(base + user.id + '/sessions.json', { version: 3, state: { sessions: [{ id: 'test', title: 'Trial' + i }] } })
-    device.seed(base + user.id + '/preferences.json', { version: 1, weeklyTargets: { Pecs: { sets: [i, 5] } } })
   }
   device.tap(first.name)
   device.wait('Edit Trial0,')
@@ -233,7 +240,6 @@ const profiles = (device: Device) => {
   device.tap('Settings')
   device.wait('Prefill from previous set', { checked: false, scrollDown: true })
   assert.equal(index().activeId, second.id)
-  assert.deepEqual(JSON.parse(device.contents(base + second.id + '/preferences.json')).weeklyTargets.Pecs.sets, [1, 5])
   assert.equal(device.contents('files/dyelry/users/users.json'), JSON.stringify({ version: 0, state: { users: { Legacy: true } } }))
   assert.equal(device.contents('cache/sessions-Legacy/sessions-Legacy.json'), JSON.stringify({ version: 2, state: { sessions: [] } }))
 }
@@ -249,7 +255,7 @@ const backup = (device: Device) => {
   const copy = device.sharedCopy('DYELry-QA-')
   const data = JSON.parse(copy.toString())
 
-  assert.deepEqual(Object.keys(data.collections), ['templates', 'exerciseData', 'programs', 'preferences', 'settings'])
+  assert.deepEqual(Object.keys(data.collections), ['templates', 'exerciseData', 'programs', 'settings'])
   device.back()
   device.wait('Export selected')
   device.back()
@@ -289,7 +295,7 @@ const recovery = (device: Device) => {
   const { path, payload } = device.damageProfile()
   const title = 'Could not load data for QA'
   device.restart(title)
-  device.wait('Save original file, Profile preferences', { scrollDown: true })
+  device.wait('Save original file, Templates', { scrollDown: true })
   device.tap('Retry', { scrollDown: true })
   device.wait(title)
   device.tap('Save original file, Sessions', { scrollDown: true })
@@ -301,10 +307,10 @@ const recovery = (device: Device) => {
   device.tap('QA')
   device.tap('Export', { exact: true })
   device.wait(title)
-  device.tap('Save original file, Profile preferences', { scrollDown: true })
+  device.tap('Save original file, Templates', { scrollDown: true })
   Bun.sleepSync(1100)
-  const preferences = JSON.parse(device.sharedCopy('DYELry-preferences-original').toString())
-  assert.deepEqual(preferences.weeklyTargets.Pecs.sets, [9, 2])
+  const templates = JSON.parse(device.sharedCopy('DYELry-templates-original').toString())
+  assert.deepEqual(templates.state.templates, [null])
   device.back()
   device.tap('Cancel', { scrollDown: true })
   device.wait('Export selected')
@@ -322,8 +328,8 @@ const recovery = (device: Device) => {
   const session = sessions.state.sessions[0]
   session.title = 'Repaired'
   session.exercises[0].sets[0].side = 'Left'
-  preferences.weeklyTargets.Pecs.sets = [2, 9]
-  const backup = { format: 'DYELry', version: 1, exportedAt: new Date().toISOString(), collections: { sessions, preferences } }
+  templates.state.templates = [{ id: 'repair', title: 'Repair' }]
+  const backup = { format: 'DYELry', version: 1, exportedAt: new Date().toISOString(), collections: { sessions, templates } }
   const repaired = device.pickJSON(Buffer.from(JSON.stringify(backup)))
   device.wait('Sessions', { checked: true })
   device.tap('Import selected')
@@ -332,7 +338,7 @@ const recovery = (device: Device) => {
   device.removeFixture(repaired)
   device.restart('Edit Repaired,')
   assert.deepEqual(device.read('sessions'), sessions.state.sessions)
-  assert.deepEqual(JSON.parse(device.contents(path.replace('sessions.json', 'preferences.json'))), preferences)
+  assert.deepEqual(JSON.parse(device.contents(path.replace('sessions.json', 'templates.json'))), templates)
 }
 
 interface IFlow {
@@ -465,7 +471,65 @@ const steps = (device: Device) => {
   assert.equal(device.read('programs')?.[0].next, 31)
 }
 
+const overview = (device: Device) => {
+  device.tap('Progress')
+  device.wait('Muscles', { selected: true })
+  assert(!device.last.includes('Overview'))
+  device.tap('QA')
+  device.tap('Settings')
+  device.tap('Gamification', { scrollDown: true, checked: false })
+  device.wait('Manual', { scrollDown: true, checked: true })
+  device.back()
+  device.wait('Overview', { selected: true })
+  device.tap('Refresh', { exact: true, scrollDown: true })
+  device.wait('New medals')
+  device.tap('Close', { exact: true })
+  // The XP legend follows both figures and must be visible without scrolling.
+  device.wait('XP · 0 -')
+  device.wait('Level 1', { scrollDown: true })
+  device.tap('Hall of Fame', { scrollDown: true })
+  device.wait('Bench', { scrollDown: true })
+  device.back()
+  device.tap('Medals', { exact: true, scrollDown: true })
+  device.tap('Strength', { scrollDown: true })
+  device.wait('More weight for the same reps, or a new best in both.')
+  device.wait('Previous result', { scrollDown: true })
+  device.back()
+  device.wait('Strength')
+  device.back()
+
+  const filter = 'Filter by Movement'
+  device.wait(filter, { field: true, scrollDown: true })
+  device.type(filter, 'Bench', true)
+  device.tap('Clear search', { exact: true })
+  device.dismissKeyboard()
+  device.wait(filter, { field: true, scrollDown: true })
+  assert(!device.last.includes('Clear search'))
+
+  device.tap('Share report', { scrollDown: true })
+  device.tap('JSON', { exact: true })
+  device.wait('Inspect JSON', { scrollDown: true })
+  device.tap('Share', { scrollDown: true, exact: true })
+  Bun.sleepSync(1300)
+  const text = device.sharedCopy('DYELry-Progress').toString()
+  const report = JSON.parse(text)
+  assert.equal(report.format, 'DYELryProgress')
+  assert.equal(report.level, 1)
+  assert.equal(report.xp, 2900)
+  assert.equal(report.inputs.length, 2)
+  assert(!/secret|trial|Alpha/.test(text))
+  device.back()
+  device.wait('Inspect JSON', { scrollDown: true })
+  device.back()
+  device.wait('Share report')
+  device.restart()
+  device.tap('Progress')
+  device.wait('XP · 0 -')
+  device.wait('Level 1', { scrollDown: true })
+}
+
 export const flows = {
+  overview: { fixture: 'progression', run: overview },
   steps: { fixture: 'steps', run: steps },
   prefill: { fixture: 'prefill', run: prefill },
   program: { fixture: 'base', run: program },

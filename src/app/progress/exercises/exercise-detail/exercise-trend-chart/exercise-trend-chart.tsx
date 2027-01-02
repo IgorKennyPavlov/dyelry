@@ -8,6 +8,8 @@ import { getExerciseTrends, type IExerciseReading } from './exercise-trends'
 import { LoadWarning } from '@/app/components/load-warning'
 import { selectSessions } from '@/app/progress/period/period'
 import type { IRange } from '@/app/progress/period/period'
+import { ShareButton } from '@/app/progress/sharing/share-button'
+import { exerciseChart } from '@/app/progress/sharing/workload'
 import { trendDuration, trendNumber, plotWidth, plotStart, plotSpan, selectedIndex, trendScale, trendWindow } from '@/app/progress/trends/trend'
 import { TrendFrame } from '@/app/progress/trends/trend-frame'
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
@@ -83,6 +85,9 @@ export const ExerciseTrendChart = ({ sessions, title, range, exerciseData, mode 
   const latest = points[points.length - 1]
   return (
     <View className="gap-2 rounded-[14px] border border-outline-row p-2">
+      <ShareButton
+        select={() => exerciseChart({ periodSessions: selectSessions(sessions, range), exerciseData, range }, title, measure, points, index, t)}
+      />
       <View className="flex-row flex-wrap gap-1">
         {options.map((key) => (
           <Pressable

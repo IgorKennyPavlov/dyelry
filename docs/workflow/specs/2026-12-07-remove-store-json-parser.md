@@ -6,7 +6,7 @@ Workout stores, workout backups, and the profile index use `JSON.parse` before v
 
 Workout files and backups use the current version 3 contract. Invalid collection shapes, unsupported versions, and unknown feel, side, or muscle values are rejected before writing. Workout errors identify the affected store or import. [Workout file version 3](2026-12-28-track-bodyweight-loads.md#workout-file-version-3) [Workout validation and recovery](2026-12-06-migrate-persisted-enums.md#validation-and-recovery)
 
-The [version 1 profile index](2026-12-30-isolate-profile-storage.md) validates IDs, names and the active ID. The profile preferences file validates [weekly targets](2026-12-27-edit-weekly-muscle-targets.md) independently.
+The [version 1 profile index](2026-12-30-isolate-profile-storage.md) validates IDs, names and the active ID. The [Progress snapshot](2027-01-01-gamify-progress-overview/README.md) is derived from the active profile.
 
 Workout loading, backup import and export, and file recovery use the workout decoder. Profile loading and recovery use the profile decoder. Per-profile file routing and recovery from interrupted writes follow the persistent storage contract. [Backup entry points](../../../src/store/file-system.ts) [Persistent storage](2026-12-06-move-workout-data-to-documents.md)
 

@@ -1,16 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  FlatList,
-  View,
-  type GestureResponderEvent,
-  type ListRenderItemInfo,
-  Text,
-  Pressable,
-  Animated,
-  useWindowDimensions,
-  TextInput,
-} from 'react-native'
+import { FlatList, View, type GestureResponderEvent, type ListRenderItemInfo, Text, Animated, useWindowDimensions } from 'react-native'
 
 import { SessionRow } from './session-row'
 import { useSelectedWeek } from './use-selected-week'
@@ -20,11 +10,10 @@ import { filterSessions } from './weekly-sessions'
 
 import { useWorkoutNavigation } from '@/app/workouts/use-workout-navigation'
 import { useWorkoutBrowse } from '@/app/workouts/workout-browse-provider'
-import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 import { ActionButton } from '@/shared/components/action-button'
-import { ActionIcon } from '@/shared/components/action-icon'
 import { DatePicker } from '@/shared/components/forms/date-picker'
 import { PeriodNavigator } from '@/shared/components/period-navigator'
+import { SearchField } from '@/shared/components/search-field'
 import type { ISessionProps } from '@/shared/types'
 import { SESSIONS } from '@/store/keys'
 import { useSessionsStore } from '@/store/sessions-store'
@@ -32,7 +21,6 @@ import { useSessionsStore } from '@/store/sessions-store'
 type TWeeklyProps = { selectedID?: string }
 export const SessionList = ({ selectedID }: TWeeklyProps) => {
   const navigation = useWorkoutNavigation()
-  const { appearance, colors } = useAppAppearance()
   const { t } = useTranslation()
   const { [SESSIONS]: sessions } = useSessionsStore()
   const { query, setQuery, store, listProps } = useWorkoutBrowse<ISessionProps>()
@@ -121,30 +109,16 @@ export const SessionList = ({ selectedID }: TWeeklyProps) => {
                 )}
               />
 
-              <View className="mx-4 flex-row items-center rounded-[14px] border border-outline-row bg-surface-menu">
-                <TextInput
-                  onTouchStart={() => {
-                    ignoreSwipe.current = true
-                  }}
-                  accessibilityLabel={t('list.session.search')}
-                  placeholderTextColor={colors.content.primary}
-                  keyboardAppearance={appearance}
-                  placeholder={t('list.session.searchHint')}
-                  className="min-h-[48px] flex-1 px-3 text-base text-content-primary"
-                  value={query}
-                  onChangeText={setQuery}
-                />
-                {!!query && (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={t('list.session.clear')}
-                    className="w-[48px] min-h-[48px] items-center justify-center active:opacity-60"
-                    onPress={() => setQuery('')}
-                  >
-                    <ActionIcon name="close" size={22} className="!text-icon-affordance" />
-                  </Pressable>
-                )}
-              </View>
+              <SearchField
+                className="mx-4"
+                onTouchStart={() => {
+                  ignoreSwipe.current = true
+                }}
+                label={t('list.session.search')}
+                placeholder={t('list.session.searchHint')}
+                value={query}
+                onChange={setQuery}
+              />
             </View>
           }
           ListEmptyComponent={

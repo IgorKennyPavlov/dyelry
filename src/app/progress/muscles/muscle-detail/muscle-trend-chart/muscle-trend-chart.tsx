@@ -9,6 +9,8 @@ import { getMuscleTrends, type IMuscleBucket } from './muscle-trends'
 
 import { midnight, type IRange } from '@/app/progress/period/period'
 import type { TMetric } from '@/app/progress/report/metric'
+import { ShareButton } from '@/app/progress/sharing/share-button'
+import { muscleChart } from '@/app/progress/sharing/workload'
 import { plotWidth, trendNumber } from '@/app/progress/trends/trend'
 import { TrendFrame } from '@/app/progress/trends/trend-frame'
 import { useAppAppearance } from '@/shared/appearance/appearance-provider'
@@ -45,7 +47,9 @@ export const MuscleTrendChart = ({ muscle, sessions, exerciseData, range, metric
   const format = (value: number | null) => {
     if (value === null) return t('progress.unavailable')
     const number = trendNumber(value, language)
-    return metric === 'sets' ? number : t(metric === 'volume' ? 'units.repVolume' : 'units.seconds', { value: number })
+    return metric === 'sets'
+      ? number
+      : t(metric === 'exposure' ? 'units.loadExposure' : metric === 'volume' ? 'units.repVolume' : 'units.seconds', { value: number })
   }
   const result = (work: IMuscleBucket['total']) => {
     const values = readings(work, metric)
@@ -68,6 +72,10 @@ export const MuscleTrendChart = ({ muscle, sessions, exerciseData, range, metric
         {t('progress.' + metric)} · {t('trend.' + series.unit)}
       </Text>
       {!!legend && <Text className="text-content-primary">{legend}</Text>}
+      <ShareButton
+        label={t('game.shareChart')}
+        select={() => muscleChart({ periodSessions: sessions, range, exerciseData }, muscle, metric, series.exportBuckets(index), selected, t)}
+      />
       <TrendFrame
         interval
         index={index}

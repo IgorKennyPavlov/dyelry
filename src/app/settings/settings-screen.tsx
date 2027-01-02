@@ -3,6 +3,7 @@ import { Platform, ScrollView } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AppearanceSettings } from './appearance-settings'
+import { GameSettings } from './game-settings'
 import { LanguageSettings } from './language-settings'
 import { PrefillSettings } from './prefill-settings'
 import { SettingsOption } from './settings-option'
@@ -46,6 +47,7 @@ export const SettingsScreen = () => {
         />
       )}
 
+      <GameSettings />
       {id && <ActionButton rounded tone="secondary" title={t('backup.manage')} icon="manageData" onPress={() => navigation.navigate('ManageData')} />}
     </ScrollView>
   )

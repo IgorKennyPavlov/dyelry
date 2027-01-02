@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { figures } from '@/app/progress/muscles/muscle-map/muscle-geometry'
+import { figures } from '@/app/progress/muscle-map/muscle-geometry'
 import { Muscles } from '@/shared/constants'
 
 test('front and back together cover every muscle and retain shared IDs', () => {

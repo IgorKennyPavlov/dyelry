@@ -1,8 +1,7 @@
 import { z } from 'zod'
 
 import { settingsSchema, type TSettings } from './app-settings'
-import { PREFERENCES, PROFILE_STORES, SETTINGS } from './keys'
-import { preferencesSchema } from './weekly-targets'
+import { PROFILE_STORES, SETTINGS } from './keys'
 import { decodeWorkout } from './workout-json'
 
 import { attempt } from '@/shared/attempt'
@@ -39,11 +38,7 @@ export const validateEntry = (key: TCollection, text: string): IValid => {
     const settings = settingsSchema.parse(JSON.parse(text))
     return { status: 'valid', settings, text: JSON.stringify(settings) }
   }
-  if (key === PREFERENCES) {
-    const value = preferencesSchema.parse(JSON.parse(text))
-    const count = Object.values(value.weeklyTargets).reduce((n, target) => n + Object.keys(target).length, 0)
-    return { status: 'valid', count, text: JSON.stringify(value) }
-  }
+
   const envelope = decodeWorkout(text, key, 'Import ' + key)
   const data = envelope.state[key]
   // A workout file can contain unrelated fields. Only carry the chosen collection.

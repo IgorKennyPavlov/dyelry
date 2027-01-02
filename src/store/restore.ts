@@ -1,13 +1,12 @@
 import { readSettings, useAppSettings } from './app-settings'
 import { collections, inspectEntry, selectedEntries, validateEntry, type TEntries, type TCollection } from './backup'
 import { useExerciseDataStore } from './exercise-data-store'
-import { getWorkoutStoreKey, PREFERENCES, SETTINGS, EXERCISE_DATA, type TProfileStore } from './keys'
+import { getWorkoutStoreKey, SETTINGS, EXERCISE_DATA, type TProfileStore } from './keys'
 import { useProgramsStore } from './programs-store'
 import { useSessionsStore } from './sessions-store'
 import { replaceStoreFiles, resolveStoreFile } from './store-files'
 import { useTemplatesStore } from './templates-store'
 import { useUsersStore } from './users-store'
-import { preferencesSchema } from './weekly-targets'
 import { decodeWorkout, emptyWorkoutEnvelope } from './workout-json'
 
 export const requireOwner = (id: string) => {
@@ -16,7 +15,7 @@ export const requireOwner = (id: string) => {
   if (activeId !== id || !owner) throw Error('Profile changed')
   return owner
 }
-export const blank = (key: TProfileStore) => (key === PREFERENCES ? { version: 1, weeklyTargets: {} } : emptyWorkoutEnvelope(key))
+export const blank = (key: TProfileStore) => emptyWorkoutEnvelope(key)
 
 const readEntry = (key: TCollection, id: string) => {
   if (key === SETTINGS) return validateEntry(key, JSON.stringify(readSettings()))
@@ -40,10 +39,7 @@ export const restore = (id: string, entries: TEntries, selection: readonly TColl
         if (!settings) throw Error('Missing settings')
         return () => useAppSettings.setState({ settings, failed: false })
       }
-      if (key === PREFERENCES) {
-        const { weeklyTargets } = preferencesSchema.parse(JSON.parse(value.text))
-        return () => useUsersStore.setState({ targets: weeklyTargets })
-      }
+
       return stores[key].prepareImport(id, decodeWorkout(value.text, key, key))
     }
     const publish = prepare()

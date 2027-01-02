@@ -1,50 +1,37 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Pressable, TextInput, View } from 'react-native'
+import { View, type TextInputProps } from 'react-native'
 
-import { ActionIcon } from './action-icon'
+import { TextField } from './text-field'
 
-import { useAppAppearance } from '@/shared/appearance/appearance-provider'
-
-interface ISearchFieldProps {
+interface ISearchFieldProps extends Pick<TextInputProps, 'autoFocus' | 'onTouchStart'> {
   label: string
   hint?: string
   placeholder?: string
   value: string
   onChange: (value: string) => void
   action?: ReactNode
+  className?: string
 }
 
-export const SearchField = ({ label, hint, placeholder = label, value, onChange, action }: ISearchFieldProps) => {
-  const { appearance, colors } = useAppAppearance()
+export const SearchField = ({ label, hint, placeholder = label, value, onChange, action, className = '', ...input }: ISearchFieldProps) => {
   const { t } = useTranslation()
+  const clear = value ? { label: t('action.clearSearch'), onPress: () => onChange('') } : undefined
+
   return (
-    <View className="flex-row gap-2">
-      <View className="flex-1 flex-row items-center rounded-[14px] border border-outline-field">
-        <TextInput
+    <View className={`flex-row gap-2 ${className}`}>
+      <View className="flex-1">
+        <TextField
+          {...input}
+          search
           accessibilityLabel={label}
           accessibilityHint={hint}
-          placeholderTextColor={colors.content.primary}
-          keyboardAppearance={appearance}
           placeholder={placeholder}
-          className="min-h-[48px] flex-1 pl-10 pr-2 text-base text-content-primary"
           value={value}
           onChangeText={onChange}
           returnKeyType="search"
+          clear={clear}
         />
-        <View pointerEvents="none" className="absolute left-3">
-          <ActionIcon name="search" size={20} className="!text-icon-affordance" />
-        </View>
-        {!!value && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={t('action.clearSearch')}
-            className="min-h-[48px] w-[48px] items-center justify-center active:opacity-70"
-            onPress={() => onChange('')}
-          >
-            <ActionIcon name="close" size={22} className="!text-icon-affordance" />
-          </Pressable>
-        )}
       </View>
       {action}
     </View>
