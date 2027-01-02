@@ -11,11 +11,11 @@ import { setHistory, nextSet, type IHistoryRow } from './set-history'
 import { SetListItem } from './set-list-item'
 import { WorkoutDetail } from '../workout-detail/workout-detail'
 import { WorkoutPanes } from '../workout-panes'
-import { WorkoutSearch } from '../workout-search'
 
 import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/shared/components/action-button'
 import { DetailsSheet } from '@/shared/components/details-sheet'
+import { SearchField } from '@/shared/components/search-field'
 import { TrackingModes } from '@/shared/constants'
 import { configuration } from '@/shared/movements'
 import { inSequence } from '@/shared/sequences'
@@ -99,7 +99,7 @@ export const ExerciseDetail = ({ sessionID, exerciseID, isTemplate, selectedID }
 
   const content = (
     <>
-      {(rows.length > 10 || !!query) && <WorkoutSearch query={query} onChange={setQuery} label={t('workout.filter')} />}
+      {(rows.length > 10 || !!query) && <SearchField className="mx-4 my-2" value={query} onChange={setQuery} label={t('workout.filter')} />}
       <FlatList
         {...listProps}
         keyboardShouldPersistTaps="handled"

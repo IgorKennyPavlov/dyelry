@@ -54,6 +54,11 @@ const cancel = (device: Device) => {
 }
 
 const search = (device: Device) => {
+  device.type('Search sessions or exercises', 'Missing')
+  device.wait('No matching sessions')
+  device.tap('Clear search')
+  device.wait('Edit Alpha,')
+
   device.tap('Library')
   device.type('Template or movement', 'Plan11')
   device.tap('Plan11, Exercises')
@@ -189,6 +194,9 @@ const assignment = (device: Device) => {
   device.wait('Movement settings', { exact: true })
   device.back()
   device.tap('Bench, Unassigned', { scrollDown: true })
+  device.tap('Add muscle group', { scrollDown: true })
+  device.tap('+ Pecs', { scrollDown: true })
+  device.tap('Remove Pecs', { scrollDown: true })
   device.tap('Add muscle group', { scrollDown: true })
   device.tap('+ Pecs', { scrollDown: true })
   device.tap('Save', { exact: true })
@@ -476,7 +484,9 @@ const overview = (device: Device) => {
   device.tap('Refresh', { exact: true, scrollDown: true })
   device.wait('New medals')
   device.tap('Close', { exact: true })
-  device.wait('Level 1', { scrollUp: true })
+  // The XP legend follows both figures and must be visible without scrolling.
+  device.wait('XP · 0 -')
+  device.wait('Level 1', { scrollDown: true })
   device.tap('Hall of Fame', { scrollDown: true })
   device.wait('Bench', { scrollDown: true })
   device.back()
@@ -501,7 +511,8 @@ const overview = (device: Device) => {
   device.wait('Share report')
   device.restart()
   device.tap('Progress')
-  device.wait('Level 1', { scrollUp: true })
+  device.wait('XP · 0 -')
+  device.wait('Level 1', { scrollDown: true })
 }
 
 export const flows = {

@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { View, TextInput, Pressable, Text } from 'react-native'
+import { View, Pressable, Text } from 'react-native'
 
-import { useAppAppearance } from '@/shared/appearance/appearance-provider'
 import { ActionButton } from '@/shared/components/action-button'
 import { ActionIcon } from '@/shared/components/action-icon'
+import { SearchField } from '@/shared/components/search-field'
 import { MusclesReadable, type TMuscle } from '@/shared/constants'
-import { formClasses } from '@/shared/styles/form-common-styles'
 
 interface IMusclePickerProps {
   assigned: TMuscle[]
@@ -15,7 +14,6 @@ interface IMusclePickerProps {
 
 export const MusclePicker = ({ assigned, onSelect }: IMusclePickerProps) => {
   const { t } = useTranslation()
-  const { appearance } = useAppAppearance()
   const [query, setQuery] = useState<string | null>(null)
   const available = Array.from(MusclesReadable).filter(([key]) => !assigned.includes(key))
   if (!available.length) return null
@@ -23,15 +21,7 @@ export const MusclePicker = ({ assigned, onSelect }: IMusclePickerProps) => {
   const matches = available.filter(([, label]) => t(label).toLowerCase().includes(query.trim().toLowerCase()))
   return (
     <View className="gap-2">
-      <Text className={formClasses.label}>{t('library.search')}</Text>
-      <TextInput
-        autoFocus
-        keyboardAppearance={appearance}
-        accessibilityLabel={t('library.search')}
-        value={query}
-        onChangeText={setQuery}
-        className={`${formClasses.field} text-lg text-content-primary`}
-      />
+      <SearchField autoFocus label={t('library.search')} value={query} onChange={setQuery} />
       {!matches.length && <Text className="text-base text-content-primary">{t('library.none')}</Text>}
       {matches.map(([key, label]) => (
         <Pressable

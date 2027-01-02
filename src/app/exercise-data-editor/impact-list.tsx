@@ -1,14 +1,14 @@
 import type { TFunction } from 'i18next'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, TextInput, View } from 'react-native'
+import { Text, View } from 'react-native'
 
 import { loadFormula } from '@/shared/body-load'
 import { DrawerTrigger } from '@/shared/components/drawer-trigger'
+import { SearchField } from '@/shared/components/search-field'
 import { SidesReadable } from '@/shared/constants'
 import { groupBy } from '@/shared/group-by'
 import { losing, type IAffectedSet, type TConsequence, type TMovementImpact } from '@/shared/movement-impact'
-import { formClasses } from '@/shared/styles/form-common-styles'
 
 interface IImpactProps {
   impact: TMovementImpact
@@ -83,20 +83,8 @@ export const ImpactList = ({ impact }: IImpactProps) => {
               <View className="p-3 gap-2">
                 {count > 10 && (
                   <>
-                    <Text className="text-base text-content-primary">{t('impact.filter')}</Text>
-                    <TextInput
-                      accessibilityLabel={t('impact.filter')}
-                      className={formClasses.field + ' text-base text-content-primary'}
-                      value={query}
-                      onChangeText={setQuery}
-                    />
-                    <Text className="text-base text-content-primary">{t('impact.date')}</Text>
-                    <TextInput
-                      accessibilityLabel={t('impact.date')}
-                      className={formClasses.field + ' text-base text-content-primary'}
-                      value={date}
-                      onChangeText={setDate}
-                    />
+                    <SearchField label={t('impact.filter')} value={query} onChange={setQuery} />
+                    <SearchField label={t('impact.date')} value={date} onChange={setDate} />
                   </>
                 )}
 

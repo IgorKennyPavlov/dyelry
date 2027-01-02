@@ -11,12 +11,12 @@ import { WorkoutListHeader } from './workout-list-header'
 import { useWorkoutNavigation } from '../use-workout-navigation'
 import { useWorkoutBrowse } from '../workout-browse-provider'
 import { WorkoutPanes } from '../workout-panes'
-import { WorkoutSearch } from '../workout-search'
 
 import { SessionList } from '@/app/sessions/session-list/session-list'
 import { useScreenTitle } from '@/app/use-screen-title'
 import { ActionButton } from '@/shared/components/action-button'
 import { DetailsSheet } from '@/shared/components/details-sheet'
+import { SearchField } from '@/shared/components/search-field'
 import { getSessionTitle } from '@/shared/helpers'
 import type { ISessionProps, IExerciseProps } from '@/shared/types'
 import { TEMPLATES, SESSIONS } from '@/store/keys'
@@ -55,7 +55,7 @@ export const WorkoutDetail = ({ sessionID, isTemplate, selectedID }: ISessionVie
 
   const content = (
     <>
-      {(exercises.length > 10 || !!query) && <WorkoutSearch label={t('workout.find')} query={query} onChange={setQuery} />}
+      {(exercises.length > 10 || !!query) && <SearchField className="mx-4 my-2" label={t('workout.find')} value={query} onChange={setQuery} />}
       <FlatList
         {...listProps}
         keyboardShouldPersistTaps="handled"

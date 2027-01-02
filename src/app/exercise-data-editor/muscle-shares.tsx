@@ -1,10 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 
 import { MusclePicker } from './muscle-picker'
 import { OriginalValues } from './original-values'
 
-import { ActionIcon } from '@/shared/components/action-icon'
 import type { TFormWithField } from '@/shared/components/forms/form-types'
 import { Input } from '@/shared/components/forms/input'
 import { MusclesReadable, type TMuscle } from '@/shared/constants'
@@ -42,17 +41,13 @@ export const MuscleShares = ({ form, original, assigned, onRemove, onSelect }: I
         const muscle = t(MusclesReadable.get(key)!)
         return (
           <View key={key} className="mb-3">
-            <View className="flex-row items-end gap-2">
-              <Input form={form} name={`loadingDistribution[${index}].value`} label={`${muscle} (%)`} inputMode="numeric" className="flex-1" />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={t('movement.removeMuscle', { muscle })}
-                className="w-[48px] min-h-[54px] items-center justify-center active:opacity-70"
-                onPress={() => onRemove(index)}
-              >
-                <ActionIcon name="close" size={26} className="!text-icon-indicator" />
-              </Pressable>
-            </View>
+            <Input
+              form={form}
+              name={`loadingDistribution[${index}].value`}
+              label={`${muscle} (%)`}
+              inputMode="numeric"
+              clear={{ label: t('movement.removeMuscle', { muscle }), onPress: () => onRemove(index) }}
+            />
             <OriginalValues original={original} value={originalShare(key)} />
           </View>
         )
