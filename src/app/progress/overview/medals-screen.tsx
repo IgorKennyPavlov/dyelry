@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Text, FlatList, Pressable, View } from 'react-native'
+import { FlatList, Text, View } from 'react-native'
 
 import { byDay } from './comparison'
-import { dateText } from './evidence'
 import { useGame } from './game-provider'
+import { MedalCard } from './medal-card'
+import { MedalImage } from './medal-image'
 import { identity } from './medals'
 import { RefreshControl } from './refresh-control'
 import { SetEvidence } from './set-evidence'
@@ -13,7 +14,6 @@ import { matches } from '../report/rank-results'
 import { medalsReport } from '@/app/progress/sharing/game-reports'
 import { ShareButton } from '@/app/progress/sharing/share-button'
 import { useScreenTitle } from '@/app/use-screen-title'
-import { ActionIcon } from '@/shared/components/action-icon'
 import { DetailsSheet } from '@/shared/components/details-sheet'
 import { SearchField } from '@/shared/components/search-field'
 
@@ -31,38 +31,31 @@ export const MedalsScreen = () => {
     <>
       <FlatList
         data={rows}
+        numColumns={2}
+        columnWrapperStyle={{ justifyContent: 'space-between' }}
         keyExtractor={identity}
         keyboardShouldPersistTaps="handled"
-        contentContainerClassName="p-3 gap-2"
+        contentContainerClassName="p-3 gap-3"
         className="bg-surface-app"
         ListHeaderComponent={
           <View className="gap-2">
             <RefreshControl />
             <Text className="text-content-primary">{t('game.recent')}</Text>
-            {snapshot && <ShareButton select={() => medalsReport(rows, snapshot.checked, t)} />}
-            <SearchField value={query} onChange={setQuery} placeholder={t('progress.search')} label={t('progress.search')} />
+            <SearchField
+              value={query}
+              onChange={setQuery}
+              label={t('progress.search')}
+              action={snapshot && <ShareButton compact select={() => medalsReport(rows, snapshot.checked, t)} />}
+            />
           </View>
         }
         ListEmptyComponent={snapshot ? <Text className="text-base text-content-primary">{t('game.noMedals')}</Text> : undefined}
-        renderItem={({ item }) => (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setSelected(identity(item))}
-            className="flex-row items-center gap-3 bg-surface-menu p-3 rounded-2xl"
-          >
-            <ActionIcon name="medal" />
-            <View className="flex-1 gap-1">
-              <Text className="text-lg font-bold text-content-primary">{t('game.' + item.kind)}</Text>
-              <Text className="text-base text-content-primary">
-                {item.after[0].movement} · {dateText(item.after[0].day)}
-              </Text>
-            </View>
-          </Pressable>
-        )}
+        renderItem={({ item }) => <MedalCard medal={item} onPress={() => setSelected(identity(item))} />}
       />
       {current && (
         <DetailsSheet title={t('game.' + current.kind)} close={close}>
-          <Text className="text-content-primary">{t('game.why' + current.kind)}</Text>
+          <MedalImage kind={current.kind} size={152} />
+          <Text className="text-base text-center text-content-primary">{t('game.why' + current.kind)}</Text>
           {snapshot && <ShareButton select={() => medalsReport([current], snapshot.checked, t)} />}
           <SetEvidence sets={current.after} archived={!verified} close={close} />
           <Text className="text-base font-bold text-content-primary">{t('game.previous')}</Text>

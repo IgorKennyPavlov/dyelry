@@ -14,6 +14,7 @@ import { useUsersStore, getActiveProfileId } from '@/store/users-store'
 interface IShareProps {
   select: () => ISelection
   label?: string
+  compact?: boolean
 }
 
 const useScope = () => {
@@ -29,7 +30,7 @@ interface IFrozen {
   scope: ReturnType<typeof useScope>
 }
 
-export const ShareButton = ({ select, label }: IShareProps) => {
+export const ShareButton = ({ select, label, compact }: IShareProps) => {
   const { t } = useTranslation()
   const [frozen, setFrozen] = useState<IFrozen>()
   const scope = useScope()
@@ -41,12 +42,12 @@ export const ShareButton = ({ select, label }: IShareProps) => {
     <>
       <Pressable
         accessibilityRole="button"
-        className="flex-row min-h-[48px] gap-2 items-center justify-center rounded-xl bg-surface-menu px-3"
+        className={`flex-row min-h-[48px] gap-2 items-center justify-center rounded-xl bg-surface-menu px-3 ${compact ? 'w-[48px]' : ''}`}
         onPress={() => setFrozen({ report: select(), scope })}
         accessibilityLabel={label ?? t('game.share')}
       >
         <ActionIcon name="share" size={21} />
-        <Text className="text-base shrink font-semibold text-content-primary">{label ?? t('game.share')}</Text>
+        {!compact && <Text className="text-base shrink font-semibold text-content-primary">{label ?? t('game.share')}</Text>}
       </Pressable>
       {current && scope.owner && <Preview owner={scope.owner} selection={frozen.report} close={close} />}
     </>
