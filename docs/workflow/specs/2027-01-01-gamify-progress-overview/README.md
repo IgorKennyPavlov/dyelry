@@ -24,6 +24,7 @@ Compare like with like. Name the Movement, result and any change in conditions. 
 
 ### Optional gamification
 
+- The XP map and its scale appear before Hall of Fame, Medals, filters and comparisons. On a Fold7 cover the [level summary](../../../../src/app/progress/overview/experience-summary.tsx) sits above the figures. On shorter screens the figures come first. The [48 dp Refresh icon](../../../../src/app/progress/overview/refresh-control.tsx) sits beside the first-use prompt or the last check. Medals uses the same control.
 - The [Overview headline](plan/comparisons.md#overview) highlights a meaningful comparison within the selection. If one Movement lacks a comparison, check the others in scope. Omit the headline when none qualify. The rest of Overview remains available.
 - When enabled, use the Overview map to show how earned XP is distributed across muscles for the selected dates. Show a level and XP bar, period XP and a link to a dedicated Medals screen. Keep lifetime progress independent of the date filter. The XP map leaves the Muscles selection unchanged.
 - [Split XP across muscles](plan/implementation.md#split-xp-across-muscles) using their relative assignments. Include Unassigned when there are no positive assignments. All shares together account for exactly the XP earned. Ordinary workload reports keep their independent muscle percentages.
@@ -34,6 +35,7 @@ Compare like with like. Name the Movement, result and any change in conditions. 
 - Recognize [six medal categories](plan/implementation.md#4-refresh-xp-and-medals). One Refresh action and one interval cover XP and medals together. Default to Manual. Daily, Weekly and Monthly are optional. Show the last successful check date. A newly saved workout appears in reports immediately. Its XP, level and medals wait for the same manual or scheduled refresh. Keep Refresh available at any time.
 - [Medals](plan/comparisons.md#rolling-medals) recognize recent achievements and carry zero XP. Judge each performance against the previous 30 days at the time of the lift. A medal stays active for 30 days including the day it was earned. Expiry leaves lifetime XP, level and dated records intact.
 - A single set can earn multiple medals. Show both Strength and Repetitions when the set [breaks both records](plan/comparisons.md#single-set-records). Include each kind once in the recap.
+- Show the collection and the refresh recap in two columns of [medal cards](../../../../src/app/progress/overview/medal-card.tsx). Pair the [artwork for each category](../../../../src/app/progress/overview/medal-image.tsx) with its name, Movement and date. Keep a lone last card the same width. In the collection, tap a medal to see it enlarged above the qualification rule, result and earlier sets. Recap cards are informational.
 - Compare each successful refresh with the previous one. Renew active medals quietly. Celebrate new medals and those earned again after an absence. Explain changes in one recap.
 - Use one sound switch. Off keeps the app silent. On keeps the training cues and gives a new medal the full guitar and cowbell celebration.
 
@@ -107,3 +109,11 @@ The January 2 Android trial used disposable Fold7 API 36 profiles. The initial i
 An 18-day import with 270 sets reached level 5 with 243,896.34 lifetime XP and 97,113.22 XP for the selected seven days. An immediate repeat check left the level in place without a second celebration. The filtered Bench example compared 86 kg for 8 / 8 / 8 with 87 kg for 8 / 8 / 9 at 220 seconds of total rest each.
 
 Type checking, lint, formatting and 348 Bun tests passed. The emulator ran without sound. Audible playback, TalkBack speech, physical devices and iOS remain unverified. The large-history timing trial ran in Bun. Android responsiveness with a large history still needs a device trial.
+
+## January 2 layout review
+
+The Android QA build at `2005351` passed Overview, Progress, muscle assignment and search on a disposable Fold7 API 36 emulator at 411 dp dark and 320 dp light with text scaled to 130% on the narrower screen. Both figures and the XP scale were visible before scrolling. Clearing a query with the keyboard open succeeded at both widths. Opening Strength revealed the qualifying sets and the previous result. The original profile and workout data stayed outside the trial.
+
+The English and Russian comparisons use the same synthetic history for each pair. A separate three-day sample at `3fab581` earned all six categories, including Density for shorter rests. Filtering to Squat left a single half-width card. The later keyboard fix reused shared controls and kept the same artwork and card layout.
+
+Type checking, lint, formatting and all 348 Bun tests passed. This review covered the Android UI. It did not test iOS, TalkBack speech, audio playback or a physical phone.
