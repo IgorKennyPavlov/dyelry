@@ -8,7 +8,7 @@ import { metricValue, type TMetric } from '../report/metric'
 
 interface IMapProps extends Omit<IMuscleState, 'maximum'> {
   metric: TMetric | 'xp'
-  maxWidth?: number
+  maxHeight?: number
 }
 export const scaleMaximum = (results: IMuscleState['results']) =>
   Math.max(
@@ -18,7 +18,7 @@ export const scaleMaximum = (results: IMuscleState['results']) =>
       .map((n) => n ?? 0),
   )
 
-export const MuscleMap = ({ results, metric, selection, open, maxWidth = 356 }: IMapProps) => {
+export const MuscleMap = ({ results, metric, selection, open, maxHeight }: IMapProps) => {
   const { t, i18n } = useTranslation()
   const maximum = scaleMaximum(results)
   const label =
@@ -33,8 +33,8 @@ export const MuscleMap = ({ results, metric, selection, open, maxWidth = 356 }: 
   return (
     <>
       <View
-        className="self-center w-full"
-        style={{ aspectRatio: 474 / 475, maxWidth }}
+        className="self-center w-full max-w-[356px]"
+        style={{ aspectRatio: 474 / 475, maxHeight }}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >

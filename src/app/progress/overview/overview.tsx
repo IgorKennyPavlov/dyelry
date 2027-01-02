@@ -48,14 +48,14 @@ export const Overview = ({ header }: IOverviewProps) => {
   const choose = (id: TMuscle) => setFocus(id === focus ? undefined : id)
 
   // On short phones the summary and both figures cannot fit together above the tab bar.
-  const mapFirst = height < 880
+  const mapFirst = height < 920
   const summary = <ExperienceSummary periodXP={checked ? sum(parts.map((p) => p.value)) : undefined} />
 
   return (
     <ScrollView keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" contentContainerClassName="p-3 gap-3">
       {header}
       {!mapFirst && summary}
-      {checked && <MuscleMap results={map} metric="xp" selection={focus} open={choose} maxWidth={mapFirst ? height * 0.34 : undefined} />}
+      {checked && <MuscleMap results={map} metric="xp" selection={focus} open={choose} maxHeight={mapFirst ? height / 3 : undefined} />}
       {mapFirst && summary}
 
       <View className="flex-row gap-2">
